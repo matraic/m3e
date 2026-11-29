@@ -102,3 +102,5 @@ This project is licensed under the MIT License.
 ## 🧪 Testing
 
 This project is tested with BrowserStack
+
+The web package also includes behavior-driven tests written as Gherkin scenarios with [playwright-bdd](https://github.com/vitalets/playwright-bdd) and run with [Playwright](https://playwright.dev/).

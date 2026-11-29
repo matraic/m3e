@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Accessibility for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Accessibility features of M3E Web Components" />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@m3e/web@2.13.8/dist/all.min.js"></script>
+    <script src="../main.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Accessibility</m3e-heading>
+        <p>
+          M3E components are designed to support accessible interactions, including keyboard navigation, focus
+          management, assistive technologies, and user accessibility preferences. The examples below illustrate these
+          features across the library and are not an exhaustive list.
+        </p>
+        <m3e-callout>
+          <m3e-icon slot="icon" name="info"></m3e-icon>
+          <span slot="label">Component accessibility</span>
+          Explore each component's documentation for details on its accessibility features and behavior.
+        </m3e-callout>
+
+        <m3e-heading variant="headline" size="medium" level="2">Accessible semantics</m3e-heading>
+        <p>
+          M3E components are designed to follow applicable ARIA patterns and expose appropriate roles, states,
+          properties, and relationships to assistive technologies. For example,
+          <a href="../components/tabs.html">Tabs</a> connect tabs to their panels,
+          <a href="../components/checkbox.html">Checkboxes</a> convey checked and indeterminate states, and
+          <a href="../components/slider.html">Sliders</a> expose their values and ranges.
+        </p>
+        <p>
+          Components also support accessible names, descriptions, and announcements. For example,
+          <a href="../components/form-field.html">Form Field</a> associates hints and errors with its control, while
+          <a href="../components/snackbar.html">Snackbar</a> messages use a polite live region to announce updates
+          without moving focus.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Keyboard navigation and focus</m3e-heading>
+        <p>
+          M3E's interactive components are designed around the keyboard conventions of their applicable ARIA patterns.
+          Depending on the component, users can navigate with keys such as the arrows, Home, and End. Components such as
+          <a href="../components/menu.html">Menu</a> use a roving tabindex to manage focus among items without adding
+          each item to the page tab sequence.
+        </p>
+        <p>
+          Focus is also managed as surfaces open and close. For example, a menu moves focus to an item when opened and
+          returns it to its trigger when closed. <a href="../components/dialog.html">Dialog</a> can trap focus while
+          open, keeping keyboard navigation within the dialog.
+        </p>
+        <p>
+          <strong>Strong focus indicators</strong> make keyboard focus more visible. The
+          <a href="../components/theme.html">Theme</a> component enables them for theme-aware elements through its
+          <code>strong-focus</code> attribute. Focus rings also adapt to forced colors and reduced motion preferences.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Color and contrast</m3e-heading>
+        <p>
+          The <a href="../components/theme.html">Theme</a> component supports light and dark schemes and standard,
+          medium, or high contrast. The automatic light/dark scheme follows the user's system preference, while contrast
+          is selected explicitly and defaults to standard.
+        </p>
+        <p>
+          M3E supports the <code>forced-colors</code> system setting, adapting component styles for environments such as
+          Windows contrast themes. Component states are also communicated through semantics, not just color. See
+          <a href="../styles/color.html">Color</a> for more.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Motion and reduced motion</m3e-heading>
+        <p>
+          M3E provides standard and expressive motion schemes through the
+          <a href="../components/theme.html">Theme</a> component. The selected scheme controls the spring-based motion
+          tokens used by theme-aware components.
+        </p>
+        <p>
+          Components also respond to <code>prefers-reduced-motion</code>, disabling or simplifying animations and
+          transitions when reduced motion is requested. This support applies independently of the selected motion
+          scheme. See <a href="../styles/motion.html">Motion</a> for more.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Text scaling</m3e-heading>
+        <p>
+          M3E supports text-only scaling up to 200%, following
+          <a href="https://m3.material.io/foundations/writing/text-resizing" target="_blank"
+            >Material Design's text resizing guidance</a
+          >. The showcase provides text size settings of 100%, 150%, and 200% to preview components with larger text.
+        </p>
+        <p>
+          Material recommends scaling text while keeping padding and spacing consistent. M3E's default
+          <a href="../styles/typography.html">typography tokens</a> use <code>rem</code> units, allowing text size and
+          line height to grow with the document's root font size. Many component dimensions, spacing values, and icon
+          sizes use pixels and do not automatically grow with the text.
+        </p>
+        <p>Browser page zoom magnifies the whole page, including pixel-sized components and icons.</p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Directionality and internationalization</m3e-heading>
+        <p>
+          M3E determines directionality at the document level using the <code>dir</code> attribute on
+          <code>body</code> or <code>html</code>, with <code>body</code> taking precedence. Direction-aware components
+          adapt to left-to-right or right-to-left layouts and respond to changes in document direction. When direction
+          is not explicitly specified, M3E derives it from the user's language settings.
+        </p>
+        <p>
+          Components such as <a href="../components/calendar.html">Calendar</a> use the browser's language for date
+          formatting, and some components provide configurable labels for localization.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Touch targets and density</m3e-heading>
+        <p>
+          M3E maintains a minimum 48 &times; 48 dp touch target for interactive components, even at compact density
+          settings. Touch targets can be larger than their visible controls, making them easier to tap.
+        </p>
+        <p>See <a href="../styles/density.html">Density</a> for density-aware components and details.</p>
+      </m3e-content-pane>
+      <m3e-toc for="body">
+        <span slot="overline">On this page</span>
+        <span slot="title">Accessibility</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>
