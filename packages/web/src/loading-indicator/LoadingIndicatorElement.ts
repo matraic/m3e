@@ -1,4 +1,4 @@
-import { LitElement, html, css, PropertyValues } from "lit";
+import { LitElement, html, css, PropertyValues, unsafeCSS } from "lit";
 import { property, query } from "lit/decorators.js";
 
 import {
@@ -8,11 +8,23 @@ import {
   ReconnectedCallback,
   Role,
   setCustomEnumState,
+  springEasing,
 } from "@m3e/web/core";
 
 import { isLoadingIndicatorVariant, LoadingIndicatorVariant } from "./LoadingIndicatorVariant";
 import { LoadingIndicatorToken } from "./LoadingIndicatorToken";
 import { ShapePolygon } from "./ShapePolygon";
+
+/**
+ * The easing of each 650 ms morph step, as in Compose's `LoadingIndicator`: every `MorphIntervalMillis` (650 ms) a
+ * morph starts on `spring(dampingRatio = 0.6f, stiffness = 200f, visibilityThreshold = 0.1f)`. The spring overshoots
+ * by about 9.5% and Compose ends it at 297 ms, where shape and rotation jump to their targets and rest until the next
+ * step.
+ */
+const MORPH_EASING = unsafeCSS(springEasing(0.6, 200, 650, 0.1));
+
+/** The easing of each morph step under reduced motion, or without `linear()` support: same pace, no overshoot. */
+const MORPH_EASING_NO_OVERSHOOT = unsafeCSS("cubic-bezier(0.34, 0.88, 0.34, 1)");
 
 /**
  * Shows indeterminate progress for a short wait time.
@@ -23,6 +35,9 @@ import { ShapePolygon } from "./ShapePolygon";
  *
  * When placed over other content, use the `variant` attribute to change the appearance from `uncontained` (the default),
  * to `contained` so that it has strong contrast to help it stand out better.
+ *
+ * While animating, the indicator changes shape and turns a quarter turn every 650 milliseconds, on a spring that
+ * briefly overshoots each shape. With reduced motion, it keeps the same pace without overshooting.
  *
  * For pull-to-refresh, each increment of 1 in `pull-progress` rotates the indicator counterclockwise by one full turn.
  * Progress can exceed 1, negative values are clamped to 0, and the indicator stops when progress stops changing.
@@ -159,40 +174,65 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
       }
     }
     .container.animate .active-indicator {
-      animation: rotate-inner 4666ms cubic-bezier(0.34, 0.88, 0.34, 1) infinite;
+      animation:
+        morph 4550ms infinite,
+        rotate-inner 2600ms infinite;
+      animation-timing-function: ${MORPH_EASING_NO_OVERSHOOT};
     }
-    @keyframes rotate-inner {
+    @supports (animation-timing-function: linear(0, 1)) {
+      .container.animate .active-indicator {
+        animation-timing-function: ${MORPH_EASING};
+      }
+    }
+    @media (prefers-reduced-motion) {
+      .container.animate .active-indicator {
+        animation-timing-function: ${MORPH_EASING_NO_OVERSHOOT};
+      }
+    }
+    /* Seven shapes, one every 650 ms. */
+    @keyframes morph {
       0% {
         clip-path: var(--_polygon-soft-burst);
-        transform: rotate(0deg);
       }
-      14% {
+      14.2857% {
         clip-path: var(--_polygon-9-sided-cookie);
-        transform: rotate(154deg) scale(1);
       }
-      29% {
+      28.5714% {
         clip-path: var(--_polygon-pentagon);
-        transform: rotate(309deg) scale(1);
       }
-      43% {
+      42.8571% {
         clip-path: var(--_polygon-pill);
-        transform: rotate(463deg) scale(1);
       }
-      57% {
+      57.1429% {
         clip-path: var(--_polygon-sunny);
-        transform: rotate(617deg) scale(1);
       }
-      71% {
+      71.4286% {
         clip-path: var(--_polygon-4-sided-cookie);
-        transform: rotate(771deg) scale(1);
       }
-      83% {
+      85.7143% {
         clip-path: var(--_polygon-oval);
-        transform: rotate(926deg) scale(1);
       }
       100% {
         clip-path: var(--_polygon-soft-burst);
-        transform: rotate(1080deg) scale(1);
+      }
+    }
+    /* A quarter turn every 650 ms, with the same steps as the morph. Seven quarter turns don't close a loop, so the
+       rotation has its own four-step cycle. */
+    @keyframes rotate-inner {
+      0% {
+        transform: rotate(0deg);
+      }
+      25% {
+        transform: rotate(90deg);
+      }
+      50% {
+        transform: rotate(180deg);
+      }
+      75% {
+        transform: rotate(270deg);
+      }
+      100% {
+        transform: rotate(360deg);
       }
     }
     @media (forced-colors: active) {

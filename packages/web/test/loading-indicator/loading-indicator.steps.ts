@@ -89,6 +89,57 @@ Then("the loading indicator has no pull progress attribute", async ({ loadingInd
   expect(loadingIndicator.indicator).not.toHaveAttribute("pull-progress"),
 );
 
+Given("the loading indicator user prefers reduced motion", async ({ page }) =>
+  page.emulateMedia({ reducedMotion: "reduce" }),
+);
+Then(
+  "the indicator morphs through {int} shapes over {int} ms",
+  async ({ loadingIndicator }, shapes: number, duration: number) => {
+    const morph = await loadingIndicator.animation("clipPath", "active-indicator");
+    expect(morph.duration).toBe(duration);
+    expect(morph.offsets).toHaveLength(shapes + 1);
+    morph.offsets.forEach((offset, i) => expect(offset).toBeCloseTo(i / shapes, 4));
+  },
+);
+Then("the indicator turns a quarter turn every {int} ms", async ({ loadingIndicator }, step: number) => {
+  const rotation = await loadingIndicator.animation("transform", "active-indicator");
+  expect(rotation.duration).toBe(step * 4);
+  expect(rotation.transforms).toEqual([
+    "rotate(0deg)",
+    "rotate(90deg)",
+    "rotate(180deg)",
+    "rotate(270deg)",
+    "rotate(360deg)",
+  ]);
+  rotation.offsets.forEach((offset, i) => expect(offset).toBeCloseTo(i / 4, 4));
+});
+Then("the indicator spins once every {int} ms at a constant speed", async ({ loadingIndicator }, duration: number) => {
+  const spin = await loadingIndicator.animation("transform", "active-indicator-wrapper");
+  expect(spin.duration).toBe(duration);
+  expect(spin.transforms).toEqual(["rotate(0deg)", "rotate(360deg)"]);
+  expect(spin.easing).toBe("linear");
+});
+Then("each morph step peaks at about {float} of its distance", async ({ loadingIndicator }, peak: number) => {
+  const stops = await loadingIndicator.morphEasingStops();
+  expect(stops.length).toBeGreaterThan(2);
+  expect(Math.max(...stops.map((stop) => stop.value))).toBeCloseTo(peak, 3);
+});
+Then(
+  "each morph step jumps to its target at {int} of {int} ms",
+  async ({ loadingIndicator }, at: number, step: number) => {
+    const stops = await loadingIndicator.morphEasingStops();
+    const jump = stops.findIndex(
+      (stop, i) => i > 0 && stop.value === 1 && stops[i - 1].value > 1 && stop.input === stops[i - 1].input,
+    );
+    expect(jump).toBeGreaterThan(0);
+    expect(stops[jump].input).toBeCloseTo((at / step) * 100, 1);
+    expect(stops.slice(jump).every((stop) => stop.value === 1)).toBe(true);
+  },
+);
+Then("each morph step eases with {string}", async ({ loadingIndicator }, easing: string) =>
+  expect(loadingIndicator.indicator.locator(".active-indicator")).toHaveCSS("animation-timing-function", easing),
+);
+
 Given("a loading indicator in a pull target with a vertical pan gesture", ({ loadingIndicator }) =>
   loadingIndicator.preparePullTarget(),
 );
