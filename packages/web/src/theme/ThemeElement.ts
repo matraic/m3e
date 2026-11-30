@@ -9,12 +9,19 @@ import {
   MaterialDynamicColors,
 } from "@material/material-color-utilities";
 
-import { customElement, DesignToken, ReconnectedCallback, registerStyleSheet } from "@m3e/web/core";
+import {
+  customElement,
+  DesignToken,
+  ReconnectedCallback,
+  registerStyleSheet,
+  springEasing,
+  supportsLinearEasing,
+} from "@m3e/web/core";
 
 import { ColorScheme, isColorScheme } from "./ColorScheme";
 import { ContrastLevel, isContrastLevel } from "./ContrastLevel";
 import { isMotionScheme, MotionScheme } from "./MotionScheme";
-import { MotionSchemeSprings, springEasing, supportsLinearEasing } from "./SpringEasing";
+import { MotionSchemeSprings } from "./MotionSchemeSprings";
 import { isThemeVariant, ThemeVariant } from "./ThemeVariant";
 
 function composeCss(token: Record<string, CSSResult>): string {
