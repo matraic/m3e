@@ -266,7 +266,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--md-sys-color-tertiary);
+  background: var(--md-sys-color-on-tertiary-container);
   box-shadow: 0 0 0 4px var(--md-sys-color-tertiary-container);
 }
 
