@@ -17,6 +17,7 @@
       rel="stylesheet"
     />
     <link href="../main.css" rel="stylesheet" />
+    <link href="./browser-support.css" rel="stylesheet" />
     <script type="module" src="https://cdn.jsdelivr.net/npm/@m3e/web@2.13.8/dist/all.min.js"></script>
     <script src="../main.js"></script>
   </head>
@@ -25,17 +26,46 @@
     <div class="panes">
       <m3e-content-pane id="body">
         <m3e-heading variant="display" size="large" level="1">Browser Support</m3e-heading>
-        <p>
-          M3E supports the latest stable releases of all major evergreen browsers. Older versions may work but are not
-          actively tested.
-        </p>
-        <ul>
-          <li>Chrome</li>
-          <li>Edge (Chromium)</li>
-          <li>Firefox</li>
-          <li>Safari</li>
-          <li>Opera</li>
+        <p>Built for the modern web, with support for major evergreen browsers.</p>
+        <ul class="browser-grid" aria-label="Supported browsers">
+          <li class="browser-card">
+            <strong class="browser-name">Chrome</strong>
+            <span class="browser-engine">Chromium</span>
+            <span class="browser-minimum">Minimum: 117</span>
+          </li>
+          <li class="browser-card">
+            <strong class="browser-name">Edge</strong>
+            <span class="browser-engine">Chromium</span>
+            <span class="browser-minimum">Minimum: 117</span>
+          </li>
+          <li class="browser-card">
+            <strong class="browser-name">Firefox</strong>
+            <span class="browser-engine">Gecko</span>
+            <span class="browser-minimum">Minimum: 129</span>
+          </li>
+          <li class="browser-card">
+            <strong class="browser-name">Safari</strong>
+            <span class="browser-engine">WebKit</span>
+            <span class="browser-minimum">Minimum: 18.2</span>
+          </li>
+          <li class="browser-card">
+            <strong class="browser-name">Opera</strong>
+            <span class="browser-engine">Chromium</span>
+            <span class="browser-minimum">Minimum: 103</span>
+          </li>
         </ul>
+        <p>
+          Other browsers built on compatible Chromium, Gecko, or WebKit are expected to work, but have not been
+          independently verified.
+        </p>
+        <p>
+          Minimum versions are estimates based on required browser APIs and CSS features, rather than testing against
+          those releases.
+        </p>
+        <p>
+          Reports of compatibility issues in older browser versions are welcome, and fixes are considered where
+          practical.
+        </p>
       </m3e-content-pane>
     </div>
   </body>
