@@ -79,6 +79,66 @@ export class LoadingIndicatorHarness {
     }
   }
 
+  /**
+   * Reads the CSS animation that animates `property` on the shadow element with class `target`: its duration, keyframe
+   * offsets, keyframe transforms, and the timing function the component sets on that element.
+   */
+  async animation(property: string, target: string) {
+    await this.expectAnimating(true);
+    return this.indicator.evaluate(
+      (element, [p, t]) => {
+        const matches = element.shadowRoot!.getAnimations().filter((animation) => {
+          const effect = animation.effect as KeyframeEffect;
+          return (
+            animation instanceof CSSAnimation &&
+            (effect.target as Element).classList.contains(t) &&
+            effect.getKeyframes().some((keyframe) => p in keyframe)
+          );
+        });
+        if (matches.length !== 1) {
+          throw new Error(`Expected one animation of ${p} on .${t}, found ${matches.length}`);
+        }
+        const effect = matches[0].effect as KeyframeEffect;
+        const keyframes = effect.getKeyframes();
+        return {
+          duration: Number(effect.getTiming().duration),
+          offsets: keyframes.map((keyframe) => keyframe.computedOffset),
+          transforms: keyframes.map((keyframe) => String(keyframe.transform ?? "")),
+          easing: getComputedStyle(effect.target as Element).animationTimingFunction,
+        };
+      },
+      [property, target],
+    );
+  }
+
+  /**
+   * Parses the `linear()` timing function of the morph into stops of output value and input position (percent).
+   * Returns an empty list for any other timing function.
+   */
+  morphEasingStops() {
+    return this.indicator.locator(".active-indicator").evaluate((element) => {
+      const match = /^linear\((.*)\)$/.exec(getComputedStyle(element).animationTimingFunction);
+      if (!match) return [];
+      const stops: { value: number; input: number | null }[] = [];
+      for (const part of match[1].split(",")) {
+        const [value, ...inputs] = part.trim().split(/\s+/);
+        if (inputs.length === 0) stops.push({ value: Number(value), input: null });
+        for (const input of inputs) stops.push({ value: Number(value), input: parseFloat(input) });
+      }
+      stops[0].input ??= 0;
+      stops[stops.length - 1].input ??= 100;
+      // A stop without a position sits evenly between its positioned neighbours.
+      for (let i = 1; i < stops.length - 1; i++) {
+        if (stops[i].input !== null) continue;
+        let next = i + 1;
+        while (stops[next].input === null) next++;
+        const from = stops[i - 1].input!;
+        stops[i].input = from + (stops[next].input! - from) / (next - i + 1);
+      }
+      return stops as { value: number; input: number }[];
+    });
+  }
+
   setAttribute(name: string, value: string) {
     return this.indicator.evaluate((element, [n, v]) => element.setAttribute(n, v), [name, value]);
   }

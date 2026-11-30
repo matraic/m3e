@@ -2,6 +2,8 @@
 
 The `m3e-loading-indicator` component uses animation to grab attention, mitigate perceived latency, and indicate that an activity is in progress. Use the `variant` attribute to switch between `uncontained` (default) and `contained` appearances for contrast and context.
 
+While animating, the indicator changes shape and turns a quarter turn every 650 milliseconds, on a spring that briefly overshoots each shape. With reduced motion, it keeps the same pace without overshooting.
+
 For pull-to-refresh, each increment of 1 in `pull-progress` rotates the indicator counterclockwise by one full turn. Progress can exceed 1, negative values are clamped to 0, and the indicator stops when progress stops changing. Remove the attribute or set `pullProgress` to `null` when no pull gesture is active.
 
 ```ts

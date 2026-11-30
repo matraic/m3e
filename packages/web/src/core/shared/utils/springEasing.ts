@@ -1,48 +1,10 @@
-import type { MotionScheme } from "./MotionScheme";
-
-/** A spring of a motion scheme. */
-export interface MotionSchemeSpring {
-  /** The damping ratio. */
-  readonly damping: number;
-
-  /** The stiffness, for a unit mass. */
-  readonly stiffness: number;
-
-  /** The duration, in milliseconds, of the equivalent CSS transition. */
-  readonly duration: number;
-}
-
-/**
- * The springs of each motion scheme, keyed by `--md-sys-motion-spring-*` token name. Damping ratio and stiffness are
- * those of Compose Material 3 (`StandardMotionTokens`, `ExpressiveMotionTokens`); durations are those of the
- * "Web: Convert springs to curves" table of the Material 3 motion specs.
- */
-export const MotionSchemeSprings: Readonly<Record<MotionScheme, Readonly<Record<string, MotionSchemeSpring>>>> = {
-  standard: {
-    "fast-spatial": { damping: 0.9, stiffness: 1400, duration: 350 },
-    "default-spatial": { damping: 0.9, stiffness: 700, duration: 500 },
-    "slow-spatial": { damping: 0.9, stiffness: 300, duration: 750 },
-    "fast-effects": { damping: 1, stiffness: 3800, duration: 150 },
-    "default-effects": { damping: 1, stiffness: 1600, duration: 200 },
-    "slow-effects": { damping: 1, stiffness: 800, duration: 300 },
-  },
-  expressive: {
-    "fast-spatial": { damping: 0.6, stiffness: 800, duration: 350 },
-    "default-spatial": { damping: 0.8, stiffness: 380, duration: 500 },
-    "slow-spatial": { damping: 0.8, stiffness: 200, duration: 650 },
-    "fast-effects": { damping: 1, stiffness: 3800, duration: 150 },
-    "default-effects": { damping: 1, stiffness: 1600, duration: 200 },
-    "slow-effects": { damping: 1, stiffness: 800, duration: 300 },
-  },
-};
-
 /** The number of samples taken from a spring before reducing them to stops. */
 const SAMPLES = 1000;
 
 /** The maximum number of stops of a generated easing. */
 const MAX_STOPS = 32;
 
-/** Generated easings, keyed by spring and duration. */
+/** Generated easings, keyed by spring, duration and visibility threshold. */
 const easings = new Map<string, string>();
 
 let linearSupported: boolean | undefined;
@@ -79,31 +41,80 @@ export function springStep(damping: number, stiffness: number, time: number): nu
 }
 
 /**
+ * Estimates how long a unit-mass spring released from rest toward its target lasts, the way Compose estimates a
+ * `spring()` with a `visibilityThreshold`: an under-damped spring ends when the envelope of its displacement falls to
+ * the threshold, any other spring when its displacement does. Like Compose, the result is truncated to whole
+ * milliseconds.
+ * @param {number} damping The damping ratio.
+ * @param {number} stiffness The stiffness, for a unit mass.
+ * @param {number} threshold The visibility threshold, as a fraction of the distance to the target.
+ * @returns {number} The duration, in milliseconds.
+ */
+export function springDuration(damping: number, stiffness: number, threshold: number): number {
+  if (damping < 1) {
+    // The displacement oscillates within e^(-damping * w * t) / sqrt(1 - damping^2).
+    return Math.floor(
+      (-1000 * Math.log(threshold * Math.sqrt(1 - damping * damping))) / (damping * Math.sqrt(stiffness)),
+    );
+  }
+
+  // The displacement decreases monotonically, so bisect for the time it reaches the threshold.
+  const displaced = (time: number) => 1 - springStep(damping, stiffness, time) > threshold;
+  let low = 0;
+  let high = 1000;
+  while (displaced(high)) high *= 2;
+  for (let i = 0; i < 50; i++) {
+    const middle = (low + high) / 2;
+    if (displaced(middle)) low = middle;
+    else high = middle;
+  }
+  return Math.floor(high);
+}
+
+/**
  * Generates a CSS `linear()` easing function that follows the step response of a spring over a duration.
+ *
+ * Without a visibility threshold, the spring is followed for the whole duration and ends at its target. With one,
+ * the spring ends as Compose ends it (see `springDuration`): it jumps to its target and rests there until the end of
+ * the duration.
  * @param {number} damping The damping ratio.
  * @param {number} stiffness The stiffness, for a unit mass.
  * @param {number} duration The duration, in milliseconds.
+ * @param {number} [visibilityThreshold] The visibility threshold, as a fraction of the distance to the target.
  * @returns {string} The `linear()` easing function.
  */
-export function springEasing(damping: number, stiffness: number, duration: number): string {
-  const key = `${damping} ${stiffness} ${duration}`;
+export function springEasing(
+  damping: number,
+  stiffness: number,
+  duration: number,
+  visibilityThreshold?: number,
+): string {
+  const key = `${damping} ${stiffness} ${duration} ${visibilityThreshold}`;
   let easing = easings.get(key);
   if (easing === undefined) {
-    easing = generateSpringEasing(damping, stiffness, duration);
+    const end =
+      visibilityThreshold === undefined
+        ? duration
+        : Math.min(duration, springDuration(damping, stiffness, visibilityThreshold));
+    easing = generateSpringEasing(damping, stiffness, duration, end);
     easings.set(key, easing);
   }
   return easing;
 }
 
 /** @private */
-function generateSpringEasing(damping: number, stiffness: number, duration: number): string {
+function generateSpringEasing(damping: number, stiffness: number, duration: number, end: number): string {
   const values = new Array<number>(SAMPLES + 1);
   for (let i = 0; i <= SAMPLES; i++) {
-    values[i] = springStep(damping, stiffness, (i / SAMPLES) * duration);
+    values[i] = springStep(damping, stiffness, (i / SAMPLES) * end);
   }
 
-  // The transition ends at its target, so any residual displacement of the spring becomes a jump at the end.
-  values[SAMPLES] = 1;
+  // A spring cut short jumps to its target where it ends. Otherwise the transition ends at its target, so any residual
+  // displacement of the spring becomes a jump at the end.
+  const cut = end < duration;
+  if (!cut) {
+    values[SAMPLES] = 1;
+  }
 
   // Peaks and troughs are always kept, so the overshoot and its timing match the spring.
   const anchors = [0];
@@ -130,12 +141,17 @@ function generateSpringEasing(damping: number, stiffness: number, duration: numb
     segments.splice(worst, 1, measureSegment(values, start, index), measureSegment(values, index, end));
   }
 
+  const scale = (end / duration) * 100;
   const sorted = [...stops].sort((a, b) => a - b);
   const last = sorted.length - 1;
   const parts = sorted.map((index, i) => {
     const value = Number(values[index].toFixed(4)).toString();
-    return i === 0 || i === last ? value : `${value} ${Number(((index / SAMPLES) * 100).toFixed(2))}%`;
+    return i === 0 || (i === last && !cut) ? value : `${value} ${Number(((index / SAMPLES) * scale).toFixed(2))}%`;
   });
+  if (cut) {
+    // Two stops at the same position make the jump.
+    parts.push(`1 ${Number(scale.toFixed(2))}%`, "1");
+  }
   return `linear(${parts.join(", ")})`;
 }
 

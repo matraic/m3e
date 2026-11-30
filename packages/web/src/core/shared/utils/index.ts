@@ -14,5 +14,6 @@ export * from "./registerStyleSheet";
 export * from "./resolveElementById";
 export * from "./resolveFragmentUrl";
 export * from "./scrollIntoViewIfNeeded";
+export * from "./springEasing";
 export * from "./waitForUpdate";
 export * from "./waitForUpgrade";

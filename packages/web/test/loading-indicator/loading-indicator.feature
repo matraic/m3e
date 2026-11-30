@@ -128,6 +128,40 @@ Feature: Loading indicator
       When the application clears the pull progress property
       Then the loading indicator has no pull progress attribute
 
+  Rule: The indeterminate motion follows the Compose loading indicator
+
+    Scenario: The indicator morphs and turns a quarter turn every 650 milliseconds
+
+      Given a loading indicator
+      When the loading indicator renders
+      Then the indicator morphs through 7 shapes over 4550 ms
+      And the indicator turns a quarter turn every 650 ms
+      And the indicator spins once every 4666 ms at a constant speed
+
+    Scenario: Each step overshoots and settles like the Compose spring
+
+      Given a loading indicator
+      When the loading indicator renders
+      Then each morph step peaks at about 1.0948 of its distance
+      And each morph step jumps to its target at 297 of 650 ms
+
+    Scenario: Reduced motion keeps the pace without overshooting
+
+      Given the loading indicator user prefers reduced motion
+      And a loading indicator
+      When the loading indicator renders
+      Then each morph step eases with "cubic-bezier(0.34, 0.88, 0.34, 1)"
+      And the indicator morphs through 7 shapes over 4550 ms
+      And the indicator turns a quarter turn every 650 ms
+
+    Scenario: Forced colors keep the motion
+
+      Given the user has forced colors enabled
+      And a loading indicator
+      When the loading indicator renders
+      Then each morph step peaks at about 1.0948 of its distance
+      And the indicator morphs through 7 shapes over 4550 ms
+
   Rule: A pan gesture can drive the indicator
 
     Scenario: Dragging drives the pull progress and releasing resumes animating
