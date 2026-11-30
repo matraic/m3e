@@ -2,7 +2,7 @@ import { css, CSSResultGroup, html, nothing, PropertyValues, svg } from "lit";
 import { property } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 
-import { AnimationLoopController, customElement, DesignToken, ResizeController } from "@m3e/web/core";
+import { AnimationLoopController, customElement, DesignToken, ResizeController, safeStyleMap } from "@m3e/web/core";
 
 import { ProgressElementIndicatorBase } from "./ProgressElementIndicatorBase";
 
@@ -144,6 +144,9 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
         animation-timing-function: var(--_indeterminate-easing);
       }
       :host(:is(:state(--wavy), :--wavy)[indeterminate]) .progress > svg {
+        transform-origin: center;
+      }
+      :host(:is(:state(--wavy), :--wavy)[indeterminate]) .spinner.active-track {
         transform-origin: center;
       }
       :host(:is(:state(--wavy), :--wavy)[indeterminate]) .active-track {
@@ -473,7 +476,6 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
               d="${this.#drawWavyPath().path}"
               pathLength="100"
               stroke-dasharray="10 90"
-              style="transform-origin: center"
               stroke="currentColor"
               stroke-width=${this.#strokeWidth}
               stroke-linecap="round"
@@ -510,7 +512,7 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
           ? svg`<g class="active-track">
           <path
             class="${classMap({ wave: amplitude > 0 })}"
-            style="--_circular-wave-duration: ${this.#getWavyCircleWaveCount()}s"
+            style="${safeStyleMap({ "--_circular-wave-duration": `${this.#getWavyCircleWaveCount()}s` })}"
             d="${active.path}"
             pathLength="100"
             stroke-dasharray="${progress * 100} ${(1 - progress) * 100}"
