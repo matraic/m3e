@@ -143,6 +143,77 @@ export class LoadingIndicatorHarness {
     return this.indicator.evaluate((element, [n, v]) => element.setAttribute(n, v), [name, value]);
   }
 
+  async polygonBoundsAt(times: number[]) {
+    await this.expectAnimating(true);
+    return this.indicator.evaluate((element, samples) => {
+      const animations = element.shadowRoot!.getAnimations();
+      animations.forEach((animation) => animation.pause());
+      const indicator = element.shadowRoot!.querySelector(".active-indicator")!;
+      return samples.map((time) => {
+        animations.forEach((animation) => (animation.currentTime = time));
+        const style = getComputedStyle(indicator);
+        const match = /^polygon\((.*)\) content-box$/.exec(style.clipPath);
+        if (!match) throw new Error(`Expected a content-box polygon, got ${style.clipPath}`);
+        const points = match[1].split(",").map((point) => point.trim().split(/\s+/).map(parseFloat));
+        const width = parseFloat(style.width);
+        const height = parseFloat(style.height);
+        const xs = points.map(([x]) => (x / 100) * width);
+        const ys = points.map(([, y]) => (y / 100) * height);
+        return {
+          width,
+          height,
+          padding: parseFloat(style.paddingLeft),
+          minX: Math.min(...xs),
+          maxX: Math.max(...xs),
+          minY: Math.min(...ys),
+          maxY: Math.max(...ys),
+        };
+      });
+    }, times);
+  }
+
+  async paintsOutsideHost() {
+    await this.indicator.evaluate(async (element: M3eLoadingIndicatorElement) => {
+      element.style.setProperty("--m3e-loading-indicator-active-indicator-size", "200px");
+      const parent = element.parentElement!;
+      parent.style.cssText = "width: max-content; padding: 20px; background: white";
+      element.shadowRoot!.getAnimations().forEach((animation) => {
+        animation.pause();
+        animation.currentTime = 7425;
+      });
+    });
+    const parent = this.page.locator("#host");
+    const hostBox = (await this.indicator.boundingBox())!;
+    const parentBox = (await parent.boundingBox())!;
+    const image = (await parent.screenshot()).toString("base64");
+    return this.page.evaluate(
+      async ({ image, right, top, bottom }) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${image}`;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(img, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        for (let y = Math.floor(top); y < Math.ceil(bottom); y++) {
+          for (let x = Math.ceil(right); x < canvas.width; x++) {
+            const index = (y * canvas.width + x) * 4;
+            if (pixels[index] < 50 && pixels[index + 1] < 50 && pixels[index + 2] > 200) return true;
+          }
+        }
+        return false;
+      },
+      {
+        image,
+        right: hostBox.x + hostBox.width - parentBox.x,
+        top: hostBox.y - parentBox.y,
+        bottom: hostBox.y + hostBox.height - parentBox.y,
+      },
+    );
+  }
+
   setPullProgress(value: number | null) {
     return this.indicator.evaluate((element: M3eLoadingIndicatorElement, v) => (element.pullProgress = v), value);
   }

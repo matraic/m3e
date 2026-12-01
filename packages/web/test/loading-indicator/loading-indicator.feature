@@ -145,6 +145,23 @@ Feature: Loading indicator
       Then each morph step peaks at about 1.0948 of its distance
       And each morph step jumps to its target at 297 of 650 ms
 
+    Scenario Outline: The morph can overshoot without exceeding its painted box
+
+      Given a loading indicator with attributes '<attributes>'
+      When the loading indicator renders
+      Then the indicator preserves its resting shape size with room for overshoot
+
+      Examples:
+        | attributes          |
+        |                     |
+        | variant="contained" |
+
+    Scenario: The uncontained shape can paint beyond its host while rotating
+
+      Given a loading indicator
+      When the loading indicator renders
+      Then the uncontained indicator paints its overshoot beyond the host
+
     Scenario: Reduced motion keeps the pace without overshooting
 
       Given the loading indicator user prefers reduced motion

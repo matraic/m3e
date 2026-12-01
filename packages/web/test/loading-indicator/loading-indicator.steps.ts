@@ -136,6 +136,27 @@ Then(
     expect(stops.slice(jump).every((stop) => stop.value === 1)).toBe(true);
   },
 );
+Then("the indicator preserves its resting shape size with room for overshoot", async ({ loadingIndicator }) => {
+  const resting = await loadingIndicator.polygonBoundsAt(Array.from({ length: 7 }, (_, step) => step * 650));
+  resting.forEach((bounds) =>
+    expect(Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY)).toBeCloseTo(30 * 0.842, 1),
+  );
+  const overshooting = await loadingIndicator.polygonBoundsAt(Array.from({ length: 7 }, (_, step) => step * 650 + 278));
+  expect(
+    overshooting.some(
+      (bounds) => bounds.minX < 0 || bounds.minY < 0 || bounds.maxX > bounds.width || bounds.maxY > bounds.height,
+    ),
+  ).toBe(true);
+  overshooting.forEach((bounds) => {
+    expect(bounds.minX).toBeGreaterThanOrEqual(-bounds.padding);
+    expect(bounds.minY).toBeGreaterThanOrEqual(-bounds.padding);
+    expect(bounds.maxX).toBeLessThanOrEqual(bounds.width + bounds.padding);
+    expect(bounds.maxY).toBeLessThanOrEqual(bounds.height + bounds.padding);
+  });
+});
+Then("the uncontained indicator paints its overshoot beyond the host", async ({ loadingIndicator }) =>
+  expect(await loadingIndicator.paintsOutsideHost()).toBe(true),
+);
 Then("each morph step eases with {string}", async ({ loadingIndicator }, easing: string) =>
   expect(loadingIndicator.indicator.locator(".active-indicator")).toHaveCSS("animation-timing-function", easing),
 );

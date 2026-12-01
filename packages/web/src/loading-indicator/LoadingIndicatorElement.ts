@@ -110,6 +110,7 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
     }
     :host(:is(:state(--uncontained), :--uncontained)) {
       width: ${LoadingIndicatorToken.activeIndicatorSize};
+      contain: layout style;
     }
     :host(:is(:state(--contained), :--contained)) {
       width: ${LoadingIndicatorToken.containerSize};
@@ -132,21 +133,28 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
       overflow: hidden;
       border-radius: ${LoadingIndicatorToken.containerShape};
     }
+    :host(:is(:state(--uncontained), :--uncontained)) .container {
+      overflow: visible;
+    }
     .active-indicator {
       margin: auto;
+      box-sizing: content-box;
+      flex-shrink: 0;
       aspect-ratio: 1 / 1;
       width: calc(${LoadingIndicatorToken.activeIndicatorSize} * 0.842);
+      /* Ten percent of the content size leaves paint behind the spring's 9.5% maximum extrapolation. */
+      padding: calc(${LoadingIndicatorToken.activeIndicatorSize} * 0.0842);
       transform-origin: center;
       transition: clip-path ${DesignToken.motion.spring.slowEffects};
       will-change: transform, clip-path;
 
-      --_polygon-soft-burst: polygon(${ShapePolygon["soft-burst"]});
-      --_polygon-9-sided-cookie: polygon(${ShapePolygon["9-sided-cookie"]});
-      --_polygon-pentagon: polygon(${ShapePolygon["pentagon"]});
-      --_polygon-pill: polygon(${ShapePolygon["pill"]});
-      --_polygon-sunny: polygon(${ShapePolygon["sunny"]});
-      --_polygon-4-sided-cookie: polygon(${ShapePolygon["4-sided-cookie"]});
-      --_polygon-oval: polygon(${ShapePolygon["oval"]});
+      --_polygon-soft-burst: polygon(${ShapePolygon["soft-burst"]}) content-box;
+      --_polygon-9-sided-cookie: polygon(${ShapePolygon["9-sided-cookie"]}) content-box;
+      --_polygon-pentagon: polygon(${ShapePolygon["pentagon"]}) content-box;
+      --_polygon-pill: polygon(${ShapePolygon["pill"]}) content-box;
+      --_polygon-sunny: polygon(${ShapePolygon["sunny"]}) content-box;
+      --_polygon-4-sided-cookie: polygon(${ShapePolygon["4-sided-cookie"]}) content-box;
+      --_polygon-oval: polygon(${ShapePolygon["oval"]}) content-box;
     }
     .active-indicator-wrapper {
       transform-origin: center;
