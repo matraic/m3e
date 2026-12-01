@@ -38,6 +38,17 @@ Thank you for your interest in contributing to the M3E monorepo! We welcome cont
      that component's saved coverage while preserving coverage from other component runs; an unfiltered run
      collects coverage for the full suite. Component-specific HTML reports are under
      `packages/web/coverage/components/`.
+   - To manually test unpublished component changes in the showcase, install dependencies and build the web package
+     and its custom elements manifest from the repository root:
+     ```sh
+     npm install
+     npm run build -w @m3e/web
+     npm run cem -w @m3e/web
+     ```
+     Set `webBuild` to `"dev"` in [docs/showcase.config.js](./docs/showcase.config.js) to load the local bundle and
+     manifest instead of the published version from jsDelivr. Serve the repository root with a local HTTP server
+     and open the `docs` directory (for example, `http://127.0.0.1:5500/docs`). Rebuild the web package and regenerate its manifest as needed after changing component code, and restore the
+     published version in `webBuild` before committing.
 6. **Commit and Push**
    - Commit your changes with a descriptive message:
      ```
