@@ -1,4 +1,6 @@
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   const gesture = document.getElementById("pull-progress-gesture");
   const indicator = document.getElementById("pull-progress-indicator");
   const pullDistancePerTurn = 120;

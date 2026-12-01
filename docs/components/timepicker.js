@@ -1,4 +1,6 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   for (const toggle of document.querySelectorAll("m3e-timepicker-toggle")) {
     const picker = document.querySelector("#" + toggle.getAttribute("for"));
     const input = toggle.closest("m3e-form-field").querySelector("input");

@@ -9,6 +9,8 @@ document.addEventListener("contextmenu", (event) => {
 });
 
 window.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   if (window.parent && window.parent.document && window.parent.document.documentElement) {
     document.documentElement.dir = window.parent.document.documentElement.dir;
     document.documentElement.style.fontSize = window.parent.document.documentElement.style.fontSize;
@@ -38,7 +40,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   let cem = null;
   try {
-    const response = await fetch("https://cdn.jsdelivr.net/npm/@m3e/web@2.13.8/dist/custom-elements.json");
+    const response = await fetch(`${window.m3eShowcase.webPackageUrl}/dist/custom-elements.json`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     cem = await response.json();
     mergeParsedTypes(cem);

@@ -1,4 +1,6 @@
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   for (const toggle of document.querySelectorAll("m3e-datepicker-toggle")) {
     if (toggle.getAttribute("for") !== "date-range") {
       const picker = document.querySelector("#" + toggle.getAttribute("for"));

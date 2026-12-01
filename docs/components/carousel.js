@@ -1,3 +1,5 @@
+await window.m3eShowcase.webReady;
+
 const standaloneGrid = document.querySelector(".carousel-grid-demo");
 const hero = document.querySelector("#hero-default");
 const heroCustomWidth = document.querySelector("#hero-custom-width");

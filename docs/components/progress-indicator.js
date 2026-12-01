@@ -1,4 +1,6 @@
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   for (const kind of ["circular", "linear"]) {
     const progress = document.getElementById(`${kind}-progress-demo`);
     const run = document.getElementById(`run-${kind}-progress`);

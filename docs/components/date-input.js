@@ -1,4 +1,6 @@
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   document.querySelector("#blackout-dates").blackoutDates = (date) => isWeekend(date);
   document.querySelector("#blackout-times").blackoutTimes = (t) => t.hour < 8 || t.hour > 18;
 });

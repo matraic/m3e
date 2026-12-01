@@ -1,4 +1,6 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   const shapeNames = [
     "4-leaf-clover",
     "4-sided-cookie",

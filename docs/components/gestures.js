@@ -1,4 +1,6 @@
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   for (const gesture of document.querySelectorAll("m3e-tap-gesture")) {
     gesture.addEventListener("gesture", (e) => {
       const log = e.target.closest("m3e-card").querySelector(".gesture-log");

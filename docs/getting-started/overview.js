@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   document.querySelector("#gallery-snackbar").addEventListener("click", () => {
     M3eSnackbar.open("Hello from M3E!", true);
   });

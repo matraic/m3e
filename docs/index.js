@@ -1,4 +1,6 @@
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   M3eDirectionality.observe(() => {
     const frame = document.querySelector("#content-frame");
     frame.contentWindow.postMessage(

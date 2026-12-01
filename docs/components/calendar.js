@@ -1,4 +1,6 @@
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   const calendar = document.querySelector("#calendar");
   const selectedDate = document.querySelector("#selected-date");
   selectedDate.textContent = "Selected Date:" + toLocaleDateString(calendar.date);

@@ -1,3 +1,5 @@
+await window.m3eShowcase.webReady;
+
 const api = "https://api.github.com/repos/matraic/m3e";
 const github = "https://github.com/matraic/m3e";
 const container = document.querySelector("#releases");

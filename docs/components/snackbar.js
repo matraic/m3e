@@ -1,4 +1,6 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  await window.m3eShowcase.webReady;
+
   const example1 = document.querySelector("#example1");
   example1.addEventListener("click", () => {
     M3eSnackbar.open("File deleted");
