@@ -1,7 +1,7 @@
 import { css, CSSResultGroup, LitElement, PropertyValues } from "lit";
 import { property } from "lit/decorators.js";
 
-import { AttachInternals, ReconnectedCallback, Role, setCustomEnumState } from "@m3e/web/core";
+import { AttachInternals, OffscreenController, ReconnectedCallback, Role, setCustomEnumState } from "@m3e/web/core";
 
 import { isProgressIndicatorVariant, ProgressIndicatorVariant } from "./ProgressIndicatorVariant";
 
@@ -14,6 +14,10 @@ export abstract class ProgressElementIndicatorBase extends ReconnectedCallback(
     :host([hidden]) {
       display: none;
     }
+    :host(:is(:state(--offscreen), :--offscreen)) .progress,
+    :host(:is(:state(--offscreen), :--offscreen)) .progress * {
+      animation-play-state: paused !important;
+    }
     @media (forced-colors: active) {
       .progress {
         --m3e-progress-indicator-track-color: GrayText;
@@ -21,6 +25,11 @@ export abstract class ProgressElementIndicatorBase extends ReconnectedCallback(
       }
     }
   `;
+
+  /** Controls the indicator's offscreen state. @internal */
+  protected readonly _offscreenController = new OffscreenController(this, {
+    callback: () => this._offscreenChanged(),
+  });
 
   /**
    * A fractional value, between 0 and `max`, indicating progress.
@@ -46,6 +55,9 @@ export abstract class ProgressElementIndicatorBase extends ReconnectedCallback(
     this.#applyVariant();
     this.ariaValueMin = "0";
   }
+
+  /** Handles changes to the indicator's offscreen state. @internal */
+  protected _offscreenChanged(): void {}
 
   /** @inheritdoc */
   protected override willUpdate(_changedProperties: PropertyValues<this>): void {

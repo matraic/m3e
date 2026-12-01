@@ -1,6 +1,37 @@
 Feature: Progress indicators
   Linear and circular progress indicators communicate progress and activity.
 
+  Rule: Offscreen indicators suspend animation work
+
+    Scenario Outline: Animation resumes after leaving the viewport, being hidden, or reconnecting
+      Given a "<kind>" progress indicator with attributes "<attributes> hidden"
+      When the progress indicator renders
+      Then the progress indicator animations are paused
+      When the progress indicator visibility becomes "visible"
+      Then the progress indicator animations are running
+      When the progress indicator visibility becomes "offscreen"
+      Then the progress indicator animations are paused
+      When the application changes its value to 75
+      Then the progress indicator animations are paused
+      When the progress indicator visibility becomes "visible"
+      Then the progress indicator animations are running
+      When the progress indicator visibility becomes "hidden ancestor"
+      Then the progress indicator animations are paused
+      When the progress indicator visibility becomes "visible"
+      Then the progress indicator animations are running
+      When the progress indicator visibility becomes "reconnected"
+      Then the progress indicator animations are running
+
+      Examples:
+        | kind     | attributes                                                      |
+        | circular | indeterminate                                                   |
+        | circular | variant='wavy' indeterminate                                    |
+        | circular | variant='wavy' value='50'                                       |
+        | linear   | mode='indeterminate' style='width: 200px'                       |
+        | linear   | variant='wavy' mode='indeterminate' style='width: 200px'        |
+        | linear   | variant='wavy' mode='query' style='width: 200px'                |
+        | linear   | mode='buffer' value='25' buffer-value='50' style='width: 200px' |
+
   Rule: Progress indicators expose accessible progress values
 
     Scenario Outline: A determinate indicator exposes its progress

@@ -179,3 +179,13 @@ When("the user releases the pull target", async ({ page }) => page.mouse.up());
 When("the pull gesture is canceled", async ({ loadingIndicator }) => loadingIndicator.cancelPull());
 
 When("the application moves the loading indicator", async ({ loadingIndicator }) => loadingIndicator.reconnect());
+
+Then("the loading indicator animations are paused", async ({ loadingIndicator }) =>
+  loadingIndicator.expectAnimationState("paused"),
+);
+When("the loading indicator visibility becomes {string}", async ({ loadingIndicator }, visibility: string) =>
+  loadingIndicator.setVisibility(visibility),
+);
+Then("the loading indicator animations are running", async ({ loadingIndicator }) =>
+  loadingIndicator.expectAnimationState("running"),
+);

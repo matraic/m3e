@@ -20,6 +20,18 @@ Given(
   },
 );
 When("the progress indicator renders", async ({ progressIndicator }) => progressIndicator.render());
+Then("the progress indicator animations are paused", async ({ progressIndicator }) =>
+  progressIndicator.expectAnimationState("paused"),
+);
+When("the progress indicator visibility becomes {string}", async ({ progressIndicator }, visibility: string) =>
+  progressIndicator.setVisibility(visibility),
+);
+Then("the progress indicator animations are running", async ({ progressIndicator }) =>
+  progressIndicator.expectAnimationState("running"),
+);
+When("the application changes its value to {int}", async ({ progressIndicator }, value: number) =>
+  progressIndicator.indicator.evaluate((element, nextValue) => element.setAttribute("value", String(nextValue)), value),
+);
 Then(
   "the progress indicator is an accessible progressbar named {string}",
   async ({ progressIndicator }, name: string) =>
@@ -32,9 +44,6 @@ Then(
     await expect(progressIndicator.progressbar).toHaveAttribute("aria-valuemax", String(maximum));
     await expect(progressIndicator.progressbar).toHaveAttribute("aria-valuenow", String(value));
   },
-);
-When("the application changes its value to {int}", async ({ progressIndicator }, value: number) =>
-  progressIndicator.indicator.evaluate((element, nextValue) => element.setAttribute("value", String(nextValue)), value),
 );
 Then("the visual progress is {int} percent", async ({ progressIndicator }, percent: number) => {
   if (progressIndicator.kind === "linear") {

@@ -38,6 +38,61 @@ export class ProgressIndicatorHarness {
     );
   }
 
+  async setVisibility(visibility: string) {
+    if (!["offscreen", "hidden ancestor", "visible", "reconnected"].includes(visibility)) {
+      throw new Error(`Unknown visibility: ${visibility}`);
+    }
+    await this.indicator.evaluate((element, value) => {
+      element.removeAttribute("hidden");
+      if (value === "reconnected") {
+        element.remove();
+        document.body.append(element);
+      } else {
+        element.style.transform = value === "offscreen" ? "translateY(200vh)" : "";
+        document.body.style.display = value === "hidden ancestor" ? "none" : "";
+      }
+    }, visibility);
+  }
+
+  async expectAnimationState(state: "running" | "paused") {
+    const javascriptSpinner =
+      this.kind === "circular" &&
+      (await this.indicator.getAttribute("variant")) === "wavy" &&
+      (await this.indicator.getAttribute("indeterminate")) !== null;
+    if (!javascriptSpinner) {
+      await expect
+        .poll(() =>
+          this.indicator.evaluate((element) => {
+            const styles = [...element.shadowRoot!.querySelectorAll("*")]
+              .map((node) => getComputedStyle(node))
+              .filter((style) => style.animationName !== "none");
+            return styles.length > 0 && styles.every((style) => style.animationPlayState === "paused");
+          }),
+        )
+        .toBe(state === "paused");
+    } else {
+      await expect
+        .poll(() => this.indicator.evaluate((element) => element.matches(":state(--offscreen)")))
+        .toBe(state === "paused");
+    }
+
+    const sample = () =>
+      this.indicator.evaluate((element) => ({
+        times: element.shadowRoot!.getAnimations().map((animation) => animation.currentTime),
+        svg: element.shadowRoot!.querySelector(".progress")!.innerHTML,
+      }));
+    await this.indicator.evaluate((element) =>
+      Promise.all(element.shadowRoot!.getAnimations().map((animation) => animation.ready)),
+    );
+    const before = await sample();
+    if (state === "paused") {
+      await this.page.waitForTimeout(100);
+      expect(await sample()).toEqual(before);
+    } else {
+      await expect.poll(sample).not.toEqual(before);
+    }
+  }
+
   prepareHiddenLinearWave(mode: string) {
     if (!["determinate", "buffer", "indeterminate", "query"].includes(mode)) {
       throw new Error(`Unknown linear mode: ${mode}`);
@@ -305,6 +360,7 @@ export class ProgressIndicatorHarness {
       destination.append(element);
     });
     expect(await this.linearWaveDepth()).toBeCloseTo(partial, 2);
+    await expect.poll(() => this.indicator.evaluate((element) => element.matches(":state(--offscreen)"))).toBe(false);
     await this.page.clock.runFor(128);
     const returning = await this.linearWaveDepth();
     expect(returning).toBeGreaterThan(partial);

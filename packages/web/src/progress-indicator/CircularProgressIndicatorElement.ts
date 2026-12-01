@@ -601,8 +601,23 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
   #syncWavyAmplitude(): void {
     this.#wavyAmplitude.setTarget(this.#getTargetAmplitude(), performance.now() / 1000);
 
-    if (this.indeterminate || this.#wavyAmplitude.animating) {
+    if (
+      this.isConnected &&
+      !this._offscreenController.offscreen &&
+      (this.indeterminate || this.#wavyAmplitude.animating)
+    ) {
       this.#wavyAnimationLoop.start();
+    }
+  }
+
+  /** @inheritdoc */
+  protected override _offscreenChanged(): void {
+    super._offscreenChanged();
+
+    if (!this._offscreenController.offscreen && this.variant === "wavy") {
+      this.#syncWavyAmplitude();
+    } else {
+      this.#wavyAnimationLoop.stop();
     }
   }
 

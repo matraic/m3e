@@ -2,6 +2,8 @@
 
 The `m3e-linear-progress-indicator` and `m3e-circular-progress-indicator` components provide accessible, animated progress indicators for tracking the completion of tasks or processes. Both components support multiple modes and are fully customizable via CSS custom properties.
 
+Animations suspend when the indicator is outside the viewport or has `display: none` (including on an ancestor), and resume automatically when it intersects the viewport again. Progress values and accessibility remain up to date.
+
 ```ts
 import "@m3e/web/progress-indicator";
 ```
@@ -45,7 +47,12 @@ Use buffer mode with `value` and `buffer-value` to show progress and buffered pr
 
 ```html
 <m3e-linear-progress-indicator mode="buffer" value="10" buffer-value="25"></m3e-linear-progress-indicator>
-<m3e-linear-progress-indicator variant="wavy" mode="buffer" value="10" buffer-value="25"></m3e-linear-progress-indicator>
+<m3e-linear-progress-indicator
+  variant="wavy"
+  mode="buffer"
+  value="10"
+  buffer-value="25"
+></m3e-linear-progress-indicator>
 ```
 
 Use query mode to indicate pre-loading before progress begins.

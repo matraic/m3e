@@ -219,3 +219,28 @@ Feature: Loading indicator
       And the application moves the loading indicator
       Then the loading indicator is not animating
       And the indicator is rotated 270 degrees
+
+  Rule: Offscreen indicators suspend animation work
+
+    Scenario Outline: Animation resumes after leaving the viewport or being hidden
+
+      Given a loading indicator with attributes 'variant="<variant>" hidden'
+      When the loading indicator renders
+      Then the loading indicator animations are paused
+      When the loading indicator visibility becomes "visible"
+      Then the loading indicator animations are running
+      When the loading indicator visibility becomes "offscreen"
+      Then the loading indicator animations are paused
+      When the loading indicator visibility becomes "visible"
+      Then the loading indicator animations are running
+      When the loading indicator visibility becomes "hidden ancestor"
+      Then the loading indicator animations are paused
+      When the loading indicator visibility becomes "visible"
+      Then the loading indicator animations are running
+      When the application moves the loading indicator
+      Then the loading indicator animations are running
+
+      Examples:
+        | variant     |
+        | uncontained |
+        | contained   |

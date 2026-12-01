@@ -520,12 +520,25 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
     }
 
     this.#wavyAmplitude.setTarget(this.#getTargetAmplitude(), performance.now() / 1000);
-    if (this.#wavyAmplitude.animating) this.#wavyAnimationLoop.start();
+    if (this.isConnected && !this._offscreenController.offscreen && this.#wavyAmplitude.animating) {
+      this.#wavyAnimationLoop.start();
+    }
 
     this.style.setProperty(
       "--_linear-wavy-amplitude",
       `${Math.max(this.#amplitude, this.#wavyAmplitude.value ?? this.#amplitude)}px`,
     );
+  }
+
+  /** @inheritdoc */
+  protected override _offscreenChanged(): void {
+    super._offscreenChanged();
+
+    if (!this._offscreenController.offscreen) {
+      this.#syncWavyAmplitude();
+    } else {
+      this.#wavyAnimationLoop.stop();
+    }
   }
 
   /** @inheritdoc */

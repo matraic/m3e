@@ -67,6 +67,37 @@ export class LoadingIndicatorHarness {
     await this.renderFixture(this.html);
   }
 
+  async setVisibility(visibility: string) {
+    if (!["offscreen", "hidden ancestor", "visible"].includes(visibility)) {
+      throw new Error(`Unknown visibility: ${visibility}`);
+    }
+    await this.indicator.evaluate((element, value) => {
+      element.removeAttribute("hidden");
+      element.style.transform = value === "offscreen" ? "translateY(200vh)" : "";
+      element.parentElement!.hidden = value === "hidden ancestor";
+    }, visibility);
+  }
+
+  async expectAnimationState(state: "running" | "paused") {
+    await expect(this.indicator.locator(".active-indicator")).toHaveCSS(
+      "animation-play-state",
+      new RegExp(`^${state}(, ${state})*$`),
+    );
+    await expect(this.indicator.locator(".active-indicator-wrapper")).toHaveCSS("animation-play-state", state);
+    if (state === "paused") {
+      await this.indicator.evaluate((element) =>
+        Promise.all(element.shadowRoot!.getAnimations().map((animation) => animation.ready)),
+      );
+      const times = () =>
+        this.indicator.evaluate((element) =>
+          element.shadowRoot!.getAnimations().map((animation) => animation.currentTime),
+        );
+      const before = await times();
+      await this.page.waitForTimeout(100);
+      expect(await times()).toEqual(before);
+    }
+  }
+
   animationCount() {
     return this.indicator.evaluate((element) => element.shadowRoot!.getAnimations().length);
   }

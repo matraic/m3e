@@ -5,6 +5,7 @@ export * from "./HoverController";
 export * from "./InertController";
 export * from "./IntersectionController";
 export * from "./MutationController";
+export * from "./OffscreenController";
 export * from "./PressedController";
 export * from "./ResizeController";
 export * from "./ScrollController";

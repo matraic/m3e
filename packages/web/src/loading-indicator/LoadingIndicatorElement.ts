@@ -5,6 +5,7 @@ import {
   AttachInternals,
   customElement,
   DesignToken,
+  OffscreenController,
   ReconnectedCallback,
   Role,
   setCustomEnumState,
@@ -107,6 +108,9 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
     }
     :host([hidden]) {
       display: none;
+    }
+    :host(:is(:state(--offscreen), :--offscreen)) .container * {
+      animation-play-state: paused !important;
     }
     :host(:is(:state(--uncontained), :--uncontained)) {
       width: ${LoadingIndicatorToken.activeIndicatorSize};
@@ -265,6 +269,11 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
    * @default null
    */
   @property({ attribute: "pull-progress", type: Number, reflect: true }) pullProgress: number | null = null;
+
+  constructor() {
+    super();
+    new OffscreenController(this);
+  }
 
   /** @inheritdoc */
   override connectedCallback(): void {
