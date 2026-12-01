@@ -344,3 +344,22 @@ When("the user resets the range form", async ({ page }) =>
 Then("the slider size is {string}", async ({ slider }, size: string) =>
   expect(slider.slider).toHaveAttribute("size", size),
 );
+
+Then("the active track corner radii are {string}", async ({ slider }, radii: string) =>
+  expect(slider.slider.locator(".track-active")).toHaveCSS("border-radius", radii),
+);
+
+Then(
+  "the start and end inactive track corner radii are {string} and {string}",
+  async ({ slider }, start: string, end: string) => {
+    await expect(slider.slider.locator(".track-inactive.start")).toHaveCSS("border-radius", start);
+    await expect(slider.slider.locator(".track-inactive.end")).toHaveCSS("border-radius", end);
+  },
+);
+
+When("the application sets a 5px inside radius and a custom active track shape", async ({ slider }) =>
+  slider.slider.evaluate((element: M3eSliderElement) => {
+    element.style.setProperty("--m3e-slider-track-inside-corner-size", "5px");
+    element.style.setProperty("--m3e-slider-small-active-track-shape", "7px 1px 3px 9px");
+  }),
+);
