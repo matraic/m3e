@@ -406,7 +406,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       border-radius: var(--_slider-active-track-shape);
     }
     :is(.centered, .range) .track-active {
-      border-radius: 0;
+      border-radius: var(--_slider-inner-radius, 0);
     }
     .track-inactive.start {
       width: var(--_slider-inactive-track-before-size, 0px);
