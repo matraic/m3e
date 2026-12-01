@@ -58,6 +58,56 @@
           >
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Sizing</m3e-heading>
+        <p>
+          Set <code>--m3e-loading-indicator-active-indicator-size</code> to resize the indicator. For the
+          <code>contained</code> variant, also set <code>--m3e-loading-indicator-container-size</code> to resize its
+          background. The shape morph and spring motion scale with the indicator.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-loading-indicator
+              class="small-indicator"
+              aria-label="Small uncontained loading example"
+            ></m3e-loading-indicator>
+            <m3e-loading-indicator
+              class="large-indicator"
+              aria-label="Large uncontained loading example"
+            ></m3e-loading-indicator>
+            <m3e-loading-indicator
+              class="small-indicator"
+              variant="contained"
+              aria-label="Small contained loading example"
+            ></m3e-loading-indicator>
+            <m3e-loading-indicator
+              class="large-indicator"
+              variant="contained"
+              aria-label="Large contained loading example"
+            ></m3e-loading-indicator>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-loading-indicator class=&quot;small-indicator&quot; aria-label=&quot;Loading&quot;&gt;&lt;/m3e-loading-indicator&gt;
+&lt;m3e-loading-indicator class=&quot;large-indicator&quot; aria-label=&quot;Loading&quot;&gt;&lt;/m3e-loading-indicator&gt;
+&lt;m3e-loading-indicator class=&quot;small-indicator&quot; variant=&quot;contained&quot; aria-label=&quot;Loading&quot;&gt;&lt;/m3e-loading-indicator&gt;
+&lt;m3e-loading-indicator class=&quot;large-indicator&quot; variant=&quot;contained&quot; aria-label=&quot;Loading&quot;&gt;&lt;/m3e-loading-indicator&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.small-indicator {
+  --m3e-loading-indicator-active-indicator-size: 24px;
+  --m3e-loading-indicator-container-size: 32px;
+}
+
+.large-indicator {
+  --m3e-loading-indicator-active-indicator-size: 76px;
+  --m3e-loading-indicator-container-size: 96px;
+}</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="headline" size="small" level="3">Pull to refresh</m3e-heading>
         <p>
           Material 3's pull-to-refresh pattern uses the loading indicator as part of the gesture, letting it rotate in

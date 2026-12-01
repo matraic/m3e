@@ -1,3 +1,13 @@
+.small-indicator {
+  --m3e-loading-indicator-active-indicator-size: 24px;
+  --m3e-loading-indicator-container-size: 32px;
+}
+
+.large-indicator {
+  --m3e-loading-indicator-active-indicator-size: 76px;
+  --m3e-loading-indicator-container-size: 96px;
+}
+
 .pull-progress-target {
   display: flex;
   min-height: 160px;
