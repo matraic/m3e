@@ -30,6 +30,61 @@ Given("a single slider with attributes {string} and value {int}", ({ slider }, a
 
 Given("a range slider", ({ slider }) => slider.range());
 
+Given(
+  "a centered slider with orientation {string} and direction {string}",
+  ({ slider }, orientation: string, direction: "ltr" | "rtl") => {
+    slider.direction = direction;
+    slider.html = `<m3e-slider id="slider" centered min="-100" max="100" orientation="${orientation}"
+      style="--m3e-slider-min-width: 300px">
+      <m3e-slider-thumb value="-50" aria-label="Volume"></m3e-slider-thumb>
+    </m3e-slider>`;
+  },
+);
+
+Then(
+  "the active slider track spans {int} to {int} pixels from the minimum end",
+  async ({ slider }, start: number, end: number) =>
+    expect.poll(() => slider.trackExtent(".track-active")).toEqual([start, end]),
+);
+
+Then(
+  "the inactive slider track at the {word} spans {int} to {int} pixels from the minimum end",
+  async ({ slider }, side: string, start: number, end: number) =>
+    expect.poll(() => slider.trackExtent(`.track-inactive.${side}`)).toEqual([start, end]),
+);
+
+When("the application disables centered mode", async ({ slider }) =>
+  slider.slider.evaluate((element: M3eSliderElement) => (element.centered = false)),
+);
+
+When("the application centers the slider with a linear animation starting at 25", async ({ slider }) => {
+  await slider.slider.evaluate((element: M3eSliderElement) => {
+    element.centered = true;
+    element.thumb!.value = 25;
+    element.style.setProperty("--md-sys-motion-spring-fast-effects", "10s linear");
+  });
+});
+
+When("the slider animation is paused halfway", async ({ slider }) => {
+  await slider.slider.evaluate(async (element: M3eSliderElement) => {
+    const animations = [...element.shadowRoot!.getAnimations(), ...element.thumb!.getAnimations()];
+    await Promise.all(animations.map((animation) => animation.ready));
+    for (const animation of animations) {
+      animation.pause();
+      animation.currentTime = Number(animation.effect!.getTiming().duration) / 2;
+    }
+  });
+});
+
+Then("the slider has {int} tick marks", async ({ slider }, count: number) =>
+  expect(slider.slider.locator(".tick")).toHaveCount(count),
+);
+
+Then("only slider tick {int} uses the active color", async ({ slider }, position: number) => {
+  await expect(slider.slider.locator(".tick").nth(position - 1)).toHaveClass("tick active");
+  await expect(slider.slider.locator(".tick.active")).toHaveCount(1);
+});
+
 Given("a slider labelled by external text with an accessible value description", ({ slider }) => {
   slider.html = `<span id="volume-label">Playback volume</span><m3e-slider id="slider" style="width: 300px">
     <m3e-slider-thumb value="50" aria-labelledby="volume-label" aria-valuetext="Half volume"></m3e-slider-thumb>
@@ -261,6 +316,10 @@ When("the application moves the volume thumb to the second slider", async ({ sli
   }),
 );
 Then("the first slider tracks no thumbs", async ({ slider }) => expect.poll(() => slider.thumbIds()).toEqual([]));
+Then("the empty slider has no visible track or tick marks", async ({ slider }) => {
+  await expect(slider.slider.locator(".track")).toBeHidden();
+  await expect(slider.slider.locator(".tick")).toHaveCount(0);
+});
 Then("the second slider tracks the volume thumb", async ({ slider }) =>
   expect.poll(() => slider.thumbIds("#second")).toEqual(["volume"]),
 );

@@ -38,6 +38,15 @@ Use two slider thumbs to select a range.
 </m3e-slider>
 ```
 
+Use `centered` with a single thumb for settings with a neutral midpoint, such as audio balance.
+The active track extends from the midpoint of `min` and `max` to the thumb. With two thumbs, it shows the selected range.
+
+```html
+<m3e-slider centered min="-100" max="100" labelled>
+  <m3e-slider-thumb value="-30" aria-label="Audio balance"></m3e-slider-thumb>
+</m3e-slider>
+```
+
 Set `min` to allow negative values.
 
 ```html
@@ -106,6 +115,7 @@ This section details the attributes, events and CSS custom properties available 
 
 | Attribute     | Type                                                               | Default         | Description                                  |
 | ------------- | ------------------------------------------------------------------ | --------------- | -------------------------------------------- |
+| `centered`    | `boolean`                                                          | `false`         | Center the active track for a single thumb.  |
 | `disabled`    | `boolean`                                                          | `false`         | Whether the element is disabled.             |
 | `discrete`    | `boolean`                                                          | `false`         | Whether to show tick marks.                  |
 | `labelled`    | `boolean`                                                          | `false`         | Whether to show value labels when activated. |
