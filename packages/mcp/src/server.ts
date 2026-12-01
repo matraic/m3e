@@ -1,6 +1,36 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+
 import { Catalog, Component, reactEventProp, reactName } from "./manifest.js";
+
+function packageVersion(): string {
+  let directory = dirname(fileURLToPath(import.meta.url));
+  while (true) {
+    const path = join(directory, "package.json");
+    if (existsSync(path)) {
+      const metadata: unknown = JSON.parse(readFileSync(path, "utf8"));
+      if (
+        typeof metadata !== "object" ||
+        metadata === null ||
+        !("name" in metadata) ||
+        metadata.name !== "@m3e/mcp" ||
+        !("version" in metadata) ||
+        typeof metadata.version !== "string" ||
+        !metadata.version
+      ) {
+        throw new Error(`Invalid @m3e/mcp package metadata: ${path}`);
+      }
+      return metadata.version;
+    }
+    const parent = dirname(directory);
+    if (parent === directory) throw new Error("Unable to find @m3e/mcp package.json");
+    directory = parent;
+  }
+}
 
 const reply = (text: string, isError = false) => ({
   content: [{ type: "text" as const, text }],
@@ -79,7 +109,7 @@ function reactUsage(c: Component): string {
 }
 
 export function createServer(catalog: Catalog): McpServer {
-  const server = new McpServer({ name: "m3e", version: "2.13.8" });
+  const server = new McpServer({ name: "m3e", version: packageVersion() });
   const readOnly = { readOnlyHint: true, openWorldHint: false };
 
   server.registerTool(
