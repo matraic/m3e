@@ -217,7 +217,7 @@ Given("a navigation bar with an external link", async ({ navBar, page }) => {
 When("the user opens the Home link in a new tab", async ({ page }) => {
   const [popup] = await Promise.all([
     page.context().waitForEvent("page"),
-    page.locator("#home-link .outer > a").click({ modifiers: ["Control"] }),
+    page.locator("#home-link .outer > a").click({ modifiers: ["ControlOrMeta"] }),
   ]);
   await expect(popup).toHaveURL("https://m3e.test/home");
   await popup.close();

@@ -558,7 +558,7 @@ Given(
 When("the user opens the destination in a new tab", async ({ links }) => {
   const [popup] = await Promise.all([
     links.page.context().waitForEvent("page"),
-    links.anchor.click({ modifiers: ["Control"] }),
+    links.anchor.click({ modifiers: ["ControlOrMeta"] }),
   ]);
   links.popup = popup;
 });
@@ -638,7 +638,7 @@ Given("a navigation menu with an external slotted link", async ({ links }) => {
 When("the user opens the slotted link in a new tab", async ({ links }) => {
   const [popup] = await Promise.all([
     links.page.context().waitForEvent("page"),
-    links.item("home").locator('a[slot="label"]').click({ modifiers: ["Control"] }),
+    links.item("home").locator('a[slot="label"]').click({ modifiers: ["ControlOrMeta"] }),
   ]);
   links.popup = popup;
 });
