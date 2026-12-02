@@ -126,6 +126,16 @@ export class SliderHarness {
     await this.thumb(name).evaluate((thumb: M3eSliderThumbElement, value) => (thumb.value = value), value);
   }
 
+  async trackExtent(selector: string) {
+    return this.slider.evaluate((slider: M3eSliderElement, selector: string) => {
+      const track = slider.shadowRoot!.querySelector(".track")!.getBoundingClientRect();
+      const segment = slider.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
+      if (slider.orientation === "vertical") return [track.bottom - segment.bottom, track.bottom - segment.top];
+      if (getComputedStyle(slider).direction === "rtl") return [track.right - segment.right, track.right - segment.left];
+      return [segment.left - track.left, segment.right - track.left];
+    }, selector);
+  }
+
   async moveSlider() {
     await this.slider.evaluate((slider) => {
       const destination = document.getElementById("destination");

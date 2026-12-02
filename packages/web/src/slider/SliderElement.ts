@@ -10,6 +10,7 @@ import {
   DesignToken,
   hasCustomState,
   prefersReducedMotion,
+  registerStyleSheet,
   ResizeController,
   safeStyleMap,
   setCustomEnumState,
@@ -20,6 +21,8 @@ import { M3eDirectionality, SupportsDirectionality } from "@m3e/web/core/bidi";
 import { M3eSliderThumbElement } from "./SliderThumbElement";
 import { isSliderOrientation, SliderOrientation } from "./SliderOrientation";
 import { isSliderSize, SliderSize } from "./SliderSize";
+
+type SliderTick = { position: number; active: boolean; hidden: boolean };
 
 /**
  * Allows for the selection of numeric values from a range.
@@ -44,6 +47,15 @@ import { isSliderSize, SliderSize } from "./SliderSize";
  * ```html
  * <m3e-slider min="1" max="5" step="0.5">
  *   <m3e-slider-thumb value="1.5"></m3e-slider-thumb>
+ * </m3e-slider>
+ * ```
+ *
+ * @example
+ * Use `centered` to highlight the track between the midpoint and a single thumb.
+ *
+ * ```html
+ * <m3e-slider centered min="-100" max="100" labelled>
+ *   <m3e-slider-thumb value="-30" aria-label="Audio balance"></m3e-slider-thumb>
  * </m3e-slider>
  * ```
  *
@@ -127,6 +139,7 @@ import { isSliderSize, SliderSize } from "./SliderSize";
  * @slot - Renders the thumbs of the slider.
  *
  * @attr disabled - Whether the element is disabled.
+ * @attr centered - Whether a single thumb's active track extends from the midpoint of the slider's range.
  * @attr discrete - Whether to show tick marks.
  * @attr labelled - Whether to show value labels when activated.
  * @attr max - The maximum allowable value.
@@ -176,6 +189,21 @@ import { isSliderSize, SliderSize } from "./SliderSize";
  */
 @customElement("m3e-slider")
 export class M3eSliderElement extends SupportsDirectionality(AttachInternals(LitElement)) {
+  static {
+    registerStyleSheet(css`
+      @property --_slider-lower-position {
+        syntax: "<length>";
+        inherits: false;
+        initial-value: 0px;
+      }
+      @property --_slider-upper-position {
+        syntax: "<length>";
+        inherits: false;
+        initial-value: 0px;
+      }
+    `);
+  }
+
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
@@ -321,11 +349,9 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     :host(:is(:state(--extra-large), :--extra-large)) .track {
       height: var(--m3e-slider-extra-large-track-height, 96px);
     }
-    :host(:is(:state(--animating), :--animating)) .track-active,
-    :host(:is(:state(--animating), :--animating)) .track-inactive.start,
-    :host(:is(:state(--animating), :--animating)) .track-inactive.end {
-      transition: ${unsafeCSS(`margin-inline-start ${DesignToken.motion.spring.fastEffects},
-        width ${DesignToken.motion.spring.fastEffects}`)};
+    :host(:is(:state(--animating), :--animating)) .track {
+      transition: ${unsafeCSS(`--_slider-lower-position ${DesignToken.motion.spring.fastEffects},
+        --_slider-upper-position ${DesignToken.motion.spring.fastEffects}`)};
     }
     .base {
       contain: layout style;
@@ -339,10 +365,33 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       touch-action: none;
     }
     .track {
+      --_slider-lower-end: calc(var(--_slider-lower-position) + var(--_slider-thumb-size, 0px));
+      --_slider-active-track-size: var(--_slider-lower-position);
+      --_slider-inactive-track-after-offset: var(--_slider-lower-end);
+      --_slider-inactive-track-after-size: calc(100% - var(--_slider-inactive-track-after-offset));
       contain: layout style paint;
       position: relative;
       flex: 1 1 auto;
       touch-action: none;
+    }
+    .range .track {
+      --_slider-inactive-track-before-size: var(--_slider-lower-position);
+      --_slider-active-track-offset: var(--_slider-lower-end);
+      --_slider-active-track-size: max(0px, var(--_slider-upper-position) - var(--_slider-lower-end));
+      --_slider-inactive-track-after-offset: calc(var(--_slider-upper-position) + var(--_slider-thumb-size, 0px));
+    }
+    .centered .track {
+      /* Both halves share a fixed 4px gap, even while the thumb animates across it. */
+      --_slider-gap-start: max(0px, 50% - 2px);
+      --_slider-gap-end: calc(100% - var(--_slider-gap-start));
+      --_slider-inactive-track-before-size: min(var(--_slider-lower-position), var(--_slider-gap-start));
+      --_slider-active-track-offset: min(var(--_slider-lower-end), var(--_slider-gap-end));
+      --_slider-active-track-size: max(
+        0px,
+        var(--_slider-gap-start) - var(--_slider-lower-end),
+        var(--_slider-lower-position) - var(--_slider-gap-end)
+      );
+      --_slider-inactive-track-after-offset: max(var(--_slider-lower-end), var(--_slider-gap-end));
     }
     .track-inactive,
     .track-active {
@@ -354,7 +403,10 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     .track-active {
       margin-inline-start: var(--_slider-active-track-offset, 0px);
       width: var(--_slider-active-track-size, 0px);
-      border-radius: var(--_slider-active-track-middle-shape, var(--_slider-active-track-shape));
+      border-radius: var(--_slider-active-track-shape);
+    }
+    :is(.centered, .range) .track-active {
+      border-radius: var(--_slider-inner-radius, 0);
     }
     .track-inactive.start {
       width: var(--_slider-inactive-track-before-size, 0px);
@@ -431,7 +483,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       :host(:not([disabled])) .track-inactive {
         background-color: unset;
       }
-      :host(:not([disabled])) .base.range .track-inactive.start,
+      :host(:not([disabled])) :is(.centered, .range) .track-inactive.start,
       :host(:not([disabled])) .track-inactive.end {
         border: 1px solid CanvasText;
         box-sizing: border-box;
@@ -445,7 +497,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       :host(:not([disabled])) .track-active {
         background-color: CanvasText;
       }
-      :host([disabled]) .base.range .track-inactive.start,
+      :host([disabled]) :is(.centered, .range) .track-inactive.start,
       :host([disabled]) .track-inactive.end {
         border: 1px solid GrayText;
         box-sizing: border-box;
@@ -469,8 +521,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
        Segments are anchored with bottom rather than margin-inline-start because a
        vertical slider runs bottom-to-top, so the offsets the element writes —
        measured from the end holding the minimum — already point the right way.
-       The five --_slider-* custom properties are plain lengths and need no
-       change; only the property they feed does.
+       The same track offsets and lengths apply along either axis.
 
        Corner radii are composed from the symmetric corner tokens rather than the
        Start/End ones, whose 4-value radii round the inline edges. */
@@ -619,12 +670,6 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       bottom: var(--_slider-inactive-track-after-offset, 0px);
       height: var(--_slider-inactive-track-after-size, 0px);
     }
-    :host(:is(:state(--vertical), :--vertical):is(:state(--animating), :--animating)) .track-active,
-    :host(:is(:state(--vertical), :--vertical):is(:state(--animating), :--animating)) .track-inactive.start,
-    :host(:is(:state(--vertical), :--vertical):is(:state(--animating), :--animating)) .track-inactive.end {
-      transition: ${unsafeCSS(`bottom ${DesignToken.motion.spring.fastEffects},
-        height ${DesignToken.motion.spring.fastEffects}`)};
-    }
     :host(:is(:state(--vertical), :--vertical)) .ticks {
       width: var(--m3e-slider-tick-size, 4px);
       height: 100%;
@@ -639,10 +684,10 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   /** @private */ #directionalitySubscription?: () => void;
 
   /** @private */
-  @query(".base") private readonly _base?: HTMLElement;
+  @query(".track", true) private readonly _track?: HTMLElement;
 
   /** @private */
-  @state() private _ticks = new Array<{ value: number; active: boolean; hidden: boolean }>();
+  @state() private _ticks: SliderTick[] = [];
 
   /** @private */ readonly #changedThumbs = new Set<M3eSliderThumbElement>();
   /** @private */ #thumbs = new Array<M3eSliderThumbElement>();
@@ -683,6 +728,12 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
    * @default false
    */
   @property({ type: Boolean, reflect: true }) disabled = false;
+
+  /**
+   * Whether a single thumb's active track extends from the midpoint of the slider's range.
+   * @default false
+   */
+  @property({ type: Boolean, reflect: true }) centered = false;
 
   /**
    * Whether to show tick marks.
@@ -789,19 +840,29 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     if (_changedProperties.has("disabled")) {
       this.#thumbs.forEach((x) => (x.disabled = this.disabled));
     }
+    const boundsChanged = _changedProperties.has("min") || _changedProperties.has("max");
+    if (boundsChanged || _changedProperties.has("orientation")) {
+      this.#updateThumbs();
+    }
     if (_changedProperties.has("orientation")) {
       // The axis changed, so every cached measurement and every thumb transform
       // now describes the wrong one.
-      this.#updateThumbs();
       this.#resizeController.unobserve(this);
       this.#resizeController.observe(this);
+    } else if (
+      boundsChanged ||
+      _changedProperties.has("centered") ||
+      _changedProperties.has("discrete") ||
+      _changedProperties.has("step")
+    ) {
+      this.#updateDimensions();
     }
   }
 
   /** @inheritdoc */
   protected override render(): unknown {
     return html`<div
-      class="base"
+      class="base ${this.isRange ? "range" : this.centered ? "centered" : ""}"
       tabindex="${ifDefined(!this.disabled ? "-1" : undefined)}"
       @pointerdown=${this.#handlePointerDown}
       @pointermove=${this.#handlePointerMove}
@@ -810,7 +871,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       @keyup=${this.#handleKeyUp}
       @value-change=${this.#handleThumbChange}
     >
-      <div class="track" aria-hidden="true">
+      <div class="track" aria-hidden="true" ?hidden=${!this.thumb}>
         <div class="track-inactive start"></div>
         <div class="track-active"></div>
         <div class="track-inactive end"></div>
@@ -837,11 +898,11 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   }
 
   /** @private */
-  #renderTick(tick: { value: number; active: boolean; hidden: boolean }) {
+  #renderTick(tick: SliderTick) {
     return html`<div
       class="tick ${tick.active ? "active" : "inactive"}${tick.hidden ? " hidden" : ""}"
       style="${safeStyleMap({
-        transform: this.#translate(this.#pointFromValue(tick.value)),
+        transform: this.#translate(tick.position),
       })}"
     ></div>`;
   }
@@ -856,13 +917,8 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     if (this.#thumbs.length > 2) {
       this.#thumbs.length = 2;
     }
-    if (this.isRange) {
-      this._base?.style.setProperty("--_slider-active-track-middle-shape", `0`);
-    } else {
-      this._base?.style.removeProperty("--_slider-active-track-middle-shape");
-    }
-
     this.#updateThumbs();
+    this.#updateDimensions();
     this.#thumbs.forEach((thumb) => this.#resizeController.observe(thumb));
   }
 
@@ -944,76 +1000,70 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     this.#cachedClientStart = clientStart;
     this.#cachedClientEnd = clientEnd;
     this.#cachedClientSize = clientSize;
+    this._track?.style.setProperty("--_slider-thumb-size", `${thumbSize}px`);
   }
 
   /** Positions thumbs and tracks using the latest measured layout. @private */
   #updateDimensions(): void {
-    if (!this.lowerThumb) return;
+    const lowerThumb = this.lowerThumb;
+    if (!lowerThumb) {
+      this._ticks = [];
+      return;
+    }
+    const style = this._track?.style;
+    if (!style) return;
 
-    const lowerValue = this.lowerThumb.value ?? this.min;
+    const lowerValue = lowerThumb.value ?? this.min;
     const lowerPos = this.#pointFromValue(lowerValue);
-    this.lowerThumb.style.transform = this.#translate(lowerPos);
+    lowerThumb.style.transform = this.#translate(lowerPos);
+    style.setProperty("--_slider-lower-position", `${lowerPos}px`);
 
-    if (!this.upperThumb) {
-      this._base?.classList.toggle("range", false);
-      this._base?.style.setProperty("--_slider-active-track-size", `${lowerPos}px`);
-      this._base?.style.setProperty("--_slider-inactive-track-after-offset", `${lowerPos + this.#cachedThumbSize}px`);
-      this._base?.style.setProperty(
-        "--_slider-inactive-track-after-size",
-        `${this.#cachedSize - lowerPos - this.#cachedThumbSize}px`,
-      );
+    const upperThumb = this.upperThumb;
+    const centered = this.centered && !upperThumb;
+    let activeTickStart = -Infinity;
+    let activeTickEnd = lowerValue;
 
-      this.#updateTicks((i) => i < lowerValue);
-    } else {
-      const upperValue = this.upperThumb.value ?? lowerValue;
+    if (upperThumb) {
+      const upperValue = upperThumb.value ?? lowerValue;
       const upperPos = this.#pointFromValue(upperValue);
-      this.upperThumb.style.transform = this.#translate(upperPos);
-
-      this._base?.classList.toggle("range", true);
-      this._base?.style.setProperty("--_slider-inactive-track-before-size", `${lowerPos}px`);
-      this._base?.style.setProperty("--_slider-active-track-offset", `${lowerPos + this.#cachedThumbSize}px`);
-      this._base?.style.setProperty("--_slider-active-track-size", `${upperPos - lowerPos - this.#cachedThumbSize}px`);
-      this._base?.style.setProperty("--_slider-inactive-track-after-offset", `${upperPos + this.#cachedThumbSize}px`);
-      this._base?.style.setProperty(
-        "--_slider-inactive-track-after-size",
-        `${this.#cachedSize - this.#cachedThumbSize - upperPos}px`,
-      );
-
-      this.#updateTicks((i) => i > lowerValue && i < upperValue);
+      upperThumb.style.transform = this.#translate(upperPos);
+      style.setProperty("--_slider-upper-position", `${upperPos}px`);
+      activeTickStart = lowerValue;
+      activeTickEnd = upperValue;
+    } else if (centered) {
+      const midpointValue = this.min + (this.max - this.min) / 2;
+      activeTickStart = Math.min(lowerValue, midpointValue);
+      activeTickEnd = Math.max(lowerValue, midpointValue);
     }
+
+    this.#updateTicks(centered, activeTickStart, activeTickEnd);
   }
 
   /** @private */
-  #updateTicks(active: (value: number) => boolean): void {
-    this._ticks = [];
-    if (this.discrete && this.step > 1) {
-      for (let i = this.min; i <= this.max; i += this.step) {
-        this._ticks.push({ value: i, active: active(i), hidden: false });
-      }
-    } else {
-      this._ticks.push({ value: this.min, active: active(this.min), hidden: false });
-      if (this.min < 0 && this.max > 0) {
-        this._ticks.push({ value: 0, active: active(0), hidden: false });
-      }
-      this._ticks.push({ value: this.max, active: active(this.max), hidden: false });
+  #updateTicks(centered: boolean, activeStart: number, activeEnd: number): void {
+    const ticks: SliderTick[] = [];
+    const thumbPositions: number[] = [];
+    for (const thumb of this.#thumbs) {
+      if (thumb.value != null) thumbPositions.push(this.#pointFromValue(thumb.value));
     }
-    this.#updateTickOverlap();
-  }
-
-  /** @private */
-  #updateTickOverlap(): void {
-    if (this.#cachedSize === 0 || this.#cachedThumbSize === 0) return;
-    const thumbs = this.#thumbs.filter((t) => t.value != null);
-    if (thumbs.length === 0) return;
-    const thumbHalfWidth = this.#cachedThumbSize / 2;
-    this._ticks = this._ticks.map((tick) => {
-      const tickPos = this.#pointFromValue(tick.value);
-      const hidden = thumbs.some((thumb) => {
-        const thumbPos = this.#pointFromValue(thumb.value!);
-        return Math.abs(tickPos - thumbPos) < thumbHalfWidth;
+    const halfThumb = this.#cachedSize > 0 ? this.#cachedThumbSize / 2 : 0;
+    const addTick = (value: number) => {
+      const position = this.#pointFromValue(value);
+      ticks.push({
+        position,
+        active: value > activeStart && value < activeEnd,
+        hidden: thumbPositions.some((thumbPosition) => Math.abs(thumbPosition - position) < halfThumb),
       });
-      return { ...tick, hidden };
-    });
+    };
+
+    if (this.discrete && this.step > 1) {
+      for (let value = this.min; value <= this.max; value += this.step) addTick(value);
+    } else {
+      addTick(this.min);
+      if (!centered && this.min < 0 && this.max > 0) addTick(0);
+      addTick(this.max);
+    }
+    this._ticks = ticks;
   }
 
   /** @private */

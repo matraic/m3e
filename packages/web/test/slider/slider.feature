@@ -507,6 +507,7 @@ Feature: Slider
       When the slider renders
       And the application moves the volume thumb to the second slider
       Then the first slider tracks no thumbs
+      And the empty slider has no visible track or tick marks
       And the second slider tracks the volume thumb
       And slider thumb "Volume" exposes minimum 10, maximum 90, and value 50
       And slider thumb "Volume" exposes orientation "vertical"
@@ -540,6 +541,56 @@ Feature: Slider
       And the user presses slider key "End"
       Then slider thumb "Volume" has value 90
       And slider thumb "Maximum" exposes minimum 90, maximum 100, and value 90
+
+  Rule: A centered slider draws the active track between its midpoint and a single thumb
+
+    Scenario Outline: The active track follows the thumb on either side of the midpoint
+      Given a centered slider with orientation "<orientation>" and direction "<direction>"
+      When the slider renders
+      Then the active slider track spans 87 to 148 pixels from the minimum end
+      And the inactive slider track at the end spans 152 to 300 pixels from the minimum end
+      And the slider has 2 tick marks
+      When the application sets slider thumb "Volume" to value 0
+      Then the active slider track spans 152 to 152 pixels from the minimum end
+      When the user clicks slider value 50 beside thumb "Volume"
+      Then slider thumb "Volume" has value 50
+      And the active slider track spans 152 to 213 pixels from the minimum end
+      And the inactive slider track at the start spans 0 to 148 pixels from the minimum end
+
+      Examples:
+        | orientation | direction |
+        | horizontal  | ltr       |
+        | horizontal  | rtl       |
+        | vertical    | ltr       |
+
+    Scenario: The active track disappears as an animated thumb crosses the midpoint
+      Given an animated stepped slider
+      When the slider renders
+      And the application centers the slider with a linear animation starting at 25
+      Then the active slider track spans 87 to 148 pixels from the minimum end
+      When the user clicks slider value 75 beside thumb "Volume"
+      And the slider animation is paused halfway
+      Then slider thumb "Volume" has transform "matrix(1, 0, 0, 1, 142, 0)"
+      And the active slider track spans 152 to 152 pixels from the minimum end
+
+    Scenario: Two thumbs take precedence and removing one restores the centered track
+      Given a single slider with attributes "centered" and value 25
+      When the slider renders
+      Then the active slider track spans 87 to 148 pixels from the minimum end
+      When the application adds a maximum thumb with value 75
+      Then the active slider track spans 87 to 213 pixels from the minimum end
+      When the application removes slider thumb "Maximum"
+      Then the active slider track spans 87 to 148 pixels from the minimum end
+      When the application disables centered mode
+      Then the active slider track spans 0 to 71 pixels from the minimum end
+
+    Scenario: Discrete ticks inside the centered track use the active color
+      Given a single slider with attributes 'centered discrete min="-100" max="100" step="25"' and value -50
+      When the slider renders
+      Then the slider has 9 tick marks
+      And only slider tick 4 uses the active color
+      When the application sets slider thumb "Volume" to value 50
+      Then only slider tick 6 uses the active color
 
   Rule: Labels and forms reflect thumb values
 
