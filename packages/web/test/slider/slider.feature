@@ -605,6 +605,99 @@ Feature: Slider
         | vertical    | ltr       |
         | vertical    | rtl       |
 
+  Rule: Track edges follow the changing handle width
+
+    Scenario Outline: A pressed thumb preserves its track gaps and leaves no sliver at the ends
+      Given a customized <kind> slider with orientation "<orientation>" and direction "<direction>"
+      When the slider renders
+      And the application customizes slider thumb "Volume" dimensions
+      Then slider thumb "Volume" has a 12 pixel handle and 8 pixel track gaps
+      When the user starts dragging slider thumb "Volume"
+      Then slider thumb "Volume" has a 2 pixel handle and 8 pixel track gaps
+      When the user moves the slider drag to value 0
+      Then the slider has no track beyond the thumb at the minimum
+      When the user moves the slider drag to value 100
+      Then the slider has no track beyond the thumb at the maximum
+      When the user releases the slider drag
+      And the application sets slider thumb "Volume" to value 25
+      Then slider thumb "Volume" has a 12 pixel handle and 8 pixel track gaps
+
+      Examples:
+        | kind     | orientation | direction |
+        | single   | horizontal  | ltr       |
+        | single   | horizontal  | rtl       |
+        | single   | vertical    | ltr       |
+        | centered | horizontal  | ltr       |
+        | centered | horizontal  | rtl       |
+        | centered | vertical    | ltr       |
+
+    Scenario: Keyboard focus adjusts each range thumb independently
+      Given a range slider
+      When the slider renders
+      And the application customizes slider thumb "Minimum" dimensions
+      And the application customizes slider thumb "Maximum" dimensions
+      And the application sets slider thumb "Maximum" width to 18 pixels
+      And the user focuses the control before the slider
+      And the user presses slider key "Tab"
+      Then slider thumb "Minimum" has a 2 pixel handle and 8 pixel track gaps
+      And slider thumb "Maximum" has a 18 pixel handle and 8 pixel track gaps
+      When the user presses slider key "Tab"
+      Then slider thumb "Minimum" has a 12 pixel handle and 8 pixel track gaps
+      And slider thumb "Maximum" has a 2 pixel handle and 8 pixel track gaps
+
+    Scenario Outline: The opposite range edge stays still while pressing and dragging
+      Given a range slider with orientation "<orientation>" and direction "<direction>"
+      When the slider renders
+      And the application sets the slider track length to 201 pixels
+      Then pressing and dragging the minimum thumb keeps the maximum track gap stable
+
+      Examples:
+        | orientation | direction |
+        | horizontal  | ltr       |
+        | horizontal  | rtl       |
+        | vertical    | ltr       |
+
+    Scenario: Track gaps remain aligned throughout the handle transition
+      Given a single slider with attributes '' and value 25
+      When the slider renders
+      And the application customizes slider thumb "Volume" dimensions
+      And the application slows the slider handle transition
+      And the user starts dragging slider thumb "Volume"
+      Then the slider track gaps follow the narrowing handle
+      When the user releases the slider drag
+
+    Scenario: Track gaps stay aligned during an animated track click
+      Given an animated single slider at value 25
+      When the slider renders
+      And the application customizes slider thumb "Volume" dimensions
+      Then clicking the slider track keeps the gaps aligned throughout the jump
+
+    Scenario: Dragging interrupts a track-click animation without expanding the gap
+      Given an animated single slider at value 25
+      When the slider renders
+      And the application customizes slider thumb "Volume" dimensions
+      Then interrupting a track click with a drag keeps the gaps aligned
+
+    Scenario: Dragging the upper range thumb interrupts its track-click animation
+      Given an animated range slider
+      When the slider renders
+      Then interrupting an upper-thumb track click keeps the track aligned
+
+    Scenario: Removing an animating thumb cancels its transition
+      Given an animated range slider
+      When the slider renders
+      Then removing an animating upper thumb stops its motion
+
+    Scenario: Disabling a focused thumb restores its handle and track gaps
+      Given a single slider with attributes '' and value 25
+      When the slider renders
+      And the application customizes slider thumb "Volume" dimensions
+      And the user focuses the control before the slider
+      And the user presses slider key "Tab"
+      Then slider thumb "Volume" has a 2 pixel handle and 8 pixel track gaps
+      When the application disables the slider
+      Then slider thumb "Volume" has a 12 pixel handle and 8 pixel track gaps
+
   Rule: Labels and forms reflect thumb values
 
     Scenario: Display formatting updates the floating label

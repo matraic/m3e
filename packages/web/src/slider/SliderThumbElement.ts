@@ -53,9 +53,9 @@ import {
  * @fires click - Dispatched when the element is clicked.
  *
  * @cssprop --m3e-slider-thumb-width - Width of the slider thumb.
- * @cssprop --m3e-slider-thumb-padding - Horizontal padding around the thumb.
+ * @cssprop --m3e-slider-thumb-padding - Space between the handle and the track away from the bounds.
  * @cssprop --m3e-slider-thumb-color - Active color of the slider thumb when enabled.
- * @cssprop --m3e-slider-thumb-pressed-width - Width of the thumb when pressed.
+ * @cssprop --m3e-slider-thumb-pressed-width - Width of the thumb when pressed or keyboard-focused.
  * @cssprop --m3e-slider-thumb-disabled-color - Color of the thumb when disabled.
  * @cssprop --m3e-slider-thumb-disabled-opacity - Opacity of the thumb when disabled.
  * @cssprop --m3e-slider-label-width - Width of the floating label above the thumb.
@@ -110,11 +110,13 @@ export class M3eSliderThumbElement extends Dirty(
       touch-action: none;
     }
     .wrapper {
+      box-sizing: border-box;
       display: inline-flex;
       justify-content: center;
       height: 100%;
       border-radius: inherit;
       width: calc(var(--m3e-slider-thumb-width, 4px) + calc(var(--m3e-slider-thumb-padding, 6px) * 2));
+      padding-inline: var(--m3e-slider-thumb-padding, 6px);
     }
     .focus-ring {
       top: calc(0px - var(--m3e-focus-ring-thickness, 3px));
@@ -156,6 +158,7 @@ export class M3eSliderThumbElement extends Dirty(
       }
     }
     .handle {
+      flex: 0 0 auto;
       height: 100%;
       width: var(--m3e-slider-thumb-width, 4px);
       border-radius: inherit;
@@ -218,6 +221,8 @@ export class M3eSliderThumbElement extends Dirty(
       width: 100%;
       height: 100%;
       align-items: center;
+      padding-inline: 0;
+      padding-block: var(--m3e-slider-thumb-padding, 6px);
     }
     :host(:is(:state(--vertical), :--vertical)) .handle {
       width: 100%;
@@ -248,11 +253,22 @@ export class M3eSliderThumbElement extends Dirty(
   /** @private */ @query(".focus-ring")
   private readonly _focusRing?: M3eFocusRingElement;
 
+  /** @private */ @query(".wrapper")
+  private readonly _wrapper?: HTMLElement;
+
+  /** @private */ @query(".handle")
+  private readonly _handle?: HTMLElement;
+
   /**
    * The value of the thumb.
    * @default null
    */
   @property({ type: Number, reflect: true }) value: number | null = null;
+
+  /** @internal */
+  get trackGeometryElements(): readonly [HTMLElement, HTMLElement] | undefined {
+    return this._wrapper && this._handle ? [this._wrapper, this._handle] : undefined;
+  }
 
   /** @inheritdoc */
   override get [formValue](): string | File | FormData | null {

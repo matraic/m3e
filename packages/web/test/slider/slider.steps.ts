@@ -1,11 +1,13 @@
-import type { M3eSliderElement } from "@m3e/web/slider";
+import type { M3eSliderElement, M3eSliderThumbElement } from "@m3e/web/slider";
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
 import { SliderHarness } from "./slider.harness";
 
-export const test = mergeTests(componentTest, bddTest).extend<{ slider: SliderHarness }>({
+export const test = mergeTests(componentTest, bddTest).extend<{
+  slider: SliderHarness;
+}>({
   slider: async ({ page, render }, use) => use(new SliderHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
@@ -136,6 +138,292 @@ Then("dragging on each side keeps the centered track midpoint stable", async ({ 
   }
   expect(snapshots[0]).not.toEqual(snapshots[1]);
 });
+
+Given(
+  "a customized {word} slider with orientation {string} and direction {string}",
+  ({ slider }, kind: string, orientation: string, direction: "ltr" | "rtl") => {
+    slider.single(`${kind === "centered" ? "centered" : ""} orientation="${orientation}"`, 25);
+    slider.direction = direction;
+  },
+);
+When("the application customizes slider thumb {string} dimensions", async ({ slider }, name: string) =>
+  slider.thumb(name).evaluate((thumb: HTMLElement) => {
+    thumb.style.setProperty("--m3e-slider-thumb-width", "12px");
+    thumb.style.setProperty("--m3e-slider-thumb-pressed-width", "2px");
+    thumb.style.setProperty("--m3e-slider-thumb-padding", "8px");
+  }),
+);
+Then(
+  "slider thumb {string} has a {int} pixel handle and {int} pixel track gaps",
+  async ({ slider }, name: string, size: number, gap: number) => {
+    await expect
+      .poll(async () => {
+        const geometry = await slider.thumb(name).evaluate((thumb: M3eSliderThumbElement) => {
+          const slider = thumb.closest("m3e-slider")!;
+          const handle = thumb.shadowRoot!.querySelector(".handle")!.getBoundingClientRect();
+          const track = slider.shadowRoot!.querySelector(".track")!.getBoundingClientRect();
+          const vertical = slider.orientation === "vertical";
+          const reverse = vertical || getComputedStyle(slider).direction === "rtl";
+          const start = vertical
+            ? track.bottom - handle.bottom
+            : reverse
+              ? track.right - handle.right
+              : handle.left - track.left;
+          const end = vertical
+            ? track.bottom - handle.top
+            : reverse
+              ? track.right - handle.left
+              : handle.right - track.left;
+          const beforeMidpoint =
+            !slider.isRange && slider.centered && (thumb.value ?? slider.min) < (slider.min + slider.max) / 2;
+          const before = slider.isRange || beforeMidpoint ? ".track-inactive.start" : ".track-active";
+          return {
+            start,
+            end,
+            size: vertical ? handle.height : handle.width,
+            before: slider.upperThumb === thumb ? ".track-active" : before,
+            after:
+              (slider.isRange && slider.lowerThumb === thumb) || beforeMidpoint
+                ? ".track-active"
+                : ".track-inactive.end",
+          };
+        });
+        const before = await slider.trackExtent(geometry.before);
+        const after = await slider.trackExtent(geometry.after);
+        return [
+          Math.round(geometry.size),
+          before && Math.abs(geometry.start - before[1] - gap) <= 1.1,
+          after && Math.abs(after[0] - geometry.end - gap) <= 1.1,
+        ];
+      })
+      .toEqual([size, true, true]);
+  },
+);
+When("the user moves the slider drag to value {int}", async ({ slider, page }, value: number) => {
+  const point = await slider.point(value);
+  await page.mouse.move(point.x, point.y);
+  await expect(slider.thumb()).toHaveAttribute("aria-valuenow", String(value));
+});
+Then("the slider has no track beyond the thumb at the {word}", async ({ slider }, end: string) => {
+  const centered = await slider.slider.evaluate((element: M3eSliderElement) => element.centered);
+  const selector = end === "minimum" ? (centered ? ".track-inactive.start" : ".track-active") : ".track-inactive.end";
+  await expect
+    .poll(async () => {
+      const extent = await slider.trackExtent(selector);
+      return extent ? extent[1] - extent[0] : 0;
+    })
+    .toBeCloseTo(0, 1);
+});
+When("the user releases the slider drag", async ({ page }) => page.mouse.up());
+
+When(
+  "the application sets slider thumb {string} width to {int} pixels",
+  async ({ slider }, name: string, width: number) =>
+    slider
+      .thumb(name)
+      .evaluate(
+        (thumb: HTMLElement, width) => thumb.style.setProperty("--m3e-slider-thumb-width", `${width}px`),
+        width,
+      ),
+);
+When("the application sets the slider track length to {int} pixels", async ({ slider }, length: number) => {
+  await slider.slider.evaluate((element: M3eSliderElement, length) => {
+    element.style.setProperty("--m3e-slider-min-width", `${length}px`);
+    element.style.setProperty(element.orientation === "vertical" ? "height" : "width", `${length}px`);
+  }, length);
+  await expect
+    .poll(async () => {
+      const box = await slider.slider.locator(".track").boundingBox();
+      return (await slider.slider.getAttribute("orientation")) === "vertical" ? box?.height : box?.width;
+    })
+    .toBe(length);
+});
+Then("pressing and dragging the minimum thumb keeps the maximum track gap stable", async ({ slider, page }) => {
+  const track = await slider.slider.locator(".track").boundingBox();
+  const upper = await slider.thumb("Maximum").locator(".handle").boundingBox();
+  if (!track || !upper) throw new Error("Missing range slider bounds");
+  const vertical = (await slider.slider.getAttribute("orientation")) === "vertical";
+  const clip = vertical
+    ? {
+        x: Math.floor(track.x + 2),
+        y: Math.floor(upper.y + upper.height / 2 - 15),
+        width: 12,
+        height: 30,
+      }
+    : {
+        x: Math.floor(upper.x + upper.width / 2 - 15),
+        y: Math.floor(track.y + 2),
+        width: 30,
+        height: 12,
+      };
+  const original = await page.screenshot({ clip });
+  await slider.startDrag("Minimum");
+  await expect(slider.thumb("Minimum").locator(".handle")).toHaveCSS(vertical ? "height" : "width", "2px");
+  expect(await page.screenshot({ clip }), "pressing the minimum thumb").toEqual(original);
+  for (const value of [20, 15, 10, 5]) {
+    const point = await slider.point(value, "Minimum");
+    await page.mouse.move(point.x, point.y);
+    await expect(slider.thumb("Minimum")).toHaveAttribute("aria-valuenow", String(value));
+    expect(await page.screenshot({ clip }), `dragging to ${value}`).toEqual(original);
+  }
+  await page.mouse.up();
+});
+When("the application slows the slider handle transition", async ({ slider }) =>
+  slider
+    .thumb()
+    .locator(".handle")
+    .evaluate((handle: HTMLElement) => (handle.style.transition = "width 1s linear")),
+);
+Then("the slider track gaps follow the narrowing handle", async ({ slider }) => {
+  const samples = await slider.sampleSingleTrackGaps(15);
+  expect(samples.some((sample) => sample.width > 2.5 && sample.width < 11.5)).toBe(true);
+  for (const sample of samples) {
+    expect(Math.abs(sample.before - 8)).toBeLessThan(0.75);
+    expect(Math.abs(sample.after - 8)).toBeLessThan(0.75);
+  }
+});
+
+Given("an animated single slider at value {int}", ({ slider }, value: number) => {
+  slider.single("", value);
+  slider.reducedMotion = "no-preference";
+});
+Then("clicking the slider track keeps the gaps aligned throughout the jump", async ({ slider }) => {
+  await slider.slider.evaluate((element: M3eSliderElement) =>
+    element.style.setProperty("--md-sys-motion-spring-fast-effects", "1s linear"),
+  );
+  await expect(slider.thumb().locator(".handle")).toHaveCSS("width", "12px");
+  await slider.click(80);
+  const samples = await slider.sampleSingleTrackGaps(30);
+  expect(samples[samples.length - 1].position - samples[0].position).toBeGreaterThan(10);
+  for (const sample of samples) {
+    expect(Math.abs(sample.before - 8)).toBeLessThan(0.75);
+    expect(Math.abs(sample.after - 8)).toBeLessThan(0.75);
+  }
+});
+Then("interrupting a track click with a drag keeps the gaps aligned", async ({ slider, page }) => {
+  await slider.click(100);
+  await expect
+    .poll(async () => {
+      const bounds = await slider.slider.boundingBox();
+      const thumb = await slider.thumb().boundingBox();
+      return bounds && thumb ? Math.abs(bounds.x + bounds.width - thumb.x - thumb.width) : Infinity;
+    })
+    .toBeLessThan(0.5);
+  await slider.slider.evaluate((element: M3eSliderElement) =>
+    element.style.setProperty("--md-sys-motion-spring-fast-effects", "1s linear"),
+  );
+  const clickPoint = await slider.point(25);
+  await page.mouse.move(clickPoint.x, clickPoint.y);
+  await page.mouse.down();
+  await page.waitForTimeout(50);
+  expect(
+    await slider.slider.evaluate((element: M3eSliderElement) =>
+      element
+        .shadowRoot!.querySelector(".track")!
+        .getAnimations()
+        .some(
+          (animation) =>
+            animation instanceof CSSTransition && animation.transitionProperty === "--_slider-lower-position",
+        ),
+    ),
+  ).toBe(true);
+  const dragPoint = await slider.point(10);
+  await page.mouse.move(dragPoint.x, dragPoint.y);
+  await expect(slider.thumb()).toHaveAttribute("aria-valuenow", "10");
+  const gaps = await slider.slider.evaluate((element: M3eSliderElement) => {
+    const handle = element.thumb!.shadowRoot!.querySelector(".handle")!.getBoundingClientRect();
+    const active = element.shadowRoot!.querySelector(".track-active")!.getBoundingClientRect();
+    const inactive = element.shadowRoot!.querySelector(".track-inactive.end")!.getBoundingClientRect();
+    return [handle.left - active.right, inactive.left - handle.right];
+  });
+  expect(gaps[0]).toBeCloseTo(8, 0);
+  expect(gaps[1]).toBeCloseTo(8, 0);
+  await page.mouse.up();
+  await slider.click(85);
+  await page.waitForTimeout(100);
+  const bounds = await slider.slider.boundingBox();
+  const thumb = await slider.thumb().boundingBox();
+  if (!bounds || !thumb) throw new Error("Missing slider bounds");
+  expect(thumb.x - bounds.x).toBeLessThan((bounds.width - thumb.width) * 0.75);
+});
+Given("an animated range slider", ({ slider }) => {
+  slider.range();
+  slider.reducedMotion = "no-preference";
+});
+Then("interrupting an upper-thumb track click keeps the track aligned", async ({ slider, page }) => {
+  await slider.click(100, "Maximum");
+  await expect
+    .poll(async () => {
+      const bounds = await slider.slider.boundingBox();
+      const thumb = await slider.thumb("Maximum").boundingBox();
+      return bounds && thumb ? Math.abs(bounds.x + bounds.width - thumb.x - thumb.width) : Infinity;
+    })
+    .toBeLessThan(0.5);
+  await slider.slider.evaluate((element: M3eSliderElement) =>
+    element.style.setProperty("--md-sys-motion-spring-fast-effects", "1s linear"),
+  );
+  const clickPoint = await slider.point(70, "Maximum");
+  await page.mouse.move(clickPoint.x, clickPoint.y);
+  await page.mouse.down();
+  await page.waitForTimeout(50);
+  expect(
+    await slider.slider.evaluate((element: M3eSliderElement) =>
+      element
+        .shadowRoot!.querySelector(".track")!
+        .getAnimations()
+        .some(
+          (animation) =>
+            animation instanceof CSSTransition && animation.transitionProperty === "--_slider-upper-position",
+        ),
+    ),
+  ).toBe(true);
+  const dragPoint = await slider.point(95, "Maximum");
+  await page.mouse.move(dragPoint.x, dragPoint.y);
+  await expect(slider.thumb("Maximum")).toHaveAttribute("aria-valuenow", "95");
+  const positions = await slider.slider.evaluate((element: M3eSliderElement) => {
+    const track = element.shadowRoot!.querySelector(".track")!;
+    return [
+      Number.parseFloat(getComputedStyle(track).getPropertyValue("--_slider-upper-position")),
+      new DOMMatrix(getComputedStyle(element.upperThumb!).transform).m41,
+    ];
+  });
+  expect(positions[0]).toBeCloseTo(positions[1], 0);
+  await page.mouse.up();
+});
+Then("removing an animating upper thumb stops its motion", async ({ slider }) => {
+  await slider.slider.evaluate((element: M3eSliderElement) =>
+    element.style.setProperty("--md-sys-motion-spring-fast-effects", "2s linear"),
+  );
+  await slider.click(95, "Maximum");
+  await expect
+    .poll(() =>
+      slider.slider.evaluate((element: M3eSliderElement) =>
+        element
+          .shadowRoot!.querySelector(".track")!
+          .getAnimations()
+          .some(
+            (animation) =>
+              animation instanceof CSSTransition && animation.transitionProperty === "--_slider-upper-position",
+          ),
+      ),
+    )
+    .toBe(true);
+  const removed = await slider.thumb("Maximum").evaluateHandle((thumb: M3eSliderThumbElement) => thumb);
+  await removed.evaluate((thumb) => thumb.remove());
+  await expect.poll(() => slider.thumbIds()).toEqual(["minimum"]);
+  await expect.poll(() => removed.evaluate((thumb) => thumb.style.transition)).toBe("");
+  await expect
+    .poll(() =>
+      slider.slider.evaluate(
+        (element: M3eSliderElement) => element.shadowRoot!.querySelector(".track")!.getAnimations().length,
+      ),
+    )
+    .toBe(0);
+  await removed.dispose();
+});
+When("the application disables the slider", async ({ slider }) =>
+  slider.slider.evaluate((element: M3eSliderElement) => (element.disabled = true)),
+);
 
 Given("a slider labelled by external text with an accessible value description", ({ slider }) => {
   slider.html = `<span id="volume-label">Playback volume</span><m3e-slider id="slider" style="width: 300px">

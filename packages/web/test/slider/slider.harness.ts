@@ -126,6 +126,26 @@ export class SliderHarness {
     await this.thumb(name).evaluate((thumb: M3eSliderThumbElement, value) => (thumb.value = value), value);
   }
 
+  async sampleSingleTrackGaps(frameCount: number) {
+    return this.slider.evaluate(async (slider: M3eSliderElement, frameCount: number) => {
+      const handle = slider.thumb!.shadowRoot!.querySelector(".handle")!;
+      const active = slider.shadowRoot!.querySelector(".track-active")!;
+      const inactive = slider.shadowRoot!.querySelector(".track-inactive.end")!;
+      const samples: { position: number; width: number; before: number; after: number }[] = [];
+      for (let i = 0; i < frameCount; i++) {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+        const bounds = handle.getBoundingClientRect();
+        samples.push({
+          position: bounds.left,
+          width: bounds.width,
+          before: bounds.left - active.getBoundingClientRect().right,
+          after: inactive.getBoundingClientRect().left - bounds.right,
+        });
+      }
+      return samples;
+    }, frameCount);
+  }
+
   async trackExtent(selector: string) {
     return this.slider.evaluate((slider: M3eSliderElement, selector: string) => {
       const root = slider.shadowRoot!;
@@ -137,10 +157,23 @@ export class SliderHarness {
         const reverse = vertical || getComputedStyle(slider).direction === "rtl";
         const size = vertical ? track.height : track.width;
         const hits: number[] = [];
-        for (let offset = 0.5; offset < size; offset += 1) {
-          const x = vertical ? track.left + 2 : reverse ? track.right - offset : track.left + offset;
-          const y = vertical ? track.bottom - offset : track.top + 2;
-          if (root.elementFromPoint(x, y) === element) hits.push(offset);
+        const pointerEvents = slider.thumbs.map((thumb) => [
+          thumb.style.getPropertyValue("pointer-events"),
+          thumb.style.getPropertyPriority("pointer-events"),
+        ]);
+        try {
+          slider.thumbs.forEach((thumb) => thumb.style.setProperty("pointer-events", "none", "important"));
+          for (let offset = 0.5; offset < size; offset += 1) {
+            const x = vertical ? track.left + 2 : reverse ? track.right - offset : track.left + offset;
+            const y = vertical ? track.bottom - offset : track.top + 2;
+            if (root.elementFromPoint(x, y) === element) hits.push(offset);
+          }
+        } finally {
+          slider.thumbs.forEach((thumb, i) => {
+            const [value, priority] = pointerEvents[i];
+            if (value) thumb.style.setProperty("pointer-events", value, priority);
+            else thumb.style.removeProperty("pointer-events");
+          });
         }
         return hits.length ? [hits[0] - 0.5, hits[hits.length - 1] + 0.5] : null;
       }
