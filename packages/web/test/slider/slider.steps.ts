@@ -689,7 +689,7 @@ When("slider thumb {string} reaches its spring overshoot", async ({ slider }, na
 });
 Then("the slider track stays clear of the thumb at endpoint {int}", async ({ slider }, value: number) => {
   const geometry = await slider.slider.evaluate((element: M3eSliderElement) => {
-    const track = element.shadowRoot!.querySelector(".track")!;
+    const track = element.shadowRoot!.querySelector<HTMLElement>(".track")!;
     const thumb = element.thumb!;
     const bounds = track.getBoundingClientRect();
     const inset = Number.parseFloat(track.style.getPropertyValue("--_slider-lower-inset")) || 0;
@@ -756,7 +756,7 @@ Then(
   "the range track stays clear of slider thumb {string} at endpoint {int}",
   async ({ slider }, name: string, value: number) => {
     const geometry = await slider.slider.evaluate((element: M3eSliderElement, name) => {
-      const track = element.shadowRoot!.querySelector(".track")!;
+      const track = element.shadowRoot!.querySelector<HTMLElement>(".track")!;
       const thumb = element.thumbs.find((item) => item.getAttribute("aria-label") === name)!;
       const position = thumb === element.upperThumb ? "upper" : "lower";
       const inset = Number.parseFloat(track.style.getPropertyValue(`--_slider-${position}-inset`)) || 0;

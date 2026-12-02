@@ -1,3 +1,4 @@
+import type { M3eMenuElement } from "@m3e/web/menu";
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
@@ -219,7 +220,7 @@ Then("the menu has two vibrant surfaces with the remaining gap's edge shapes", a
 
 When("another menu becomes active", async ({ page }) => {
   await page.evaluate(async () => {
-    const other = document.createElement("m3e-menu");
+    const other: M3eMenuElement = document.createElement("m3e-menu");
     document.body.append(other);
     await other.updateComplete;
     other.dispatchEvent(new MouseEvent("mouseenter"));
