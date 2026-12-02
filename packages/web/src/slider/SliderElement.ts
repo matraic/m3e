@@ -293,8 +293,10 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       height: var(--m3e-slider-extra-large-track-height, 96px);
     }
     :host(:is(:state(--animating), :--animating)) .track {
-      transition: ${unsafeCSS(`--_slider-lower-position ${DesignToken.motion.spring.fastEffects},
-        --_slider-upper-position ${DesignToken.motion.spring.fastEffects}`)};
+      transition: ${unsafeCSS(
+        `--_slider-lower-position var(--_slider-position-motion, ${DesignToken.motion.spring.fastEffects}),
+        --_slider-upper-position var(--_slider-position-motion, ${DesignToken.motion.spring.fastEffects})`,
+      )};
     }
     .base {
       --_slider-inner-radius: var(--m3e-slider-track-inside-corner-size, 2px);
@@ -319,11 +321,17 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       --_slider-end-shape: var(--_slider-left-shape);
     }
     .track {
+      /* Keep the track at the endpoint when the thumb's spring overshoots. */
+      --_slider-lower-offset: clamp(
+        0px,
+        var(--_slider-lower-position),
+        max(0px, 100% - var(--_slider-thumb-size, 0px))
+      );
       /* Limit the inset near the track ends so it cannot leave a sliver at the bounds. */
-      --_slider-lower-trailing-space: max(0px, 100% - var(--_slider-lower-position) - var(--_slider-thumb-size, 0px));
+      --_slider-lower-trailing-space: max(0px, 100% - var(--_slider-lower-offset) - var(--_slider-thumb-size, 0px));
       --_slider-lower-start: max(
         0px,
-        var(--_slider-lower-position) + min(var(--_slider-lower-inset, 0px), var(--_slider-lower-position))
+        var(--_slider-lower-offset) + min(var(--_slider-lower-inset, 0px), var(--_slider-lower-offset))
       );
       --_slider-lower-end: calc(
         100% - max(
@@ -341,13 +349,18 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       touch-action: none;
     }
     .range .track {
+      --_slider-upper-offset: clamp(
+        0px,
+        var(--_slider-upper-position),
+        max(0px, 100% - var(--_slider-upper-thumb-size, var(--_slider-thumb-size, 0px)))
+      );
       --_slider-upper-trailing-space: max(
         0px,
-        100% - var(--_slider-upper-position) - var(--_slider-upper-thumb-size, var(--_slider-thumb-size, 0px))
+        100% - var(--_slider-upper-offset) - var(--_slider-upper-thumb-size, var(--_slider-thumb-size, 0px))
       );
       --_slider-upper-start: max(
         0px,
-        var(--_slider-upper-position) + min(var(--_slider-upper-inset, 0px), var(--_slider-upper-position))
+        var(--_slider-upper-offset) + min(var(--_slider-upper-inset, 0px), var(--_slider-upper-offset))
       );
       --_slider-upper-end: calc(
         100% - max(
@@ -657,6 +670,8 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   /** @private */ #thumbs = new Array<M3eSliderThumbElement>();
   /** @private */ #activeThumb?: M3eSliderThumbElement;
   /** @private */ #animatingThumb?: M3eSliderThumbElement;
+  /** @private */ #endpointFrame?: number;
+  /** @private */ #endpointTrackEdge?: string;
   /** @private Extent of the slider along its own axis. */ #cachedSize = 0;
   /** @private Extent of a thumb along the slider's axis. */ #cachedThumbSize = 0;
   /** @private Client coordinate of the axis start edge — left when horizontal, top when vertical. */
@@ -757,6 +772,11 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
    */
   get #vertical(): boolean {
     return this.orientation === "vertical";
+  }
+
+  /** @private */
+  get #hasStopIndicators(): boolean {
+    return this.discrete && this.step > 1;
   }
 
   /** The thumbs used to select values. */
@@ -1056,7 +1076,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       });
     };
 
-    if (this.discrete && this.step > 1) {
+    if (this.#hasStopIndicators) {
       for (let value = this.min; value <= this.max; value += this.step) addTick(value);
     } else {
       addTick(this.min);
@@ -1153,11 +1173,8 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       return;
     }
 
-    // Only animate value change when there are steps and drag speed occurs past a tolerance.
-    // Tolerance is based on visual impact to transitions during fast drag operations.
-
     const effectiveStep = this.step === 0 ? 1 : this.step;
-    let animate = effectiveStep !== 1;
+    let animate = effectiveStep !== 1 && !this.#hasStopIndicators;
 
     if (animate) {
       for (const coalescedEvent of e.getCoalescedEvents()) {
@@ -1290,6 +1307,9 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     e.stopPropagation();
     this.#updateThumbs();
     this.#updateDimensions();
+    if (e.target === this.#animatingThumb) {
+      this.#watchEndpoint(this.#animatingThumb, this.#animatingThumb.value ?? this.min);
+    }
   }
 
   /** @private */
@@ -1335,10 +1355,52 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     }
   };
 
+  /** Keeps the terminal track collapsed through an endpoint spring's return bounce. @private */
+  #watchEndpoint(thumb: M3eSliderThumbElement, value: number): void {
+    this.#clearEndpoint();
+    if (!this.#hasStopIndicators || (value !== this.min && value !== this.max)) return;
+
+    const name = thumb === this.upperThumb ? "upper" : "lower";
+    const minimum = value === this.min;
+    const check = () => {
+      this.#endpointFrame = undefined;
+      const animation = thumb
+        .getAnimations()
+        .find((animation) => animation instanceof CSSTransition && animation.transitionProperty === "transform");
+      if (!animation) return;
+
+      if ((animation.effect?.getComputedTiming().progress ?? 0) >= 1) {
+        this.#endpointTrackEdge = `--_slider-${name}-${minimum ? "start" : "end"}`;
+        this._track?.style.setProperty(this.#endpointTrackEdge, minimum ? "0px" : "100%");
+      } else {
+        this.#endpointFrame = requestAnimationFrame(check);
+      }
+    };
+    this.#endpointFrame = requestAnimationFrame(check);
+  }
+
+  /** @private */
+  #clearEndpoint(): void {
+    if (this.#endpointFrame !== undefined) {
+      cancelAnimationFrame(this.#endpointFrame);
+      this.#endpointFrame = undefined;
+    }
+    if (this.#endpointTrackEdge) {
+      this._track?.style.removeProperty(this.#endpointTrackEdge);
+      this.#endpointTrackEdge = undefined;
+    }
+  }
+
   /** @private */
   #stopAnimation(): void {
+    this.#clearEndpoint();
     const thumb = this.#animatingThumb;
     if (!thumb) return;
+    for (const animation of thumb.getAnimations()) {
+      if (animation instanceof CSSTransition && animation.transitionProperty === "transform") {
+        animation.cancel();
+      }
+    }
     for (const animation of this._track?.getAnimations() ?? []) {
       if (
         animation instanceof CSSTransition &&
@@ -1352,6 +1414,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     thumb.style.transition = "";
     this.#animatingThumb = undefined;
     deleteCustomState(this, "--animating");
+    this._track?.style.removeProperty("--_slider-position-motion");
   }
 
   /** @private */
@@ -1361,10 +1424,16 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     if (thumb.dispatchEvent(new Event("beforeinput", { bubbles: true, cancelable: true }))) {
       if (animate && !prefersReducedMotion()) {
         if (this.#animatingThumb && this.#animatingThumb !== thumb) this.#stopAnimation();
+        const motion = this.#hasStopIndicators
+          ? DesignToken.motion.spring.defaultSpatial
+          : DesignToken.motion.spring.fastEffects;
+        this._track?.style.setProperty("--_slider-position-motion", `${motion}`);
         addCustomState(this, "--animating");
         this.#animatingThumb = thumb;
         thumb.addEventListener("transitionend", this.#handleAnimationEnd);
-        thumb.style.transition = `transform ${DesignToken.motion.spring.fastEffects}`;
+        thumb.style.transition = `transform ${motion}`;
+      } else if (this.#hasStopIndicators && hasCustomState(this, "--animating")) {
+        this.#stopAnimation();
       }
       this.#changedThumbs.add(thumb);
       thumb.value = value;

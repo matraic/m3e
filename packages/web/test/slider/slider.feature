@@ -437,6 +437,155 @@ Feature: Slider
       When the user releases the slider pointer
       Then slider thumb "Volume" is focused
 
+    Scenario Outline: Dragging between stop indicators snaps without a spring
+
+      Given an animated slider with stop indicators
+      When the slider renders
+      Then slider thumb "Volume" has transform "matrix(1, 0, 0, 1, 142, 0)"
+      When the application customizes slider spring motion
+      And the user starts dragging slider thumb "Volume"
+      And the pointer delivers a <speed> movement to slider value 77
+      Then slider thumb "Volume" has value 80
+      And slider thumb "Volume" immediately stops its transform transition
+      And the slider track immediately stops its position transition
+      And slider thumb "Volume" has transform "matrix(1, 0, 0, 1, 227.2, 0)"
+      When the pointer delivers a <speed> movement to slider value 86
+      Then slider thumb "Volume" has value 90
+      And slider thumb "Volume" immediately stops its transform transition
+      And the slider track immediately stops its position transition
+      And slider thumb "Volume" has transform "matrix(1, 0, 0, 1, 255.6, 0)"
+      When the user releases the slider pointer
+      Then slider thumb "Volume" is focused
+
+      Examples:
+        | speed |
+        | slow  |
+        | fast  |
+
+    Scenario: A track click springs to the nearest stop indicator
+
+      Given an animated slider with stop indicators
+      When the slider renders
+      And the application customizes slider spring motion
+      And the user clicks slider value 77 beside thumb "Volume"
+      Then slider thumb "Volume" has value 80
+      And slider thumb "Volume" and its track use the spatial spring
+
+    Scenario Outline: A springing thumb keeps the track clear of the endpoint
+
+      Given an animated slider with stop indicators
+      When the slider renders
+      And the application sets slider thumb "Volume" to value <start>
+      Then slider thumb "Volume" has transform "<transform>"
+      When the application sets an overshooting slider spring
+      And the user clicks slider value <click> beside thumb "Volume"
+      Then slider thumb "Volume" has value <value>
+      When slider thumb "Volume" reaches its spring overshoot
+      Then the slider track stays clear of the thumb at endpoint <value>
+      When slider thumb "Volume" reaches its inward rebound
+      Then no terminal track reappears beyond slider thumb "Volume" at endpoint <value>
+      When the user presses slider key "<key>"
+      Then slider thumb "Volume" has value <next>
+      And slider thumb "Volume" has a 2 pixel handle and 6 pixel track gaps
+
+      Examples:
+        | start | transform                 | click | value | key        | next |
+        | 100   | matrix(1, 0, 0, 1, 284, 0) | 4     | 0     | ArrowRight | 10   |
+        | 0     | matrix(1, 0, 0, 1, 0, 0)   | 98    | 100   | ArrowLeft  | 90   |
+
+    Scenario Outline: A range thumb keeps the track clear during endpoint overshoot
+
+      Given an animated range slider with stop indicators
+      When the slider renders
+      Then slider thumb "Minimum" has transform "matrix(1, 0, 0, 1, 71, 0)"
+      And slider thumb "Maximum" has transform "matrix(1, 0, 0, 1, 213, 0)"
+      When the application sets an overshooting slider spring
+      And the user clicks slider value <click> beside thumb "<thumb>"
+      Then slider thumb "<thumb>" has value <value>
+      When slider thumb "<thumb>" reaches its spring overshoot
+      Then the range track stays clear of slider thumb "<thumb>" at endpoint <value>
+      When slider thumb "<thumb>" reaches its inward rebound
+      Then no terminal track reappears beyond slider thumb "<thumb>" at endpoint <value>
+      When slider thumb "<thumb>" completes its spring
+      Then slider thumb "<thumb>" has no transform transition
+      When the application sets slider thumb "<thumb>" to value <next>
+      Then slider thumb "<thumb>" has a 4 pixel handle and 6 pixel track gaps
+
+      Examples:
+        | thumb   | click | value | next |
+        | Minimum | 4     | 0     | 25   |
+        | Maximum | 98    | 100   | 75   |
+
+    Scenario: Small pointer movement preserves a track-click spring
+
+      Given an animated slider with stop indicators
+      When the slider renders
+      And the application customizes slider spring motion
+      And the user presses the slider track at value 77
+      Then slider thumb "Volume" has value 80
+      And slider thumb "Volume" and its track use the spatial spring
+      When the user moves the held slider pointer to value 78
+      Then slider thumb "Volume" has value 80
+      And slider thumb "Volume" and its track use the spatial spring
+      When the user releases the slider pointer
+      Then slider thumb "Volume" and its track use the spatial spring
+
+    Scenario: Dragging to another stop interrupts a track-click spring
+
+      Given an animated slider with stop indicators
+      When the slider renders
+      And the application customizes slider spring motion
+      And the user presses the slider track at value 77
+      Then slider thumb "Volume" has value 80
+      And slider thumb "Volume" and its track use the spatial spring
+      When the user moves the held slider pointer to value 86
+      Then slider thumb "Volume" has value 90
+      And slider thumb "Volume" immediately stops its transform transition
+      And the slider track immediately stops its position transition
+      And slider thumb "Volume" immediately snaps to value 90
+      When the user releases the slider pointer
+
+    Scenario: A range thumb springs to a stop indicator
+
+      Given an animated range slider with stop indicators
+      When the slider renders
+      Then slider thumb "Maximum" has transform "matrix(1, 0, 0, 1, 213, 0)"
+      When the application customizes slider spring motion
+      And the user clicks slider value 90 beside thumb "Maximum"
+      Then slider thumb "Maximum" has value 90
+      And slider thumb "Maximum" and its track use the spatial spring
+
+    Scenario: Reduced motion prevents stop-indicator snapping animation
+
+      Given a single slider with attributes 'discrete step="10"' and value 50
+      When the slider renders
+      Then slider thumb "Volume" has transform "matrix(1, 0, 0, 1, 142, 0)"
+      When the user clicks slider value 77 beside thumb "Volume"
+      Then slider thumb "Volume" has value 80
+      And slider thumb "Volume" has no transform transition
+      And the slider track immediately stops its position transition
+
+    Scenario: Keyboard changes do not animate between stop indicators
+
+      Given an animated slider with stop indicators
+      When the slider renders
+      And the user focuses slider thumb "Volume"
+      And the user presses slider key "ArrowRight"
+      Then slider thumb "Volume" has value 60
+      And slider thumb "Volume" has no transform transition
+
+    Scenario: Keyboard input interrupts a pointer spring
+
+      Given an animated slider with stop indicators
+      When the slider renders
+      And the application customizes slider spring motion
+      And the user clicks slider value 77 beside thumb "Volume"
+      Then slider thumb "Volume" and its track use the spatial spring
+      When the user presses slider key "ArrowRight"
+      Then slider thumb "Volume" has value 90
+      And slider thumb "Volume" immediately stops its transform transition
+      And slider thumb "Volume" immediately snaps to value 90
+
   Rule: Layout remains correct after resizing and DOM movement
 
     Scenario: Changing direction updates positioning and subsequent input

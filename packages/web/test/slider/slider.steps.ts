@@ -595,6 +595,224 @@ Then("slider thumb {string} has no transform transition", async ({ slider }, nam
   expect.poll(() => slider.thumb(name).evaluate((thumb: HTMLElement) => thumb.style.transition)).toBe(""),
 );
 
+Given("an animated slider with stop indicators", ({ slider }) => {
+  slider.single('discrete step="10"');
+  slider.reducedMotion = "no-preference";
+});
+When("the application customizes slider spring motion", async ({ slider }) =>
+  slider.slider.evaluate((element: M3eSliderElement) => {
+    element.style.setProperty("--md-sys-motion-spring-default-spatial", "2s cubic-bezier(0.27, 1.06, 0.18, 1)");
+    element.style.setProperty("--md-sys-motion-spring-fast-effects", "3s linear");
+  }),
+);
+Then("slider thumb {string} immediately stops its transform transition", async ({ slider }, name: string) =>
+  expect(await slider.thumb(name).evaluate((thumb: HTMLElement) => thumb.style.transition)).toBe(""),
+);
+Then("the slider track immediately stops its position transition", async ({ slider }) => {
+  const animating = await slider.slider.evaluate((element: M3eSliderElement) =>
+    element
+      .shadowRoot!.querySelector(".track")!
+      .getAnimations()
+      .some(
+        (animation) =>
+          animation instanceof CSSTransition && animation.transitionProperty === "--_slider-lower-position",
+      ),
+  );
+  expect(animating).toBe(false);
+});
+Then("slider thumb {string} and its track use the spatial spring", async ({ slider }, name: string) => {
+  await expect
+    .poll(() =>
+      slider.slider.evaluate((element: M3eSliderElement, name) => {
+        const track = element.shadowRoot!.querySelector(".track")!;
+        const thumb = element.thumbs.find((item) => item.getAttribute("aria-label") === name)!;
+        const position = thumb === element.upperThumb ? "--_slider-upper-position" : "--_slider-lower-position";
+        const transition = (target: Element, property: string) =>
+          target
+            .getAnimations()
+            .find((animation) => animation instanceof CSSTransition && animation.transitionProperty === property);
+        const thumbAnimation = transition(thumb, "transform");
+        const trackAnimation = transition(track, position);
+        if (!thumbAnimation || !trackAnimation) return null;
+        const thumbTiming = thumbAnimation.effect!.getTiming();
+        const trackTiming = trackAnimation.effect!.getTiming();
+        const thumbPosition = new DOMMatrix(getComputedStyle(thumb).transform).m41;
+        const trackPosition = Number.parseFloat(getComputedStyle(track).getPropertyValue(position));
+        return {
+          thumbDuration: thumbTiming.duration,
+          trackDuration: trackTiming.duration,
+          thumbEasing: thumbTiming.easing,
+          trackEasing: trackTiming.easing,
+          aligned: Math.abs(thumbPosition - trackPosition) < 0.5,
+        };
+      }, name),
+    )
+    .toEqual({
+      thumbDuration: 2000,
+      trackDuration: 2000,
+      thumbEasing: "cubic-bezier(0.27, 1.06, 0.18, 1)",
+      trackEasing: "cubic-bezier(0.27, 1.06, 0.18, 1)",
+      aligned: true,
+    });
+});
+When("the application sets an overshooting slider spring", async ({ slider }) =>
+  slider.slider.evaluate((element: M3eSliderElement) =>
+    element.style.setProperty("--md-sys-motion-spring-default-spatial", "2s linear(0, 1.1 40%, 0.99 80%, 1)"),
+  ),
+);
+When("slider thumb {string} reaches its spring overshoot", async ({ slider }, name: string) => {
+  await expect
+    .poll(() =>
+      slider.slider.evaluate((element: M3eSliderElement, name) => {
+        const track = element.shadowRoot!.querySelector(".track")!;
+        const thumb = element.thumbs.find((item) => item.getAttribute("aria-label") === name)!;
+        const position = thumb === element.upperThumb ? "--_slider-upper-position" : "--_slider-lower-position";
+        return (
+          thumb.getAnimations().some((animation) => animation instanceof CSSTransition) &&
+          track
+            .getAnimations()
+            .some((animation) => animation instanceof CSSTransition && animation.transitionProperty === position)
+        );
+      }, name),
+    )
+    .toBe(true);
+  await slider.slider.evaluate((element: M3eSliderElement, name) => {
+    const track = element.shadowRoot!.querySelector(".track")!;
+    const thumb = element.thumbs.find((item) => item.getAttribute("aria-label") === name)!;
+    for (const animation of [...thumb.getAnimations(), ...track.getAnimations()]) {
+      if (animation instanceof CSSTransition) {
+        animation.pause();
+        animation.currentTime = 800;
+      }
+    }
+  }, name);
+});
+Then("the slider track stays clear of the thumb at endpoint {int}", async ({ slider }, value: number) => {
+  const geometry = await slider.slider.evaluate((element: M3eSliderElement) => {
+    const track = element.shadowRoot!.querySelector(".track")!;
+    const thumb = element.thumb!;
+    const bounds = track.getBoundingClientRect();
+    const inset = Number.parseFloat(track.style.getPropertyValue("--_slider-lower-inset")) || 0;
+    return {
+      position: new DOMMatrix(getComputedStyle(thumb).transform).m41,
+      travel: bounds.width - thumb.clientWidth,
+      activeEnd: track.querySelector(".track-active")!.getBoundingClientRect().right - bounds.left,
+      inactiveStart: track.querySelector(".track-inactive.end")!.getBoundingClientRect().left - bounds.left,
+      thumbSize: thumb.clientWidth,
+      inset,
+    };
+  });
+  if (value === 0) {
+    expect(geometry.position).toBeLessThan(0);
+    expect(geometry.inactiveStart).toBeGreaterThanOrEqual(geometry.thumbSize - geometry.inset - 0.1);
+  } else {
+    expect(geometry.position).toBeGreaterThan(geometry.travel);
+    expect(geometry.activeEnd).toBeLessThanOrEqual(geometry.travel + geometry.inset + 0.1);
+  }
+});
+When("slider thumb {string} reaches its inward rebound", async ({ slider }, name: string) => {
+  await slider.slider.evaluate(async (element: M3eSliderElement, name) => {
+    // Let the outward overshoot paint before advancing the paused spring.
+    await new Promise(requestAnimationFrame);
+    const track = element.shadowRoot!.querySelector(".track")!;
+    const thumb = element.thumbs.find((item) => item.getAttribute("aria-label") === name)!;
+    for (const animation of [...thumb.getAnimations(), ...track.getAnimations()]) {
+      if (animation instanceof CSSTransition) animation.currentTime = 1600;
+    }
+    await new Promise(requestAnimationFrame);
+  }, name);
+});
+Then(
+  "no terminal track reappears beyond slider thumb {string} at endpoint {int}",
+  async ({ slider }, name: string, value: number) => {
+    const geometry = await slider.slider.evaluate(
+      (element: M3eSliderElement, { name, value }) => {
+        const track = element.shadowRoot!.querySelector(".track")!;
+        const thumb = element.thumbs.find((item) => item.getAttribute("aria-label") === name)!;
+        const position = thumb === element.upperThumb ? "--_slider-upper-position" : "--_slider-lower-position";
+        const before = element.isRange || element.centered ? ".track-inactive.start" : ".track-active";
+        const terminal = track.querySelector(value === element.min ? before : ".track-inactive.end")!;
+        return {
+          position: new DOMMatrix(getComputedStyle(thumb).transform).m41,
+          trackPosition: Number.parseFloat(getComputedStyle(track).getPropertyValue(position)),
+          travel: track.clientWidth - thumb.clientWidth,
+          terminalWidth: terminal.getBoundingClientRect().width,
+        };
+      },
+      { name, value },
+    );
+    expect(geometry.position).toBeGreaterThan(0);
+    expect(geometry.position).toBeLessThan(geometry.travel);
+    expect(geometry.trackPosition).toBeCloseTo(geometry.position, 1);
+    expect(geometry.terminalWidth).toBeLessThan(0.1);
+  },
+);
+
+Given("an animated range slider with stop indicators", ({ slider }) => {
+  slider.range('discrete step="10"');
+  slider.reducedMotion = "no-preference";
+});
+Then(
+  "the range track stays clear of slider thumb {string} at endpoint {int}",
+  async ({ slider }, name: string, value: number) => {
+    const geometry = await slider.slider.evaluate((element: M3eSliderElement, name) => {
+      const track = element.shadowRoot!.querySelector(".track")!;
+      const thumb = element.thumbs.find((item) => item.getAttribute("aria-label") === name)!;
+      const position = thumb === element.upperThumb ? "upper" : "lower";
+      const inset = Number.parseFloat(track.style.getPropertyValue(`--_slider-${position}-inset`)) || 0;
+      return {
+        position: new DOMMatrix(getComputedStyle(thumb).transform).m41,
+        travel: track.clientWidth - thumb.clientWidth,
+        thumbSize: thumb.clientWidth,
+        inset,
+      };
+    }, name);
+    const extent = await slider.trackExtent(".track-active");
+    if (!extent) throw new Error("Missing range track");
+    if (value === 0) {
+      expect(geometry.position).toBeLessThan(0);
+      expect(extent[0]).toBeGreaterThanOrEqual(geometry.thumbSize - geometry.inset - 1);
+    } else {
+      expect(geometry.position).toBeGreaterThan(geometry.travel);
+      expect(extent[1]).toBeLessThanOrEqual(geometry.travel + geometry.inset + 1);
+    }
+  },
+);
+When("slider thumb {string} completes its spring", async ({ slider }, name: string) => {
+  await slider.slider.evaluate(async (element: M3eSliderElement, name) => {
+    const track = element.shadowRoot!.querySelector(".track")!;
+    const thumb = element.thumbs.find((item) => item.getAttribute("aria-label") === name)!;
+    for (const animation of [...thumb.getAnimations(), ...track.getAnimations()]) {
+      if (animation instanceof CSSTransition) animation.finish();
+    }
+    await new Promise(requestAnimationFrame);
+  }, name);
+});
+When("the user presses the slider track at value {int}", async ({ slider, page }, value: number) => {
+  const point = await slider.point(value);
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+});
+When("the user moves the held slider pointer to value {int}", async ({ slider, page }, value: number) => {
+  const point = await slider.point(value);
+  await page.mouse.move(point.x, point.y);
+});
+Then("slider thumb {string} immediately snaps to value {int}", async ({ slider }, name: string, value: number) => {
+  const positions = await slider.slider.evaluate(
+    (element: M3eSliderElement, { name, value }) => {
+      const thumb = element.thumbs.find((item) => item.getAttribute("aria-label") === name)!;
+      const track = element.shadowRoot!.querySelector(".track")!;
+      return {
+        expected: (track.clientWidth - thumb.clientWidth) * ((value - element.min) / (element.max - element.min)),
+        thumb: new DOMMatrix(getComputedStyle(thumb).transform).m41,
+        track: Number.parseFloat(getComputedStyle(track).getPropertyValue("--_slider-lower-position")),
+      };
+    },
+    { name, value },
+  );
+  expect(positions.thumb).toBeCloseTo(positions.expected, 1);
+  expect(positions.track).toBeCloseTo(positions.expected, 1);
+});
 When("the application changes slider direction to {string}", async ({ slider, page }, direction: "ltr" | "rtl") => {
   slider.direction = direction;
   await page.locator("body").evaluate((body, direction) => body.setAttribute("dir", direction), direction);
