@@ -142,7 +142,7 @@ type ThumbGeometry = { wrapper?: DOMRectReadOnly; handle?: DOMRectReadOnly };
  * @attr disabled - Whether the element is disabled.
  * @attr centered - Whether a single thumb's active track extends from the midpoint of the slider's range.
  * @attr discrete - Whether to show tick marks.
- * @attr labelled - Whether to show value labels when activated.
+ * @attr labelled - Whether to show value labels.
  * @attr max - The maximum allowable value.
  * @attr min - The minimum allowable value.
  * @attr orientation - The orientation of the slider.
@@ -479,8 +479,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     :host(:not([discrete])) .tick.active {
       display: none;
     }
-    :host(:hover[labelled]) .base,
-    :host(:focus-within[labelled]) .base {
+    :host([labelled]) .base {
       --_slider-label-visibility: visible;
       --_slider-label-opacity: 1;
       --_slider-label-transform: scale(1);
@@ -758,10 +757,10 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   @property({ type: Number }) step = 1;
 
   /**
-   * Whether to show value labels when activated.
+   * Whether to show value labels on thumb hover, press, drag, or keyboard focus.
    * @default false
    */
-  @property({ type: Boolean }) labelled = false;
+  @property({ type: Boolean, reflect: true }) labelled = false;
 
   /** The function used to format display values. */
   @property({ attribute: false }) displayWith: ((value: number | null) => string) | null = null;

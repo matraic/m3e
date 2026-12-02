@@ -847,6 +847,108 @@ Feature: Slider
       When the application disables the slider
       Then slider thumb "Volume" has a 12 pixel handle and 8 pixel track gaps
 
+  Rule: Value labels follow each thumb's interaction state
+
+    Scenario: Hovering the track does not reveal labels and thumb hover is independent
+
+      Given a labelled range slider
+      When the slider renders
+      Then slider thumb "Minimum" hides its value label
+      And slider thumb "Maximum" hides its value label
+      When the user hovers the slider track at value 50 beside thumb "Minimum"
+      Then slider thumb "Minimum" hides its value label
+      And slider thumb "Maximum" hides its value label
+      When the user hovers slider thumb "Minimum"
+      Then slider thumb "Minimum" shows its value label
+      And slider thumb "Maximum" hides its value label
+      When the user hovers slider thumb "Maximum"
+      Then slider thumb "Minimum" hides its value label
+      And slider thumb "Maximum" shows its value label
+      When the user moves the pointer away from the slider
+      Then slider thumb "Minimum" hides its value label
+      And slider thumb "Maximum" hides its value label
+
+    Scenario: Keyboard focus reveals only the focused thumb label
+
+      Given a labelled range slider
+      When the slider renders
+      And the user focuses the control before the slider
+      And the user presses slider key "Tab"
+      Then slider thumb "Minimum" shows its value label
+      And slider thumb "Maximum" hides its value label
+      When the user presses slider key "Tab"
+      Then slider thumb "Minimum" hides its value label
+      And slider thumb "Maximum" shows its value label
+      When the user presses slider key "Tab"
+      Then slider thumb "Minimum" hides its value label
+      And slider thumb "Maximum" hides its value label
+
+    Scenario: Pointer focus alone does not keep a label visible
+
+      Given a single slider with attributes 'labelled' and value 50
+      When the slider renders
+      And the user clicks slider value 80 beside thumb "Volume"
+      And the user moves the pointer away from the slider
+      Then slider thumb "Volume" is focused
+      And slider thumb "Volume" hides its value label
+
+    Scenario: A track press keeps the selected thumb label visible while dragging outside
+
+      Given a single slider with attributes 'labelled' and value 50
+      When the slider renders
+      And the user presses the slider track at value 80
+      Then slider thumb "Volume" shows its value label
+      When the user moves the held pointer outside the slider
+      Then slider thumb "Volume" shows its value label
+      When the user releases the slider pointer
+      And the user moves the pointer away from the slider
+      Then slider thumb "Volume" hides its value label
+
+    Scenario: Dragging a range thumb reveals only its own label
+
+      Given a labelled range slider
+      When the slider renders
+      And the user starts dragging slider thumb "Minimum"
+      Then slider thumb "Minimum" shows its value label
+      And slider thumb "Maximum" hides its value label
+      When the user moves the held pointer outside the slider
+      Then slider thumb "Minimum" shows its value label
+      And slider thumb "Maximum" hides its value label
+      When the user releases the slider pointer
+      And the user moves the pointer away from the slider
+      Then slider thumb "Minimum" hides its value label
+      And slider thumb "Maximum" hides its value label
+
+    Scenario: Disabled thumbs show labels only on hover
+
+      Given a labelled range slider with a disabled maximum thumb
+      When the slider renders
+      And the user hovers slider thumb "Maximum"
+      Then slider thumb "Maximum" shows its value label
+      And slider thumb "Minimum" hides its value label
+      When the user moves the pointer away from the slider
+      Then slider thumb "Maximum" hides its value label
+      When the user focuses the control before the slider
+      And the user presses slider key "Tab"
+      Then slider thumb "Minimum" shows its value label
+      When the application disables the slider
+      Then slider thumb "Minimum" hides its value label
+      And slider thumb "Maximum" hides its value label
+      When the user hovers slider thumb "Minimum"
+      Then slider thumb "Minimum" shows its value label
+      And slider thumb "Maximum" hides its value label
+
+    Scenario: Labels remain opt-in and update while the thumb is hovered
+
+      Given a single slider
+      When the slider renders
+      And the user hovers slider thumb "Volume"
+      Then slider thumb "Volume" hides its value label
+      When the application enables slider labels
+      Then slider thumb "Volume" shows its value label
+      When the application disables slider labels
+      Then slider thumb "Volume" hides its value label
+
   Rule: Labels and forms reflect thumb values
 
     Scenario: Display formatting updates the floating label

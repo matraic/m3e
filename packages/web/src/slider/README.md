@@ -113,17 +113,17 @@ This section details the attributes, events and CSS custom properties available 
 
 #### ⚙️ Attributes
 
-| Attribute     | Type                                                               | Default         | Description                                  |
-| ------------- | ------------------------------------------------------------------ | --------------- | -------------------------------------------- |
-| `centered`    | `boolean`                                                          | `false`         | Center the active track for a single thumb.  |
-| `disabled`    | `boolean`                                                          | `false`         | Whether the element is disabled.             |
-| `discrete`    | `boolean`                                                          | `false`         | Whether to show tick marks.                  |
-| `labelled`    | `boolean`                                                          | `false`         | Whether to show value labels when activated. |
-| `min`         | `number`                                                           | `0`             | The minimum allowable value.                 |
-| `max`         | `number`                                                           | `100`           | The maximum allowable value.                 |
-| `step`        | `number`                                                           | `1`             | The value at which the thumb will snap.      |
-| `orientation` | `"horizontal"`, `"vertical"`                                       | `"horizontal"`  | The orientation of the slider.               |
-| `size`        | `"extra-small"`, `"small"`, `"medium"`, `"large"`, `"extra-large"` | `"extra-small"` | The size of the slider.                      |
+| Attribute     | Type                                                               | Default         | Description                                 |
+| ------------- | ------------------------------------------------------------------ | --------------- | ------------------------------------------- |
+| `centered`    | `boolean`                                                          | `false`         | Center the active track for a single thumb. |
+| `disabled`    | `boolean`                                                          | `false`         | Whether the element is disabled.            |
+| `discrete`    | `boolean`                                                          | `false`         | Whether to show tick marks.                 |
+| `labelled`    | `boolean`                                                          | `false`         | Whether to show value labels.               |
+| `min`         | `number`                                                           | `0`             | The minimum allowable value.                |
+| `max`         | `number`                                                           | `100`           | The maximum allowable value.                |
+| `step`        | `number`                                                           | `1`             | The value at which the thumb will snap.     |
+| `orientation` | `"horizontal"`, `"vertical"`                                       | `"horizontal"`  | The orientation of the slider.              |
+| `size`        | `"extra-small"`, `"small"`, `"medium"`, `"large"`, `"extra-large"` | `"extra-small"` | The size of the slider.                     |
 
 #### 🔔 Events
 

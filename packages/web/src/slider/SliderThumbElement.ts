@@ -131,9 +131,9 @@ export class M3eSliderThumbElement extends Dirty(
       display: flex;
       align-items: center;
       justify-content: center;
-      visibility: var(--_slider-label-visibility, hidden);
-      opacity: var(--_slider-label-opacity, 0);
-      transform: var(--_slider-label-transform, scale(0));
+      visibility: hidden;
+      opacity: 0;
+      transform: scale(0);
       transition: ${unsafeCSS(
         `opacity ${DesignToken.motion.duration.short3} ${DesignToken.motion.easing.standard}, 
           transform ${DesignToken.motion.duration.short3} ${DesignToken.motion.easing.standard},
@@ -150,6 +150,12 @@ export class M3eSliderThumbElement extends Dirty(
       font-weight: var(--m3e-slider-label-font-weight, ${DesignToken.typescale.standard.label.medium.fontWeight});
       line-height: var(--m3e-slider-label-line-height, ${DesignToken.typescale.standard.label.medium.lineHeight});
       letter-spacing: var(--m3e-slider-label-tracking, ${DesignToken.typescale.standard.label.medium.tracking});
+    }
+    :host(:hover) .label,
+    :host(:is(:active, :focus-visible, :is(:state(--active), :--active)):not([aria-disabled="true"])) .label {
+      visibility: var(--_slider-label-visibility, hidden);
+      opacity: var(--_slider-label-opacity, 0);
+      transform: var(--_slider-label-transform, scale(0));
     }
     @starting-style {
       .label {

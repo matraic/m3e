@@ -905,6 +905,39 @@ When("the application adds a maximum thumb with value {int}", async ({ slider },
   }, value),
 );
 
+Given("a labelled range slider", ({ slider }) => slider.range("labelled"));
+Then("slider thumb {string} hides its value label", async ({ slider }, name: string) =>
+  expect(slider.thumb(name).locator(".label")).toBeHidden(),
+);
+When(
+  "the user hovers the slider track at value {int} beside thumb {string}",
+  async ({ slider, page }, value: number, name: string) => {
+    const point = await slider.point(value, name);
+    await page.mouse.move(point.x, point.y);
+  },
+);
+When("the user hovers slider thumb {string}", async ({ slider }, name: string) => slider.thumb(name).hover());
+Then("slider thumb {string} shows its value label", async ({ slider }, name: string) => {
+  await expect(slider.thumb(name).locator(".label")).toBeVisible();
+  await expect(slider.thumb(name).locator(".label")).toHaveCSS("opacity", "1");
+});
+When("the user moves the pointer away from the slider", async ({ page }) =>
+  page.getByRole("button", { name: "Before", exact: true }).hover(),
+);
+When("the user moves the held pointer outside the slider", async ({ slider, page }) => {
+  const bounds = await slider.slider.boundingBox();
+  if (!bounds) throw new Error("Missing slider bounds");
+  await page.mouse.move(bounds.x + bounds.width + 40, bounds.y + bounds.height + 80);
+});
+
+Given("a labelled range slider with a disabled maximum thumb", ({ slider }) => slider.range("labelled", "disabled"));
+When("the application enables slider labels", async ({ slider }) =>
+  slider.slider.evaluate((element: M3eSliderElement) => (element.labelled = true)),
+);
+When("the application disables slider labels", async ({ slider }) =>
+  slider.slider.evaluate((element: M3eSliderElement) => (element.labelled = false)),
+);
+
 When("the application formats slider values as percentages", async ({ slider }) =>
   slider.slider.evaluate((element: M3eSliderElement) => (element.displayWith = (value) => `${value}%`)),
 );
