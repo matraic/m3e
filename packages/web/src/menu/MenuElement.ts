@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { css, CSSResultGroup, html, LitElement, PropertyValues, unsafeCSS } from "lit";
-import { property } from "lit/decorators.js";
+import { property, query } from "lit/decorators.js";
 
 import {
   DesignToken,
@@ -13,6 +13,8 @@ import {
   SuppressInitialAnimation,
   registerStyleSheet,
   ClickOutsideController,
+  MutationController,
+  ResizeController,
   setCustomEnumState,
 } from "@m3e/web/core";
 
@@ -142,6 +144,20 @@ import { isMenuVariant, MenuVariant } from "./MenuVariant";
  * ```
  *
  * @example
+ * Use a menu gap to separate actions. It appears as a divider when the menu scrolls.
+ *
+ * ```html
+ * <!-- Trigger omitted for brevity -->
+ * <m3e-menu id="menu">
+ *   <m3e-menu-item>Undo</m3e-menu-item>
+ *   <m3e-menu-item>Redo</m3e-menu-item>
+ *   <m3e-menu-gap></m3e-menu-gap>
+ *   <m3e-menu-item>Cut</m3e-menu-item>
+ *   <m3e-menu-item>Copy</m3e-menu-item>
+ * </m3e-menu>
+ * ```
+ *
+ * @example
  * Nest a menu trigger in a menu item and connect it to the submenu by id.
  *
  * ```html
@@ -219,6 +235,7 @@ import { isMenuVariant, MenuVariant } from "./MenuVariant";
  * @cssprop --m3e-vibrant-menu-container-color - Background color of the menu container for vibrant variant.
  * @cssprop --m3e-menu-divider-spacing - Vertical spacing around slotted `m3e-divider` elements.
  * @cssprop --m3e-menu-gap - Gap between content in the menu.
+ * @cssprop --m3e-menu-group-gap - Size of the transparent gap between menu surfaces.
  */
 @customElement("m3e-menu")
 export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Role(LitElement, "menu"))) {
@@ -284,6 +301,55 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
       --m3e-focus-ring-outward-offset: 0px;
       --m3e-focus-ring-growth-factor: 1.5;
     }
+    :host(:is(:state(--has-gaps), :--has-gaps):not(:is(:state(--gap-scroll), :--gap-scroll))) {
+      overflow: visible;
+      background-color: transparent;
+      box-shadow: none;
+    }
+    :host(:is(:state(--has-gaps), :--has-gaps):not(:is(:state(--gap-scroll), :--gap-scroll))) .base {
+      position: relative;
+      contain: layout style;
+      isolation: isolate;
+      border-radius: inherit;
+    }
+    .surfaces {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    .surface {
+      position: absolute;
+      inset-inline: 0;
+      border-radius: inherit;
+      corner-start-start-shape: var(
+        --m3e-menu-container-shape-family-start-start,
+        var(--m3e-menu-container-shape-family, ${DesignToken.shape.family.startStart})
+      );
+      corner-start-end-shape: var(
+        --m3e-menu-container-shape-family-start-end,
+        var(--m3e-menu-container-shape-family, ${DesignToken.shape.family.startEnd})
+      );
+      corner-end-start-shape: var(
+        --m3e-menu-container-shape-family-end-start,
+        var(--m3e-menu-container-shape-family, ${DesignToken.shape.family.endStart})
+      );
+      corner-end-end-shape: var(
+        --m3e-menu-container-shape-family-end-end,
+        var(--m3e-menu-container-shape-family, ${DesignToken.shape.family.endEnd})
+      );
+      background-color: var(
+        --_menu-surface-color,
+        var(--m3e-menu-container-color, ${DesignToken.color.surfaceContainer})
+      );
+      box-shadow: var(--m3e-menu-container-elevation, ${DesignToken.elevation.level3});
+    }
+    :host(:is(:state(--gap-scroll), :--gap-scroll)) {
+      --_menu-gap-height: var(--m3e-divider-thickness, 1px);
+      --_menu-gap-margin: var(--m3e-menu-divider-spacing, ${DesignToken.measurement.space100});
+      --_menu-gap-line-display: block;
+    }
     :host(:not(:is(:state(--active), :--active))) {
       border-radius: var(--m3e-menu-container-shape, ${DesignToken.shape.corner.small});
     }
@@ -305,6 +371,9 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
     }
     :host(:not([submenu])) {
       transform: scaleY(0.8);
+    }
+    :host(:not([submenu]):is(:state(--closing-submenus), :--closing-submenus):not(:popover-open)) {
+      transform: scaleY(1);
     }
     :host(:not([submenu]):popover-open) {
       transform: scaleY(1);
@@ -331,14 +400,12 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
     :host(:is(:state(--top), :--top)) {
       transform-origin: bottom;
     }
-    :host(:is(:state(--shift-down), :--shift-down)) {
-      margin-top: calc(0px - var(--m3e-menu-container-padding-block, ${DesignToken.measurement.space50}));
-    }
     :host(:is(:state(--shift-up), :--shift-up)) {
       margin-top: var(--m3e-menu-container-padding-block, ${DesignToken.measurement.space50});
     }
     :host(:is(:state(--vibrant), :--vibrant)) {
       background-color: var(--m3e-vibrant-menu-container-color, ${DesignToken.color.tertiaryContainer});
+      --_menu-surface-color: var(--m3e-vibrant-menu-container-color, ${DesignToken.color.tertiaryContainer});
       --m3e-menu-item-color: var(--m3e-vibrant-menu-item-color, ${DesignToken.color.onTertiaryContainer});
       --m3e-menu-item-container-hover-color: var(
         --m3e-vibrant-menu-item-container-hover-color,
@@ -397,6 +464,14 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
         color: MenuText;
         outline: 1px solid MenuText;
       }
+      :host(:is(:state(--has-gaps), :--has-gaps):not(:is(:state(--gap-scroll), :--gap-scroll))) {
+        background-color: transparent;
+        outline: none;
+      }
+      .surface {
+        background-color: Menu;
+        outline: 1px solid MenuText;
+      }
     }
   `;
 
@@ -404,7 +479,20 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
 
   /** @private */ #trigger?: HTMLElement;
   /** @private */ #anchorCleanup?: () => void;
-  /** @private */ #anchorLastPosition?: { x: number; y: number; dir: Direction };
+  /** @private */ #anchorLastPosition?: {
+    x: number;
+    y: number;
+    dir: Direction;
+  };
+
+  /** @private */ @query(".base") private readonly _base?: HTMLElement;
+  /** @private */ @query(".surfaces") private readonly _surfaces?: HTMLElement;
+  /** @private */ #gapFrame?: number;
+
+  /** @private */ readonly #gapResizeController = new ResizeController(this, {
+    skipInitial: true,
+    callback: () => this.#scheduleGapLayout(),
+  });
 
   /** @private */ readonly #listManager = new RovingTabIndexManager<MenuItemElementBase>()
     .withWrap()
@@ -432,6 +520,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
           this.#clickOutsideController.observe(this.#trigger);
         }
         setTimeout(() => this.#listManager.setActiveItem(this.#listManager.items.find((x) => !x.disabled)), 40);
+        this.#scheduleGapLayout();
         break;
 
       case "closed":
@@ -474,6 +563,28 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
   /** Whether the menu is a submenu. */
   @property({ type: Boolean, reflect: true }) submenu = false;
 
+  constructor() {
+    super();
+
+    new MutationController(this, {
+      skipInitial: true,
+      config: {
+        attributes: true,
+        attributeFilter: ["hidden", "style", "class"],
+        childList: true,
+        subtree: true,
+      },
+      callback: (records) => {
+        if (records.some((record) => record.type === "childList")) {
+          this.#handleSlotChange();
+        } else {
+          this.#observeGapContent();
+          this.#scheduleGapLayout();
+        }
+      },
+    });
+  }
+
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
@@ -486,6 +597,10 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
     this.addEventListener("keydown", this.#keyDownHandler);
     this.addEventListener("mouseenter", this.#mouseEnterHandler);
     this.addEventListener("toggle", this.#toggleHandler);
+
+    if (this._base) {
+      this.#handleSlotChange();
+    }
   }
 
   /** @inheritdoc */
@@ -495,6 +610,11 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
     this.removeEventListener("keydown", this.#keyDownHandler);
     this.removeEventListener("mouseenter", this.#mouseEnterHandler);
     this.removeEventListener("toggle", this.#toggleHandler);
+
+    if (this.#gapFrame !== undefined) {
+      cancelAnimationFrame(this.#gapFrame);
+      this.#gapFrame = undefined;
+    }
 
     this.#deactivate();
   }
@@ -538,11 +658,9 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
         if (!this.submenu) {
           setCustomState(this, "--top", position.includes("top"));
           setCustomState(this, "--bottom", position.includes("bottom"));
-        } else if (this.#trigger) {
-          const top = this.#getAbsolutePosition(this.#trigger).y;
-          setCustomState(this, "--shift-down", false);
-          setCustomState(this, "--shift-up", false);
-          setCustomState(this, Math.round(y) === Math.round(top) ? "--shift-down" : "--shift-up", true);
+        } else {
+          const top = this.#getAbsolutePosition(trigger).y;
+          setCustomState(this, "--shift-up", Math.round(y) !== Math.round(top));
         }
 
         if (this.#anchorLastPosition?.dir !== M3eDirectionality.current || this.#anchorLastPosition?.x !== x) {
@@ -579,6 +697,13 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
    * @param {boolean} [restoreFocus=false] Whether to restore focus to the menu's trigger.
    */
   hide(restoreFocus: boolean = false): void {
+    if (this.isOpen) {
+      setCustomState(
+        this,
+        "--closing-submenus",
+        this.#listManager.items.some((item) => (<M3eMenuItemElement>item).submenu?.isOpen),
+      );
+    }
     for (const item of this.#listManager.items) {
       const submenu = (<M3eMenuItemElement>item).submenu;
       if (submenu && submenu.isOpen) {
@@ -642,7 +767,10 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
 
   /** @inheritdoc */
   protected override render(): unknown {
-    return html`<div class="base"><slot @slotchange=${this.#handleSlotChange}></slot></div>`;
+    return html`<div class="base">
+      <div class="surfaces" aria-hidden="true"></div>
+      <slot @slotchange=${this.#handleSlotChange}></slot>
+    </div>`;
   }
 
   /** @private */
@@ -675,9 +803,139 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
       this.#listManager.updateActiveItem(added.find((x) => !x.disabled));
     }
 
-    this.#listManager.items.forEach((x, i) => {
-      setCustomState(x, "--first", i === 0 && !x.previousElementSibling);
-      setCustomState(x, "--last", i === this.#listManager.items.length - 1);
+    this.#applyItemShapes([]);
+    this.#observeGapContent();
+    this.#scheduleGapLayout();
+  }
+
+  /** @private */
+  #observeGapContent(): void {
+    const targets = new Set<HTMLElement>([this]);
+    if (this._base) {
+      targets.add(this._base);
+    }
+
+    for (const element of this.querySelectorAll<HTMLElement>(
+      "m3e-menu-gap,m3e-menu-item,m3e-menu-item-checkbox,m3e-menu-item-radio",
+    )) {
+      if (element.closest("m3e-menu") === this) {
+        targets.add(element);
+      }
+    }
+
+    for (const target of this.#gapResizeController.targets) {
+      if (!targets.has(target)) {
+        this.#gapResizeController.unobserve(target);
+      }
+    }
+
+    for (const target of targets) {
+      this.#gapResizeController.observe(target);
+    }
+  }
+
+  /** @private */
+  #scheduleGapLayout(): void {
+    if (this.#gapFrame === undefined && this.isConnected) {
+      this.#gapFrame = requestAnimationFrame(() => {
+        this.#gapFrame = undefined;
+        this.#layoutGaps();
+      });
+    }
+  }
+
+  /** @private */
+  #layoutGaps(): void {
+    const base = this._base;
+    const surfaces = this._surfaces;
+
+    if (!base || !surfaces || !this.matches(":popover-open")) {
+      return;
+    }
+
+    const gaps = [...this.children].filter(
+      (x): x is HTMLElement =>
+        x instanceof HTMLElement && x.localName === "m3e-menu-gap" && x.getClientRects().length > 0,
+    );
+
+    setCustomState(this, "--has-gaps", gaps.length > 0);
+
+    if (!gaps.length) {
+      deleteCustomState(this, "--gap-scroll");
+      surfaces.replaceChildren();
+      this.#applyItemShapes([]);
+      return;
+    }
+
+    // Measure the preferred gap layout even when the previous layout used dividers.
+    deleteCustomState(this, "--gap-scroll");
+
+    const scrolls = base.offsetHeight > this.clientHeight;
+    setCustomState(this, "--gap-scroll", scrolls);
+
+    if (scrolls) {
+      surfaces.replaceChildren();
+      this.#applyItemShapes([]);
+      return;
+    }
+
+    this.#applyItemShapes(gaps);
+
+    const style = getComputedStyle(base);
+    const paddingStart = parseFloat(style.paddingTop);
+    const paddingEnd = parseFloat(style.paddingBottom);
+    const boundaries = [0];
+
+    for (const gap of gaps) {
+      boundaries.push(gap.offsetTop + paddingEnd, gap.offsetTop + gap.offsetHeight - paddingStart);
+    }
+
+    boundaries.push(base.offsetHeight);
+
+    const elements: HTMLElement[] = [];
+    for (let i = 0; i < boundaries.length; i += 2) {
+      const surface = document.createElement("div");
+      surface.className = "surface";
+      surface.style.top = `${boundaries[i]}px`;
+      surface.style.height = `${Math.max(0, boundaries[i + 1] - boundaries[i])}px`;
+      elements.push(surface);
+    }
+
+    surfaces.replaceChildren(...elements);
+  }
+
+  /** @private */
+  #applyItemShapes(gaps: readonly HTMLElement[]): void {
+    const items = this.#listManager.items;
+    const first = new Set<MenuItemElementBase>();
+    const last = new Set<MenuItemElementBase>();
+
+    for (const gap of gaps) {
+      let before: MenuItemElementBase | undefined;
+      let after: MenuItemElementBase | undefined;
+
+      for (const item of items) {
+        if (!item.getClientRects().length) {
+          continue;
+        }
+
+        if (gap.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_PRECEDING) {
+          before = item;
+        } else if (gap.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING) {
+          after = item;
+          break;
+        }
+      }
+
+      if (before && after) {
+        last.add(before);
+        first.add(after);
+      }
+    }
+
+    items.forEach((item, index) => {
+      setCustomState(item, "--first", (index === 0 && !item.previousElementSibling) || first.has(item));
+      setCustomState(item, "--last", index === items.length - 1 || last.has(item));
     });
   }
 

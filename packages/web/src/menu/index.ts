@@ -1,4 +1,5 @@
 export * from "./MenuElement";
+export * from "./MenuGapElement";
 export * from "./MenuItemCheckboxElement";
 export * from "./MenuItemElement";
 export * from "./MenuItemGroupElement";

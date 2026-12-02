@@ -36,6 +36,49 @@ Feature: Menu submenus
       And the user opens submenu "Fruits"
       Then both open menus follow their scrolling ancestors
 
+    Scenario: Hovering between a gapped menu and its submenu preserves its inset
+
+      Given a gapped menu with a Fruits submenu
+      When the submenu fixture renders
+      And the user opens the root menu
+      And the user hovers over submenu action "Fruits"
+      Then the submenu surface aligns with submenu action "Fruits" and its items are inset
+      When the user hovers over submenu action "Apricot"
+      And the user hovers over submenu action "Fruits" again
+      Then the submenu surface aligns with submenu action "Fruits" and its items are inset
+      When the user hovers over submenu action "Grapes"
+      And the user hovers over submenu action "Fruits"
+      Then the submenu surface aligns with submenu action "Fruits" and its items are inset
+
+    Scenario: A submenu without gaps preserves the same inset
+
+      Given a menu with a Fruits submenu
+      When the submenu fixture renders
+      And the user opens the root menu
+      And the user hovers over submenu action "Fruits"
+      Then the submenu surface aligns with submenu action "Fruits" and its items are inset
+      When the user hovers over submenu action "Apricot"
+      And the user hovers over submenu action "Fruits" again
+      Then the submenu surface aligns with submenu action "Fruits" and its items are inset
+
+    Scenario: A gapped menu hierarchy stays in place while closing
+
+      Given a three-level menu with gaps
+      When the animated submenu fixture renders
+      And the user opens the root menu
+      And the user activates submenu action "Fruits"
+      And the user activates submenu action "Apples"
+      Then selecting the final action fades the menu surfaces without moving them
+      When the user opens the root menu
+      Then selecting standalone action "Grapes" scales the menu while it fades
+
+    Scenario: A standalone gapped menu retains its closing animation
+
+      Given a standalone menu with a gap
+      When the animated submenu fixture renders
+      And the user opens the root menu
+      Then selecting standalone action "Apple" scales the menu while it fades
+
   Rule: Menu behavior survives DOM movement
 
     Scenario: Moving a closed menu preserves its trigger and actions

@@ -9,6 +9,7 @@ import "@m3e/web/menu";
 ## 🗂️ Elements
 
 - `m3e-menu` — Presents a list of choices on a temporary surface.
+- `m3e-menu-gap` — Visually separates menu items with a gap or divider.
 - `m3e-menu-item` — An item of a menu.
 - `m3e-menu-item-checkbox` — An item of a menu which supports a checkable state.
 - `m3e-menu-item-radio` — An item of a menu which supports a mutually exclusive checkable state.
@@ -119,6 +120,19 @@ Use menu item groups to organize independent sets of radio items.
 </m3e-menu>
 ```
 
+Use a menu gap to visually separate actions. It renders as a divider when the menu needs to scroll.
+
+```html
+<!-- Trigger omitted for brevity -->
+<m3e-menu id="menu">
+  <m3e-menu-item>Undo</m3e-menu-item>
+  <m3e-menu-item>Redo</m3e-menu-item>
+  <m3e-menu-gap></m3e-menu-gap>
+  <m3e-menu-item>Cut</m3e-menu-item>
+  <m3e-menu-item>Copy</m3e-menu-item>
+</m3e-menu>
+```
+
 Nest a menu trigger in a menu item and connect it to the submenu by id.
 
 ```html
@@ -215,6 +229,17 @@ This section details the attributes, events, slots and CSS custom properties ava
 | `--m3e-vibrant-menu-container-color`            | Background color of the menu container for vibrant variant.   |
 | `--m3e-menu-divider-spacing`                    | Vertical spacing around slotted `m3e-divider` elements.       |
 | `--m3e-menu-gap`                                | Gap between content in the menu.                              |
+| `--m3e-menu-group-gap`                          | Size of the transparent gap between menu surfaces.            |
+
+### 🗂️ m3e-menu-gap
+
+This section details the CSS custom properties available for the `m3e-menu-gap` component.
+
+| Property                  | Description                                        |
+| ------------------------- | -------------------------------------------------- |
+| `--m3e-menu-group-gap`    | Size of the transparent gap between menu surfaces. |
+| `--m3e-divider-thickness` | Thickness of the divider when the menu scrolls.    |
+| `--m3e-divider-color`     | Color of the divider when the menu scrolls.        |
 
 ### 🗂️ m3e-menu-item
 

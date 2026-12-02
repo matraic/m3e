@@ -4,7 +4,9 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 import { expect, test as componentTest } from "../fixtures";
 import { MenuHarness } from "./menu.harness";
 
-export const test = mergeTests(componentTest, bddTest).extend<{ menu: MenuHarness }>({
+export const test = mergeTests(componentTest, bddTest).extend<{
+  menu: MenuHarness;
+}>({
   menu: async ({ page, render }, use) => use(new MenuHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
@@ -90,6 +92,139 @@ Then("both open menus follow their scrolling ancestors", async ({ page, menu }) 
     .toBeLessThanOrEqual(8);
   await expect(menu.menu).toBeVisible();
   await expect(menu.submenu).toBeVisible();
+});
+
+Given("a gapped menu with a Fruits submenu", ({ menu }) => {
+  menu.submenuMenu();
+  menu.html = menu.html
+    .replace(
+      "<m3e-menu-item>Grapes</m3e-menu-item>",
+      "<m3e-menu-gap></m3e-menu-gap><m3e-menu-item>Grapes</m3e-menu-item>",
+    )
+    .replace(
+      "<m3e-menu-item>Avocado</m3e-menu-item>",
+      "<m3e-menu-gap></m3e-menu-gap><m3e-menu-item>Avocado</m3e-menu-item>",
+    );
+});
+When("the user hovers over submenu action {string}", async ({ page }, name: string) =>
+  page.getByRole("menuitem", { name, exact: true }).hover(),
+);
+Then(
+  "the submenu surface aligns with submenu action {string} and its items are inset",
+  async ({ page, menu }, name: string) => {
+    await expect(menu.submenu).toBeVisible();
+    await expect
+      .poll(async () => {
+        const parent = await page.getByRole("menuitem", { name, exact: true }).boundingBox();
+        const surface = await menu.submenu.boundingBox();
+        const child = await menu.submenu.locator("m3e-menu-item").first().boundingBox();
+        const padding = await menu.submenu.evaluate((element) => {
+          const base = element.shadowRoot?.querySelector<HTMLElement>(".base");
+          return base ? parseFloat(getComputedStyle(base).paddingTop) : 0;
+        });
+        return (
+          parent !== null &&
+          surface !== null &&
+          child !== null &&
+          padding > 0 &&
+          Math.abs(parent.y - surface.y) <= 1 &&
+          Math.abs(child.y - parent.y - padding) <= 1
+        );
+      })
+      .toBe(true);
+  },
+);
+When("the user hovers over submenu action {string} again", async ({ page }, name: string) => {
+  await page.getByRole("menuitem", { name, exact: true }).hover();
+  await page.waitForTimeout(650);
+});
+
+Given("a three-level menu with gaps", ({ menu }) => {
+  menu.html = `<m3e-button id="trigger"><m3e-menu-trigger for="menu">Open</m3e-menu-trigger></m3e-button>
+    <m3e-menu id="menu" aria-label="Main menu">
+      <m3e-menu-item><m3e-menu-trigger for="submenu">Fruits</m3e-menu-trigger></m3e-menu-item>
+      <m3e-menu-gap></m3e-menu-gap>
+      <m3e-menu-item>Grapes</m3e-menu-item>
+    </m3e-menu>
+    <m3e-menu id="submenu" aria-label="Fruits">
+      <m3e-menu-item><m3e-menu-trigger for="nested">Apples</m3e-menu-trigger></m3e-menu-item>
+      <m3e-menu-gap></m3e-menu-gap>
+      <m3e-menu-item>Avocado</m3e-menu-item>
+    </m3e-menu>
+    <m3e-menu id="nested" aria-label="Apples">
+      <m3e-menu-item>Fuji</m3e-menu-item>
+      <m3e-menu-gap></m3e-menu-gap>
+      <m3e-menu-item>Gala</m3e-menu-item>
+    </m3e-menu>`;
+});
+When("the animated submenu fixture renders", async ({ menu, page }) => {
+  await menu.render();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => document.documentElement.style.setProperty("--md-sys-motion-duration-short-2", "1000ms"));
+});
+Then("selecting the final action fades the menu surfaces without moving them", async ({ page }) => {
+  const menus = page.locator("#menu, #submenu, #nested");
+  await expect(menus).toHaveCount(3);
+  for (const id of ["menu", "submenu", "nested"]) {
+    await expect(page.locator(`#${id} .surface`)).toHaveCount(2);
+  }
+  await page.waitForFunction(() => {
+    const menus = document.querySelectorAll("#menu, #submenu, #nested");
+    return [...menus].every((element) =>
+      element.getAnimations().every((animation) => animation.playState !== "running"),
+    );
+  });
+  const measure = () =>
+    menus.evaluateAll((elements) =>
+      elements.flatMap((element) =>
+        [...(element.shadowRoot?.querySelectorAll(".surface") ?? [])].map((surface) => {
+          const rect = surface.getBoundingClientRect();
+          return { y: rect.y, height: rect.height };
+        }),
+      ),
+    );
+  const before = await measure();
+  await page.getByRole("menuitem", { name: "Fuji", exact: true }).click();
+  await page.waitForFunction(() => {
+    const menu = document.getElementById("menu");
+    const opacity = menu ? Number(getComputedStyle(menu).opacity) : 0;
+    return menu && !menu.matches(":popover-open") && opacity > 0.1 && opacity < 0.8;
+  });
+  const during = await measure();
+  const opacities = await menus.evaluateAll((elements) =>
+    elements.map((element) => Number(getComputedStyle(element).opacity)),
+  );
+  for (const opacity of opacities) {
+    expect(opacity).toBeGreaterThan(0);
+    expect(opacity).toBeLessThan(1);
+  }
+  expect(during).toHaveLength(before.length);
+  for (let i = 0; i < before.length; i++) {
+    expect(Math.abs(during[i].y - before[i].y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(during[i].height - before[i].height)).toBeLessThanOrEqual(1);
+  }
+});
+
+Given("a standalone menu with a gap", ({ menu }) => {
+  menu.standard(`<m3e-menu-item>Apple</m3e-menu-item>
+    <m3e-menu-gap></m3e-menu-gap>
+    <m3e-menu-item>Avocado</m3e-menu-item>`);
+});
+Then("selecting standalone action {string} scales the menu while it fades", async ({ page }, name: string) => {
+  await page.waitForFunction(() => {
+    const menu = document.getElementById("menu");
+    return menu && menu.getAnimations().every((animation) => animation.playState !== "running");
+  });
+  await page.getByRole("menuitem", { name, exact: true }).click();
+  await page.waitForFunction(() => {
+    const menu = document.getElementById("menu");
+    const opacity = menu ? Number(getComputedStyle(menu).opacity) : 0;
+    return menu && !menu.matches(":popover-open") && opacity > 0.1 && opacity < 0.8;
+  });
+  const scale = await page
+    .locator("#menu")
+    .evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).m22);
+  expect(scale).toBeLessThan(0.99);
 });
 
 Given("a movable menu with enabled and disabled actions", ({ menu }) => menu.standard());
