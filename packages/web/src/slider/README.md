@@ -143,6 +143,7 @@ This section details the attributes, events and CSS custom properties available 
 | `--m3e-slider-large-height`                                  | Height of the slider when size is large.                          |
 | `--m3e-slider-extra-large-height`                            | Height of the slider when size is extra-large.                    |
 | `--m3e-slider-small-active-track-shape`                      | Corner shape of the active track for small sliders.               |
+| `--m3e-slider-track-inside-corner-size`                      | Radius of interior track corners (default: 2px).                  |
 | `--m3e-slider-small-inactive-active-track-start-shape`       | Corner shape of the inactive track start for small sliders.       |
 | `--m3e-slider-small-inactive-track-end-shape`                | Corner shape of the inactive track end for small sliders.         |
 | `--m3e-slider-medium-active-track-shape`                     | Corner shape of the active track for medium sliders.              |

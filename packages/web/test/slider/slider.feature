@@ -657,3 +657,26 @@ Feature: Slider
       Given a single slider with attributes 'size="bogus"' and value 50
       When the slider renders
       Then the slider size is "extra-small"
+
+  Rule: Interior track corners are rounded independently of the outer ends
+
+    Scenario Outline: Single and range tracks follow the slider axis
+      Given a <kind> slider with orientation "<orientation>" and direction "<direction>"
+      When the slider renders
+      Then the active track corner radii are "<active>"
+      And the start and end inactive track corner radii are "<start>" and "<end>"
+
+      Examples:
+        | kind   | orientation | direction | active          | start           | end             |
+        | single | horizontal  | ltr       | 8px 2px 2px 8px | 8px 2px 2px 8px | 2px 8px 8px 2px |
+        | single | horizontal  | rtl       | 2px 8px 8px 2px | 2px 8px 8px 2px | 8px 2px 2px 8px |
+        | single | vertical    | rtl       | 2px 2px 8px 8px | 2px 2px 8px 8px | 8px 8px 2px 2px |
+        | range  | horizontal  | ltr       | 2px             | 8px 2px 2px 8px | 2px 8px 8px 2px |
+        | range  | vertical    | ltr       | 2px             | 2px 2px 8px 8px | 8px 8px 2px 2px |
+
+    Scenario: Custom segment shapes take precedence over the default inner radius
+      Given a single slider
+      When the slider renders
+      And the application sets a 5px inside radius and a custom active track shape
+      Then the active track corner radii are "7px 1px 3px 9px"
+      And the start and end inactive track corner radii are "8px 5px 5px 8px" and "5px 8px 8px 5px"

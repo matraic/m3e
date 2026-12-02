@@ -153,6 +153,7 @@ type SliderTick = { position: number; active: boolean; hidden: boolean };
  * @fires change - Dispatched when the value of a thumb changes.
  *
  * @cssprop --m3e-slider-min-width - Minimum inline size of the slider host.
+ * @cssprop --m3e-slider-track-inside-corner-size - Radius of track corners facing a thumb or another segment.
  * @cssprop --m3e-slider-small-height - Height of the slider when size is small or extra-small.
  * @cssprop --m3e-slider-medium-height - Height of the slider when size is medium.
  * @cssprop --m3e-slider-large-height - Height of the slider when size is large.
@@ -226,28 +227,17 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     :host(:is(:state(--small), :--small)) {
       height: var(--m3e-slider-small-height, 44px);
     }
-    :host(:not(:is(:state(--rtl), :--rtl)):is(:state(--extra-small), :--extra-small)) .base,
-    :host(:not(:is(:state(--rtl), :--rtl)):is(:state(--small), :--small)) .base {
-      --_slider-active-track-shape: var(--m3e-slider-small-active-track-shape, ${DesignToken.shape.corner.smallStart});
+    :host(:is(:state(--extra-small), :--extra-small)) .base,
+    :host(:is(:state(--small), :--small)) .base {
+      --_slider-outer-radius: ${DesignToken.shape.corner.value.small};
+      --_slider-active-track-shape: var(--m3e-slider-small-active-track-shape, var(--_slider-start-shape));
       --_slider-inactive-track-start-shape: var(
         --m3e-slider-small-inactive-active-track-start-shape,
-        ${DesignToken.shape.corner.smallStart}
+        var(--_slider-start-shape)
       );
       --_slider-inactive-track-end-shape: var(
         --m3e-slider-small-inactive-track-end-shape,
-        ${DesignToken.shape.corner.smallEnd}
-      );
-    }
-    :host(:is(:state(--rtl), :--rtl):is(:state(--extra-small), :--extra-small)) .base,
-    :host(:is(:state(--rtl), :--rtl):is(:state(--small), :--small)) .base {
-      --_slider-active-track-shape: var(--m3e-slider-small-active-track-shape, ${DesignToken.shape.corner.smallEnd});
-      --_slider-inactive-track-start-shape: var(
-        --m3e-slider-small-inactive-active-track-start-shape,
-        ${DesignToken.shape.corner.smallEnd}
-      );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-small-inactive-track-end-shape,
-        ${DesignToken.shape.corner.smallStart}
+        var(--_slider-end-shape)
       );
     }
     :host(:is(:state(--extra-small), :--extra-small)) .track {
@@ -259,29 +249,19 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     :host(:is(:state(--medium), :--medium)) {
       height: var(--m3e-slider-medium-height, 52px);
     }
-    :host(:not(:is(:state(--rtl), :--rtl)):is(:state(--medium), :--medium)) .base {
+    :host(:is(:state(--medium), :--medium)) .base {
+      --_slider-outer-radius: ${DesignToken.shape.corner.value.medium};
       --_slider-active-track-shape: var(
         --m3e-slider-medium-active-track-shape,
-        ${DesignToken.shape.corner.mediumStart}
+        var(--_slider-start-shape)
       );
       --_slider-inactive-track-start-shape: var(
         --m3e-slider-medium-inactive-active-track-start-shape,
-        ${DesignToken.shape.corner.mediumStart}
+        var(--_slider-start-shape)
       );
       --_slider-inactive-track-end-shape: var(
         --m3e-slider-medium-inactive-track-end-shape,
-        ${DesignToken.shape.corner.mediumEnd}
-      );
-    }
-    :host(:is(:state(--rtl), :--rtl):is(:state(--medium), :--medium)) .base {
-      --_slider-active-track-shape: var(--m3e-slider-medium-active-track-shape, ${DesignToken.shape.corner.mediumEnd});
-      --_slider-inactive-track-start-shape: var(
-        --m3e-slider-medium-inactive-active-track-start-shape,
-        ${DesignToken.shape.corner.mediumEnd}
-      );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-medium-inactive-track-end-shape,
-        ${DesignToken.shape.corner.mediumStart}
+        var(--_slider-end-shape)
       );
     }
     :host(:is(:state(--medium), :--medium)) .track {
@@ -290,26 +270,16 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     :host(:is(:state(--large), :--large)) {
       height: var(--m3e-slider-large-height, 68px);
     }
-    :host(:not(:is(:state(--rtl), :--rtl)):is(:state(--large), :--large)) .base {
-      --_slider-active-track-shape: var(--m3e-slider-large-active-track-shape, ${DesignToken.shape.corner.largeStart});
+    :host(:is(:state(--large), :--large)) .base {
+      --_slider-outer-radius: ${DesignToken.shape.corner.value.large};
+      --_slider-active-track-shape: var(--m3e-slider-large-active-track-shape, var(--_slider-start-shape));
       --_slider-inactive-track-start-shape: var(
         --m3e-slider-large-inactive-active-track-start-shape,
-        ${DesignToken.shape.corner.largeStart}
+        var(--_slider-start-shape)
       );
       --_slider-inactive-track-end-shape: var(
         --m3e-slider-large-inactive-track-end-shape,
-        ${DesignToken.shape.corner.largeEnd}
-      );
-    }
-    :host(:is(:state(--rtl), :--rtl):is(:state(--large), :--large)) .base {
-      --_slider-active-track-shape: var(--m3e-slider-large-active-track-shape, ${DesignToken.shape.corner.largeEnd});
-      --_slider-inactive-track-start-shape: var(
-        --m3e-slider-large-inactive-active-track-start-shape,
-        ${DesignToken.shape.corner.largeEnd}
-      );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-large-inactive-track-end-shape,
-        ${DesignToken.shape.corner.largeStart}
+        var(--_slider-end-shape)
       );
     }
     :host(:is(:state(--large), :--large)) .track {
@@ -318,32 +288,19 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     :host(:is(:state(--extra-large), :--extra-large)) {
       height: var(--m3e-slider-extra-large-height, 108px);
     }
-    :host(:not(:is(:state(--rtl), :--rtl)):is(:state(--extra-large), :--extra-large)) .base {
+    :host(:is(:state(--extra-large), :--extra-large)) .base {
+      --_slider-outer-radius: ${DesignToken.shape.corner.value.extraLarge};
       --_slider-active-track-shape: var(
         --m3e-slider-extra-large-active-track-shape,
-        ${DesignToken.shape.corner.extraLargeStart}
+        var(--_slider-start-shape)
       );
       --_slider-inactive-track-start-shape: var(
         --m3e-slider-extra-large-inactive-active-track-start-shape,
-        ${DesignToken.shape.corner.extraLargeStart}
+        var(--_slider-start-shape)
       );
       --_slider-inactive-track-end-shape: var(
         --m3e-slider-extra-large-inactive-track-end-shape,
-        ${DesignToken.shape.corner.extraLargeEnd}
-      );
-    }
-    :host(:is(:state(--rtl), :--rtl):is(:state(--extra-large), :--extra-large)) .base {
-      --_slider-active-track-shape: var(
-        --m3e-slider-extra-large-active-track-shape,
-        ${DesignToken.shape.corner.extraLargeEnd}
-      );
-      --_slider-inactive-track-start-shape: var(
-        --m3e-slider-extra-large-inactive-active-track-start-shape,
-        ${DesignToken.shape.corner.extraLargeEnd}
-      );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-extra-large-inactive-track-end-shape,
-        ${DesignToken.shape.corner.extraLargeStart}
+        var(--_slider-end-shape)
       );
     }
     :host(:is(:state(--extra-large), :--extra-large)) .track {
@@ -354,6 +311,13 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
         --_slider-upper-position ${DesignToken.motion.spring.fastEffects}`)};
     }
     .base {
+      --_slider-inner-radius: var(--m3e-slider-track-inside-corner-size, 2px);
+      --_slider-left-shape: var(--_slider-outer-radius) var(--_slider-inner-radius) var(--_slider-inner-radius)
+        var(--_slider-outer-radius);
+      --_slider-right-shape: var(--_slider-inner-radius) var(--_slider-outer-radius) var(--_slider-outer-radius)
+        var(--_slider-inner-radius);
+      --_slider-start-shape: var(--_slider-left-shape);
+      --_slider-end-shape: var(--_slider-right-shape);
       contain: layout style;
       display: inline-flex;
       align-items: center;
@@ -363,6 +327,10 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       border-radius: inherit;
       outline: none;
       touch-action: none;
+    }
+    :host(:is(:state(--rtl), :--rtl)) .base {
+      --_slider-start-shape: var(--_slider-right-shape);
+      --_slider-end-shape: var(--_slider-left-shape);
     }
     .track {
       --_slider-lower-end: calc(var(--_slider-lower-position) + var(--_slider-thumb-size, 0px));
@@ -440,6 +408,9 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     }
     .tick.hidden {
       visibility: hidden;
+    }
+    .base.range .track-active {
+      border-radius: var(--_slider-inner-radius);
     }
     :host(:not([disabled])) .track-inactive {
       background-color: var(--m3e-slider-inactive-track-color, ${DesignToken.color.secondaryContainer});
@@ -544,6 +515,10 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
        .base is their containing block. Insets resolve against the used height, so
        they work in every case. */
     :host(:is(:state(--vertical), :--vertical)) .base {
+      --_slider-start-shape: var(--_slider-inner-radius) var(--_slider-inner-radius) var(--_slider-outer-radius)
+        var(--_slider-outer-radius);
+      --_slider-end-shape: var(--_slider-outer-radius) var(--_slider-outer-radius) var(--_slider-inner-radius)
+        var(--_slider-inner-radius);
       position: absolute;
       inset: 0;
       width: auto;
@@ -588,74 +563,25 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       width: var(--m3e-slider-extra-large-track-height, 96px);
     }
     :host(:is(:state(--vertical), :--vertical):is(:state(--extra-small), :--extra-small)) .base {
-      --_slider-active-track-shape: var(
-        --m3e-slider-extra-small-active-track-shape,
-        0 0 ${DesignToken.shape.corner.small} ${DesignToken.shape.corner.small}
-      );
+      --_slider-outer-radius: ${DesignToken.shape.corner.small};
+      --_slider-active-track-shape: var(--m3e-slider-extra-small-active-track-shape, var(--_slider-start-shape));
       --_slider-inactive-track-start-shape: var(
         --m3e-slider-extra-small-inactive-active-track-start-shape,
-        0 0 ${DesignToken.shape.corner.small} ${DesignToken.shape.corner.small}
+        var(--_slider-start-shape)
       );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-extra-small-inactive-track-end-shape,
-        ${DesignToken.shape.corner.small} ${DesignToken.shape.corner.small} 0 0
-      );
+      --_slider-inactive-track-end-shape: var(--m3e-slider-extra-small-inactive-track-end-shape, var(--_slider-end-shape));
     }
     :host(:is(:state(--vertical), :--vertical):is(:state(--small), :--small)) .base {
-      --_slider-active-track-shape: var(
-        --m3e-slider-small-active-track-shape,
-        0 0 ${DesignToken.shape.corner.small} ${DesignToken.shape.corner.small}
-      );
-      --_slider-inactive-track-start-shape: var(
-        --m3e-slider-small-inactive-active-track-start-shape,
-        0 0 ${DesignToken.shape.corner.small} ${DesignToken.shape.corner.small}
-      );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-small-inactive-track-end-shape,
-        ${DesignToken.shape.corner.small} ${DesignToken.shape.corner.small} 0 0
-      );
+      --_slider-outer-radius: ${DesignToken.shape.corner.small};
     }
     :host(:is(:state(--vertical), :--vertical):is(:state(--medium), :--medium)) .base {
-      --_slider-active-track-shape: var(
-        --m3e-slider-medium-active-track-shape,
-        0 0 ${DesignToken.shape.corner.medium} ${DesignToken.shape.corner.medium}
-      );
-      --_slider-inactive-track-start-shape: var(
-        --m3e-slider-medium-inactive-active-track-start-shape,
-        0 0 ${DesignToken.shape.corner.medium} ${DesignToken.shape.corner.medium}
-      );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-medium-inactive-track-end-shape,
-        ${DesignToken.shape.corner.medium} ${DesignToken.shape.corner.medium} 0 0
-      );
+      --_slider-outer-radius: ${DesignToken.shape.corner.medium};
     }
     :host(:is(:state(--vertical), :--vertical):is(:state(--large), :--large)) .base {
-      --_slider-active-track-shape: var(
-        --m3e-slider-large-active-track-shape,
-        0 0 ${DesignToken.shape.corner.large} ${DesignToken.shape.corner.large}
-      );
-      --_slider-inactive-track-start-shape: var(
-        --m3e-slider-large-inactive-active-track-start-shape,
-        0 0 ${DesignToken.shape.corner.large} ${DesignToken.shape.corner.large}
-      );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-large-inactive-track-end-shape,
-        ${DesignToken.shape.corner.large} ${DesignToken.shape.corner.large} 0 0
-      );
+      --_slider-outer-radius: ${DesignToken.shape.corner.large};
     }
     :host(:is(:state(--vertical), :--vertical):is(:state(--extra-large), :--extra-large)) .base {
-      --_slider-active-track-shape: var(
-        --m3e-slider-extra-large-active-track-shape,
-        0 0 ${DesignToken.shape.corner.extraLarge} ${DesignToken.shape.corner.extraLarge}
-      );
-      --_slider-inactive-track-start-shape: var(
-        --m3e-slider-extra-large-inactive-active-track-start-shape,
-        0 0 ${DesignToken.shape.corner.extraLarge} ${DesignToken.shape.corner.extraLarge}
-      );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-extra-large-inactive-track-end-shape,
-        ${DesignToken.shape.corner.extraLarge} ${DesignToken.shape.corner.extraLarge} 0 0
-      );
+      --_slider-outer-radius: ${DesignToken.shape.corner.extraLarge};
     }
     :host(:is(:state(--vertical), :--vertical)) .track-inactive,
     :host(:is(:state(--vertical), :--vertical)) .track-active {
