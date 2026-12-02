@@ -43,8 +43,18 @@ Given(
 
 Then(
   "the active slider track spans {int} to {int} pixels from the minimum end",
-  async ({ slider }, start: number, end: number) =>
-    expect.poll(() => slider.trackExtent(".track-active")).toEqual([start, end]),
+  async ({ slider }, start: number, end: number) => {
+    await expect
+      .poll(async () => {
+        const extent = await slider.trackExtent(".track-active");
+        return extent !== null && Math.abs(extent[0] - start) <= 1 && Math.abs(extent[1] - end) <= 1;
+      })
+      .toBe(true);
+  },
+);
+
+Then("the active slider track is not visible", async ({ slider }) =>
+  expect.poll(() => slider.trackExtent(".track-active")).toBeNull(),
 );
 
 Then(
@@ -83,6 +93,48 @@ Then("the slider has {int} tick marks", async ({ slider }, count: number) =>
 Then("only slider tick {int} uses the active color", async ({ slider }, position: number) => {
   await expect(slider.slider.locator(".tick").nth(position - 1)).toHaveClass("tick active");
   await expect(slider.slider.locator(".tick.active")).toHaveCount(1);
+});
+
+When("the application sets the slider minimum size to {int} pixels", async ({ slider }, size: number) => {
+  await slider.slider.evaluate(
+    (element: HTMLElement, size) => element.style.setProperty("--m3e-slider-min-width", `${size}px`),
+    size,
+  );
+  await expect
+    .poll(async () => {
+      const box = await slider.slider.locator(".track").boundingBox();
+      return (await slider.slider.getAttribute("orientation")) === "vertical" ? box?.height : box?.width;
+    })
+    .toBe(size);
+});
+Then("dragging on each side keeps the centered track midpoint stable", async ({ slider, page }) => {
+  const box = await slider.slider.locator(".track").boundingBox();
+  if (!box) throw new Error("Missing slider track bounds");
+  const clip = {
+    x: Math.floor(box.x + box.width / 2 - 6),
+    y: Math.floor(box.y + box.height / 2 - 6),
+    width: 12,
+    height: 12,
+  };
+  const snapshots: Buffer[] = [];
+  for (const [start, end, increment] of [
+    [-80, -40, 2],
+    [80, 40, -2],
+  ]) {
+    await slider.setValue("Volume", start);
+    await expect(slider.thumb()).toHaveAttribute("aria-valuenow", String(start));
+    await slider.startDrag("Volume");
+    const midpoint = await page.screenshot({ clip });
+    snapshots.push(midpoint);
+    for (let value = start + increment; value !== end + increment; value += increment) {
+      const point = await slider.point(value);
+      await page.mouse.move(point.x, point.y);
+      await expect(slider.thumb()).toHaveAttribute("aria-valuenow", String(value));
+      expect(await page.screenshot({ clip }), `midpoint at value ${value}`).toEqual(midpoint);
+    }
+    await page.mouse.up();
+  }
+  expect(snapshots[0]).not.toEqual(snapshots[1]);
 });
 
 Given("a slider labelled by external text with an accessible value description", ({ slider }) => {

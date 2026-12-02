@@ -128,10 +128,25 @@ export class SliderHarness {
 
   async trackExtent(selector: string) {
     return this.slider.evaluate((slider: M3eSliderElement, selector: string) => {
-      const track = slider.shadowRoot!.querySelector(".track")!.getBoundingClientRect();
-      const segment = slider.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
+      const root = slider.shadowRoot!;
+      const track = root.querySelector(".track")!.getBoundingClientRect();
+      const element = root.querySelector(selector)!;
+      const segment = element.getBoundingClientRect();
+      if (getComputedStyle(element).clipPath !== "none") {
+        const vertical = slider.orientation === "vertical";
+        const reverse = vertical || getComputedStyle(slider).direction === "rtl";
+        const size = vertical ? track.height : track.width;
+        const hits: number[] = [];
+        for (let offset = 0.5; offset < size; offset += 1) {
+          const x = vertical ? track.left + 2 : reverse ? track.right - offset : track.left + offset;
+          const y = vertical ? track.bottom - offset : track.top + 2;
+          if (root.elementFromPoint(x, y) === element) hits.push(offset);
+        }
+        return hits.length ? [hits[0] - 0.5, hits[hits.length - 1] + 0.5] : null;
+      }
       if (slider.orientation === "vertical") return [track.bottom - segment.bottom, track.bottom - segment.top];
-      if (getComputedStyle(slider).direction === "rtl") return [track.right - segment.right, track.right - segment.left];
+      if (getComputedStyle(slider).direction === "rtl")
+        return [track.right - segment.right, track.right - segment.left];
       return [segment.left - track.left, segment.right - track.left];
     }, selector);
   }

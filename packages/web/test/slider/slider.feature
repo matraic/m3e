@@ -551,7 +551,7 @@ Feature: Slider
       And the inactive slider track at the end spans 152 to 300 pixels from the minimum end
       And the slider has 2 tick marks
       When the application sets slider thumb "Volume" to value 0
-      Then the active slider track spans 152 to 152 pixels from the minimum end
+      Then the active slider track is not visible
       When the user clicks slider value 50 beside thumb "Volume"
       Then slider thumb "Volume" has value 50
       And the active slider track spans 152 to 213 pixels from the minimum end
@@ -571,7 +571,7 @@ Feature: Slider
       When the user clicks slider value 75 beside thumb "Volume"
       And the slider animation is paused halfway
       Then slider thumb "Volume" has transform "matrix(1, 0, 0, 1, 142, 0)"
-      And the active slider track spans 152 to 152 pixels from the minimum end
+      And the active slider track is not visible
 
     Scenario: Two thumbs take precedence and removing one restores the centered track
       Given a single slider with attributes "centered" and value 25
@@ -591,6 +591,19 @@ Feature: Slider
       And only slider tick 4 uses the active color
       When the application sets slider thumb "Volume" to value 50
       Then only slider tick 6 uses the active color
+
+    Scenario Outline: The midpoint edge stays fixed while dragging
+      Given a centered slider with orientation "<orientation>" and direction "<direction>"
+      When the slider renders
+      And the application sets the slider minimum size to 201 pixels
+      Then dragging on each side keeps the centered track midpoint stable
+
+      Examples:
+        | orientation | direction |
+        | horizontal  | ltr       |
+        | horizontal  | rtl       |
+        | vertical    | ltr       |
+        | vertical    | rtl       |
 
   Rule: Labels and forms reflect thumb values
 

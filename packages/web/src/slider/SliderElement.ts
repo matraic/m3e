@@ -385,12 +385,8 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       --_slider-gap-start: max(0px, 50% - 2px);
       --_slider-gap-end: calc(100% - var(--_slider-gap-start));
       --_slider-inactive-track-before-size: min(var(--_slider-lower-position), var(--_slider-gap-start));
-      --_slider-active-track-offset: min(var(--_slider-lower-end), var(--_slider-gap-end));
-      --_slider-active-track-size: max(
-        0px,
-        var(--_slider-gap-start) - var(--_slider-lower-end),
-        var(--_slider-lower-position) - var(--_slider-gap-end)
-      );
+      --_slider-active-track-start: min(var(--_slider-lower-end), var(--_slider-gap-end));
+      --_slider-active-track-end: max(var(--_slider-lower-position), var(--_slider-gap-start));
       --_slider-inactive-track-after-offset: max(var(--_slider-lower-end), var(--_slider-gap-end));
     }
     .track-inactive,
@@ -407,6 +403,15 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     }
     :is(.centered, .range) .track-active {
       border-radius: var(--_slider-inner-radius, 0);
+    }
+    .centered .track-active {
+      /* Keep the painted layer stationary so the midpoint edge does not jitter. */
+      margin-inline-start: 0;
+      width: 100%;
+      clip-path: inset(0 calc(100% - var(--_slider-active-track-end)) 0 var(--_slider-active-track-start));
+    }
+    :host(:is(:state(--rtl), :--rtl)) .centered .track-active {
+      clip-path: inset(0 var(--_slider-active-track-start) 0 calc(100% - var(--_slider-active-track-end)));
     }
     .track-inactive.start {
       width: var(--_slider-inactive-track-before-size, 0px);
@@ -661,6 +666,11 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     :host(:is(:state(--vertical), :--vertical)) .track-active {
       bottom: var(--_slider-active-track-offset, 0px);
       height: var(--_slider-active-track-size, 0px);
+    }
+    :host(:is(:state(--vertical), :--vertical)) .centered .track-active {
+      bottom: 0;
+      height: 100%;
+      clip-path: inset(calc(100% - var(--_slider-active-track-end)) 0 var(--_slider-active-track-start) 0);
     }
     :host(:is(:state(--vertical), :--vertical)) .track-inactive.start {
       bottom: 0;
