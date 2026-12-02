@@ -235,10 +235,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
         --m3e-slider-small-inactive-active-track-start-shape,
         var(--_slider-start-shape)
       );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-small-inactive-track-end-shape,
-        var(--_slider-end-shape)
-      );
+      --_slider-inactive-track-end-shape: var(--m3e-slider-small-inactive-track-end-shape, var(--_slider-end-shape));
     }
     :host(:is(:state(--extra-small), :--extra-small)) .track {
       height: calc(var(--m3e-slider-extra-small-track-height, 16px));
@@ -251,18 +248,12 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     }
     :host(:is(:state(--medium), :--medium)) .base {
       --_slider-outer-radius: ${DesignToken.shape.corner.value.medium};
-      --_slider-active-track-shape: var(
-        --m3e-slider-medium-active-track-shape,
-        var(--_slider-start-shape)
-      );
+      --_slider-active-track-shape: var(--m3e-slider-medium-active-track-shape, var(--_slider-start-shape));
       --_slider-inactive-track-start-shape: var(
         --m3e-slider-medium-inactive-active-track-start-shape,
         var(--_slider-start-shape)
       );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-medium-inactive-track-end-shape,
-        var(--_slider-end-shape)
-      );
+      --_slider-inactive-track-end-shape: var(--m3e-slider-medium-inactive-track-end-shape, var(--_slider-end-shape));
     }
     :host(:is(:state(--medium), :--medium)) .track {
       height: var(--m3e-slider-medium-track-height, 40px);
@@ -277,10 +268,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
         --m3e-slider-large-inactive-active-track-start-shape,
         var(--_slider-start-shape)
       );
-      --_slider-inactive-track-end-shape: var(
-        --m3e-slider-large-inactive-track-end-shape,
-        var(--_slider-end-shape)
-      );
+      --_slider-inactive-track-end-shape: var(--m3e-slider-large-inactive-track-end-shape, var(--_slider-end-shape));
     }
     :host(:is(:state(--large), :--large)) .track {
       height: var(--m3e-slider-large-track-height, 56px);
@@ -290,10 +278,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     }
     :host(:is(:state(--extra-large), :--extra-large)) .base {
       --_slider-outer-radius: ${DesignToken.shape.corner.value.extraLarge};
-      --_slider-active-track-shape: var(
-        --m3e-slider-extra-large-active-track-shape,
-        var(--_slider-start-shape)
-      );
+      --_slider-active-track-shape: var(--m3e-slider-extra-large-active-track-shape, var(--_slider-start-shape));
       --_slider-inactive-track-start-shape: var(
         --m3e-slider-extra-large-inactive-active-track-start-shape,
         var(--_slider-start-shape)
@@ -376,10 +361,16 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       /* Keep the painted layer stationary so the midpoint edge does not jitter. */
       margin-inline-start: 0;
       width: 100%;
-      clip-path: inset(0 calc(100% - var(--_slider-active-track-end)) 0 var(--_slider-active-track-start));
+      clip-path: inset(
+        0 calc(100% - var(--_slider-active-track-end)) 0 var(--_slider-active-track-start) round
+          var(--_slider-inner-radius)
+      );
     }
     :host(:is(:state(--rtl), :--rtl)) .centered .track-active {
-      clip-path: inset(0 var(--_slider-active-track-start) 0 calc(100% - var(--_slider-active-track-end)));
+      clip-path: inset(
+        0 var(--_slider-active-track-start) 0 calc(100% - var(--_slider-active-track-end)) round
+          var(--_slider-inner-radius)
+      );
     }
     .track-inactive.start {
       width: var(--_slider-inactive-track-before-size, 0px);
@@ -569,7 +560,10 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
         --m3e-slider-extra-small-inactive-active-track-start-shape,
         var(--_slider-start-shape)
       );
-      --_slider-inactive-track-end-shape: var(--m3e-slider-extra-small-inactive-track-end-shape, var(--_slider-end-shape));
+      --_slider-inactive-track-end-shape: var(
+        --m3e-slider-extra-small-inactive-track-end-shape,
+        var(--_slider-end-shape)
+      );
     }
     :host(:is(:state(--vertical), :--vertical):is(:state(--small), :--small)) .base {
       --_slider-outer-radius: ${DesignToken.shape.corner.small};
@@ -596,7 +590,10 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     :host(:is(:state(--vertical), :--vertical)) .centered .track-active {
       bottom: 0;
       height: 100%;
-      clip-path: inset(calc(100% - var(--_slider-active-track-end)) 0 var(--_slider-active-track-start) 0);
+      clip-path: inset(
+        calc(100% - var(--_slider-active-track-end)) 0 var(--_slider-active-track-start) 0 round
+          var(--_slider-inner-radius)
+      );
     }
     :host(:is(:state(--vertical), :--vertical)) .track-inactive.start {
       bottom: 0;

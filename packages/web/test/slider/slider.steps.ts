@@ -474,3 +474,38 @@ When("the application sets a 5px inside radius and a custom active track shape",
     element.style.setProperty("--m3e-slider-small-active-track-shape", "7px 1px 3px 9px");
   }),
 );
+
+When("the application sets the slider inside radius to {int} pixels", async ({ slider }, radius: number) =>
+  slider.slider.evaluate(
+    (element: M3eSliderElement, radius) =>
+      element.style.setProperty("--m3e-slider-track-inside-corner-size", `${radius}px`),
+    radius,
+  ),
+);
+Then("both ends of the centered active track are {string}", async ({ slider }, shape: string) => {
+  for (const [value, start, end] of [
+    [-50, 87, 148],
+    [50, 152, 213],
+  ]) {
+    await slider.setValue("Volume", value);
+    await expect(slider.thumb()).toHaveAttribute("aria-valuenow", String(value));
+    const corners = await slider.slider.evaluate(
+      (element: M3eSliderElement, { start, end }) => {
+        const root = element.shadowRoot!;
+        const track = root.querySelector(".track")!.getBoundingClientRect();
+        const active = root.querySelector(".track-active");
+        const vertical = element.orientation === "vertical";
+        const reverse = vertical || getComputedStyle(element).direction === "rtl";
+        return [start + 2, end - 2].flatMap((offset) =>
+          [1, (vertical ? track.width : track.height) - 1].map((cross) => {
+            const x = vertical ? track.left + cross : reverse ? track.right - offset : track.left + offset;
+            const y = vertical ? track.bottom - offset : track.top + cross;
+            return root.elementFromPoint(x, y) === active;
+          }),
+        );
+      },
+      { start, end },
+    );
+    expect(corners, `track corners at value ${value}`).toEqual(Array(4).fill(shape === "square"));
+  }
+});

@@ -680,3 +680,18 @@ Feature: Slider
       And the application sets a 5px inside radius and a custom active track shape
       Then the active track corner radii are "7px 1px 3px 9px"
       And the start and end inactive track corner radii are "8px 5px 5px 8px" and "5px 8px 8px 5px"
+
+    Scenario Outline: Centered track corners follow the inside radius
+      Given a centered slider with orientation "<orientation>" and direction "<direction>"
+      When the slider renders
+      And the application sets the slider inside radius to 8 pixels
+      Then both ends of the centered active track are "rounded"
+      When the application sets the slider inside radius to 0 pixels
+      Then both ends of the centered active track are "square"
+
+      Examples:
+        | orientation | direction |
+        | horizontal  | ltr       |
+        | horizontal  | rtl       |
+        | vertical    | ltr       |
+        | vertical    | rtl       |
