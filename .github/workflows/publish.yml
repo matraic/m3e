@@ -1,0 +1,65 @@
+name: Publish packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      publish_web:
+        description: Publish @m3e/web
+        type: boolean
+        default: false
+      publish_react:
+        description: Publish @m3e/react
+        type: boolean
+        default: false
+      publish_mcp:
+        description: Publish @m3e/mcp
+        type: boolean
+        default: false
+      publish_icons:
+        description: Publish @m3e/icons
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Require a package selection
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish_web && !inputs.publish_react && !inputs.publish_mcp && !inputs.publish_icons
+        run: |
+          echo "::error::Select at least one package to publish."
+          exit 1
+
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm run build
+      - run: npm run cem
+      - name: Publish @m3e/web
+        if: github.event_name == 'release' || inputs.publish_web
+        run: npm publish --provenance --access public --workspace=@m3e/web
+      - name: Publish @m3e/react
+        if: github.event_name == 'release' || inputs.publish_react
+        run: npm publish --provenance --access public --workspace=@m3e/react
+      - name: Publish @m3e/mcp
+        if: github.event_name == 'release' || inputs.publish_mcp
+        run: npm publish --provenance --access public --workspace=@m3e/mcp
+      - name: Publish @m3e/icons
+        if: github.event_name == 'release' || inputs.publish_icons
+        run: npm publish --provenance --access public --workspace=@m3e/icons
