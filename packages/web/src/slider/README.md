@@ -72,6 +72,32 @@ Use `size` to choose `extra-small` (default), `small`, `medium`, `large`, or `ex
 <!-- Additional sizes omitted for brevity -->
 ```
 
+Use `leading-icon` and `trailing-icon` to inset icons near the ends of the track.
+The optional `leading-inactive-icon` and `trailing-inactive-icon` slots replace their corresponding icons on
+inactive track. Moving the thumb past an icon switches its active/inactive content and color.
+When an inactive slot is omitted, the corresponding default icon is used with the inactive color.
+
+```html
+<m3e-slider size="medium" labelled>
+  <m3e-icon slot="leading-icon" name="volume_down"></m3e-icon>
+  <m3e-icon slot="trailing-icon" name="volume_up"></m3e-icon>
+  <m3e-icon slot="leading-inactive-icon" name="volume_off"></m3e-icon>
+  <m3e-icon slot="trailing-inactive-icon" name="volume_off"></m3e-icon>
+  <m3e-slider-thumb value="50" aria-label="Volume"></m3e-slider-thumb>
+</m3e-slider>
+```
+
+Inset icons use the corresponding active or inactive tick color, including disabled colors.
+They remain upright in vertical sliders and follow the track ends in right-to-left layouts.
+Icons hide while overlapped by a thumb, when the track cannot fit them and their padding, or when the track is too thin.
+Near an endpoint, the icon reserves the thumb's full footprint in addition to its normal padding.
+This shifts the inactive leading icon inward at the minimum, and mirrors the spacing for the active trailing icon at the maximum.
+The default icon size is `20px`, with `10px` padding; use `size="medium"` or larger for a comfortable fit.
+Customize these dimensions with `--m3e-slider-icon-size` and `--m3e-slider-icon-padding`.
+Icons are decorative; provide an accessible name on each thumb.
+Stop dots and discrete stop indicators are hidden whenever inset icons are provided.
+Don't use inset icons on centered or range sliders; they make the start of the slider unclear.
+
 Use `labelled` to show thumb values; set `displayWith` to customize their format.
 
 ```html
@@ -111,6 +137,16 @@ Use `disabled` on an individual thumb while leaving the other thumb enabled.
 
 This section details the attributes, events and CSS custom properties available for the `m3e-slider` component.
 
+#### 🧩 Slots
+
+| Slot                     | Description                                                               |
+| ------------------------ | ------------------------------------------------------------------------- |
+| (default)                | Renders the thumbs of the slider.                                         |
+| `leading-icon`           | Leading inset icon, also used as the inactive fallback.                   |
+| `trailing-icon`          | Trailing inset icon, also used as the inactive fallback.                  |
+| `leading-inactive-icon`  | Inactive replacement for `leading-icon`; falls back to the default icon.  |
+| `trailing-inactive-icon` | Inactive replacement for `trailing-icon`; falls back to the default icon. |
+
 #### ⚙️ Attributes
 
 | Attribute     | Type                                                               | Default         | Description                                 |
@@ -138,12 +174,14 @@ This section details the attributes, events and CSS custom properties available 
 | Property                                                     | Description                                                       |
 | ------------------------------------------------------------ | ----------------------------------------------------------------- |
 | `--m3e-slider-min-width`                                     | Minimum inline size of the slider host.                           |
+| `--m3e-slider-icon-size`                                     | Size of inset icons.                                              |
+| `--m3e-slider-icon-padding`                                  | Minimum space around inset icons along the track.                 |
 | `--m3e-slider-small-height`                                  | Height of the slider when size is small or extra-small.           |
 | `--m3e-slider-medium-height`                                 | Height of the slider when size is medium.                         |
 | `--m3e-slider-large-height`                                  | Height of the slider when size is large.                          |
 | `--m3e-slider-extra-large-height`                            | Height of the slider when size is extra-large.                    |
 | `--m3e-slider-small-active-track-shape`                      | Corner shape of the active track for small sliders.               |
-| `--m3e-slider-track-inside-corner-size`                      | Radius of interior track corners (default: 2px).                  |
+| `--m3e-slider-track-inside-corner-size`                      | Radius of interior track corners.                                 |
 | `--m3e-slider-small-inactive-active-track-start-shape`       | Corner shape of the inactive track start for small sliders.       |
 | `--m3e-slider-small-inactive-track-end-shape`                | Corner shape of the inactive track end for small sliders.         |
 | `--m3e-slider-medium-active-track-shape`                     | Corner shape of the active track for medium sliders.              |

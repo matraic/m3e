@@ -1,4 +1,4 @@
-import type { M3eSliderElement, M3eSliderThumbElement } from "@m3e/web/slider";
+import type { M3eSliderElement, M3eSliderThumbElement, SliderSize } from "@m3e/web/slider";
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
@@ -1048,3 +1048,254 @@ Then("both ends of the centered active track are {string}", async ({ slider }, s
     expect(corners, `track corners at value ${value}`).toEqual(Array(4).fill(shape === "square"));
   }
 });
+
+Given(
+  "an inset icon slider with orientation {string} and direction {string}",
+  ({ slider }, orientation: string, direction: "ltr" | "rtl") => {
+    slider.direction = direction;
+    slider.single(`size="medium" orientation="${orientation}"`, 50);
+    if (orientation === "vertical") {
+      slider.html = slider.html.replace('style="width: 300px"', 'style="height: 300px"');
+    }
+    slider.html = slider.html.replace(
+      "</m3e-slider>",
+      `<span slot="leading-icon" role="img" aria-label="Leading">L</span>
+       <span slot="trailing-icon" role="img" aria-label="Trailing">T</span>
+       <span slot="leading-inactive-icon" role="img" aria-label="Inactive leading">l</span>
+       <span slot="trailing-inactive-icon" role="img" aria-label="Inactive trailing">t</span>
+       </m3e-slider>`,
+    );
+  },
+);
+When("the inset icon slider renders", async ({ slider }) => slider.render());
+When("the application records the inset icon positions", async ({ slider }) =>
+  slider.slider.evaluate((element) => {
+    const positions = Array.from(element.shadowRoot!.querySelectorAll(".inset-icon"), (icon) => {
+      const { x, y, width, height } = icon.getBoundingClientRect();
+      return { x, y, width, height };
+    });
+    element.setAttribute("data-icon-positions", JSON.stringify(positions));
+  }),
+);
+Then(
+  "the {string} inset icon shows {string} on {string} track",
+  async ({ slider }, position: string, content: string, state: string) => {
+    const icon = slider.slider.locator(`.inset-icon.${position}`);
+    await expect(icon).toBeVisible();
+    await expect.poll(() => icon.evaluate((element) => element.classList.contains("active"))).toBe(state === "active");
+    const text: Record<string, string> = {
+      leading: "L",
+      trailing: "T",
+      "leading-inactive": "l",
+      "trailing-inactive": "t",
+      updated: "Updated",
+    };
+    await expect
+      .poll(() =>
+        icon.evaluate((element) =>
+          element
+            .querySelector<HTMLSlotElement>(
+              getComputedStyle(element.querySelector("slot")!).display === "none"
+                ? 'slot[name$="-inactive-icon"]'
+                : 'slot:not([name$="-inactive-icon"])',
+            )!
+            .assignedElements({ flatten: true })
+            .map((node) => node.textContent)
+            .join(""),
+        ),
+      )
+      .toBe(text[content]);
+  },
+);
+Then("the inset icons are upright and padded {int} pixels from the track ends", async ({ slider }, padding: number) => {
+  const geometry = await slider.slider.evaluate((element: M3eSliderElement) => {
+    const vertical = element.orientation === "vertical";
+    const reverse = getComputedStyle(element).direction === "rtl";
+    const region = element.shadowRoot!.querySelector(".track")!.getBoundingClientRect();
+    return Array.from(element.shadowRoot!.querySelectorAll(".inset-icon"), (icon) => {
+      const slot = Array.from(icon.querySelectorAll("slot")).find((slot) => getComputedStyle(slot).display !== "none")!;
+      const bounds = slot.assignedElements()[0].getBoundingClientRect();
+      const leading = icon.classList.contains("leading");
+      const transform = new DOMMatrix(getComputedStyle(icon).transform);
+      return {
+        padding: vertical
+          ? leading
+            ? region.bottom - bounds.bottom
+            : bounds.top - region.top
+          : leading !== reverse
+            ? bounds.left - region.left
+            : region.right - bounds.right,
+        rotation: [transform.a, transform.b, transform.c, transform.d],
+        size: [bounds.width, bounds.height],
+      };
+    });
+  });
+  expect(geometry).toEqual(
+    Array.from({ length: 2 }, () => ({
+      padding,
+      rotation: [1, 0, 0, 1],
+      size: [20, 20],
+    })),
+  );
+});
+Then("the inset icons do not add accessible images", async ({ page }) => {
+  // Playwright's role locator does not follow aria-hidden through assigned slots.
+  const session = await page.context().newCDPSession(page);
+  try {
+    const { nodes } = await session.send("Accessibility.getFullAXTree");
+    expect(nodes.filter((node) => !node.ignored && ["image", "img"].includes(node.role?.value))).toEqual([]);
+  } finally {
+    await session.detach();
+  }
+});
+When("the inset icon slider value becomes {int}", async ({ slider }, value: number) =>
+  slider.setValue("Volume", value),
+);
+Then("the {string} inset icon is hidden", async ({ slider }, position: string) =>
+  expect(slider.slider.locator(`.inset-icon.${position}`)).toBeHidden(),
+);
+Then("the {string} inset icon reserves its endpoint thumb footprint", async ({ slider }, position: string) => {
+  await expect
+    .poll(() =>
+      slider.slider.evaluate((element: M3eSliderElement, position) => {
+        const vertical = element.orientation === "vertical";
+        const reverse = getComputedStyle(element).direction === "rtl";
+        const leading = position === "leading";
+        const icon = element.shadowRoot!.querySelector(`.inset-icon.${position}`)!;
+        const slot = Array.from(icon.querySelectorAll("slot")).find(
+          (slot) => getComputedStyle(slot).display !== "none",
+        )!;
+        const bounds = slot.assignedElements()[0].getBoundingClientRect();
+        const track = element.shadowRoot!.querySelector(".track")!.getBoundingClientRect();
+        const thumb = (
+          leading ? element.lowerThumb! : (element.upperThumb ?? element.lowerThumb)!
+        ).getBoundingClientRect();
+        const inset = vertical
+          ? leading
+            ? track.bottom - bounds.bottom
+            : bounds.top - track.top
+          : leading !== reverse
+            ? bounds.left - track.left
+            : track.right - bounds.right;
+        return Math.abs(inset - 10 - (vertical ? thumb.height : thumb.width));
+      }, position),
+    )
+    .toBeLessThan(0.01);
+});
+Then("the inset icons remain at their recorded positions", async ({ slider }) => {
+  const positions = await slider.slider.evaluate((element) => ({
+    before: JSON.parse(element.getAttribute("data-icon-positions")!),
+    after: Array.from(element.shadowRoot!.querySelectorAll(".inset-icon"), (icon) => {
+      const { x, y, width, height } = icon.getBoundingClientRect();
+      return { x, y, width, height };
+    }),
+  }));
+  expect(positions.after).toEqual(positions.before);
+});
+When("the application removes the {string} inactive icon", async ({ slider }, position: string) =>
+  slider.slider.locator(`:scope > [slot="${position}-inactive-icon"]`).evaluate((element) => element.remove()),
+);
+When("the application adds the trailing inactive icon", async ({ slider }) => {
+  await slider.slider.evaluate((element) => {
+    const icon = document.createElement("span");
+    icon.slot = "trailing-inactive-icon";
+    icon.textContent = "t";
+    element.appendChild(icon);
+  });
+});
+When("the application sets the inset icon slider length to {int} pixels", async ({ slider }, length: number) => {
+  await slider.slider.evaluate((element: M3eSliderElement, length) => {
+    const vertical = element.orientation === "vertical";
+    element.style.setProperty(vertical ? "min-height" : "min-width", "0px");
+    element.style.setProperty(vertical ? "height" : "width", `${length}px`);
+  }, length);
+});
+When(
+  "the application sets the inset icon {word} to {int} pixels",
+  async ({ slider }, dimension: string, value: number) =>
+    slider.slider.evaluate(
+      (element: HTMLElement, { dimension, value }) =>
+        element.style.setProperty(`--m3e-slider-icon-${dimension}`, `${value}px`),
+      { dimension, value },
+    ),
+);
+When("the application sets the inset icon slider size to {string}", async ({ slider }, size: SliderSize) =>
+  slider.slider.evaluate((element: M3eSliderElement, size) => (element.size = size), size),
+);
+
+Given("the inset icon slider uses {string} mode", ({ slider }, mode: string) => {
+  if (mode === "range") {
+    slider.html = slider.html
+      .replace("width: 300px", "width: 500px")
+      .replace('value="50"', 'value="25"')
+      .replace("</m3e-slider>", '<m3e-slider-thumb value="75" aria-label="Maximum"></m3e-slider-thumb></m3e-slider>');
+  } else {
+    slider.html = slider.html.replace('id="slider"', 'id="slider" centered');
+  }
+});
+Then("the inset icon colors match the {word} tick colors", async ({ slider }, state: string) => {
+  await slider.slider.evaluate((element: HTMLElement) => {
+    element.style.setProperty("--m3e-slider-tick-active-color", "rgb(1, 2, 3)");
+    element.style.setProperty("--m3e-slider-tick-inactive-color", "rgb(4, 5, 6)");
+    element.style.setProperty("--m3e-slider-disabled-tick-active-color", "rgb(7, 8, 9)");
+    element.style.setProperty("--m3e-slider-disabled-tick-inactive-color", "rgb(10, 11, 12)");
+  });
+  await expect(slider.slider.locator(':scope > [slot="leading-icon"]')).toHaveCSS(
+    "color",
+    state === "enabled" ? "rgb(1, 2, 3)" : "rgb(7, 8, 9)",
+  );
+  await expect(slider.slider.locator(':scope > [slot="trailing-inactive-icon"]')).toHaveCSS(
+    "color",
+    state === "enabled" ? "rgb(4, 5, 6)" : "rgb(10, 11, 12)",
+  );
+});
+When("the application disables the inset icon slider", async ({ slider }) =>
+  slider.slider.evaluate((element: M3eSliderElement) => (element.disabled = true)),
+);
+When("the application reconnects the inset icon slider", async ({ slider }) => slider.moveSlider());
+When("the inset icon slider starts an animated click to the maximum", async ({ slider, page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await slider.slider.evaluate((element: HTMLElement) => {
+    element.style.setProperty("--md-sys-motion-spring-fast-effects", "2s linear");
+  });
+  await slider.click(100);
+  await slider.slider.evaluate(async (element: M3eSliderElement) => {
+    const animations = [...element.shadowRoot!.getAnimations(), ...element.thumb!.getAnimations()];
+    await Promise.all(animations.map((animation) => animation.ready));
+    for (const animation of animations) {
+      animation.pause();
+      animation.currentTime = 1800;
+    }
+  });
+});
+When("the inset icon animation finishes", async ({ slider }) => {
+  await slider.slider.evaluate((element: M3eSliderElement) => {
+    for (const animation of [...element.shadowRoot!.getAnimations(), ...element.thumb!.getAnimations()])
+      animation.finish();
+  });
+});
+When("the application changes the default trailing icon", async ({ slider }) =>
+  slider.slider.locator(':scope > [slot="trailing-icon"]').evaluate((icon) => {
+    icon.textContent = "Updated";
+  }),
+);
+
+Given("the inset icon slider has attributes {string}", ({ slider }, attributes: string) => {
+  slider.html = slider.html.replace('id="slider"', `id="slider" ${attributes}`);
+});
+Then("all inset slider stop indicators are hidden", async ({ slider }) =>
+  expect(slider.slider.locator(".ticks")).toBeHidden(),
+);
+When("the application removes all inset icons", async ({ slider }) =>
+  slider.slider.evaluate((element) => element.querySelectorAll("[slot]").forEach((icon) => icon.remove())),
+);
+Then("the inset slider stop indicators return", async ({ slider }) => {
+  await expect(slider.slider.locator(".ticks")).toBeVisible();
+  await expect(slider.slider.locator(".tick.inactive:not(.hidden)").last()).toBeVisible();
+});
+When("the application sets the slider spacing token to {int} pixels", async ({ slider }, value: number) =>
+  slider.slider.evaluate(
+    (element: HTMLElement, value) => element.style.setProperty("--md-sys-measurement-space125", `${value}px`),
+    value,
+  ),
+);

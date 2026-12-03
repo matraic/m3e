@@ -99,6 +99,23 @@ type ThumbGeometry = { wrapper?: DOMRectReadOnly; handle?: DOMRectReadOnly };
  * ```
  *
  * @example
+ * Use inset icons with optional alternate icons on inactive track.
+ * The two icons change content as the thumb passes them and hide while overlapped.
+ * Near an endpoint, icons are inset by the thumb's footprint in addition to their normal padding.
+ * Icons hide when the track cannot fit their size and padding.
+ * Inset icons hide stop dots and discrete stop indicators.
+ *
+ * ```html
+ * <m3e-slider size="medium" labelled>
+ *   <m3e-icon slot="leading-icon" name="volume_down"></m3e-icon>
+ *   <m3e-icon slot="trailing-icon" name="volume_up"></m3e-icon>
+ *   <m3e-icon slot="leading-inactive-icon" name="volume_off"></m3e-icon>
+ *   <m3e-icon slot="trailing-inactive-icon" name="volume_off"></m3e-icon>
+ *   <m3e-slider-thumb value="50" aria-label="Volume"></m3e-slider-thumb>
+ * </m3e-slider>
+ * ```
+ *
+ * @example
  * Use `labelled` to show thumb values; set `displayWith` to customize their format.
  *
  * ```html
@@ -138,6 +155,10 @@ type ThumbGeometry = { wrapper?: DOMRectReadOnly; handle?: DOMRectReadOnly };
  * @tag m3e-slider
  *
  * @slot - Renders the thumbs of the slider.
+ * @slot leading-icon - Renders the leading inset icon, also used as the inactive fallback.
+ * @slot trailing-icon - Renders the trailing inset icon, also used as the inactive fallback.
+ * @slot leading-inactive-icon - Replaces the leading icon on inactive track; otherwise the leading icon is used.
+ * @slot trailing-inactive-icon - Replaces the trailing icon on inactive track; otherwise the trailing icon is used.
  *
  * @attr disabled - Whether the element is disabled.
  * @attr centered - Whether a single thumb's active track extends from the midpoint of the slider's range.
@@ -154,6 +175,8 @@ type ThumbGeometry = { wrapper?: DOMRectReadOnly; handle?: DOMRectReadOnly };
  * @fires change - Dispatched when the value of a thumb changes.
  *
  * @cssprop --m3e-slider-min-width - Minimum inline size of the slider host.
+ * @cssprop --m3e-slider-icon-size - Size of inset icons.
+ * @cssprop --m3e-slider-icon-padding - Minimum space around inset icons along the track.
  * @cssprop --m3e-slider-track-inside-corner-size - Radius of track corners facing a thumb or another segment.
  * @cssprop --m3e-slider-small-height - Height of the slider when size is small or extra-small.
  * @cssprop --m3e-slider-medium-height - Height of the slider when size is medium.
@@ -420,12 +443,71 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       width: var(--_slider-inactive-track-after-size, 0px);
       border-radius: var(--_slider-inactive-track-end-shape);
     }
+    .inset-icon {
+      --m3e-icon-size: var(--m3e-slider-icon-size, 20px);
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: calc(
+        var(--m3e-slider-icon-size, 20px) + 2 * var(--m3e-slider-icon-padding, ${DesignToken.measurement.space125})
+      );
+      height: var(--m3e-slider-icon-size, 20px);
+      padding-inline: var(--m3e-slider-icon-padding, ${DesignToken.measurement.space125});
+      font-size: var(--m3e-slider-icon-size, 20px);
+      pointer-events: none;
+      color: var(--m3e-slider-tick-inactive-color, ${DesignToken.color.onSecondaryContainer});
+    }
+    .inset-icon[hidden] {
+      visibility: hidden;
+    }
+    .inset-icon.leading {
+      inset-inline-start: var(--_slider-icon-offset, 0px);
+    }
+    .inset-icon.trailing {
+      inset-inline-end: var(--_slider-icon-offset, 0px);
+    }
+    .inset-icon.endpoint {
+      --_slider-icon-offset: var(--_slider-thumb-size, 0px);
+    }
+    .range .inset-icon.trailing.endpoint {
+      --_slider-icon-offset: var(--_slider-upper-thumb-size, var(--_slider-thumb-size, 0px));
+    }
+    .inset-icon.active {
+      color: var(--m3e-slider-tick-active-color, ${DesignToken.color.onPrimary});
+    }
+    :host([disabled]) .inset-icon {
+      color: var(--m3e-slider-disabled-tick-inactive-color, ${DesignToken.color.onSurface});
+    }
+    :host([disabled]) .inset-icon.active {
+      color: var(--m3e-slider-disabled-tick-active-color, ${DesignToken.color.inverseOnSurface});
+    }
+    .inset-icon slot {
+      display: contents;
+    }
+    .inset-icon.active slot[name$="-inactive-icon"],
+    .inset-icon:not(.with-inactive) slot[name$="-inactive-icon"],
+    .inset-icon:not(.active).with-inactive slot:not([name$="-inactive-icon"]) {
+      display: none;
+    }
+    .inset-icon ::slotted(*) {
+      width: 100%;
+      height: 100%;
+      font-size: inherit;
+      pointer-events: none;
+    }
     .ticks {
       position: absolute;
       width: 100%;
       height: var(--m3e-slider-tick-size, 4px);
       overflow: visible;
       touch-action: none;
+    }
+    .with-icons .ticks {
+      display: none;
     }
     .tick {
       position: absolute;
@@ -485,6 +567,15 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       --_slider-label-transform: scale(1);
     }
     @media (forced-colors: active) {
+      :host .inset-icon {
+        color: CanvasText;
+      }
+      :host([disabled]) .inset-icon {
+        color: GrayText;
+      }
+      :host .inset-icon.active {
+        color: Canvas;
+      }
       :host(:not([disabled])) .track-inactive {
         background-color: unset;
       }
@@ -645,6 +736,24 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       width: var(--m3e-slider-tick-size, 4px);
       height: 100%;
     }
+    :host(:is(:state(--vertical), :--vertical)) .inset-icon {
+      inset-inline: auto;
+      left: 50%;
+      top: auto;
+      transform: translateX(-50%);
+      width: var(--m3e-slider-icon-size, 20px);
+      height: calc(
+        var(--m3e-slider-icon-size, 20px) + 2 * var(--m3e-slider-icon-padding, ${DesignToken.measurement.space125})
+      );
+      padding-inline: 0;
+      padding-block: var(--m3e-slider-icon-padding, ${DesignToken.measurement.space125});
+    }
+    :host(:is(:state(--vertical), :--vertical)) .inset-icon.leading {
+      bottom: var(--_slider-icon-offset, 0px);
+    }
+    :host(:is(:state(--vertical), :--vertical)) .inset-icon.trailing {
+      top: var(--_slider-icon-offset, 0px);
+    }
     :host(:is(:state(--vertical), :--vertical)) .tick {
       top: auto;
       inset-inline-start: 0;
@@ -659,6 +768,9 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
 
   /** @private */
   @state() private _ticks: SliderTick[] = [];
+
+  /** @private */
+  @state() private _hasIcons = false;
 
   /** @private */ readonly #changedThumbs = new Set<M3eSliderThumbElement>();
   /** @private */ readonly #thumbGeometry = new WeakMap<M3eSliderThumbElement, ThumbGeometry>();
@@ -705,6 +817,14 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
 
       this.#updateThumbInsets();
     },
+  });
+
+  /** @private */
+  readonly #iconController = new ResizeController(this, {
+    target: null,
+    skipInitial: true,
+    config: { box: "border-box" },
+    callback: () => this.#updateInsetIcons(),
   });
 
   /**
@@ -809,6 +929,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
 
     this.#thumbs.forEach((thumb) => this.#resizeController.observe(thumb));
     this.#observeThumbGeometry();
+    this.#syncInsetIcons();
     this.#applySize();
     this.#applyOrientation();
     this.#directionalitySubscription = M3eDirectionality.observe(() => {
@@ -862,12 +983,15 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     ) {
       this.#updateDimensions();
     }
+    if (this.#iconController.hasTargets) {
+      this.#updateInsetIcons();
+    }
   }
 
   /** @inheritdoc */
   protected override render(): unknown {
     return html`<div
-      class="base ${this.isRange ? "range" : this.centered ? "centered" : ""}"
+      class="base ${this.isRange ? "range" : this.centered ? "centered" : ""} ${this._hasIcons ? "with-icons" : ""}"
       tabindex="${ifDefined(!this.disabled ? "-1" : undefined)}"
       @pointerdown=${this.#handlePointerDown}
       @pointermove=${this.#handlePointerMove}
@@ -880,6 +1004,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
         <div class="track-inactive start"></div>
         <div class="track-active"></div>
         <div class="track-inactive end"></div>
+        ${this.#renderInsetIcon("leading")} ${this.#renderInsetIcon("trailing")}
       </div>
       <div class="ticks" aria-hidden="true">${this._ticks.map((x) => this.#renderTick(x))}</div>
       <slot @slotchange=${this.#handleSlotChange}></slot>
@@ -910,6 +1035,101 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
         transform: this.#translate(tick.position),
       })}"
     ></div>`;
+  }
+
+  /** @private */
+  #renderInsetIcon(position: "leading" | "trailing") {
+    return html`<div class="inset-icon ${position}" hidden>
+      <slot name="${position}-icon" @slotchange=${this.#syncInsetIcons}></slot>
+      <slot name="${position}-inactive-icon" @slotchange=${this.#syncInsetIcons}></slot>
+    </div>`;
+  }
+
+  /** @private */
+  #syncInsetIcons(): void {
+    this.#iconController.unobserveAll();
+    const track = this._track;
+    if (!track) return;
+
+    for (const icon of track.querySelectorAll<HTMLElement>(".inset-icon")) {
+      const slots = Array.from(icon.querySelectorAll("slot"));
+      icon.classList.toggle(
+        "with-content",
+        slots.some((slot) => slot.assignedElements({ flatten: true }).length > 0),
+      );
+      icon.classList.toggle("with-inactive", slots[1].assignedElements({ flatten: true }).length > 0);
+    }
+    const slots = Array.from(track.querySelectorAll("slot"));
+    const hasIcons = slots.some((slot) => slot.assignedElements().length);
+    this._hasIcons = hasIcons;
+    if (hasIcons) {
+      this.#iconController.observe(track);
+      track
+        .querySelectorAll<HTMLElement>(".track-active, .track-inactive, .inset-icon")
+        .forEach((element) => this.#iconController.observe(element));
+    }
+  }
+
+  /** @private */
+  #updateInsetIcons(): void {
+    const track = this._track;
+    if (!track || !this.thumb) return;
+
+    const bounds = track.getBoundingClientRect();
+    const reverse = this.#vertical || M3eDirectionality.current === "rtl";
+    const size = this.#vertical ? bounds.height : bounds.width;
+    const extent = (rect: DOMRect): [number, number] => {
+      if (this.#vertical) return [bounds.bottom - rect.bottom, bounds.bottom - rect.top];
+      return reverse
+        ? [bounds.right - rect.right, bounds.right - rect.left]
+        : [rect.left - bounds.left, rect.right - bounds.left];
+    };
+    const thumbs = this.#thumbs.map((thumb) => extent(thumb.getBoundingClientRect()));
+    const lowerCenter = (thumbs[0][0] + thumbs[0][1]) / 2;
+    const upperCenter = (thumbs[thumbs.length - 1][0] + thumbs[thumbs.length - 1][1]) / 2;
+    const activeStart = this.isRange ? lowerCenter : this.centered ? Math.min(lowerCenter, size / 2) : 0;
+    const activeEnd = this.isRange ? upperCenter : this.centered ? Math.max(lowerCenter, size / 2) : lowerCenter;
+    const icons = Array.from(track.querySelectorAll<HTMLElement>(".inset-icon.with-content"), (icon) => {
+      const rect = icon.getBoundingClientRect();
+      const style = getComputedStyle(icon);
+      const axisSize = this.#vertical ? rect.height : rect.width;
+      const cssSize = parseFloat(this.#vertical ? style.height : style.width);
+      const padding = parseFloat(this.#vertical ? style.paddingTop : style.paddingLeft);
+      const leading = icon.classList.contains("leading");
+      const anchor = leading ? axisSize / 2 : size - axisSize / 2;
+      const thumb = leading ? thumbs[0] : thumbs[thumbs.length - 1];
+      const thumbCenter = (thumb[0] + thumb[1]) / 2;
+      const endpoint = leading ? thumbCenter < anchor : thumbCenter > anchor;
+      const offset = endpoint ? thumb[1] - thumb[0] : 0;
+      return {
+        icon,
+        rect,
+        axisSize,
+        anchor,
+        endpoint,
+        offset,
+        center: anchor + (leading ? offset : -offset),
+        contentSize: cssSize > 0 ? axisSize * (1 - (2 * padding) / cssSize) : 0,
+      };
+    });
+    const required = icons.reduce((total, { axisSize, offset }) => total + axisSize + offset, 0);
+    for (const { icon, rect, anchor, endpoint, center, contentSize } of icons) {
+      const isActive = anchor >= activeStart && anchor <= activeEnd;
+      // Classify at the unshifted anchor so the endpoint inset cannot flip the state back.
+      icon.classList.toggle("endpoint", endpoint);
+      icon.classList.toggle("active", isActive);
+      const slot = icon.querySelector<HTMLSlotElement>(
+        !isActive && icon.classList.contains("with-inactive")
+          ? 'slot[name$="-inactive-icon"]'
+          : 'slot:not([name$="-inactive-icon"])',
+      )!;
+      icon.hidden =
+        slot.assignedElements({ flatten: true }).length === 0 ||
+        size < required ||
+        contentSize <= 0 ||
+        thumbs.some(([start, end]) => start < center + contentSize / 2 && end > center - contentSize / 2) ||
+        (this.#vertical ? rect.width > bounds.width : rect.height > bounds.height);
+    }
   }
 
   /** @private */

@@ -1039,3 +1039,174 @@ Feature: Slider
         | horizontal  | rtl       |
         | vertical    | ltr       |
         | vertical    | rtl       |
+
+  Rule: Two inset icons change content as the thumb passes them
+
+    Scenario Outline: Icons hide under the thumb and reserve its footprint at the ends
+
+      Given an inset icon slider with orientation "<orientation>" and direction "<direction>"
+      When the inset icon slider renders
+      And the application records the inset icon positions
+      Then the "leading" inset icon shows "leading" on "active" track
+      And the "trailing" inset icon shows "trailing-inactive" on "inactive" track
+      And the inset icons are upright and padded 10 pixels from the track ends
+      And the inset icons do not add accessible images
+      When the inset icon slider value becomes 5
+      Then the "leading" inset icon is hidden
+      When the inset icon slider value becomes 2
+      Then the "leading" inset icon shows "leading-inactive" on "inactive" track
+      And the "leading" inset icon reserves its endpoint thumb footprint
+      When the inset icon slider value becomes 5
+      Then the "leading" inset icon is hidden
+      When the inset icon slider value becomes 15
+      Then the "leading" inset icon shows "leading" on "active" track
+      When the inset icon slider value becomes 95
+      Then the "trailing" inset icon is hidden
+      When the inset icon slider value becomes 98
+      Then the "trailing" inset icon shows "trailing" on "active" track
+      And the "trailing" inset icon reserves its endpoint thumb footprint
+      When the inset icon slider value becomes 95
+      Then the "trailing" inset icon is hidden
+      When the inset icon slider value becomes 85
+      Then the "trailing" inset icon shows "trailing-inactive" on "inactive" track
+      And the inset icons remain at their recorded positions
+
+      Examples:
+        | orientation | direction |
+        | horizontal  | ltr       |
+        | horizontal  | rtl       |
+        | vertical    | ltr       |
+        | vertical    | rtl       |
+
+    Scenario: Inactive content falls back to the default icon
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      When the inset icon slider renders
+      And the application removes the "trailing" inactive icon
+      Then the "trailing" inset icon shows "trailing" on "inactive" track
+      When the application adds the trailing inactive icon
+      Then the "trailing" inset icon shows "trailing-inactive" on "inactive" track
+
+    Scenario: Icons change content when the active track reaches an endpoint
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      When the inset icon slider renders
+      And the inset icon slider value becomes 0
+      Then the "leading" inset icon shows "leading-inactive" on "inactive" track
+      When the inset icon slider value becomes 100
+      Then the "trailing" inset icon shows "trailing" on "active" track
+
+    Scenario: Endpoint spacing follows a customized thumb footprint
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      When the inset icon slider renders
+      And the inset icon slider value becomes 0
+      And the application sets slider thumb width to 12
+      Then the "leading" inset icon reserves its endpoint thumb footprint
+      And the "leading" inset icon shows "leading-inactive" on "inactive" track
+
+    Scenario: Icons only show when the track can fit their size and padding
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      When the inset icon slider renders
+      And the application sets the inset icon slider length to 79 pixels
+      Then the "leading" inset icon is hidden
+      When the application sets the inset icon slider length to 80 pixels
+      Then the "leading" inset icon shows "leading" on "active" track
+      When the application sets the inset icon padding to 11 pixels
+      Then the "leading" inset icon is hidden
+      When the application sets the inset icon padding to 10 pixels
+      Then the "leading" inset icon shows "leading" on "active" track
+      When the application sets the inset icon size to 22 pixels
+      Then the "leading" inset icon is hidden
+      When the application sets the inset icon slider length to 84 pixels
+      Then the "leading" inset icon shows "leading" on "active" track
+
+    Scenario: Icons hide when the track is too thin and recover after resizing
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      When the inset icon slider renders
+      And the application sets the inset icon slider size to "extra-small"
+      Then the "leading" inset icon is hidden
+      And the "trailing" inset icon is hidden
+      When the application sets the inset icon slider size to "medium"
+      Then the "leading" inset icon shows "leading" on "active" track
+
+    Scenario Outline: Range and centered sliders render inactive icons
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      And the inset icon slider uses "<mode>" mode
+      When the inset icon slider renders
+      Then the "leading" inset icon shows "leading-inactive" on "inactive" track
+      And the "trailing" inset icon shows "trailing-inactive" on "inactive" track
+
+      Examples:
+        | mode     |
+        | range    |
+        | centered |
+
+    Scenario: Icons inherit enabled and disabled tick colors
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      When the inset icon slider renders
+      Then the inset icon colors match the enabled tick colors
+      When the application disables the inset icon slider
+      Then the inset icon colors match the disabled tick colors
+
+    Scenario: Icons survive disconnecting and reconnecting the slider
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      When the inset icon slider renders
+      And the application reconnects the inset icon slider
+      And the inset icon slider value becomes 0
+      Then the "leading" inset icon shows "leading-inactive" on "inactive" track
+
+    Scenario: Icons follow the animated thumb rather than its target value
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      When the inset icon slider renders
+      And the application records the inset icon positions
+      And the inset icon slider starts an animated click to the maximum
+      Then the "trailing" inset icon is hidden
+      And the inset icons remain at their recorded positions
+      When the inset icon animation finishes
+      Then the "trailing" inset icon shows "trailing" on "active" track
+      And the "trailing" inset icon reserves its endpoint thumb footprint
+
+    Scenario: Fallback icons follow changes to the default content
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      When the inset icon slider renders
+      And the application removes the "trailing" inactive icon
+      And the application changes the default trailing icon
+      Then the "trailing" inset icon shows "updated" on "inactive" track
+
+    Scenario Outline: Icons hide stop dots and discrete indicators until all icons are removed
+
+      Given an inset icon slider with orientation "horizontal" and direction "ltr"
+      And the inset icon slider has attributes '<attributes>'
+      When the inset icon slider renders
+      Then all inset slider stop indicators are hidden
+      When the application removes all inset icons
+      Then the inset slider stop indicators return
+
+      Examples:
+        | attributes         |
+        |                    |
+        | discrete step="10" |
+
+    Scenario Outline: Icon padding follows theme spacing unless explicitly overridden
+
+      Given an inset icon slider with orientation "<orientation>" and direction "ltr"
+      When the inset icon slider renders
+      And the application sets the slider spacing token to 12 pixels
+      Then the inset icons are upright and padded 12 pixels from the track ends
+      When the application sets the inset icon padding to 14 pixels
+      Then the inset icons are upright and padded 14 pixels from the track ends
+      When the application sets the slider spacing token to 16 pixels
+      Then the inset icons are upright and padded 14 pixels from the track ends
+
+      Examples:
+        | orientation |
+        | horizontal  |
+        | vertical    |
