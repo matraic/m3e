@@ -96,6 +96,11 @@ input[type="color"]::-webkit-color-swatch {
   flex: none;
   min-width: 0;
 }
+@media (max-width: 600px) {
+  .title-text {
+    display: none;
+  }
+}
 @media (prefers-color-scheme: dark) {
   html {
     background-color: #1c1b1e;
