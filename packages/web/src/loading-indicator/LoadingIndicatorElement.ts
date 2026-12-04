@@ -40,6 +40,9 @@ const MORPH_EASING_NO_OVERSHOOT = unsafeCSS("cubic-bezier(0.34, 0.88, 0.34, 1)")
  * While animating, the indicator changes shape and turns a quarter turn every 650 milliseconds, on a spring that
  * briefly overshoots each shape. With reduced motion, it keeps the same pace without overshooting.
  *
+ * Set `synchronized` to align indeterminate motion with other synchronized loading indicators in the same document.
+ * Offscreen indicators pause and rejoin the shared timeline when visible.
+ *
  * For pull-to-refresh, each increment of 1 in `pull-progress` rotates the indicator counterclockwise by one full turn.
  * Progress can exceed 1, negative values are clamped to 0, and the indicator stops when progress stops changing.
  * Remove the attribute or set `pullProgress` to `null` when no pull gesture is active.
@@ -50,6 +53,14 @@ const MORPH_EASING_NO_OVERSHOOT = unsafeCSS("cubic-bezier(0.34, 0.88, 0.34, 1)")
  * ```html
  * <m3e-loading-indicator></m3e-loading-indicator>
  * <m3e-loading-indicator variant="contained"></m3e-loading-indicator>
+ * ```
+ *
+ * @example
+ * Synchronize multiple indicators in the same document.
+ *
+ * ```html
+ * <m3e-loading-indicator synchronized aria-label="Loading profile"></m3e-loading-indicator>
+ * <m3e-loading-indicator synchronized aria-label="Loading messages"></m3e-loading-indicator>
  * ```
  *
  * @example
@@ -88,6 +99,7 @@ const MORPH_EASING_NO_OVERSHOOT = unsafeCSS("cubic-bezier(0.34, 0.88, 0.34, 1)")
  *
  * @attr variant - The appearance variant of the indicator.
  * @attr pull-progress - Pull-to-refresh progress in turns; each increment of 1 rotates the indicator one full turn.
+ * @attr synchronized - Whether indeterminate motion is synchronized with other indicators in the same document.
  *
  * @cssprop --m3e-loading-indicator-active-indicator-color - Uncontained active indicator color.
  * @cssprop --m3e-loading-indicator-contained-active-indicator-color - Contained active indicator color.
@@ -261,6 +273,8 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
   /** @private */
   @query(".container") private readonly _container?: HTMLElement;
 
+  /** @private */ readonly #offscreen: OffscreenController;
+
   /**
    * The appearance variant of the indicator.
    * @default "uncontained"
@@ -274,9 +288,19 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
    */
   @property({ attribute: "pull-progress", type: Number, reflect: true }) pullProgress: number | null = null;
 
+  /**
+   * Whether indeterminate motion is synchronized with other loading indicators in the same document.
+   * @default false
+   */
+  @property({ type: Boolean, reflect: true }) synchronized = false;
+
   constructor() {
     super();
-    new OffscreenController(this);
+    this.#offscreen = new OffscreenController(this, {
+      callback: (offscreen) => {
+        if (!offscreen) this.#synchronizeAnimations();
+      },
+    });
   }
 
   /** @inheritdoc */
@@ -310,6 +334,9 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
     }
     if (_changedProperties.has("pullProgress")) {
       this.#applyPullProgress();
+    }
+    if (_changedProperties.has("synchronized")) {
+      this.#synchronizeAnimations();
     }
   }
 
@@ -349,6 +376,17 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
         "--_pull-rotation",
         `${-360 * (Number.isFinite(pullProgress) ? Math.max(0, pullProgress) : 0)}deg`,
       );
+    } else {
+      this.#synchronizeAnimations();
+    }
+  }
+
+  /** @private */
+  #synchronizeAnimations(): void {
+    if (!this.isConnected || !this.synchronized || this.#offscreen.offscreen) return;
+    for (const animation of this._container?.getAnimations({ subtree: true }) ?? []) {
+      // Share the document timeline's origin, including after an offscreen pause.
+      if (animation instanceof CSSAnimation) animation.startTime = 0;
     }
   }
 }

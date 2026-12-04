@@ -171,6 +171,37 @@ Then("each morph step eases with {string}", async ({ loadingIndicator }, easing:
   expect(loadingIndicator.indicator.locator(".active-indicator")).toHaveCSS("animation-timing-function", easing),
 );
 
+Given("a synchronized loading indicator", ({ loadingIndicator }) =>
+  loadingIndicator.prepare('id="first" synchronized'),
+);
+When("another loading indicator is added later", async ({ loadingIndicator }) =>
+  loadingIndicator.addSynchronizationPeer(false),
+);
+Then("the indicators animate independently", async ({ loadingIndicator }) =>
+  loadingIndicator.expectSynchronization(false),
+);
+When("synchronization is enabled on the other indicator", async ({ loadingIndicator }) =>
+  loadingIndicator.setPeerSynchronized(true),
+);
+Then("the indicators animate in sync", async ({ loadingIndicator }) => loadingIndicator.expectSynchronization(true));
+When("synchronization is disabled on the other indicator", async ({ loadingIndicator }) =>
+  loadingIndicator.setPeerSynchronized(false),
+);
+When("the other indicator is hidden and shown again", async ({ loadingIndicator }) =>
+  loadingIndicator.hideAndShowPeer(),
+);
+
+When("another synchronized loading indicator is added later", async ({ loadingIndicator }) =>
+  loadingIndicator.addSynchronizationPeer(true),
+);
+When("the other indicator moves offscreen and back", async ({ loadingIndicator }) =>
+  loadingIndicator.hideAndShowPeer(true),
+);
+When("the other indicator enters and exits pull-to-refresh", async ({ loadingIndicator }) =>
+  loadingIndicator.pullAndReleasePeer(),
+);
+When("the other indicator is reconnected", async ({ loadingIndicator }) => loadingIndicator.reconnectPeer());
+
 Given("a loading indicator in a pull target with a vertical pan gesture", ({ loadingIndicator }) =>
   loadingIndicator.preparePullTarget(),
 );

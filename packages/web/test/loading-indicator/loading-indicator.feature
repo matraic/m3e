@@ -185,6 +185,35 @@ Feature: Loading indicator
       Then each morph step peaks at about 1.0948 of its distance
       And the indicator morphs through 7 shapes over 4550 ms
 
+  Rule: Synchronized indicators share a document timeline
+
+    Scenario: Synchronization is opt-in and can be changed at runtime
+
+      Given a synchronized loading indicator
+      When the loading indicator renders
+      And another loading indicator is added later
+      Then the indicators animate independently
+      When synchronization is enabled on the other indicator
+      Then the indicators animate in sync
+      When synchronization is disabled on the other indicator
+      And the other indicator is hidden and shown again
+      Then the indicators animate independently
+
+    Scenario: Synchronized motion rejoins the timeline after interruptions
+
+      Given a synchronized loading indicator
+      When the loading indicator renders
+      And another synchronized loading indicator is added later
+      Then the indicators animate in sync
+      When the other indicator is hidden and shown again
+      Then the indicators animate in sync
+      When the other indicator moves offscreen and back
+      Then the indicators animate in sync
+      When the other indicator enters and exits pull-to-refresh
+      Then the indicators animate in sync
+      When the other indicator is reconnected
+      Then the indicators animate in sync
+
   Rule: A pan gesture can drive the indicator
 
     Scenario: Dragging drives the pull progress and releasing resumes animating

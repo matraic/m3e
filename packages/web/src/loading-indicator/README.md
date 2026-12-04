@@ -6,6 +6,8 @@ While animating, the indicator changes shape and turns a quarter turn every 650 
 
 Animations pause when the indicator is outside the viewport or has `display: none` (including on an ancestor), and resume automatically when it intersects the viewport again.
 
+Set `synchronized` to align indeterminate motion with other synchronized loading indicators in the same document. When a synchronized indicator becomes visible or exits pull-to-refresh, it rejoins the shared timeline.
+
 For pull-to-refresh, each increment of 1 in `pull-progress` rotates the indicator counterclockwise by one full turn. Progress can exceed 1, negative values are clamped to 0, and the indicator stops when progress stops changing. Remove the attribute or set `pullProgress` to `null` when no pull gesture is active.
 
 ```ts
@@ -22,6 +24,13 @@ Use `variant` to choose `uncontained` (default) or `contained`.
 
 ```html
 <m3e-loading-indicator></m3e-loading-indicator> <m3e-loading-indicator variant="contained"></m3e-loading-indicator>
+```
+
+Synchronize multiple indicators in the same document.
+
+```html
+<m3e-loading-indicator synchronized aria-label="Loading profile"></m3e-loading-indicator>
+<m3e-loading-indicator synchronized aria-label="Loading messages"></m3e-loading-indicator>
 ```
 
 Combine a loading indicator with a pan gesture for pull-to-refresh behavior.
@@ -65,6 +74,7 @@ This section details the attributes and CSS custom properties available for the 
 | --------------- | ------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `variant`       | `"uncontained" \| "contained"` | `"uncontained"` | The appearance variant of the indicator.                                                                                                                                        |
 | `pull-progress` | `number \| null`               | `null`          | Pull-to-refresh progress; each increment of 1 rotates the indicator counterclockwise by one turn. Negative values are clamped to 0; `null` indicates no pull gesture is active. |
+| `synchronized`  | `boolean`                      | `false`         | Synchronizes indeterminate motion with other synchronized indicators in the same document.                                                                                      |
 
 ### 🎛️ CSS Custom Properties
 

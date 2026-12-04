@@ -277,6 +277,86 @@ export class LoadingIndicatorHarness {
     );
   }
 
+  async addSynchronizationPeer(synchronized: boolean) {
+    await expect
+      .poll(() =>
+        this.page
+          .locator("#first")
+          .evaluate((element) =>
+            element.shadowRoot!.getAnimations().some((animation) => animation.playState === "running"),
+          ),
+      )
+      .toBe(true);
+    await this.page.waitForTimeout(300);
+    await this.page.evaluate((sync) => {
+      const peer = document.createElement("m3e-loading-indicator");
+      peer.id = "second";
+      peer.synchronized = sync;
+      document.querySelector("#host")!.append(peer);
+    }, synchronized);
+  }
+
+  async expectSynchronization(synchronized: boolean) {
+    const distance = () =>
+      this.page.evaluate(() => {
+        const indicators = ["first", "second"].map((id) => document.getElementById(id));
+        if (indicators.some((element) => !element?.shadowRoot)) return null;
+        const animations = indicators.map((element) =>
+          element!
+            .shadowRoot!.getAnimations()
+            .filter((animation): animation is CSSAnimation => animation instanceof CSSAnimation)
+            .sort((a, b) => a.animationName.localeCompare(b.animationName)),
+        );
+        if (
+          animations.some((group) => group.length !== 3 || group.some((animation) => animation.playState !== "running"))
+        ) {
+          return null;
+        }
+        const times = animations.map((group) => group.map((animation) => animation.currentTime));
+        if (times.some((group) => group.some((time) => typeof time !== "number"))) return null;
+        return Math.max(...times.flat().map((time) => Math.abs(Number(time) - Number(times[0][0]))));
+      });
+    if (synchronized) await expect.poll(distance).toBeLessThan(20);
+    else await expect.poll(distance).toBeGreaterThan(200);
+  }
+
+  async setPeerSynchronized(synchronized: boolean) {
+    await this.page.locator("#second").evaluate((element: M3eLoadingIndicatorElement, value) => {
+      element.synchronized = value;
+    }, synchronized);
+    if (synchronized) await expect(this.page.locator("#second")).toHaveAttribute("synchronized", "");
+    else await expect(this.page.locator("#second")).not.toHaveAttribute("synchronized");
+  }
+
+  async hideAndShowPeer(offscreen = false) {
+    const peer = this.page.locator("#second");
+    await peer.evaluate((element, outside) => {
+      if (outside) element.style.transform = "translateY(200vh)";
+      else element.hidden = true;
+    }, offscreen);
+    await expect(peer.locator(".active-indicator")).toHaveCSS("animation-play-state", /^paused/);
+    await this.page.waitForTimeout(300);
+    await peer.evaluate((element) => {
+      element.hidden = false;
+      element.style.transform = "";
+    });
+  }
+
+  async pullAndReleasePeer() {
+    const peer = this.page.locator("#second");
+    await peer.evaluate((element: M3eLoadingIndicatorElement) => (element.pullProgress = 0.5));
+    await expect.poll(() => peer.evaluate((element) => element.shadowRoot!.getAnimations().length)).toBe(0);
+    await peer.evaluate((element: M3eLoadingIndicatorElement) => (element.pullProgress = null));
+  }
+
+  async reconnectPeer() {
+    await this.page.locator("#second").evaluate((element) => {
+      const parent = element.parentElement!;
+      element.remove();
+      parent.append(element);
+    });
+  }
+
   setPullProgress(value: number | null) {
     return this.indicator.evaluate((element: M3eLoadingIndicatorElement, v) => (element.pullProgress = v), value);
   }
