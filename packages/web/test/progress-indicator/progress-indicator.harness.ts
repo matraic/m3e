@@ -138,12 +138,12 @@ export class ProgressIndicatorHarness {
     const peer = this.page.locator("#second-progress");
     await peer.evaluate((element, outside) => {
       if (outside) element.style.transform = "translateY(200vh)";
-      else element.hidden = true;
+      else element.setAttribute("hidden", "");
     }, offscreen);
     await expect.poll(() => peer.evaluate((element) => element.matches(":state(--offscreen)"))).toBe(true);
     await this.page.waitForTimeout(300);
     await peer.evaluate((element) => {
-      element.hidden = false;
+      element.removeAttribute("hidden");
       element.style.transform = "";
     });
   }

@@ -332,12 +332,12 @@ export class LoadingIndicatorHarness {
     const peer = this.page.locator("#second");
     await peer.evaluate((element, outside) => {
       if (outside) element.style.transform = "translateY(200vh)";
-      else element.hidden = true;
+      else element.setAttribute("hidden", "");
     }, offscreen);
     await expect(peer.locator(".active-indicator")).toHaveCSS("animation-play-state", /^paused/);
     await this.page.waitForTimeout(300);
     await peer.evaluate((element) => {
-      element.hidden = false;
+      element.removeAttribute("hidden");
       element.style.transform = "";
     });
   }
