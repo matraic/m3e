@@ -1,5 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
-import type { M3eLinearProgressIndicatorElement } from "@m3e/web/progress-indicator";
+import type {
+  M3eCircularProgressIndicatorElement,
+  M3eLinearProgressIndicatorElement,
+} from "@m3e/web/progress-indicator";
 import type { M3eSliderThumbElement } from "@m3e/web/slider";
 
 import { expect } from "../fixtures";
@@ -36,6 +39,139 @@ export class ProgressIndicatorHarness {
       `${this.html}<div id="progress-destination"></div><button id="after-progress">After</button>`,
       this.direction,
     );
+  }
+
+  async addSynchronizationPeer(synchronized: boolean) {
+    const first = this.page.locator("#first-progress");
+    await expect.poll(() => first.evaluate((element) => element.matches(":state(--offscreen)"))).toBe(false);
+    await this.page.waitForTimeout(300);
+    await first.evaluate((element, sync) => {
+      const peer = element.cloneNode(false) as HTMLElement;
+      peer.id = "second-progress";
+      peer.toggleAttribute("synchronized", sync);
+      element.after(peer);
+    }, synchronized);
+  }
+
+  async expectSynchronization(synchronized: boolean) {
+    await expect
+      .poll(() =>
+        this.page.evaluate((expected) => {
+          const first = document.getElementById("first-progress");
+          const second = document.getElementById("second-progress");
+          if (!first?.shadowRoot || !second?.shadowRoot) return false;
+          if (first.matches(":state(--offscreen)") || second.matches(":state(--offscreen)")) return false;
+
+          if (
+            first.localName === "m3e-circular-progress-indicator" &&
+            first.matches('[variant="wavy"][indeterminate]')
+          ) {
+            const sample = (element: HTMLElement) => {
+              const svg = element.shadowRoot!.querySelector<SVGElement>(".progress > svg");
+              const track = element.shadowRoot!.querySelector<SVGElement>(".spinner.active-track");
+              const rotation = Number.parseFloat(svg?.style.transform.replace("rotate(", "") ?? "");
+              const waveRotation = Number.parseFloat(track?.style.transform.replace("rotate(", "") ?? "");
+              const dash = Number.parseFloat(track?.getAttribute("stroke-dasharray") ?? "");
+              return { rotation, waveRotation, dash };
+            };
+            const a = sample(first);
+            const b = sample(second);
+            if (![a.rotation, b.rotation, a.waveRotation, b.waveRotation, a.dash, b.dash].every(Number.isFinite)) {
+              return false;
+            }
+            const angleDistance = (x: number, y: number) => Math.abs(((((x - y) % 360) + 540) % 360) - 180);
+            const rotation = angleDistance(a.rotation, b.rotation);
+            return expected
+              ? rotation < 3 && angleDistance(a.waveRotation, b.waveRotation) < 3 && Math.abs(a.dash - b.dash) < 0.75
+              : rotation > 10 || angleDistance(a.waveRotation, b.waveRotation) > 10 || Math.abs(a.dash - b.dash) > 3;
+          }
+
+          const animations = [first, second].map((element) =>
+            element
+              .shadowRoot!.getAnimations()
+              .filter((animation): animation is CSSAnimation => animation instanceof CSSAnimation),
+          );
+          if (
+            animations[0].length === 0 ||
+            animations[0].length !== animations[1].length ||
+            animations.some((group) => group.some((animation) => animation.playState !== "running"))
+          ) {
+            return false;
+          }
+          if (
+            first.localName === "m3e-linear-progress-indicator" &&
+            first.matches('[mode="indeterminate"], [mode="query"]')
+          ) {
+            const secondary = animations[0].filter((animation) =>
+              animation.animationName.endsWith("indeterminate-secondary"),
+            );
+            if (secondary.length === 0 || secondary.some((animation) => animation.effect?.getTiming().delay !== 1150)) {
+              return false;
+            }
+          }
+          const distances = animations[0].map((animation, index) => {
+            const other = animations[1][index];
+            if (
+              animation.animationName !== other.animationName ||
+              typeof animation.currentTime !== "number" ||
+              typeof other.currentTime !== "number"
+            ) {
+              return NaN;
+            }
+            if (animation.effect?.getTiming().delay !== other.effect?.getTiming().delay) return NaN;
+            return Math.abs(animation.currentTime - other.currentTime);
+          });
+          return distances.every(Number.isFinite) && (expected ? Math.max(...distances) < 20 : distances[0] > 200);
+        }, synchronized),
+      )
+      .toBe(true);
+  }
+
+  async setPeerSynchronized(synchronized = true) {
+    const peer = this.page.locator("#second-progress");
+    await peer.evaluate((element, value) => element.toggleAttribute("synchronized", value), synchronized);
+    if (synchronized) await expect(peer).toHaveAttribute("synchronized", "");
+    else await expect(peer).not.toHaveAttribute("synchronized");
+  }
+
+  async hideAndShowPeer(offscreen = false) {
+    const peer = this.page.locator("#second-progress");
+    await peer.evaluate((element, outside) => {
+      if (outside) element.style.transform = "translateY(200vh)";
+      else element.hidden = true;
+    }, offscreen);
+    await expect.poll(() => peer.evaluate((element) => element.matches(":state(--offscreen)"))).toBe(true);
+    await this.page.waitForTimeout(300);
+    await peer.evaluate((element) => {
+      element.hidden = false;
+      element.style.transform = "";
+    });
+  }
+
+  async changePeerMode() {
+    await this.page
+      .locator("#second-progress")
+      .evaluate(async (element: M3eCircularProgressIndicatorElement | M3eLinearProgressIndicatorElement) => {
+        if ("indeterminate" in element) {
+          element.indeterminate = false;
+          await element.updateComplete;
+          element.indeterminate = true;
+        } else {
+          const mode = element.mode;
+          element.mode = "determinate";
+          await element.updateComplete;
+          element.mode = mode;
+        }
+        await element.updateComplete;
+      });
+  }
+
+  async reconnectPeer() {
+    await this.page.locator("#second-progress").evaluate((element) => {
+      const parent = element.parentElement!;
+      element.remove();
+      parent.append(element);
+    });
   }
 
   async setVisibility(visibility: string) {

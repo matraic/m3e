@@ -4,6 +4,8 @@ The `m3e-linear-progress-indicator` and `m3e-circular-progress-indicator` compon
 
 Animations suspend when the indicator is outside the viewport or has `display: none` (including on an ancestor), and resume automatically when it intersects the viewport again. Progress values and accessibility remain up to date.
 
+Set `synchronized` to align indeterminate circular indicators or indeterminate/query linear indicators with matching indicators in the same document. Matching modes, variants, and sizes give the most consistent appearance. Determinate and buffer motion is unaffected.
+
 ```ts
 import "@m3e/web/progress-indicator";
 ```
@@ -29,6 +31,21 @@ Use `indeterminate` when circular progress cannot be measured.
 <m3e-circular-progress-indicator variant="wavy" indeterminate></m3e-circular-progress-indicator>
 ```
 
+Synchronize matching indeterminate indicators.
+
+```html
+<m3e-circular-progress-indicator
+  indeterminate
+  synchronized
+  aria-label="Loading profile"
+></m3e-circular-progress-indicator>
+<m3e-circular-progress-indicator
+  indeterminate
+  synchronized
+  aria-label="Loading messages"
+></m3e-circular-progress-indicator>
+```
+
 Set `value` to show linear progress toward `max`.
 
 ```html
@@ -41,6 +58,21 @@ Use `mode="indeterminate"` when linear progress cannot be measured.
 ```html
 <m3e-linear-progress-indicator mode="indeterminate"></m3e-linear-progress-indicator>
 <m3e-linear-progress-indicator variant="wavy" mode="indeterminate"></m3e-linear-progress-indicator>
+```
+
+Synchronize matching indeterminate or query indicators.
+
+```html
+<m3e-linear-progress-indicator
+  mode="indeterminate"
+  synchronized
+  aria-label="Loading profile"
+></m3e-linear-progress-indicator>
+<m3e-linear-progress-indicator
+  mode="indeterminate"
+  synchronized
+  aria-label="Loading messages"
+></m3e-linear-progress-indicator>
 ```
 
 Use buffer mode with `value` and `buffer-value` to show progress and buffered progress.
@@ -70,12 +102,13 @@ This section details the attributes and CSS custom properties available for the 
 
 #### ⚙️ Attributes
 
-| Attribute    | Type                                                      | Default         | Description                                                          |
-| ------------ | --------------------------------------------------------- | --------------- | -------------------------------------------------------------------- |
-| buffer-value | `number`                                                  | `0`             | A fractional value, between 0 and `max`, indicating buffer progress. |
-| max          | `number`                                                  | `100`           | The maximum progress value.                                          |
-| mode         | `"determinate" \| "indeterminate" \| "buffer" \| "query"` | `"determinate"` | The mode of the progress bar.                                        |
-| value        | `number`                                                  | `0`             | A fractional value, between 0 and `max`, indicating progress.        |
+| Attribute    | Type                                                      | Default         | Description                                                           |
+| ------------ | --------------------------------------------------------- | --------------- | --------------------------------------------------------------------- |
+| buffer-value | `number`                                                  | `0`             | A fractional value, between 0 and `max`, indicating buffer progress.  |
+| max          | `number`                                                  | `100`           | The maximum progress value.                                           |
+| mode         | `"determinate" \| "indeterminate" \| "buffer" \| "query"` | `"determinate"` | The mode of the progress bar.                                         |
+| synchronized | `boolean`                                                 | `false`         | Synchronizes indeterminate and query motion with matching indicators. |
+| value        | `number`                                                  | `0`             | A fractional value, between 0 and `max`, indicating progress.         |
 
 #### 🎛️ CSS Custom Properties
 
@@ -99,6 +132,7 @@ This section details the attributes, slots, and CSS custom properties available 
 | ------------- | --------- | ------- | ------------------------------------------------------------------ |
 | indeterminate | `boolean` | `false` | Whether to show something is happening without conveying progress. |
 | max           | `number`  | `100`   | The maximum progress value.                                        |
+| synchronized  | `boolean` | `false` | Synchronizes indeterminate motion with matching indicators.        |
 | value         | `number`  | `0`     | A fractional value, between 0 and `max`, indicating progress.      |
 
 #### 🧩 Slots

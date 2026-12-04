@@ -35,6 +35,8 @@ const WAVY_DEFAULT_AMPLITUDE = 1.6;
  * color. The component is accessible, animates smoothly, and adapts to various use cases including
  * loading and activity indication.
  *
+ * Set `synchronized` to align indeterminate motion with matching circular indicators in the same document.
+ *
  * @example
  * Set `value` to show circular progress toward `max`. The default slot can display the value.
  *
@@ -51,11 +53,20 @@ const WAVY_DEFAULT_AMPLITUDE = 1.6;
  * <m3e-circular-progress-indicator variant="wavy" indeterminate></m3e-circular-progress-indicator>
  * ```
  *
+ * @example
+ * Synchronize matching indeterminate indicators.
+ *
+ * ```html
+ * <m3e-circular-progress-indicator indeterminate synchronized aria-label="Loading profile"></m3e-circular-progress-indicator>
+ * <m3e-circular-progress-indicator indeterminate synchronized aria-label="Loading messages"></m3e-circular-progress-indicator>
+ * ```
+ *
  * @tag m3e-circular-progress-indicator
  *
  * @slot - Renders the content inside the progress indicator.
  *
  * @attr indeterminate - Whether to show something is happening without conveying progress.
+ * @attr synchronized - Whether indeterminate motion is synchronized with matching circular indicators.
  * @attr max - The maximum progress value.
  * @attr value - A fractional value, between 0 and `max`, indicating progress.
  * @attr variant - The appearance of the indicator.
@@ -356,6 +367,9 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
     } else if (this.variant === "wavy") {
       this.#syncWavyAmplitude();
     }
+    if (this.indeterminate && this.variant === "flat") {
+      this._synchronizeCssAnimations();
+    }
   }
 
   /**
@@ -619,6 +633,9 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
     } else {
       this.#wavyAnimationLoop.stop();
     }
+    if (!this._offscreenController.offscreen && this.indeterminate && this.variant === "flat") {
+      this._synchronizeCssAnimations();
+    }
   }
 
   /**
@@ -640,7 +657,9 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
    * @private
    */
   #updateWavyIndeterminateSpinner(t: number): void {
-    if (this.#wavyAnimationStart === undefined) {
+    if (this.synchronized) {
+      this.#wavyAnimationStart = 0;
+    } else if (this.#wavyAnimationStart === undefined) {
       this.#wavyAnimationStart = t;
     }
 

@@ -49,6 +49,12 @@ export abstract class ProgressElementIndicatorBase extends ReconnectedCallback(
    */
   @property({ reflect: true, useDefault: true }) variant: ProgressIndicatorVariant = "flat";
 
+  /**
+   * Whether indeterminate motion is synchronized with matching progress indicators in the same document.
+   * @default false
+   */
+  @property({ type: Boolean, reflect: true }) synchronized = false;
+
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
@@ -58,6 +64,14 @@ export abstract class ProgressElementIndicatorBase extends ReconnectedCallback(
 
   /** Handles changes to the indicator's offscreen state. @internal */
   protected _offscreenChanged(): void {}
+
+  /** Aligns CSS animations with the document timeline when visible. @internal */
+  protected _synchronizeCssAnimations(): void {
+    if (!this.isConnected || !this.synchronized || this._offscreenController.offscreen) return;
+    for (const animation of this.shadowRoot?.getAnimations() ?? []) {
+      if (animation instanceof CSSAnimation && animation.startTime !== 0) animation.startTime = 0;
+    }
+  }
 
   /** @inheritdoc */
   protected override willUpdate(_changedProperties: PropertyValues<this>): void {

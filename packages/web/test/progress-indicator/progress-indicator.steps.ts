@@ -32,6 +32,44 @@ Then("the progress indicator animations are running", async ({ progressIndicator
 When("the application changes its value to {int}", async ({ progressIndicator }, value: number) =>
   progressIndicator.indicator.evaluate((element, nextValue) => element.setAttribute("value", String(nextValue)), value),
 );
+
+Given(
+  "a synchronized {string} progress indicator with attributes {string}",
+  ({ progressIndicator }, kind: string, attributes: string) => {
+    if (kind !== "linear" && kind !== "circular") throw new Error(`Unknown progress indicator kind: ${kind}`);
+    progressIndicator.kind = kind;
+    progressIndicator.html = progressIndicator.markup(kind, `id="first-progress" synchronized ${attributes}`);
+  },
+);
+When("another matching progress indicator is added later", async ({ progressIndicator }) =>
+  progressIndicator.addSynchronizationPeer(false),
+);
+Then("the progress indicators animate independently", async ({ progressIndicator }) =>
+  progressIndicator.expectSynchronization(false),
+);
+When("synchronization is enabled on the other progress indicator", async ({ progressIndicator }) =>
+  progressIndicator.setPeerSynchronized(),
+);
+Then("the progress indicators animate in sync", async ({ progressIndicator }) =>
+  progressIndicator.expectSynchronization(true),
+);
+When("the other progress indicator is hidden and shown again", async ({ progressIndicator }) =>
+  progressIndicator.hideAndShowPeer(),
+);
+When("the other progress indicator moves offscreen and back", async ({ progressIndicator }) =>
+  progressIndicator.hideAndShowPeer(true),
+);
+When("the other progress indicator leaves and returns to indeterminate motion", async ({ progressIndicator }) =>
+  progressIndicator.changePeerMode(),
+);
+When("the other progress indicator is reconnected", async ({ progressIndicator }) => progressIndicator.reconnectPeer());
+When("synchronization is disabled on the other progress indicator", async ({ progressIndicator }) =>
+  progressIndicator.setPeerSynchronized(false),
+);
+
+When("another matching synchronized progress indicator is added later", async ({ progressIndicator }) =>
+  progressIndicator.addSynchronizationPeer(true),
+);
 Then(
   "the progress indicator is an accessible progressbar named {string}",
   async ({ progressIndicator }, name: string) =>

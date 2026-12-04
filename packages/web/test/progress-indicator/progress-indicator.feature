@@ -32,6 +32,48 @@ Feature: Progress indicators
         | linear   | variant='wavy' mode='query' style='width: 200px'                |
         | linear   | mode='buffer' value='25' buffer-value='50' style='width: 200px' |
 
+  Rule: Matching indeterminate indicators can share a document timeline
+
+    Scenario Outline: Synchronization is opt-in and resumes after interruptions
+      Given a synchronized "<kind>" progress indicator with attributes "<attributes>"
+      When the progress indicator renders
+      And another matching progress indicator is added later
+      Then the progress indicators animate independently
+      When synchronization is enabled on the other progress indicator
+      Then the progress indicators animate in sync
+      When the other progress indicator is hidden and shown again
+      Then the progress indicators animate in sync
+      When the other progress indicator moves offscreen and back
+      Then the progress indicators animate in sync
+      When the other progress indicator leaves and returns to indeterminate motion
+      Then the progress indicators animate in sync
+      When the other progress indicator is reconnected
+      Then the progress indicators animate in sync
+      When synchronization is disabled on the other progress indicator
+      And the other progress indicator leaves and returns to indeterminate motion
+      Then the progress indicators animate independently
+
+      Examples:
+        | kind     | attributes                                               |
+        | circular | indeterminate                                            |
+        | circular | variant='wavy' indeterminate                             |
+        | linear   | mode='indeterminate' style='width: 200px'                |
+        | linear   | variant='wavy' mode='indeterminate' style='width: 200px' |
+        | linear   | mode='query' style='width: 200px'                        |
+        | linear   | variant='wavy' mode='query' style='width: 200px'         |
+
+    Scenario Outline: Synchronization does not affect determinate or buffer motion
+      Given a synchronized "<kind>" progress indicator with attributes "<attributes>"
+      When the progress indicator renders
+      And another matching synchronized progress indicator is added later
+      Then the progress indicators animate independently
+
+      Examples:
+        | kind     | attributes                                                              |
+        | circular | variant='wavy' value='50'                                               |
+        | linear   | variant='wavy' mode='determinate' value='50' style='width: 200px'       |
+        | linear   | mode='buffer' value='25' buffer-value='50' style='width: 200px'         |
+
   Rule: Progress indicators expose accessible progress values
 
     Scenario Outline: A determinate indicator exposes its progress

@@ -28,6 +28,8 @@ import { WavyAmplitude, wavyAmplitudeTarget, wavyProgress } from "./WavyAmplitud
  * The component is accessible, animates smoothly, and adapts to various use cases including loading,
  * buffering, and activity indication.
  *
+ * Set `synchronized` to align indeterminate or query motion with matching linear indicators in the same document.
+ *
  * @example
  * Set `value` to show linear progress toward `max`.
  *
@@ -42,6 +44,14 @@ import { WavyAmplitude, wavyAmplitudeTarget, wavyProgress } from "./WavyAmplitud
  * ```html
  * <m3e-linear-progress-indicator mode="indeterminate"></m3e-linear-progress-indicator>
  * <m3e-linear-progress-indicator variant="wavy" mode="indeterminate"></m3e-linear-progress-indicator>
+ * ```
+ *
+ * @example
+ * Synchronize matching indeterminate indicators.
+ *
+ * ```html
+ * <m3e-linear-progress-indicator mode="indeterminate" synchronized aria-label="Loading profile"></m3e-linear-progress-indicator>
+ * <m3e-linear-progress-indicator mode="indeterminate" synchronized aria-label="Loading messages"></m3e-linear-progress-indicator>
  * ```
  *
  * @example
@@ -65,6 +75,7 @@ import { WavyAmplitude, wavyAmplitudeTarget, wavyProgress } from "./WavyAmplitud
  * @attr buffer-value - A fractional value, between 0 and `max`, indicating buffer progress.
  * @attr max - The maximum progress value.
  * @attr mode - The mode of the progress bar.
+ * @attr synchronized - Whether indeterminate and query motion is synchronized with matching linear indicators.
  * @attr value - A fractional value, between 0 and `max`, indicating progress.
  * @attr variant - The appearance of the indicator.
  *
@@ -495,6 +506,9 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
     }
 
     this.#syncWavyAmplitude();
+    if (this.mode === "indeterminate" || this.mode === "query") {
+      this._synchronizeCssAnimations();
+    }
   }
 
   /** @private */
@@ -536,6 +550,9 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
 
     if (!this._offscreenController.offscreen) {
       this.#syncWavyAmplitude();
+      if (this.mode === "indeterminate" || this.mode === "query") {
+        this._synchronizeCssAnimations();
+      }
     } else {
       this.#wavyAnimationLoop.stop();
     }
