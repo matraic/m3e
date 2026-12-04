@@ -78,6 +78,13 @@ input[type="color"]::-webkit-color-swatch {
   align-items: center;
   gap: 8px;
 }
+.title-logo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  background-color: var(--md-sys-color-primary);
+  mask: url("favicon.svg") center / contain no-repeat;
+}
 .title-text {
   flex-shrink: 1;
   min-width: 0;
