@@ -174,6 +174,39 @@ export class LoadingIndicatorHarness {
     return this.indicator.evaluate((element, [n, v]) => element.setAttribute(n, v), [name, value]);
   }
 
+  async expectPaintedMorphSettled() {
+    await this.indicator.evaluate((element) => {
+      element.style.setProperty("--m3e-loading-indicator-active-indicator-size", "200px");
+      for (const animation of element.shadowRoot!.getAnimations()) {
+        animation.pause();
+        animation.currentTime = animation instanceof CSSAnimation && animation.animationName === "morph" ? 1000 : 0;
+      }
+    });
+    const target = await this.indicator.screenshot();
+    await this.indicator.evaluate((element) => {
+      const morph = element
+        .shadowRoot!.getAnimations()
+        .find((animation) => animation instanceof CSSAnimation && animation.animationName === "morph");
+      if (!morph) throw new Error("Expected a morph animation");
+      morph.currentTime = 650;
+      morph.play();
+    });
+    await expect
+      .poll(
+        () =>
+          this.indicator.evaluate((element) => {
+            const morph = element
+              .shadowRoot!.getAnimations()
+              .find((animation) => animation instanceof CSSAnimation && animation.animationName === "morph");
+            if (!morph || typeof morph.currentTime !== "number") throw new Error("Expected a running morph animation");
+            return morph.currentTime;
+          }),
+        { intervals: [20] },
+      )
+      .toBeGreaterThan(1050);
+    expect((await this.indicator.screenshot()).equals(target)).toBe(true);
+  }
+
   async polygonBoundsAt(times: number[]) {
     await this.expectAnimating(true);
     return this.indicator.evaluate((element, samples) => {
@@ -183,8 +216,8 @@ export class LoadingIndicatorHarness {
       return samples.map((time) => {
         animations.forEach((animation) => (animation.currentTime = time));
         const style = getComputedStyle(indicator);
-        const match = /^polygon\((.*)\) content-box$/.exec(style.clipPath);
-        if (!match) throw new Error(`Expected a content-box polygon, got ${style.clipPath}`);
+        const match = /^polygon\((.*)\)(?: padding-box)?$/.exec(style.clipPath);
+        if (!match) throw new Error(`Expected a polygon using the border or padding box, got ${style.clipPath}`);
         const points = match[1].split(",").map((point) => point.trim().split(/\s+/).map(parseFloat));
         const width = parseFloat(style.width);
         const height = parseFloat(style.height);
@@ -193,7 +226,6 @@ export class LoadingIndicatorHarness {
         return {
           width,
           height,
-          padding: parseFloat(style.paddingLeft),
           minX: Math.min(...xs),
           maxX: Math.max(...xs),
           minY: Math.min(...ys),

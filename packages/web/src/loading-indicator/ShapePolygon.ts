@@ -28,7 +28,9 @@ const _ShapePolygon: Record<string, CSSResult> = {};
 
 shapes = generateClipPaths(shapes, 300);
 for (const item of indexMap) {
-  _ShapePolygon[item[0]] = unsafeCSS(shapes[item[1]]);
+  _ShapePolygon[item[0]] = unsafeCSS(
+    shapes[item[1]].replace(/[\d.]+%/g, (coordinate) => `${((parseFloat(coordinate) + 10) / 1.2).toFixed(4)}%`),
+  );
 }
 
 /**

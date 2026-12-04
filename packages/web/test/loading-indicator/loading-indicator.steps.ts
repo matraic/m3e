@@ -136,6 +136,9 @@ Then(
     expect(stops.slice(jump).every((stop) => stop.value === 1)).toBe(true);
   },
 );
+Then("the painted shape reaches its target before the next morph", async ({ loadingIndicator }) =>
+  loadingIndicator.expectPaintedMorphSettled(),
+);
 Then("the indicator preserves its resting shape size with room for overshoot", async ({ loadingIndicator }) => {
   const resting = await loadingIndicator.polygonBoundsAt(Array.from({ length: 7 }, (_, step) => step * 650));
   resting.forEach((bounds) =>
@@ -143,15 +146,22 @@ Then("the indicator preserves its resting shape size with room for overshoot", a
   );
   const overshooting = await loadingIndicator.polygonBoundsAt(Array.from({ length: 7 }, (_, step) => step * 650 + 278));
   expect(
-    overshooting.some(
-      (bounds) => bounds.minX < 0 || bounds.minY < 0 || bounds.maxX > bounds.width || bounds.maxY > bounds.height,
-    ),
+    overshooting.some((bounds) => {
+      const insetX = (bounds.width - 30 * 0.842) / 2;
+      const insetY = (bounds.height - 30 * 0.842) / 2;
+      return (
+        bounds.minX < insetX ||
+        bounds.minY < insetY ||
+        bounds.maxX > bounds.width - insetX ||
+        bounds.maxY > bounds.height - insetY
+      );
+    }),
   ).toBe(true);
   overshooting.forEach((bounds) => {
-    expect(bounds.minX).toBeGreaterThanOrEqual(-bounds.padding);
-    expect(bounds.minY).toBeGreaterThanOrEqual(-bounds.padding);
-    expect(bounds.maxX).toBeLessThanOrEqual(bounds.width + bounds.padding);
-    expect(bounds.maxY).toBeLessThanOrEqual(bounds.height + bounds.padding);
+    expect(bounds.minX).toBeGreaterThanOrEqual(0);
+    expect(bounds.minY).toBeGreaterThanOrEqual(0);
+    expect(bounds.maxX).toBeLessThanOrEqual(bounds.width);
+    expect(bounds.maxY).toBeLessThanOrEqual(bounds.height);
   });
 });
 Then("the uncontained indicator paints its overshoot beyond the host", async ({ loadingIndicator }) =>

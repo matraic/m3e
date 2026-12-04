@@ -145,6 +145,12 @@ Feature: Loading indicator
       Then each morph step peaks at about 1.0948 of its distance
       And each morph step jumps to its target at 297 of 650 ms
 
+    Scenario: The painted morph settles in step with the animation
+
+      Given a loading indicator
+      When the loading indicator renders
+      Then the painted shape reaches its target before the next morph
+
     Scenario Outline: The morph can overshoot without exceeding its painted box
 
       Given a loading indicator with attributes '<attributes>'

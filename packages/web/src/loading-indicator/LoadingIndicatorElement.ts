@@ -142,23 +142,27 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
     }
     .active-indicator {
       margin: auto;
-      box-sizing: content-box;
       flex-shrink: 0;
       aspect-ratio: 1 / 1;
-      width: calc(${LoadingIndicatorToken.activeIndicatorSize} * 0.842);
-      /* Ten percent of the content size leaves paint behind the spring's 9.5% maximum extrapolation. */
-      padding: calc(${LoadingIndicatorToken.activeIndicatorSize} * 0.0842);
+      /* The polygons are inset by 10% on each side to leave room for spring overshoot. */
+      width: calc(${LoadingIndicatorToken.activeIndicatorSize} * 1.0104);
       transform-origin: center;
       transition: clip-path ${DesignToken.motion.spring.slowEffects};
       will-change: transform, clip-path;
 
-      --_polygon-soft-burst: polygon(${ShapePolygon["soft-burst"]}) content-box;
-      --_polygon-9-sided-cookie: polygon(${ShapePolygon["9-sided-cookie"]}) content-box;
-      --_polygon-pentagon: polygon(${ShapePolygon["pentagon"]}) content-box;
-      --_polygon-pill: polygon(${ShapePolygon["pill"]}) content-box;
-      --_polygon-sunny: polygon(${ShapePolygon["sunny"]}) content-box;
-      --_polygon-4-sided-cookie: polygon(${ShapePolygon["4-sided-cookie"]}) content-box;
-      --_polygon-oval: polygon(${ShapePolygon["oval"]}) content-box;
+      --_polygon-soft-burst: polygon(${ShapePolygon["soft-burst"]}) var(--_polygon-reference-box,);
+      --_polygon-9-sided-cookie: polygon(${ShapePolygon["9-sided-cookie"]}) var(--_polygon-reference-box,);
+      --_polygon-pentagon: polygon(${ShapePolygon["pentagon"]}) var(--_polygon-reference-box,);
+      --_polygon-pill: polygon(${ShapePolygon["pill"]}) var(--_polygon-reference-box,);
+      --_polygon-sunny: polygon(${ShapePolygon["sunny"]}) var(--_polygon-reference-box,);
+      --_polygon-4-sided-cookie: polygon(${ShapePolygon["4-sided-cookie"]}) var(--_polygon-reference-box,);
+      --_polygon-oval: polygon(${ShapePolygon["oval"]}) var(--_polygon-reference-box,);
+    }
+    @supports (clip-path: polygon(0 0, 100% 0, 0 100%) padding-box) {
+      .active-indicator {
+        /* With no border or padding, this equals the border box and avoids Chromium's accelerated morph lag. */
+        --_polygon-reference-box: padding-box;
+      }
     }
     .active-indicator-wrapper {
       transform-origin: center;
