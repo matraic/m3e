@@ -85,27 +85,6 @@
           >
         </m3e-card>
 
-        <!--
-        <m3e-heading id="centered-slider" variant="headline" size="small" level="3">Centered slider</m3e-heading>
-        <p>
-          Use <code>centered</code> with a single thumb for settings with a neutral midpoint, such as audio balance.
-          The active track fills between the midpoint of the range and the thumb.
-        </p>
-        <m3e-card variant="outlined" class="showcase">
-          <div slot="content">
-            <m3e-slider centered min="-100" max="100" labelled>
-              <m3e-slider-thumb value="-30" aria-label="Audio balance"></m3e-slider-thumb>
-            </m3e-slider>
-          </div>
-        </m3e-card>
-        <m3e-card variant="outlined" class="example">
-          <pre slot="content">
-&lt;m3e-slider centered min=&quot;-100&quot; max=&quot;100&quot; labelled&gt;
-  &lt;m3e-slider-thumb value=&quot;-30&quot; aria-label=&quot;Audio balance&quot;&gt;&lt;/m3e-slider-thumb&gt;
-&lt;/m3e-slider&gt;</pre
-          >
-        </m3e-card>
--->
         <m3e-heading variant="headline" size="small" level="3">Selecting a range</m3e-heading>
         <p>A <code>m3e-slider</code> can be converted into a range slider by specifying two thumbs.</p>
         <m3e-card variant="outlined" class="showcase">
@@ -121,6 +100,27 @@
 &lt;m3e-slider&gt;
   &lt;m3e-slider-thumb value=&quot;20&quot;&gt;&lt;/m3e-slider-thumb&gt;
   &lt;m3e-slider-thumb value=&quot;80&quot;&gt;&lt;/m3e-slider-thumb&gt;
+&lt;/m3e-slider&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Centered</m3e-heading>
+        <p>
+          Use <code>centered</code> with a single thumb for settings with a neutral midpoint, such as image brightness.
+          The active track fills between the midpoint of the range and the thumb. With the default range of 0 to 100,
+          the neutral midpoint is 50.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-slider centered>
+              <m3e-slider-thumb value="35" aria-label="Image brightness"></m3e-slider-thumb>
+            </m3e-slider>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-slider centered&gt;
+  &lt;m3e-slider-thumb value=&quot;35&quot; aria-label=&quot;Image brightness&quot;&gt;&lt;/m3e-slider-thumb&gt;
 &lt;/m3e-slider&gt;</pre
           >
         </m3e-card>
@@ -145,19 +145,30 @@
         <m3e-heading variant="headline" size="small" level="3">Orientation</m3e-heading>
         <p>
           By default, sliders are oriented horizontally. Use the <code>orientation</code> attribute to change the
-          orientation to <code>horizontal</code> (default) or <code>vertical</code>.
+          orientation to <code>horizontal</code> (default) or <code>vertical</code>. Centered sliders can also be
+          oriented vertically.
         </p>
+        <m3e-callout>
+          <span slot="label">Vertical range sliders</span>
+          Range sliders add cognitive load. Avoid using them in a vertical orientation.
+        </m3e-callout>
         <m3e-card variant="outlined" class="showcase">
-          <div slot="content">
+          <div slot="content" style="display: flex; gap: 16px">
             <m3e-slider orientation="vertical">
-              <m3e-slider-thumb value="50"></m3e-slider-thumb>
+              <m3e-slider-thumb value="50" aria-label="Volume"></m3e-slider-thumb>
+            </m3e-slider>
+            <m3e-slider orientation="vertical" centered>
+              <m3e-slider-thumb value="35" aria-label="Image brightness"></m3e-slider-thumb>
             </m3e-slider>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-slider orientation=&quot;vertical&quot;&gt;
-  &lt;m3e-slider-thumb value=&quot;50&quot;&gt;&lt;/m3e-slider-thumb&gt;
+  &lt;m3e-slider-thumb value=&quot;50&quot; aria-label=&quot;Volume&quot;&gt;&lt;/m3e-slider-thumb&gt;
+&lt;/m3e-slider&gt;
+&lt;m3e-slider orientation=&quot;vertical&quot; centered&gt;
+  &lt;m3e-slider-thumb value=&quot;35&quot; aria-label=&quot;Image brightness&quot;&gt;&lt;/m3e-slider-thumb&gt;
 &lt;/m3e-slider&gt;</pre
           >
         </m3e-card>
@@ -196,11 +207,60 @@
           >
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Inset icons</m3e-heading>
+        <p>
+          Use <code>leading-icon</code> and <code>trailing-icon</code> to place decorative icons at the leading and
+          trailing ends of the track. Use <code>leading-inactive-icon</code> and <code>trailing-inactive-icon</code> to
+          provide alternate content on inactive track. When an inactive slot is empty, the corresponding default icon is
+          used with the inactive color. Moving the thumb past an icon switches its active/inactive content and color.
+          Icons hide while overlapped by a thumb. Stop dots and discrete stop indicators are hidden whenever inset icons
+          are provided.
+        </p>
+        <p>
+          Use <code>size="medium"</code> or larger for the default <code>20px</code> icons. Icons hide when the track is
+          too thin to fit them. Set <code>--m3e-slider-icon-size</code> on the slider to change the icon size; for
+          example, <code>--m3e-slider-icon-size: 16px</code> fits the default slider size.
+        </p>
+        <m3e-callout>
+          <span slot="label">Centered and range sliders</span>
+          Don't use inset icons on centered or range sliders. It makes it unclear where the start of the slider is.
+        </m3e-callout>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-slider size="medium" labelled>
+              <m3e-icon slot="leading-icon" name="volume_down"></m3e-icon>
+              <m3e-icon slot="leading-inactive-icon" name="volume_off"></m3e-icon>
+              <m3e-slider-thumb value="50" aria-label="Volume"></m3e-slider-thumb>
+            </m3e-slider>
+            <m3e-slider size="medium" labelled>
+              <m3e-icon slot="trailing-icon" name="volume_up"></m3e-icon>
+              <m3e-icon slot="trailing-inactive-icon" name="volume_off"></m3e-icon>
+              <m3e-slider-thumb value="50" aria-label="Volume"></m3e-slider-thumb>
+            </m3e-slider>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-slider size="medium" labelled&gt;
+  &lt;m3e-icon slot="leading-icon" name="volume_down"&gt;&lt;/m3e-icon&gt;
+  &lt;m3e-icon slot="leading-inactive-icon" name="volume_off"&gt;&lt;/m3e-icon&gt;
+  &lt;m3e-slider-thumb value="50" aria-label="Volume"&gt;&lt;/m3e-slider-thumb&gt;
+&lt;/m3e-slider&gt;
+&lt;m3e-slider size="medium" labelled&gt;
+  &lt;m3e-icon slot="trailing-icon" name="volume_up"&gt;&lt;/m3e-icon&gt;
+  &lt;m3e-icon slot="trailing-inactive-icon" name="volume_off"&gt;&lt;/m3e-icon&gt;
+  &lt;m3e-slider-thumb value="50" aria-label="Volume"&gt;&lt;/m3e-slider-thumb&gt;
+&lt;/m3e-slider&gt;</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="headline" size="small" level="3">Labels</m3e-heading>
         <p>
           Use the <code>labelled</code> attribute of a <code>m3e-slider</code> to control whether to show thumb labels.
-          By default, the value of a thumb is used as the label text. You can control label formatting by setting the
-          <code>displayWith</code> property to a function that returns a label given a value.
+          Each thumb shows its own label while hovered, pressed, dragged, or keyboard-focused. Hovering the track or
+          retaining focus after a pointer click does not show labels. By default, the value of a thumb is used as the
+          label text. You can control label formatting by setting the <code>displayWith</code> property to a function
+          that returns a label given a value.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">

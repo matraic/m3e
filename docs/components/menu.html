@@ -93,6 +93,103 @@
           >
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Gaps and dividers</m3e-heading>
+        <p>
+          Separate related actions with a gap between menu surfaces or a divider line within the menu.
+        </p>
+
+        <m3e-heading variant="title" size="medium" level="4">Gaps</m3e-heading>
+        <p>
+          Use <code>m3e-menu-gap</code> to separate actions with a transparent gap. If the menu needs to scroll, the gap
+          appears as a divider.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-button>
+              <m3e-menu-trigger for="menu-gap">Menu with a gap</m3e-menu-trigger>
+            </m3e-button>
+            <m3e-menu id="menu-gap">
+              <m3e-menu-item>Undo</m3e-menu-item>
+              <m3e-menu-item>Redo</m3e-menu-item>
+              <m3e-menu-gap></m3e-menu-gap>
+              <m3e-menu-item>Cut</m3e-menu-item>
+              <m3e-menu-item>Copy</m3e-menu-item>
+            </m3e-menu>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;!-- Trigger omitted for brevity --&gt;
+&lt;m3e-menu id=&quot;menu&quot;&gt;
+  &lt;m3e-menu-item&gt;Undo&lt;/m3e-menu-item&gt;
+  &lt;m3e-menu-item&gt;Redo&lt;/m3e-menu-item&gt;
+  &lt;m3e-menu-gap&gt;&lt;/m3e-menu-gap&gt;
+  &lt;m3e-menu-item&gt;Cut&lt;/m3e-menu-item&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-menu&gt;</pre
+          >
+        </m3e-card>
+
+        <p>When a menu has enough items to scroll, its gap appears as a divider instead.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-button>
+              <m3e-menu-trigger for="menu-gap-scroll">Scrollable menu with a gap</m3e-menu-trigger>
+            </m3e-button>
+            <m3e-menu id="menu-gap-scroll">
+              <m3e-menu-item>Undo</m3e-menu-item>
+              <m3e-menu-item>Redo</m3e-menu-item>
+              <m3e-menu-gap></m3e-menu-gap>
+              <m3e-menu-item>Cut</m3e-menu-item>
+              <m3e-menu-item>Copy</m3e-menu-item>
+              <m3e-menu-item>Paste</m3e-menu-item>
+              <m3e-menu-item>Select all</m3e-menu-item>
+              <m3e-menu-item>Find</m3e-menu-item>
+            </m3e-menu>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;!-- Trigger omitted for brevity --&gt;
+&lt;m3e-menu id=&quot;menu&quot;&gt;
+  &lt;m3e-menu-item&gt;Undo&lt;/m3e-menu-item&gt;
+  &lt;m3e-menu-item&gt;Redo&lt;/m3e-menu-item&gt;
+  &lt;m3e-menu-gap&gt;&lt;/m3e-menu-gap&gt;
+  &lt;m3e-menu-item&gt;Cut&lt;/m3e-menu-item&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-menu&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Dividers</m3e-heading>
+        <p>Use <code>m3e-divider</code> to separate actions with a line on a continuous menu surface.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-button>
+              <m3e-menu-trigger for="menu-divider">Menu with a divider</m3e-menu-trigger>
+            </m3e-button>
+            <m3e-menu id="menu-divider">
+              <m3e-menu-item>Undo</m3e-menu-item>
+              <m3e-menu-item>Redo</m3e-menu-item>
+              <m3e-divider></m3e-divider>
+              <m3e-menu-item>Cut</m3e-menu-item>
+              <m3e-menu-item>Copy</m3e-menu-item>
+            </m3e-menu>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;!-- Trigger omitted for brevity --&gt;
+&lt;m3e-menu id=&quot;menu&quot;&gt;
+  &lt;m3e-menu-item&gt;Undo&lt;/m3e-menu-item&gt;
+  &lt;m3e-menu-item&gt;Redo&lt;/m3e-menu-item&gt;
+  &lt;m3e-divider&gt;&lt;/m3e-divider&gt;
+  &lt;m3e-menu-item&gt;Cut&lt;/m3e-menu-item&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-menu&gt;</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="headline" size="small" level="3">Menu items</m3e-heading>
         <p>
           The <code>&lt;m3e-menu&gt;</code> component supports three distinct types of menu items, each tailored for
@@ -360,6 +457,80 @@
   &lt;m3e-menu-item&gt;Fuji&lt;/m3e-menu-item&gt;
   &lt;m3e-menu-item&gt;Granny Smith&lt;/m3e-menu-item&gt;
   &lt;m3e-menu-item&gt;Red Delicious&lt;/m3e-menu-item&gt;
+&lt;/m3e-menu&gt;</pre
+          >
+        </m3e-card>
+
+        <p>Gaps can also separate actions in menus that open submenus, as well as within the submenus themselves.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-button>
+              <m3e-menu-trigger for="menu-gap-submenus">Menu with gaps and submenus</m3e-menu-trigger>
+            </m3e-button>
+            <m3e-menu id="menu-gap-submenus">
+              <m3e-menu-item>
+                <m3e-menu-trigger for="submenu-gap-fruit">Fruit</m3e-menu-trigger>
+              </m3e-menu-item>
+              <m3e-menu-item>
+                <m3e-menu-trigger for="submenu-gap-vegetables">Vegetables</m3e-menu-trigger>
+              </m3e-menu-item>
+              <m3e-menu-gap></m3e-menu-gap>
+              <m3e-menu-item>Refresh</m3e-menu-item>
+              <m3e-menu-item>Settings</m3e-menu-item>
+            </m3e-menu>
+            <m3e-menu id="submenu-gap-fruit">
+              <m3e-menu-item>
+                <m3e-menu-trigger for="submenu-gap-apples">Apples</m3e-menu-trigger>
+              </m3e-menu-item>
+              <m3e-menu-item>Bananas</m3e-menu-item>
+              <m3e-menu-gap></m3e-menu-gap>
+              <m3e-menu-item>Oranges</m3e-menu-item>
+              <m3e-menu-item>Lemons</m3e-menu-item>
+            </m3e-menu>
+            <m3e-menu id="submenu-gap-apples">
+              <m3e-menu-item>Fuji</m3e-menu-item>
+              <m3e-menu-item>Granny Smith</m3e-menu-item>
+              <m3e-menu-gap></m3e-menu-gap>
+              <m3e-menu-item>Gala</m3e-menu-item>
+              <m3e-menu-item>Pink Lady</m3e-menu-item>
+            </m3e-menu>
+            <m3e-menu id="submenu-gap-vegetables">
+              <m3e-menu-item>Carrots</m3e-menu-item>
+              <m3e-menu-item>Peas</m3e-menu-item>
+            </m3e-menu>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;!-- Trigger omitted for brevity --&gt;
+&lt;m3e-menu id=&quot;menu&quot;&gt;
+  &lt;m3e-menu-item&gt;
+    &lt;m3e-menu-trigger for=&quot;fruit&quot;&gt;Fruit&lt;/m3e-menu-trigger&gt;
+  &lt;/m3e-menu-item&gt;
+  &lt;m3e-menu-item&gt;
+    &lt;m3e-menu-trigger for=&quot;vegetables&quot;&gt;Vegetables&lt;/m3e-menu-trigger&gt;
+  &lt;/m3e-menu-item&gt;
+  &lt;m3e-menu-gap&gt;&lt;/m3e-menu-gap&gt;
+  &lt;m3e-menu-item&gt;Refresh&lt;/m3e-menu-item&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-menu&gt;
+&lt;m3e-menu id=&quot;fruit&quot;&gt;
+  &lt;m3e-menu-item&gt;
+    &lt;m3e-menu-trigger for=&quot;apples&quot;&gt;Apples&lt;/m3e-menu-trigger&gt;
+  &lt;/m3e-menu-item&gt;
+  &lt;m3e-menu-gap&gt;&lt;/m3e-menu-gap&gt;
+  &lt;m3e-menu-item&gt;Oranges&lt;/m3e-menu-item&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-menu&gt;
+&lt;m3e-menu id=&quot;apples&quot;&gt;
+  &lt;m3e-menu-item&gt;Fuji&lt;/m3e-menu-item&gt;
+  &lt;m3e-menu-gap&gt;&lt;/m3e-menu-gap&gt;
+  &lt;m3e-menu-item&gt;Gala&lt;/m3e-menu-item&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-menu&gt;
+&lt;m3e-menu id=&quot;vegetables&quot;&gt;
+  &lt;m3e-menu-item&gt;Carrots&lt;/m3e-menu-item&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
 &lt;/m3e-menu&gt;</pre
           >
         </m3e-card>
