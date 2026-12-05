@@ -88,6 +88,7 @@ export class M3eContentPaneElement extends ReconnectedCallback(LitElement) {
       );
       scrollbar-color: ${DesignToken.scrollbar.color};
       scrollbar-width: ${DesignToken.scrollbar.thinWidth};
+      scrollbar-gutter: stable;
     }
     @media (prefers-reduced-motion) {
       .base {
