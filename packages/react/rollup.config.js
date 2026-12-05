@@ -41,6 +41,7 @@ const inputs = [
   "progress-indicator",
   "radio-group",
   "search",
+  "seekbar",
   "segmented-button",
   "select",
   "shape",

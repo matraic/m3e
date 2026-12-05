@@ -42,7 +42,7 @@ export function cubicEasing(progress: number, x1: number, y1: number, x2: number
 }
 
 /**
- * Tracks a retargetable 500ms amplitude morph, using time in seconds.
+ * Tracks a retargetable amplitude morph, using time in seconds, with 500ms defaults.
  *
  * The first target is applied immediately. Subsequent targets use distinct growing and flattening easings,
  * and interrupted transitions restart from the currently sampled amplitude.
@@ -59,6 +59,13 @@ export class WavyAmplitude {
 
   /** The transition's time origin; `undefined` means idle, while zero is a valid start time. */
   #start?: number;
+
+  constructor(
+    private readonly options: {
+      flattenDuration?: number;
+      flattenEasing?: readonly [number, number, number, number];
+    } = {},
+  ) {}
 
   /** Whether the latest target transition still needs to be sampled. */
   get animating(): boolean {
@@ -91,9 +98,12 @@ export class WavyAmplitude {
     if (this.#start === undefined) return false;
 
     const previous = this.value;
-    const progress = Math.max(0, Math.min(1, (time - this.#start) / 0.5));
-    const eased =
-      this.#target > this.#from ? cubicEasing(progress, 0.2, 0, 0, 1) : cubicEasing(progress, 0.3, 0, 0.8, 0.15);
+    const growing = this.#target > this.#from;
+    const duration = growing ? 0.5 : (this.options.flattenDuration ?? 0.5);
+    const progress = Math.max(0, Math.min(1, (time - this.#start) / duration));
+    const eased = growing
+      ? cubicEasing(progress, 0.2, 0, 0, 1)
+      : cubicEasing(progress, ...(this.options.flattenEasing ?? [0.3, 0, 0.8, 0.15]));
 
     this.value = this.#from + (this.#target - this.#from) * eased;
 

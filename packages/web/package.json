@@ -54,6 +54,7 @@
     "progress-indicator",
     "radio-group",
     "search",
+    "seekbar",
     "segmented-button",
     "select",
     "shape",
@@ -291,6 +292,10 @@
     "./search": {
       "types": "./dist/src/search/index.d.ts",
       "default": "./dist/search.js"
+    },
+    "./seekbar": {
+      "types": "./dist/src/seekbar/index.d.ts",
+      "default": "./dist/seekbar.js"
     },
     "./segmented-button": {
       "types": "./dist/src/segmented-button/index.d.ts",
