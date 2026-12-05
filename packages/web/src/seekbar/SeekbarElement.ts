@@ -130,7 +130,7 @@ export class M3eSeekbarElement extends SupportsDirectionality(
       --_seekbar-handle-width: var(--m3e-seekbar-handle-width, 4px);
       --_seekbar-gap: var(--m3e-seekbar-handle-gap, 4px);
       --_seekbar-active-color: var(--m3e-seekbar-active-color, ${DesignToken.color.primary});
-      --_seekbar-track-color: var(--m3e-seekbar-track-color, ${DesignToken.color.surfaceContainerHighest});
+      --_seekbar-track-color: var(--m3e-seekbar-track-color, ${DesignToken.color.secondaryContainer});
     }
     :host([hidden]) {
       display: none;

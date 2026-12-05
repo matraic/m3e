@@ -11,6 +11,7 @@ Feature: Seekbar
     When the seekbar renders
     And the seekbar uses the "<scheme>" color scheme
     Then the buffered track contrasts with the active and remaining tracks
+    And the remaining track matches the progress indicator track
 
     Examples:
       | scheme   |

@@ -1,3 +1,4 @@
+import type { M3eLinearProgressIndicatorElement } from "@m3e/web/progress-indicator";
 import type { M3eSeekbarElement } from "@m3e/web/seekbar";
 import type { M3eThemeElement } from "@m3e/web/theme";
 import { mergeTests } from "@playwright/test";
@@ -88,6 +89,19 @@ Then("the buffered track contrasts with the active and remaining tracks", async 
   });
   expect(ratios[0]).toBeGreaterThan(1.5);
   expect(ratios[1]).toBeGreaterThan(1.5);
+});
+Then("the remaining track matches the progress indicator track", async ({ seekbar }) => {
+  const colors = await seekbar.seekbar.evaluate(async (element) => {
+    const indicator = document.createElement("m3e-linear-progress-indicator") as M3eLinearProgressIndicatorElement;
+    indicator.value = 28;
+    element.after(indicator);
+    await indicator.updateComplete;
+    const remaining = getComputedStyle(element.shadowRoot!.querySelector(".remaining")!).backgroundColor;
+    const track = getComputedStyle(indicator.shadowRoot!.querySelector(".secondary")!).backgroundColor;
+    indicator.remove();
+    return { remaining, track };
+  });
+  expect(colors.remaining).toBe(colors.track);
 });
 When("the application sets the buffered track color to {string}", ({ seekbar }, color: string) =>
   seekbar.seekbar.evaluate((element, value) => element.style.setProperty("--m3e-seekbar-buffer-color", value), color),
