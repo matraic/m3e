@@ -354,6 +354,20 @@ Feature: Progress indicators
       When the progress indicator renders
       Then only the middle linear wave has a wavy path
 
+    Scenario Outline: Thick linear segments retain rounded ends during motion
+      Given a "linear" progress indicator with attributes "variant='<variant>' mode='<mode>' value='50' buffer-value='25' style='width: 200px; --m3e-linear-progress-indicator-thickness: 16px; --m3e-progress-indicator-color: red; --m3e-progress-indicator-track-color: blue'"
+      When the progress indicator renders
+      Then both ends of the active linear segment are rounded during motion
+
+      Examples:
+        | variant | mode          |
+        | flat    | determinate   |
+        | flat    | indeterminate |
+        | wavy    | determinate   |
+        | wavy    | buffer        |
+        | wavy    | indeterminate |
+        | wavy    | query         |
+
     Scenario: A linear wave advances by one wavelength per second
       Given a linear wavy progress indicator at value 50
       When the progress indicator renders
