@@ -205,10 +205,11 @@ export class M3eBadgeElement extends ReconnectedCallback(HtmlFor(SupportsDirecti
       letter-spacing: var(--m3e-badge-large-tracking, ${DesignToken.typescale.standard.label.large.tracking});
     }
     @media (forced-colors: active) {
-      .outer {
-        background-color: ButtonFace;
-        color: ButtonText;
-        outline: 1px solid ButtonText;
+      :host(:not([for])) .outer,
+      :host([for]) .inner {
+        background-color: Canvas;
+        color: CanvasText;
+        outline: 1px solid CanvasText;
       }
     }
   `;

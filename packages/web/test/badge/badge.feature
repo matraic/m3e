@@ -91,6 +91,26 @@ Feature: Badge
       Then the badge uses foreground color "rgb(1, 2, 3)"
       And the badge uses background color "rgb(4, 5, 6)"
 
+    Scenario: A selected navigation item's badge uses system colors
+      Given a badge in a selected navigation item
+      And forced colors are active for badges
+      When the badge renders
+      Then the badge surface uses system colors and a rounded outline
+
+    Scenario Outline: An anchored badge uses a rounded forced-colors outline
+      Given a badge attached to its target
+      And a badge with size "<size>"
+      And forced colors are active for badges
+      When the badge renders
+      Then the badge surface uses system colors and a rounded outline
+      And the badge's positioning wrapper has no outline
+
+      Examples:
+        | size   |
+        | small  |
+        | medium |
+        | large  |
+
   Rule: Attached badges remain anchored after reconnection
 
     Scenario: Changing the target moves the badge anchor

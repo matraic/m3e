@@ -7,6 +7,7 @@ type Options = {
   style?: string;
   size?: string;
   position?: string;
+  selectedNavigationItem?: boolean;
 };
 
 export class BadgeHarness {
@@ -26,12 +27,15 @@ export class BadgeHarness {
   }
 
   show() {
-    const { attached, content = "10", size, position, style } = this.options;
+    const { attached, content = "10", size, position, style, selectedNavigationItem } = this.options;
     const target = attached
       ? '<button id="badge-target" style="position: fixed; top: 200px; left: 200px; width: 80px; height: 40px">Target</button>'
       : "";
+    const badge = `<m3e-badge ${attached ? 'for="badge-target"' : ""} ${size ? `size="${size}"` : ""} ${position ? `position="${position}"` : ""} ${style ? `style="${style}"` : ""} ${selectedNavigationItem ? 'slot="badge"' : ""}>${content}</m3e-badge>`;
     return this.renderFixture(
-      `${target}<m3e-badge ${attached ? 'for="badge-target"' : ""} ${size ? `size="${size}"` : ""} ${position ? `position="${position}"` : ""} ${style ? `style="${style}"` : ""}>${content}</m3e-badge>`,
+      selectedNavigationItem
+        ? `<m3e-nav-menu><m3e-nav-menu-item selected><span slot="label">Item</span>${badge}</m3e-nav-menu-item></m3e-nav-menu>`
+        : `${target}${badge}`,
     );
   }
 
@@ -48,24 +52,27 @@ export class BadgeHarness {
   }
 
   readAnchorRelations(position: string, targetId = "badge-target") {
-    return this.surface.evaluate((surface, { position, targetId }) => {
-      const target = document.querySelector(`#${targetId}`);
-      if (!target) throw new Error("Badge anchor target is missing.");
+    return this.surface.evaluate(
+      (surface, { position, targetId }) => {
+        const target = document.querySelector(`#${targetId}`);
+        if (!target) throw new Error("Badge anchor target is missing.");
 
-      const badgeBounds = surface.getBoundingClientRect();
-      const targetBounds = target.getBoundingClientRect();
-      const badgeCenterX = badgeBounds.left + badgeBounds.width / 2;
-      const badgeCenterY = badgeBounds.top + badgeBounds.height / 2;
-      const rtl = document.body.dir.toLowerCase() === "rtl";
-      const logicalBefore = position.includes("before") && position !== "before";
-      const logicalAfter = position.includes("after") && position !== "after";
-      return {
-        above: Math.abs(badgeCenterY - targetBounds.top) <= 1.5,
-        below: Math.abs(badgeCenterY - targetBounds.bottom) <= 1.5,
-        before: Math.abs(badgeCenterX - (rtl && logicalBefore ? targetBounds.right : targetBounds.left)) <= 1.5,
-        after: Math.abs(badgeCenterX - (rtl && logicalAfter ? targetBounds.left : targetBounds.right)) <= 1.5,
-      };
-    }, { position, targetId });
+        const badgeBounds = surface.getBoundingClientRect();
+        const targetBounds = target.getBoundingClientRect();
+        const badgeCenterX = badgeBounds.left + badgeBounds.width / 2;
+        const badgeCenterY = badgeBounds.top + badgeBounds.height / 2;
+        const rtl = document.body.dir.toLowerCase() === "rtl";
+        const logicalBefore = position.includes("before") && position !== "before";
+        const logicalAfter = position.includes("after") && position !== "after";
+        return {
+          above: Math.abs(badgeCenterY - targetBounds.top) <= 1.5,
+          below: Math.abs(badgeCenterY - targetBounds.bottom) <= 1.5,
+          before: Math.abs(badgeCenterX - (rtl && logicalBefore ? targetBounds.right : targetBounds.left)) <= 1.5,
+          after: Math.abs(badgeCenterX - (rtl && logicalAfter ? targetBounds.left : targetBounds.right)) <= 1.5,
+        };
+      },
+      { position, targetId },
+    );
   }
 
   readSurfaceSize() {

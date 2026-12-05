@@ -79,6 +79,34 @@ Then("the badge uses foreground color {string}", async ({ badge }, color: string
 Then("the badge uses background color {string}", async ({ badge }, color: string) =>
   expect.poll(async () => (await badge.readColors()).background).toBe(color),
 );
+
+Given("a badge in a selected navigation item", ({ badge }) => {
+  badge.options.selectedNavigationItem = true;
+});
+Given("forced colors are active for badges", ({ page }) => page.emulateMedia({ forcedColors: "active" }));
+Then("the badge surface uses system colors and a rounded outline", async ({ badge, page }) => {
+  const colors = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    document.body.append(probe);
+    probe.style.color = "Canvas";
+    const canvas = getComputedStyle(probe).color;
+    probe.style.color = "CanvasText";
+    const text = getComputedStyle(probe).color;
+    probe.remove();
+    return { canvas, text };
+  });
+  const attached = await badge.badge.evaluate((element) => element.hasAttribute("for"));
+  const surface = badge.badge.locator(attached ? ".inner" : ".outer");
+  await expect(surface).toHaveCSS("background-color", colors.canvas);
+  await expect(surface).toHaveCSS("color", colors.text);
+  await expect(surface).toHaveCSS("outline-style", "solid");
+  await expect(surface).toHaveCSS("outline-color", colors.text);
+  await expect(surface).toHaveCSS("border-radius", "9999px");
+});
+Then("the badge's positioning wrapper has no outline", ({ badge }) =>
+  expect(badge.surface).toHaveCSS("outline-style", "none"),
+);
+
 When("the application changes the badge target", async ({ badge }) => badge.changeTarget());
 Then("the badge is attached to target {string}", async ({ badge }, targetId: string) =>
   expect.poll(() => badge.readAnchorId()).toBe(targetId),
