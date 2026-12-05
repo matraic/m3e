@@ -87,9 +87,11 @@ export function HtmlFor<T extends Constructor<LitElement>>(base: T): Constructor
 
       if (changedProperties.has("htmlFor")) {
         if (this.htmlFor) {
+          const htmlFor = this.htmlFor;
           const root = this.getRootNode() as ParentNode;
           if (root) {
-            resolveElementById(this.htmlFor, root).then((control) => {
+            resolveElementById(htmlFor, root).then((control) => {
+              if (!this.isConnected || this.htmlFor !== htmlFor || this.getRootNode() !== root) return;
               if (control !== this.control) {
                 if (this.control) {
                   this.detach();
