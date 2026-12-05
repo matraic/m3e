@@ -259,7 +259,7 @@ export class ProgressIndicatorHarness {
     const mode = await this.indicator.getAttribute("mode");
     const masked = mode === "indeterminate" || mode === "query";
     const wave = this.indicator.locator("svg.wave");
-    await expect(wave).toHaveAttribute("width", String(masked ? 200 : 220));
+    await expect(wave).toHaveAttribute("width", String(masked ? 200 : 100));
 
     await this.indicator.evaluate((element: M3eLinearProgressIndicatorElement) => {
       element.value = 60;
@@ -268,9 +268,8 @@ export class ProgressIndicatorHarness {
       element.style.transform = "scale(0.75)";
     });
     // Match the previous integer clientWidth semantics, including padding but excluding transforms.
-    await expect(wave).toHaveAttribute("width", String(masked ? 297 : 298.2));
-    await expect(this.indicator.locator(".progress")).toHaveCSS("--_translate-x", "-178.2px");
-    await expect(this.indicator.locator(".wave-path")).toHaveAttribute("d", /^M (?!.*NaN).+/);
+    await expect(wave).toHaveAttribute("width", String(masked ? 297 : 178.2));
+    await expect(this.indicator.locator(".wave-path").first()).toHaveAttribute("d", /^M (?!.*NaN).+/);
     expect(
       await this.indicator.evaluate((element) => {
         const descriptor = Object.getOwnPropertyDescriptor(element, "widthReadCount");
@@ -415,6 +414,47 @@ export class ProgressIndicatorHarness {
     expect(path).not.toContain(" L ");
   }
 
+  async verifyLinearCaps() {
+    for (const time of [1020, 1080]) {
+      await this.indicator.evaluate((element, time) => {
+        for (const animation of element.shadowRoot!.getAnimations()) {
+          animation.pause();
+          animation.currentTime = time;
+        }
+      }, time);
+      const screenshot = await this.indicator.screenshot({ scale: "css" });
+      const heights = await this.page.evaluate(async (image) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${image}`;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(img, 0, 0);
+        const { data } = context.getImageData(0, 0, img.width, img.height);
+        return Array.from({ length: img.width }, (_, x) => {
+          let count = 0;
+          for (let y = 0; y < img.height; y++) {
+            const i = (y * img.width + x) * 4;
+            if (data[i] > 160 && data[i + 1] < 100 && data[i + 2] < 100) count++;
+          }
+          return count;
+        });
+      }, screenshot.toString("base64"));
+      // The stop indicator is also red. Sample the first continuous painted segment.
+      const start = heights.findIndex((height) => height > 0);
+      expect(start).toBeGreaterThanOrEqual(0);
+      const gap = heights.findIndex((height, x) => x > start && height === 0);
+      const end = (gap < 0 ? heights.length : gap) - 1;
+      expect(end - start).toBeGreaterThan(32);
+      expect(heights[start]).toBeLessThan(10);
+      expect(heights[end]).toBeLessThan(10);
+      expect(heights[start + 8]).toBeGreaterThanOrEqual(15);
+      expect(heights[end - 8]).toBeGreaterThanOrEqual(15);
+    }
+  }
+
   async verifyLinearWaveThresholds() {
     const paths = await this.page
       .locator("m3e-linear-progress-indicator")
@@ -516,7 +556,7 @@ export class ProgressIndicatorHarness {
     expect(growing).toBeLessThan(3);
     await this.page.clock.runFor(384);
     expect(await this.linearWaveDepth()).toBeCloseTo(3, 2);
-    await expect(this.indicator.locator(".wave-path")).toHaveCSS("animation-duration", "1s");
+    await expect(this.indicator.locator(".wave-path").first()).toHaveCSS("animation-duration", "1s");
     await this.indicator.evaluate((element) => element.setAttribute("mode", "determinate"));
     expect(await this.linearWaveDepth()).toBeCloseTo(3, 2);
     await this.page.clock.runFor(512);
@@ -752,7 +792,7 @@ export class ProgressIndicatorHarness {
       <m3e-linear-progress-indicator variant="wavy" value="0" aria-label="Progress"
         style="flex: 1; min-width: 0"></m3e-linear-progress-indicator>
       <span id="linear-progress-value" style="flex: none; width: 5ch; text-align: right">0%</span>
-      <m3e-button id="run-linear-progress" style="flex: none; min-width: 128px">Run progress</m3e-button>
+      <m3e-button id="run-linear-progress" style="flex: none; width: 128px">Run progress</m3e-button>
     </div>`;
   }
 
