@@ -86,7 +86,7 @@ import { WavyAmplitude, wavyAmplitudeTarget, wavyProgress } from "./WavyAmplitud
  * @cssprop --m3e-progress-indicator-color - Color of the progress indicator (foreground).
  * @cssprop --m3e-linear-wavy-progress-indicator-amplitude - Amplitude of the `wavy` variant.
  * @cssprop --m3e-linear-wavy-progress-indicator-wavelength - Wavelength of the `wavy` variant.
- * @cssprop --m3e-linear-indeterminate-progress-indicator-wavelength - Wavelength of the indeterminate/query `wavy` variant.
+ * @cssprop --m3e-linear-wavy-indeterminate-progress-indicator-wavelength - Wavelength of the indeterminate/query `wavy` variant.
  */
 @customElement("m3e-linear-progress-indicator")
 export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(ProgressElementIndicatorBase) {
@@ -156,7 +156,7 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
       }
       :host(:is(:state(--wavy), :--wavy):is(:state(--indeterminate), :--indeterminate)),
       :host(:is(:state(--wavy), :--wavy):is(:state(--query), :--query)) {
-        --_linear-wavy-wavelength: var(--m3e-linear-indeterminate-progress-indicator-wavelength, 24px);
+        --_linear-wavy-wavelength: var(--m3e-linear-wavy-indeterminate-progress-indicator-wavelength, 24px);
       }
       :host(:is(:state(--wavy), :--wavy)) .primary,
       :host(:is(:state(--wavy), :--wavy)) .secondary {
