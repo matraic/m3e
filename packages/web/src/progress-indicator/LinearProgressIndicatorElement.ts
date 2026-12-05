@@ -5,6 +5,7 @@ import {
   AnimationLoopController,
   customElement,
   DesignToken,
+  registerStyleSheet,
   ResizeController,
   resolveFragmentUrl,
   safeStyleMap,
@@ -85,10 +86,25 @@ import { WavyAmplitude, wavyAmplitudeTarget, wavyProgress } from "./WavyAmplitud
  * @cssprop --m3e-progress-indicator-color - Color of the progress indicator (foreground).
  * @cssprop --m3e-linear-wavy-progress-indicator-amplitude - Amplitude of the `wavy` variant.
  * @cssprop --m3e-linear-wavy-progress-indicator-wavelength - Wavelength of the `wavy` variant.
- * @cssprop --m3e-linear-wavy-indeterminate-progress-indicator-wavelength - Wavelength of the indeterminate/query `wavy` variant.
+ * @cssprop --m3e-linear-indeterminate-progress-indicator-wavelength - Wavelength of the indeterminate/query `wavy` variant.
  */
 @customElement("m3e-linear-progress-indicator")
 export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(ProgressElementIndicatorBase) {
+  static {
+    registerStyleSheet(css`
+      @property --_linear-progress-start {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 0;
+      }
+      @property --_linear-progress-size {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 1;
+      }
+    `);
+  }
+
   /** The styles of the element. */
   static override styles: CSSResultGroup = [
     ProgressElementIndicatorBase.styles,
@@ -102,7 +118,8 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
         height: 100%;
         position: relative;
         align-items: center;
-        border-radius: var(--m3e-linear-progress-indicator-shape, ${DesignToken.shape.corner.extraSmall});
+        --_shape: var(--m3e-linear-progress-indicator-shape, ${DesignToken.shape.corner.full});
+        border-radius: var(--_shape);
       }
       .stroke,
       .amplitude-and-wavelength {
@@ -121,7 +138,7 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
       .secondary,
       .stop {
         height: var(--m3e-linear-progress-indicator-thickness, 4px);
-        border-radius: inherit;
+        border-radius: var(--_shape);
       }
       .stop {
         aspect-ratio: 1;
@@ -139,7 +156,7 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
       }
       :host(:is(:state(--wavy), :--wavy):is(:state(--indeterminate), :--indeterminate)),
       :host(:is(:state(--wavy), :--wavy):is(:state(--query), :--query)) {
-        --_linear-wavy-wavelength: var(--m3e-linear-wavy-indeterminate-progress-indicator-wavelength, 24px);
+        --_linear-wavy-wavelength: var(--m3e-linear-indeterminate-progress-indicator-wavelength, 24px);
       }
       :host(:is(:state(--wavy), :--wavy)) .primary,
       :host(:is(:state(--wavy), :--wavy)) .secondary {
@@ -154,28 +171,51 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
         left: 0;
         right: 0;
         height: var(--m3e-linear-progress-indicator-thickness, 4px);
-        border-radius: inherit;
+        border-radius: var(--_shape);
       }
       :host(:is(:state(--wavy), :--wavy)) .secondary {
         height: var(--m3e-linear-progress-indicator-thickness, 4px);
       }
+      :host(:is(:state(--wavy), :--wavy)) .progress,
+      :host(:is(:state(--wavy), :--wavy)) .primary {
+        border-radius: 0;
+      }
       .wave {
         position: absolute;
         display: block;
+        inset-inline-start: 0;
       }
-      .primary .wave,
-      .secondary .wave {
-        margin-inline-start: calc(0px - var(--_linear-wavy-wavelength, 40px));
+      .wave,
+      .wave .segment {
+        --_start: clamp(0px, var(--_linear-progress-start) * var(--_width), var(--_width));
+        --_end: clamp(
+          0px,
+          (var(--_linear-progress-start) + var(--_linear-progress-size)) * var(--_width),
+          var(--_width)
+        );
       }
-      :host(:is(:state(--wavy), :--wavy)) .wave-path {
+      .wave .active-segment {
+        opacity: sign(var(--_end) - var(--_start));
+        clip-path: inset(0 calc(var(--_width) - var(--_end)) 0 var(--_start));
+      }
+      .wave-path {
+        --_inset: min(
+          var(--_shape),
+          var(--m3e-linear-progress-indicator-thickness, 4px) / 2,
+          (var(--_end) - var(--_start)) / 2
+        );
+        --_offset: calc(0px - var(--_start) - var(--_inset));
+        stroke-dasharray: max(0px, var(--_end) - var(--_start) - 2 * var(--_inset)) var(--_path-width);
         animation: wave-slide 1s linear infinite;
       }
       @keyframes wave-slide {
         from {
           transform: translateX(0);
+          stroke-dashoffset: var(--_offset);
         }
         to {
-          transform: translateX(calc(0px - var(--_linear-wavy-wavelength, 40px)));
+          transform: translateX(calc(0px - var(--_linear-wavy-wavelength)));
+          stroke-dashoffset: calc(var(--_offset) - var(--_linear-wavy-wavelength));
         }
       }
       :host(:is(:state(--determinate), :--determinate)) .progress,
@@ -232,26 +272,22 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
         position: absolute;
         top: 0;
         height: 100%;
-        border-radius: inherit;
+        border-radius: var(--_shape);
+        left: calc(var(--_linear-progress-start) * 100%);
+        width: calc(var(--_linear-progress-size) * 100%);
         animation: indeterminate-primary 2.1s infinite linear;
-      }
-      :host(:is(:state(--wavy), :--wavy):is(:state(--indeterminate), :--indeterminate)) .primary,
-      :host(:is(:state(--wavy), :--wavy):is(:state(--query), :--query)) .primary {
-        animation-name: wavy-indeterminate-primary;
       }
       :host(:is(:state(--indeterminate), :--indeterminate)) .secondary,
       :host(:is(:state(--query), :--query)) .secondary {
         position: absolute;
         top: 0;
         height: 100%;
-        border-radius: inherit;
+        border-radius: var(--_shape);
+        left: calc(var(--_linear-progress-start) * 100%);
+        width: calc(var(--_linear-progress-size) * 100%);
         animation: indeterminate-secondary 2.1s infinite linear;
         animation-delay: 1.15s;
         animation-fill-mode: backwards;
-      }
-      :host(:is(:state(--wavy), :--wavy):is(:state(--indeterminate), :--indeterminate)) .secondary,
-      :host(:is(:state(--wavy), :--wavy):is(:state(--query), :--query)) .secondary {
-        animation-name: wavy-indeterminate-secondary;
       }
       :host(:is(:state(--indeterminate), :--indeterminate)) .progress,
       :host(:is(:state(--query), :--query)) .progress {
@@ -278,14 +314,26 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
       :host(:is(:state(--flat), :--flat):is(:state(--query), :--query)) .track {
         background-color: var(--m3e-progress-indicator-track-color, ${DesignToken.color.secondaryContainer});
       }
-      :host(:is(:state(--wavy), :--wavy):is(:state(--indeterminate), :--indeterminate)) .track,
-      :host(:is(:state(--wavy), :--wavy):is(:state(--query), :--query)) .track {
-        color: var(--m3e-progress-indicator-track-color, ${DesignToken.color.secondaryContainer});
+      .wave .track {
+        fill: var(--m3e-progress-indicator-track-color, ${DesignToken.color.secondaryContainer});
       }
-      :host(:is(:state(--wavy), :--wavy):is(:state(--indeterminate), :--indeterminate)) .track,
-      :host(:is(:state(--wavy), :--wavy):is(:state(--query), :--query)) .track {
-        y: calc(50% - calc(var(--m3e-linear-progress-indicator-thickness, 4px) / 2));
-        border-radius: inherit;
+      .wave rect {
+        y: calc(50% - var(--m3e-linear-progress-indicator-thickness, 4px) / 2);
+        height: var(--m3e-linear-progress-indicator-thickness, 4px);
+        rx: min(var(--_shape), var(--m3e-linear-progress-indicator-thickness, 4px) / 2);
+      }
+      .track-before {
+        width: var(--_start);
+      }
+      .track-after {
+        x: var(--_end);
+        width: calc(var(--_width) - var(--_end));
+      }
+      .segment.first {
+        animation: indeterminate-primary 2.1s linear infinite;
+      }
+      .segment.second {
+        animation: indeterminate-secondary 2.1s linear 1.15s infinite backwards;
       }
       :host(:is(:state(--flat), :--flat):is(:state(--indeterminate), :--indeterminate)) .track,
       :host(:is(:state(--flat), :--flat):is(:state(--query), :--query)) .track {
@@ -295,78 +343,42 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
         left: 0;
         right: 0;
         height: var(--m3e-linear-progress-indicator-thickness, 4px);
-        border-radius: inherit;
+        border-radius: var(--_shape);
       }
       @keyframes indeterminate-primary {
         0% {
-          left: -145.167%;
-          width: 8%;
+          --_linear-progress-start: -1.45167;
+          --_linear-progress-size: 0.08;
         }
         20% {
-          left: -113.333%;
-          width: 48%;
+          --_linear-progress-start: -1.13333;
+          --_linear-progress-size: 0.48;
         }
         60% {
-          left: 56.333%;
-          width: 78%;
+          --_linear-progress-start: 0.56333;
+          --_linear-progress-size: 0.78;
         }
         100% {
-          left: 100%;
-          width: 8%;
+          --_linear-progress-start: 1;
+          --_linear-progress-size: 0.08;
         }
       }
       @keyframes indeterminate-secondary {
         0% {
-          left: -54.888%;
-          width: 8%;
+          --_linear-progress-start: -0.54888;
+          --_linear-progress-size: 0.08;
         }
         20% {
-          left: -20%;
-          width: 48%;
+          --_linear-progress-start: -0.2;
+          --_linear-progress-size: 0.48;
         }
         60% {
-          left: 60%;
-          width: 78%;
+          --_linear-progress-start: 0.6;
+          --_linear-progress-size: 0.78;
         }
         100% {
-          left: 160%;
-          width: 8%;
-        }
-      }
-      @keyframes wavy-indeterminate-primary {
-        0% {
-          transform: translateX(-145.167%);
-          width: 8%;
-        }
-        20% {
-          transform: translateX(-113.333%);
-          width: 48%;
-        }
-        60% {
-          transform: translateX(56.333%);
-          width: 78%;
-        }
-        100% {
-          transform: translateX(100%);
-          width: 8%;
-        }
-      }
-      @keyframes wavy-indeterminate-secondary {
-        0% {
-          transform: translateX(-54.888%);
-          width: 8%;
-        }
-        20% {
-          transform: translateX(-20%);
-          width: 48%;
-        }
-        60% {
-          transform: translateX(60%);
-          width: 78%;
-        }
-        100% {
-          transform: translateX(160%);
-          width: 8%;
+          --_linear-progress-start: 1.6;
+          --_linear-progress-size: 0.08;
         }
       }
     `,
@@ -560,16 +572,17 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
 
   /** @inheritdoc */
   protected override render(): unknown {
-    const clampedValue = Math.max(0, Math.min(this.value, this.max));
-    const activeWidth = (clampedValue / this.max) * this.#width;
-    const waveWidth =
-      this.mode === "indeterminate" || this.mode === "query" ? this.#width : activeWidth + this.#wavelength * 3;
+    const activeWidth = wavyProgress(this.value, this.max) * this.#width;
+    const activity = this.mode === "indeterminate" || this.mode === "query";
+    const waveWidth = activity ? this.#width : activeWidth;
+    // Whole wavelengths let pathLength express dash positions in horizontal pixels.
+    const pathWidth = this.#wavelength > 0 ? (Math.ceil(waveWidth / this.#wavelength) + 1) * this.#wavelength : 0;
     const amplitude = this.#wavyAmplitude.value ?? this.#getTargetAmplitude();
 
     const wave =
       this.variant === "wavy" && this.#strokeWidth > 0 && this.#wavelength > 0
         ? linearWavyPath({
-            width: waveWidth,
+            width: pathWidth,
             strokeWidth: this.#strokeWidth,
             configuredAmplitude: this.#amplitude,
             amplitude,
@@ -577,68 +590,61 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
           })
         : undefined;
 
-    return html`<div
-        class="progress"
-        aria-hidden="true"
-        style="${safeStyleMap({
-          "--_translate-x": `-${activeWidth}px`,
-        })}"
-      >
-        ${!wave ? html`<div class="track"></div>` : nothing}
-        ${(this.mode === "determinate" || this.mode === "buffer") && this.value <= 0
-          ? nothing
-          : html`<div class="primary">
-                ${wave && (this.mode === "determinate" || this.mode === "buffer")
-                  ? this.#renderWave(waveWidth, wave.height, wave.viewBox, wave.path)
-                  : nothing}
-              </div>
-              ${this.mode === "determinate" || this.mode === "buffer" ? html`<div class="gap"></div>` : nothing}`}
-        ${this.mode !== "buffer" || this.bufferValue > 0 ? html`<div class="secondary"></div>` : nothing}
-        ${this.mode === "buffer" && this.bufferValue > 0 ? html`<div class="gap"></div>` : nothing}
-        ${this.mode === "buffer" ? html`<div class="buffer"></div>` : nothing}
-        ${(this.mode === "determinate" || this.mode === "buffer") && this.value > 0
-          ? html`<div class="gap"></div>
-              <div class="stop"></div>`
-          : nothing}
-        ${wave && !(this.mode === "determinate" || this.mode === "buffer")
-          ? this.#renderWave(waveWidth, wave.height, wave.viewBox, wave.path)
-          : nothing}
+    const graphic = wave ? this.#renderWave(waveWidth, wave.height, pathWidth, wave.path, activity) : nothing;
+    return html`<div class="progress" aria-hidden="true">
+        ${activity && wave ? graphic : this.#renderBars(activity, graphic)}
       </div>
       ${this.#renderResizeObservedElements()}`;
   }
 
+  /** @private */
+  #renderBars(activity: boolean, wave: unknown): unknown {
+    return html`
+      ${activity ? html`<div class="track"></div>` : nothing}
+      ${!activity && this.value <= 0
+        ? nothing
+        : html`<div class="primary">${wave}</div>
+            ${!activity ? html`<div class="gap"></div>` : nothing}`}
+      ${this.mode !== "buffer" || this.bufferValue > 0 ? html`<div class="secondary"></div>` : nothing}
+      ${this.mode === "buffer" && this.bufferValue > 0 ? html`<div class="gap"></div>` : nothing}
+      ${this.mode === "buffer" ? html`<div class="buffer"></div>` : nothing}
+      ${!activity && this.value > 0
+        ? html`<div class="gap"></div>
+            <div class="stop"></div>`
+        : nothing}
+    `;
+  }
+
   /**
-   * Renders the moving segments and inverse track masks, or a determinate wave until flattening completes.
+   * Moves the dash along with the translating wave so its round caps stay at the visible bounds.
    * @private
    */
-  #renderWave(width: number, height: number, viewBox: string, path: string): unknown {
-    const masked = this.mode === "indeterminate" || this.mode === "query";
-
-    // A jump to 100% must finish the morph before replacing the wave with the completed bar.
-    if (!masked && this.max > 0 && this.value >= this.max && this.#wavyAmplitude.value === 0) {
+  #renderWave(width: number, height: number, pathWidth: number, path: string, activity: boolean): unknown {
+    if (!activity && this.max > 0 && this.value >= this.max && this.#wavyAmplitude.value === 0) {
       return html`<div class="complete"></div>`;
     }
 
-    return html`<svg class="wave" width="${width}" height="${height}" viewBox="${viewBox}" preserveAspectRatio="none">
-      ${masked
+    const stroke = svg`<path class="wave-path" d=${path} pathLength=${pathWidth} stroke="currentColor"
+      stroke-width=${this.#strokeWidth} fill="none" stroke-linecap="round" />`;
+    const track = svg`<rect class="track-before" /><rect class="track-after" />`;
+    return html`<svg
+      class="wave"
+      width=${width}
+      height=${height}
+      viewBox="0 0 ${width} ${height}"
+      style=${safeStyleMap({ "--_width": `${width}px`, "--_path-width": `${pathWidth}px` })}
+    >
+      ${activity
         ? svg`
-        <mask id="${this.#maskId}" maskUnits="userSpaceOnUse">
-          <rect width="${width}" height="${height}" fill="black" />
-          <rect class="primary" height="${height}" fill="white" />
-          <rect class="secondary" height="${height}" fill="white" />
+        <mask id=${this.#maskId} maskUnits="userSpaceOnUse">
+          <g class="segment first" fill="white">${track}</g>
         </mask>
-        <mask id="${`${this.#maskId}-inverse`}" maskUnits="userSpaceOnUse">
-          <rect width="${width}" height="${height}" fill="white" />
-          <rect class="primary" height="${height}" fill="black" />
-          <rect class="secondary" height="${height}" fill="black" />
-        </mask>
-        <g mask="${resolveFragmentUrl(this.#maskId)}">
-          <path class="wave-path" d="${path}" stroke="currentColor" stroke-width=${this.#strokeWidth} fill="none" stroke-linecap="round" />
+        <g mask=${resolveFragmentUrl(this.#maskId)}>
+          <g class="segment second track">${track}</g>
         </g>
-        <g mask="${resolveFragmentUrl(`${this.#maskId}-inverse`)}">
-          <rect class="track" width="100%" height="${this.#strokeWidth}" fill="currentColor" />
-        </g>`
-        : svg`<path class="wave-path" d="${path}" stroke="currentColor" stroke-width=${this.#strokeWidth} fill="none" stroke-linecap="round" />`}
+        <g class="segment first active-segment">${stroke}</g>
+        <g class="segment second active-segment">${stroke}</g>`
+        : stroke}
     </svg>`;
   }
 

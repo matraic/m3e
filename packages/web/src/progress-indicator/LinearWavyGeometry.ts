@@ -11,7 +11,7 @@ export function linearWavyPath({
   wavelength,
   phase = 0,
 }: {
-  /** Visible indicator width in pixels; the generated wave can extend past its right edge. */
+  /** Path width in pixels, covering a whole number of wavelengths. */
   width: number;
 
   /** Thickness of the wave's stroke in pixels. */
@@ -32,9 +32,6 @@ export function linearWavyPath({
   /** SVG path data, flattening to a horizontal line when amplitude is zero. */
   path: string;
 
-  /** SVG coordinate bounds containing the stroke and reserved amplitude. */
-  viewBox: string;
-
   /** Canvas height in pixels, including the stroke and both sides of the reserved amplitude. */
   height: number;
 } {
@@ -52,7 +49,7 @@ export function linearWavyPath({
     path.push(`H ${width}`);
   } else {
     // Each quadratic spans half a wavelength, alternating its control point across the centerline.
-    while (x <= width) {
+    while (x < width) {
       const endX = x + step;
       const endY = y + amplitude * Math.sin((2 * Math.PI * endX) / wavelength + phase);
       const cpX = x + step / 2;
@@ -64,7 +61,6 @@ export function linearWavyPath({
   }
 
   const height = strokeWidth + extent * 2;
-  const viewBox = `0 0 ${width} ${height}`;
 
-  return { path: path.join(" "), viewBox, height };
+  return { path: path.join(" "), height };
 }

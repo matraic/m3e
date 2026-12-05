@@ -333,7 +333,7 @@ When("the application resizes the progress indicator to {int} pixels", async ({ 
 );
 Then("its indeterminate animation continues", async ({ progressIndicator }) => {
   if (progressIndicator.kind === "linear") {
-    const wave = progressIndicator.indicator.locator(".wave-path");
+    const wave = progressIndicator.indicator.locator(".wave-path").first();
     const currentTime = () =>
       wave.evaluate((path) => {
         const animation = path.getAnimations()[0];
@@ -419,6 +419,10 @@ Given("a linear wavy progress indicator at value {int}", ({ progressIndicator },
   progressIndicator.kind = "linear";
   progressIndicator.html = progressIndicator.markup("linear", `variant="wavy" value="${value}"`);
 });
+Then("both ends of the active linear segment are rounded during motion", async ({ progressIndicator }) =>
+  progressIndicator.verifyLinearCaps(),
+);
+
 Then("its wave animation lasts one second", async ({ progressIndicator }) =>
   expect(progressIndicator.indicator.locator(".wave-path")).toHaveCSS("animation-duration", "1s"),
 );
