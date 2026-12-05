@@ -47,8 +47,8 @@
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
-            <m3e-loading-indicator></m3e-loading-indicator>
-            <m3e-loading-indicator variant="contained"></m3e-loading-indicator>
+            <m3e-loading-indicator synchronized></m3e-loading-indicator>
+            <m3e-loading-indicator synchronized variant="contained"></m3e-loading-indicator>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
@@ -67,19 +67,23 @@
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <m3e-loading-indicator
+              synchronized
               class="small-indicator"
               aria-label="Small uncontained loading example"
             ></m3e-loading-indicator>
             <m3e-loading-indicator
+              synchronized
               class="large-indicator"
               aria-label="Large uncontained loading example"
             ></m3e-loading-indicator>
             <m3e-loading-indicator
+              synchronized
               class="small-indicator"
               variant="contained"
               aria-label="Small contained loading example"
             ></m3e-loading-indicator>
             <m3e-loading-indicator
+              synchronized
               class="large-indicator"
               variant="contained"
               aria-label="Large contained loading example"
@@ -105,6 +109,19 @@
   --m3e-loading-indicator-active-indicator-size: 76px;
   --m3e-loading-indicator-container-size: 96px;
 }</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Synchronization</m3e-heading>
+        <p>
+          Use <code>synchronized</code> to align indeterminate motion with other synchronized loading indicators in the
+          same document. Offscreen indicators pause and rejoin the shared timeline when visible. The variant and sizing
+          previews use synchronization.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-loading-indicator synchronized aria-label=&quot;Loading profile&quot;&gt;&lt;/m3e-loading-indicator&gt;
+&lt;m3e-loading-indicator synchronized aria-label=&quot;Loading messages&quot;&gt;&lt;/m3e-loading-indicator&gt;</pre
           >
         </m3e-card>
 

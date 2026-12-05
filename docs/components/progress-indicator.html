@@ -104,8 +104,8 @@
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
-            <m3e-circular-progress-indicator indeterminate></m3e-circular-progress-indicator>
-            <m3e-circular-progress-indicator variant="wavy" indeterminate></m3e-circular-progress-indicator>
+            <m3e-circular-progress-indicator indeterminate synchronized></m3e-circular-progress-indicator>
+            <m3e-circular-progress-indicator variant="wavy" indeterminate synchronized></m3e-circular-progress-indicator>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
@@ -176,9 +176,9 @@
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
-            <m3e-linear-progress-indicator mode="indeterminate"></m3e-linear-progress-indicator>
+            <m3e-linear-progress-indicator mode="indeterminate" synchronized></m3e-linear-progress-indicator>
             <br />
-            <m3e-linear-progress-indicator variant="wavy" mode="indeterminate"></m3e-linear-progress-indicator>
+            <m3e-linear-progress-indicator variant="wavy" mode="indeterminate" synchronized></m3e-linear-progress-indicator>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
@@ -222,15 +222,31 @@
 
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
-            <m3e-linear-progress-indicator mode="query"></m3e-linear-progress-indicator>
+            <m3e-linear-progress-indicator mode="query" synchronized></m3e-linear-progress-indicator>
             <br />
-            <m3e-linear-progress-indicator variant="wavy" mode="query"></m3e-linear-progress-indicator>
+            <m3e-linear-progress-indicator variant="wavy" mode="query" synchronized></m3e-linear-progress-indicator>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-linear-progress-indicator mode=&quot;query&quot;&gt;&lt;/m3e-linear-progress-indicator&gt;
 &lt;m3e-linear-progress-indicator variant=&quot;wavy&quot; mode=&quot;query&quot;&gt;&lt;/m3e-linear-progress-indicator&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Synchronization</m3e-heading>
+        <p>
+          Use <code>synchronized</code> to align indeterminate circular indicators or indeterminate and query linear
+          indicators with matching indicators in the same document. Matching variants, modes, and sizes give the most
+          consistent appearance.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-circular-progress-indicator indeterminate synchronized aria-label=&quot;Loading profile&quot;&gt;&lt;/m3e-circular-progress-indicator&gt;
+&lt;m3e-circular-progress-indicator indeterminate synchronized aria-label=&quot;Loading messages&quot;&gt;&lt;/m3e-circular-progress-indicator&gt;
+
+&lt;m3e-linear-progress-indicator mode=&quot;indeterminate&quot; synchronized aria-label=&quot;Loading profile&quot;&gt;&lt;/m3e-linear-progress-indicator&gt;
+&lt;m3e-linear-progress-indicator mode=&quot;indeterminate&quot; synchronized aria-label=&quot;Loading messages&quot;&gt;&lt;/m3e-linear-progress-indicator&gt;</pre
           >
         </m3e-card>
 
