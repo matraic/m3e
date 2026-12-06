@@ -56,6 +56,7 @@ const inputs = [
   "swipe-reveal",
   "switch",
   "tabs",
+  "text-field",
   "textarea-autosize",
   "theme",
   "timepicker",

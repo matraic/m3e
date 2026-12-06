@@ -235,6 +235,10 @@
       "types": "./dist/src/tabs/index.d.ts",
       "default": "./dist/tabs.js"
     },
+    "./text-field": {
+      "types": "./dist/src/text-field/index.d.ts",
+      "default": "./dist/text-field.js"
+    },
     "./textarea-autosize": {
       "types": "./dist/src/textarea-autosize/index.d.ts",
       "default": "./dist/textarea-autosize.js"

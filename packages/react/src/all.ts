@@ -53,6 +53,7 @@ export * from "./stepper";
 export * from "./swipe-reveal";
 export * from "./switch";
 export * from "./tabs";
+export * from "./text-field";
 export * from "./textarea-autosize";
 export * from "./theme";
 export * from "./timepicker";
