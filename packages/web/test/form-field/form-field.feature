@@ -26,6 +26,21 @@ Feature: Form field
       When the user enters "Ada" in the form field control
       Then the form field label is floating
 
+    Scenario Outline: A placeholder is hidden until its label floats
+      Given a form field with a labelled "<control>" placeholder in "<placement>"
+      When the form field renders
+      Then the form field placeholder is hidden
+      When the user focuses the form field control
+      Then the form field placeholder is visible
+      When the user leaves the form field control
+      Then the form field placeholder is hidden
+
+      Examples:
+        | control  | placement |
+        | input    | direct    |
+        | textarea | direct    |
+        | input    | nested    |
+
     Scenario: An always-floating label stays floated after focus
       Given a form field labelled "Name" with an always-floating label
       When the form field renders

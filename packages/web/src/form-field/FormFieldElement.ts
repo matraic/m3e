@@ -267,6 +267,35 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
     :host([hidden]) {
       display: none;
     }
+    ::slotted(input)::placeholder,
+    ::slotted(textarea)::placeholder {
+      user-select: none;
+      color: currentColor;
+      transition: opacity ${DesignToken.motion.duration.extraLong1};
+    }
+    :host(
+        :is(:state(--float-label-auto), :--float-label-auto):not(:is(:state(--float-label), :--float-label)):is(
+            :state(--with-label),
+            :--with-label
+          )
+      )
+      ::slotted(input)::placeholder,
+    :host(
+        :is(:state(--float-label-auto), :--float-label-auto):not(:is(:state(--float-label), :--float-label)):is(
+            :state(--with-label),
+            :--with-label
+          )
+      )
+      ::slotted(textarea)::placeholder {
+      opacity: 0;
+      transition: opacity 0s;
+    }
+    @media (prefers-reduced-motion) {
+      ::slotted(input)::placeholder,
+      ::slotted(textarea)::placeholder {
+        transition: none !important;
+      }
+    }
     :host(:not(:is(:state(--disabled), :--disabled))) .base {
       cursor: var(--_form-field-cursor);
     }

@@ -43,6 +43,26 @@ When("the user enters {string} in the form field control", async ({ formField },
   formField.control.fill(value),
 );
 
+Given(
+  "a form field with a labelled {string} placeholder in {string}",
+  ({ formField }, control: string, placement: string) => {
+    const markup =
+      control === "textarea"
+        ? '<textarea id="field-control" placeholder="Enter a name"></textarea>'
+        : '<input id="field-control" placeholder="Enter a name">';
+    formField.html = `<m3e-form-field>
+      <label slot="label" for="field-control">Name</label>
+      ${placement === "nested" ? `<div>${markup}</div>` : markup}
+    </m3e-form-field>`;
+  },
+);
+Then("the form field placeholder is hidden", async ({ formField }) => {
+  await expect.poll(() => formField.placeholderOpacity()).toBe("0");
+});
+Then("the form field placeholder is visible", async ({ formField }) => {
+  await expect.poll(() => formField.placeholderOpacity()).toBe("1");
+});
+
 Given("a form field labelled {string} with an always-floating label", ({ formField }, label: string) => {
   formField.html = formField.markup(label, 'float-label="always"');
 });

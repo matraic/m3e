@@ -16,7 +16,7 @@ export class FormFieldHarness {
   }
 
   get control() {
-    return this.field.locator("input").first();
+    return this.field.locator("input, textarea").first();
   }
 
   markup(label: string, fieldAttributes = "", inputAttributes = "", content = "") {
@@ -44,6 +44,10 @@ export class FormFieldHarness {
 
   async state(name: string) {
     return this.field.evaluate((element, state) => element.matches(`:state(--${state})`), name);
+  }
+
+  placeholderOpacity() {
+    return this.control.evaluate((control) => getComputedStyle(control, "::placeholder").opacity);
   }
 
   async subscriptStyle() {
