@@ -1,7 +1,7 @@
 import { css, CSSResultGroup, html, PropertyValues, unsafeCSS } from "lit";
 import { property, query } from "lit/decorators.js";
 
-import { customElement, DesignToken } from "@m3e/web/core";
+import { customElement, DesignToken, MutationController } from "@m3e/web/core";
 
 import type { M3eListElement } from "./ListElement";
 import { M3eListItemButtonElement } from "./ListItemButtonElement";
@@ -285,6 +285,15 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
   /** @private */ #contentId = `m3e-expandable-list-item-${this.#id}-content`;
   /** @private */ #headerId = `m3e-expandable-list-item-${this.#id}-header`;
   /** @private */ #items = new Array<M3eListItemElement>();
+  /** @private */
+  readonly #itemsMutationController = new MutationController(this, {
+    target: null,
+    skipInitial: true,
+    config: { childList: true },
+    callback: () => this.#syncItems(),
+  });
+
+  /** @private */ @query('slot[name="items"]') private readonly _itemsSlot?: HTMLSlotElement;
 
   /**
    * Whether the element is disabled.
@@ -304,6 +313,16 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
   /** The direct child items of this item. */
   get items(): ReadonlyArray<M3eListItemElement> {
     return this.#items;
+  }
+
+  /** @inheritdoc */
+  override connectedCallback(): void {
+    super.connectedCallback();
+
+    if (this._itemsSlot) {
+      this.#itemsMutationController.observe(this._itemsSlot);
+      this.#syncItems();
+    }
   }
 
   /** @inheritdoc */
@@ -390,10 +409,29 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
   }
 
   /** @private */
-  #handleSlotChange(e: Event): void {
-    this.#items = (e.target as HTMLSlotElement)
-      .assignedElements({ flatten: true })
-      .flatMap((x) => [...x.childNodes].filter((x) => x instanceof M3eListItemElement));
+  #handleSlotChange(): void {
+    if (this._itemsSlot) {
+      this.#itemsMutationController.observe(this._itemsSlot);
+    }
+    this.#syncItems();
+  }
+
+  /** @private */
+  #syncItems(): void {
+    const items = (this._itemsSlot?.assignedElements({ flatten: true }) ?? []).flatMap((x) =>
+      [...x.childNodes].filter((x) => x instanceof M3eListItemElement),
+    );
+
+    for (const item of this.#items) {
+      const owner = item.parentElement?.closest("m3e-expandable-list-item");
+      if (!items.includes(item) && (!owner || owner === this)) {
+        item.style.removeProperty("--_list-item-bottom-container-shape");
+        for (const corner of ["end-start", "end-end"]) {
+          item.style.removeProperty(`--_list-item-bottom-container-shape-family-${corner}`);
+        }
+      }
+    }
+    this.#items = items;
 
     this.#items.forEach((x, i) => {
       if (i == this.#items.length - 1) {

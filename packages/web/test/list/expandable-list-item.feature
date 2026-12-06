@@ -20,6 +20,27 @@ Feature: Expandable list items
         | ltr       |
         | rtl       |
 
+    Scenario: Nested items added and removed after the group renders update the outer corners
+
+      Given an expanded segmented group with an empty items container
+      When the expandable list fixture renders
+      And nested actions are added to the group
+      Then the last nested action has the outer bottom corners
+      When another nested action is added
+      Then the new last nested action has the outer bottom corners
+      When the last nested action is removed from the group
+      Then the previous nested action regains the outer bottom corners
+      And the removed action no longer has the group's corner styling
+
+    Scenario: A replaced items container remains monitored after reconnection
+
+      Given an expanded segmented group with an empty items container
+      When the expandable list fixture renders
+      And the items container is replaced
+      Then the replacement action has the outer bottom corners
+      When the group is reconnected after its items change
+      Then the reconnected group tracks and rounds its last action
+
   Rule: Expandable items expose and toggle their nested list
 
     Scenario: An expandable item exposes its nested list and updates expanded state

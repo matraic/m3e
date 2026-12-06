@@ -1,6 +1,8 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
+import type { M3eExpandableListItemElement } from "@m3e/web/list";
+
 import { expect, test as componentTest } from "../fixtures";
 import { ListHarness } from "./list.harness";
 
@@ -75,6 +77,99 @@ Then("the header returns to the collapsed shape", async ({ page }) => {
     "superellipse(0)",
   );
 });
+
+Given("an expanded segmented group with an empty items container", async ({ list }) => {
+  await list.page.emulateMedia({ reducedMotion: "reduce" });
+  list.html = `<m3e-action-list variant="segmented">
+    <m3e-expandable-list-item open>
+      Release
+      <div slot="items"></div>
+    </m3e-expandable-list-item>
+  </m3e-action-list>
+  <div id="removed"></div>`;
+});
+When("nested actions are added to the group", async ({ page }) => {
+  await page.locator('[slot="items"]').evaluate((container) => {
+    container.innerHTML =
+      '<m3e-list-action id="first">First</m3e-list-action><m3e-list-action id="second">Second</m3e-list-action>';
+  });
+});
+Then("the last nested action has the outer bottom corners", async ({ page }) => {
+  await expect(page.locator("#first .base")).toHaveCSS("border-bottom-left-radius", "4px");
+  await expect(page.locator("#second .base")).toHaveCSS("border-bottom-left-radius", "16px");
+  await expect(page.locator("#second .base")).toHaveCSS("border-bottom-right-radius", "16px");
+  await expect
+    .poll(() =>
+      page.locator("m3e-expandable-list-item").evaluate((item: M3eExpandableListItemElement) => item.items.length),
+    )
+    .toBe(2);
+});
+When("another nested action is added", async ({ page }) => {
+  await page.locator('[slot="items"]').evaluate((container) => {
+    container.insertAdjacentHTML("beforeend", '<m3e-list-action id="third">Third</m3e-list-action>');
+  });
+});
+Then("the new last nested action has the outer bottom corners", async ({ page }) => {
+  await expect(page.locator("#second .base")).toHaveCSS("border-bottom-left-radius", "4px");
+  await expect(page.locator("#third .base")).toHaveCSS("border-bottom-left-radius", "16px");
+  await expect
+    .poll(() =>
+      page.locator("m3e-expandable-list-item").evaluate((item: M3eExpandableListItemElement) => item.items.length),
+    )
+    .toBe(3);
+});
+When("the last nested action is removed from the group", async ({ page }) => {
+  await page.locator("#third").evaluate((item) => document.querySelector("#removed")?.append(item));
+});
+Then("the previous nested action regains the outer bottom corners", async ({ page }) => {
+  await expect(page.locator("#second .base")).toHaveCSS("border-bottom-left-radius", "16px");
+  await expect
+    .poll(() =>
+      page.locator("m3e-expandable-list-item").evaluate((item: M3eExpandableListItemElement) => item.items.length),
+    )
+    .toBe(2);
+});
+Then("the removed action no longer has the group's corner styling", async ({ page }) => {
+  await expect(page.locator("#third")).not.toHaveAttribute("style", /--_list-item-bottom-container-shape/);
+});
+When("the items container is replaced", async ({ page }) => {
+  await page.locator('[slot="items"]').evaluate((container) => {
+    const replacement = document.createElement("div");
+    replacement.slot = "items";
+    replacement.innerHTML = '<m3e-list-action id="replacement">Replacement</m3e-list-action>';
+    container.replaceWith(replacement);
+  });
+});
+Then("the replacement action has the outer bottom corners", async ({ page }) => {
+  await expect(page.locator("#replacement .base")).toHaveCSS("border-bottom-left-radius", "16px");
+});
+When("the group is reconnected after its items change", async ({ page }) => {
+  await page.locator("m3e-expandable-list-item").evaluate((item) => {
+    const parent = item.parentElement!;
+    item.remove();
+    item
+      .querySelector('[slot="items"]')!
+      .insertAdjacentHTML("beforeend", '<m3e-list-action id="reconnected">Reconnected</m3e-list-action>');
+    parent.append(item);
+  });
+  await page.locator('[slot="items"]').evaluate((container) => {
+    container.insertAdjacentHTML(
+      "beforeend",
+      '<m3e-list-action id="after-reconnect">After reconnect</m3e-list-action>',
+    );
+  });
+});
+Then("the reconnected group tracks and rounds its last action", async ({ page }) => {
+  await expect(page.locator("#replacement .base")).toHaveCSS("border-bottom-left-radius", "4px");
+  await expect(page.locator("#reconnected .base")).toHaveCSS("border-bottom-left-radius", "4px");
+  await expect(page.locator("#after-reconnect .base")).toHaveCSS("border-bottom-left-radius", "16px");
+  await expect
+    .poll(() =>
+      page.locator("m3e-expandable-list-item").evaluate((item: M3eExpandableListItemElement) => item.items.length),
+    )
+    .toBe(3);
+});
+
 Given("an expandable item with nested fruit", ({ list }) => {
   list.html = `<m3e-list>
     <m3e-expandable-list-item>
