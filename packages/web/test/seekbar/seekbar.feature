@@ -25,6 +25,40 @@ Feature: Seekbar
     And the application sets the buffered track color to "rgb(12, 34, 56)"
     Then the buffered track color is "rgb(12, 34, 56)"
 
+  Scenario Outline: Disabled track colors match the slider
+    Given a seekbar with attributes "disabled value='28' buffer-value='70'"
+    When the seekbar renders
+    And the seekbar uses the "<scheme>" color scheme
+    Then the disabled seekbar colors match the slider with the default buffer
+
+    Examples:
+      | scheme   |
+      | fallback |
+      | light    |
+      | dark     |
+
+  Scenario: A custom buffer color remains available when disabled
+    Given a seekbar with attributes "disabled value='28' buffer-value='70'"
+    When the seekbar renders
+    And the application sets the buffered track color to "rgb(12, 34, 56)"
+    Then the disabled seekbar colors match the slider with the custom buffer
+    When the seekbar is enabled
+    Then the buffered track color is "rgb(12, 34, 56)"
+
+  Scenario: Customizing disabled track colors and opacities
+    Given a seekbar with attributes "disabled value='28' buffer-value='70'"
+    When the seekbar renders
+    And the application customizes the seekbar's disabled colors and opacities
+    Then the seekbar uses the custom disabled colors and opacities
+    When the seekbar is enabled
+    Then the seekbar uses its enabled colors
+
+  Scenario: The default disabled buffer follows the disabled active color
+    Given a seekbar with attributes "disabled value='28' buffer-value='70'"
+    When the seekbar renders
+    And the application sets the disabled active color to "rgb(200, 20, 30)"
+    Then the disabled buffer is "rgb(200, 20, 30)" at 19% opacity
+
   Scenario: Customizing the minimum seekbar width
     Given a seekbar with attributes "value='28'"
     When the seekbar renders
@@ -376,6 +410,7 @@ Feature: Seekbar
     When the seekbar renders
     And the bound media duration becomes unknown
     Then the seekbar is disabled and not in the tab order
+    And the disabled seekbar colors match the slider with the default buffer
     When the bound media duration becomes live
     Then the seekbar is disabled and not in the tab order
     When the bound media duration becomes 200
@@ -554,6 +589,7 @@ Feature: Seekbar
     Given a seekbar with attributes "disabled value='28' buffer-value='70'"
     And forced colors are active
     When the seekbar renders
+    And the application customizes the seekbar's disabled colors and opacities
     Then the disabled seekbar tracks use system colors
 
   Scenario Outline: Enter and Space do not scroll or change the value
@@ -625,7 +661,7 @@ Feature: Seekbar
     When the user hovers the seekbar handle
     Then the seekbar shows its value label
     And the seekbar label retains its enabled appearance
-    And the seekbar tracks and handle are dimmed
+    And the disabled seekbar colors match the slider with the default buffer
     When the user moves the pointer away from the seekbar
     Then the seekbar hides its value label
 

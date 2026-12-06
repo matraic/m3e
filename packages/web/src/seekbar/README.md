@@ -96,26 +96,34 @@ This section details the attributes, properties, events, and CSS custom properti
 
 ### 🎛️ CSS Custom Properties
 
-| Property                              | Description                                           |
-| ------------------------------------- | ----------------------------------------------------- |
-| `--m3e-seekbar-min-width`             | Minimum inline size of the seekbar host.              |
-| `--m3e-seekbar-track-height`          | Thickness of the tracks.                              |
-| `--m3e-seekbar-track-color`           | Color of the remaining track.                         |
-| `--m3e-seekbar-buffer-color`          | Color of the buffered track.                          |
-| `--m3e-seekbar-active-color`          | Color of the played track and handle.                 |
-| `--m3e-seekbar-handle-width`          | Width of the handle.                                  |
-| `--m3e-seekbar-handle-pressed-width`  | Width of the handle when seeking or keyboard-focused. |
-| `--m3e-seekbar-handle-height`         | Height of the handle.                                 |
-| `--m3e-seekbar-handle-gap`            | Gap between the tracks and handle.                    |
-| `--m3e-seekbar-wave-amplitude`        | Amplitude of the wave.                                |
-| `--m3e-seekbar-wave-wavelength`       | Wavelength of the wave.                               |
-| `--m3e-seekbar-label-width`           | Minimum width of the floating label.                  |
-| `--m3e-seekbar-label-height`          | Height of the floating label.                         |
-| `--m3e-seekbar-label-margin`          | Space between the floating label and handle.          |
-| `--m3e-seekbar-label-shape`           | Corner shape of the floating label.                   |
-| `--m3e-seekbar-label-container-color` | Background color of the floating label.               |
-| `--m3e-seekbar-label-color`           | Text color of the floating label.                     |
-| `--m3e-seekbar-label-font-size`       | Font size of the label text.                          |
-| `--m3e-seekbar-label-font-weight`     | Font weight of the label text.                        |
-| `--m3e-seekbar-label-line-height`     | Line height of the label text.                        |
-| `--m3e-seekbar-label-tracking`        | Letter spacing of the label text.                     |
+| Property                                | Description                                                |
+| --------------------------------------- | ---------------------------------------------------------- |
+| `--m3e-seekbar-min-width`               | Minimum inline size of the seekbar host.                   |
+| `--m3e-seekbar-track-height`            | Thickness of the tracks.                                   |
+| `--m3e-seekbar-track-color`             | Color of the remaining track.                              |
+| `--m3e-seekbar-buffer-color`            | Color of the buffered track.                               |
+| `--m3e-seekbar-active-color`            | Color of the played track and handle.                      |
+| `--m3e-seekbar-disabled-track-color`    | Base color of the remaining track when disabled.           |
+| `--m3e-seekbar-disabled-track-opacity`  | Opacity of the remaining track when disabled.              |
+| `--m3e-seekbar-disabled-buffer-color`   | Base color of the buffered track when disabled.            |
+| `--m3e-seekbar-disabled-buffer-opacity` | Opacity applied to the buffered track color when disabled. |
+| `--m3e-seekbar-disabled-active-color`   | Base color of the played track and handle when disabled.   |
+| `--m3e-seekbar-disabled-active-opacity` | Opacity of the played track and handle when disabled.      |
+| `--m3e-seekbar-handle-width`            | Width of the handle.                                       |
+| `--m3e-seekbar-handle-pressed-width`    | Width of the handle when seeking or keyboard-focused.      |
+| `--m3e-seekbar-handle-height`           | Height of the handle.                                      |
+| `--m3e-seekbar-handle-gap`              | Gap between the tracks and handle.                         |
+| `--m3e-seekbar-wave-amplitude`          | Amplitude of the wave.                                     |
+| `--m3e-seekbar-wave-wavelength`         | Wavelength of the wave.                                    |
+| `--m3e-seekbar-label-width`             | Minimum width of the floating label.                       |
+| `--m3e-seekbar-label-height`            | Height of the floating label.                              |
+| `--m3e-seekbar-label-margin`            | Space between the floating label and handle.               |
+| `--m3e-seekbar-label-shape`             | Corner shape of the floating label.                        |
+| `--m3e-seekbar-label-container-color`   | Background color of the floating label.                    |
+| `--m3e-seekbar-label-color`             | Text color of the floating label.                          |
+| `--m3e-seekbar-label-font-size`         | Font size of the label text.                               |
+| `--m3e-seekbar-label-font-weight`       | Font weight of the label text.                             |
+| `--m3e-seekbar-label-line-height`       | Line height of the label text.                             |
+| `--m3e-seekbar-label-tracking`          | Letter spacing of the label text.                          |
+
+The disabled buffer color defaults to `--m3e-seekbar-buffer-color` when set, or the disabled active color at 50% opacity. The disabled buffer opacity defaults to 38% and is applied to that base color.

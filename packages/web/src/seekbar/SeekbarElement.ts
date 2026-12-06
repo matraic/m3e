@@ -93,6 +93,12 @@ const MEDIA_EVENTS = [
  * @cssprop --m3e-seekbar-track-color - Color of the remaining track.
  * @cssprop --m3e-seekbar-buffer-color - Color of the buffered track.
  * @cssprop --m3e-seekbar-active-color - Color of the played track and handle.
+ * @cssprop --m3e-seekbar-disabled-track-color - Base color of the remaining track when disabled.
+ * @cssprop --m3e-seekbar-disabled-track-opacity - Opacity of the remaining track when disabled.
+ * @cssprop --m3e-seekbar-disabled-buffer-color - Base color of the buffered track when disabled; defaults to the enabled buffer color or half-opacity disabled active color.
+ * @cssprop --m3e-seekbar-disabled-buffer-opacity - Opacity applied to the buffered track color when disabled; defaults to 38%.
+ * @cssprop --m3e-seekbar-disabled-active-color - Base color of the played track and handle when disabled.
+ * @cssprop --m3e-seekbar-disabled-active-opacity - Opacity of the played track and handle when disabled.
  * @cssprop --m3e-seekbar-handle-width - Width of the handle.
  * @cssprop --m3e-seekbar-handle-pressed-width - Width of the handle while seeking or keyboard-focused.
  * @cssprop --m3e-seekbar-handle-height - Height of the handle.
@@ -148,9 +154,35 @@ export class M3eSeekbarElement extends SupportsDirectionality(
       position: absolute;
       inset: 0;
     }
-    :host([aria-disabled="true"]) .segments,
-    :host([aria-disabled="true"]) .handle {
-      opacity: 0.38;
+    :host([aria-disabled="true"]) {
+      --_seekbar-active-color: color-mix(
+        in srgb,
+        var(--m3e-seekbar-disabled-active-color, ${DesignToken.color.onSurface})
+          var(--m3e-seekbar-disabled-active-opacity, 38%),
+        transparent
+      );
+      --_seekbar-track-color: color-mix(
+        in srgb,
+        var(--m3e-seekbar-disabled-track-color, ${DesignToken.color.onSurface})
+          var(--m3e-seekbar-disabled-track-opacity, 12%),
+        transparent
+      );
+      --_seekbar-buffer-color: color-mix(
+        in srgb,
+        var(
+            --m3e-seekbar-disabled-buffer-color,
+            var(
+              --m3e-seekbar-buffer-color,
+              color-mix(
+                in srgb,
+                var(--m3e-seekbar-disabled-active-color, ${DesignToken.color.onSurface}) 50%,
+                transparent
+              )
+            )
+          )
+          var(--m3e-seekbar-disabled-buffer-opacity, 38%),
+        transparent
+      );
     }
     .remaining,
     .buffer {
@@ -176,8 +208,11 @@ export class M3eSeekbarElement extends SupportsDirectionality(
         )
       );
       background: var(
-        --m3e-seekbar-buffer-color,
-        color-mix(in srgb, var(--_seekbar-active-color) 50%, var(--_seekbar-track-color))
+        --_seekbar-buffer-color,
+        var(
+          --m3e-seekbar-buffer-color,
+          color-mix(in srgb, var(--_seekbar-active-color) 50%, var(--_seekbar-track-color))
+        )
       );
     }
     .active {
@@ -313,10 +348,6 @@ export class M3eSeekbarElement extends SupportsDirectionality(
       }
       :host([aria-disabled="true"]) {
         --_seekbar-active-color: GrayText;
-      }
-      :host([aria-disabled="true"]) .segments,
-      :host([aria-disabled="true"]) .handle {
-        opacity: 1;
       }
       :host(:not([aria-disabled="true"])) {
         --_seekbar-active-color: CanvasText;

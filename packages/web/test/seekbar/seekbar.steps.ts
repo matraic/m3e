@@ -110,6 +110,141 @@ Then("the buffered track color is {string}", ({ seekbar }, color: string) =>
   expect(seekbar.seekbar.locator(".buffer")).toHaveCSS("background-color", color),
 );
 
+Then("the disabled seekbar colors match the slider with the {word} buffer", async ({ seekbar }, buffer: string) => {
+  const colors = await seekbar.seekbar.evaluate(async (element, buffer) => {
+    const slider = document.createElement("m3e-slider");
+    slider.setAttribute("disabled", "");
+    element.after(slider);
+    await slider.updateComplete;
+
+    const root = element.shadowRoot!;
+    const sliderRoot = slider.shadowRoot!;
+    const active = getComputedStyle(root.querySelector(".active")!).color;
+    const handle = getComputedStyle(root.querySelector(".handle")!).backgroundColor;
+    const remaining = getComputedStyle(root.querySelector(".remaining")!).backgroundColor;
+    const buffered = getComputedStyle(root.querySelector(".buffer")!).backgroundColor;
+    const sliderActive = getComputedStyle(sliderRoot.querySelector(".track-active")!).backgroundColor;
+    const sliderInactive = getComputedStyle(sliderRoot.querySelector(".track-inactive.end")!).backgroundColor;
+    const opacity = [
+      getComputedStyle(root.querySelector(".segments")!).opacity,
+      getComputedStyle(root.querySelector(".handle")!).opacity,
+    ];
+    slider.remove();
+
+    const context = document.createElement("canvas").getContext("2d")!;
+    const composite = (background: string, layers: [string, number][]) => {
+      context.clearRect(0, 0, 1, 1);
+      context.globalAlpha = 1;
+      context.fillStyle = background;
+      context.fillRect(0, 0, 1, 1);
+      for (const [color, alpha] of layers) {
+        context.globalAlpha = alpha;
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+      }
+      return [...context.getImageData(0, 0, 1, 1).data];
+    };
+
+    return {
+      opacity,
+      comparisons: ["white", "black"].flatMap((background) => [
+        [composite(background, [[active, 1]]), composite(background, [[sliderActive, 1]])],
+        [composite(background, [[handle, 1]]), composite(background, [[sliderActive, 1]])],
+        [composite(background, [[remaining, 1]]), composite(background, [[sliderInactive, 1]])],
+        [
+          composite(background, [
+            [remaining, 1],
+            [buffered, 1],
+          ]),
+          composite(background, [
+            [sliderInactive, 1],
+            buffer === "custom" ? ["rgb(12, 34, 56)", 0.38] : [sliderActive, 0.5],
+          ]),
+        ],
+      ]),
+    };
+  }, buffer);
+  expect(colors.opacity).toEqual(["1", "1"]);
+  for (const [actual, expected] of colors.comparisons) {
+    for (let i = 0; i < actual.length; i++) {
+      expect(Math.abs(actual[i] - expected[i])).toBeLessThanOrEqual(2);
+    }
+  }
+});
+
+When("the seekbar is enabled", ({ seekbar }) =>
+  seekbar.seekbar.evaluate((element: M3eSeekbarElement) => (element.disabled = false)),
+);
+
+When("the application customizes the seekbar's disabled colors and opacities", ({ seekbar }) =>
+  seekbar.seekbar.evaluate((element) => {
+    for (const [property, value] of Object.entries({
+      "--m3e-seekbar-disabled-active-color": "rgb(200, 20, 30)",
+      "--m3e-seekbar-disabled-active-opacity": "60%",
+      "--m3e-seekbar-disabled-track-color": "rgb(20, 200, 30)",
+      "--m3e-seekbar-disabled-track-opacity": "20%",
+      "--m3e-seekbar-disabled-buffer-color": "rgb(20, 30, 200)",
+      "--m3e-seekbar-disabled-buffer-opacity": "70%",
+      "--m3e-seekbar-active-color": "rgb(40, 50, 60)",
+      "--m3e-seekbar-track-color": "rgb(60, 70, 80)",
+      "--m3e-seekbar-buffer-color": "rgb(12, 34, 56)",
+    })) {
+      element.style.setProperty(property, value);
+    }
+  }),
+);
+Then("the seekbar uses the custom disabled colors and opacities", async ({ seekbar }) => {
+  const colors = await seekbar.seekbar.evaluate((element) => {
+    const root = element.shadowRoot!;
+    const probe = document.createElement("span");
+    root.append(probe);
+    const expected = (color: string, opacity: string) => {
+      probe.style.color = `color-mix(in srgb, ${color} ${opacity}, transparent)`;
+      return getComputedStyle(probe).color;
+    };
+    const result = {
+      active: getComputedStyle(root.querySelector(".active")!).color,
+      handle: getComputedStyle(root.querySelector(".handle")!).backgroundColor,
+      track: getComputedStyle(root.querySelector(".remaining")!).backgroundColor,
+      buffer: getComputedStyle(root.querySelector(".buffer")!).backgroundColor,
+      expectedActive: expected("rgb(200, 20, 30)", "60%"),
+      expectedTrack: expected("rgb(20, 200, 30)", "20%"),
+      expectedBuffer: expected("rgb(20, 30, 200)", "70%"),
+    };
+    probe.remove();
+    return result;
+  });
+  expect(colors.active).toBe(colors.expectedActive);
+  expect(colors.handle).toBe(colors.expectedActive);
+  expect(colors.track).toBe(colors.expectedTrack);
+  expect(colors.buffer).toBe(colors.expectedBuffer);
+});
+Then("the seekbar uses its enabled colors", async ({ seekbar }) => {
+  await expect(seekbar.seekbar.locator(".active")).toHaveCSS("color", "rgb(40, 50, 60)");
+  await expect(seekbar.seekbar.locator(".handle")).toHaveCSS("background-color", "rgb(40, 50, 60)");
+  await expect(seekbar.seekbar.locator(".remaining")).toHaveCSS("background-color", "rgb(60, 70, 80)");
+  await expect(seekbar.seekbar.locator(".buffer")).toHaveCSS("background-color", "rgb(12, 34, 56)");
+});
+
+When("the application sets the disabled active color to {string}", ({ seekbar }, color: string) =>
+  seekbar.seekbar.evaluate(
+    (element, value) => element.style.setProperty("--m3e-seekbar-disabled-active-color", value),
+    color,
+  ),
+);
+Then("the disabled buffer is {string} at 19% opacity", async ({ seekbar }, color: string) => {
+  const colors = await seekbar.seekbar.evaluate((element, color) => {
+    const probe = document.createElement("span");
+    element.shadowRoot!.append(probe);
+    probe.style.color = `color-mix(in srgb, ${color} 19%, transparent)`;
+    const expected = getComputedStyle(probe).color;
+    const actual = getComputedStyle(element.shadowRoot!.querySelector(".buffer")!).backgroundColor;
+    probe.remove();
+    return { actual, expected };
+  }, color);
+  expect(colors.actual).toBe(colors.expected);
+});
+
 When("the application sets the seekbar width to {int} pixels", ({ seekbar }, width: number) =>
   seekbar.seekbar.evaluate((element, width) => (element.style.width = `${width}px`), width),
 );
@@ -633,10 +768,6 @@ When("the seekbar label appearance is recorded", async ({ seekbar }) => {
 Then("the seekbar label retains its enabled appearance", async ({ seekbar }) => {
   expect(seekbar.labelAppearance).toBeDefined();
   expect(await seekbar.valueLabelAppearance()).toEqual(seekbar.labelAppearance);
-});
-Then("the seekbar tracks and handle are dimmed", async ({ seekbar }) => {
-  await expect(seekbar.seekbar.locator(".segments")).toHaveCSS("opacity", "0.38");
-  await expect(seekbar.seekbar.locator(".handle")).toHaveCSS("opacity", "0.38");
 });
 Then("the seekbar value label is {string}", ({ seekbar }, text: string) => expect(seekbar.label).toHaveText(text));
 When("the user hovers the seekbar track at {int}", async ({ seekbar }, value: number) => {
