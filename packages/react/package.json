@@ -23,6 +23,10 @@
       "types": "./dist/src/autocomplete/index.d.ts",
       "default": "./dist/autocomplete.js"
     },
+    "./autofill": {
+      "types": "./dist/src/autofill/index.d.ts",
+      "default": "./dist/autofill.js"
+    },
     "./avatar": {
       "types": "./dist/src/avatar/index.d.ts",
       "default": "./dist/avatar.js"

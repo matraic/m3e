@@ -9,6 +9,7 @@ const inputs = [
   "core/platform",
   "app-bar",
   "autocomplete",
+  "autofill",
   "avatar",
   "badge",
   "bottom-sheet",

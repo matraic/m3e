@@ -3,6 +3,7 @@ import createConfig from "../../rollup.config.js";
 const inputs = [
   "app-bar",
   "autocomplete",
+  "autofill",
   "avatar",
   "badge",
   "bottom-sheet",

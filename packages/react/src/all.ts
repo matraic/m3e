@@ -1,5 +1,6 @@
 export * from "./app-bar";
 export * from "./autocomplete";
+export * from "./autofill";
 export * from "./avatar";
 export * from "./badge";
 export * from "./bottom-sheet";
