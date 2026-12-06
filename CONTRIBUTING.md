@@ -19,6 +19,7 @@ Thank you for your interest in contributing to the M3E monorepo! We welcome cont
 4. **Make Your Changes**
    - Follow Material 3 design principles and coding standards.
    - Write clear, maintainable code and add documentation as needed.
+   - Use the repository's Prettier configuration when formatting code.
 5. **Test Your Changes**
    - Ensure all tests pass and your changes do not break existing functionality.
    - Tests use [Playwright](https://playwright.dev) and run against the built bundle:
