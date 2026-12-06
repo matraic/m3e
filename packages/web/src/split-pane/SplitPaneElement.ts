@@ -11,12 +11,12 @@ import {
   Disabled,
   FormAssociated,
   formValue,
-  MutationController,
   prefersReducedMotion,
   PressedController,
   ReconnectedCallback,
   registerStyleSheet,
   setCustomState,
+  SlotContentController,
   spaceSeparatedStringConverter,
 } from "@m3e/web/core";
 
@@ -310,19 +310,16 @@ export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCall
     callback: (pressed) => setCustomState(this, "--pressed", pressed && !this.disabled),
   });
 
-  /** @private */
-  readonly #startMutationController = new MutationController(this, {
-    target: null,
-    config: { attributeFilter: ["hidden"] },
-    callback: () => this.#updatePaneVisibility("start"),
-  });
-
-  /** @private */
-  readonly #endMutationController = new MutationController(this, {
-    target: null,
-    config: { attributeFilter: ["hidden"] },
-    callback: () => this.#updatePaneVisibility("end"),
-  });
+  constructor() {
+    super();
+    for (const pane of ["start", "end"] as const) {
+      new SlotContentController(this, {
+        slot: () => this.shadowRoot?.querySelector(`slot[name="${pane}"]`),
+        config: { attributeFilter: ["hidden"] },
+        callback: (slot) => setCustomState(this, `--with-${pane}`, this.#hasVisibleElements(slot)),
+      });
+    }
+  }
 
   /**
    * A fractional value, between 0 and 100, indicating the size of the start pane.
@@ -515,11 +512,11 @@ export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCall
   protected override render(): unknown {
     return html`<div class="base">
       <div class="start" id="start" ?inert="${this.value <= 0}">
-        <slot name="start" @slotchange=${this.#handleStartSlotChange}></slot>
+        <slot name="start"></slot>
       </div>
       ${this.#renderDragHandle()}
       <div class="end" ?inert="${this.value >= 100}">
-        <slot name="end" @slotchange=${this.#handleEndSlotChange}></slot>
+        <slot name="end"></slot>
       </div>
     </div>`;
   }
@@ -570,45 +567,8 @@ export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCall
   }
 
   /** @private */
-  #handleStartSlotChange(e: Event): void {
-    this.#handleSlotChange(e.target as HTMLSlotElement, this.#startMutationController, "--with-start");
-  }
-
-  /** @private */
-  #handleEndSlotChange(e: Event): void {
-    this.#handleSlotChange(e.target as HTMLSlotElement, this.#endMutationController, "--with-end");
-  }
-
-  /** @private */
-  #handleSlotChange(slot: HTMLSlotElement, mutationController: MutationController, state: string): void {
-    for (const target of mutationController.targets) {
-      mutationController.unobserve(target);
-    }
-
-    const assignedElements = new Array<Element>();
-    setCustomState(this, state, this.#hasVisibleElements(slot, assignedElements));
-
-    for (const element of assignedElements) {
-      if (element instanceof HTMLElement) {
-        mutationController.observe(element);
-      }
-    }
-  }
-
-  /** @private */
-  #updatePaneVisibility(pane: "start" | "end"): void {
-    setCustomState(
-      this,
-      `--with-${pane}`,
-      this.#hasVisibleElements(this.shadowRoot?.querySelector<HTMLSlotElement>(`slot[name='${pane}']`)),
-    );
-  }
-
-  /** @private */
-  #hasVisibleElements(slot?: HTMLSlotElement | null, assignedElements?: Element[]): boolean {
-    assignedElements = assignedElements ?? [];
-    assignedElements.push(...(slot?.assignedElements({ flatten: true }) ?? []));
-    return assignedElements.length > 0 && !assignedElements.every((x) => x.hasAttribute("hidden"));
+  #hasVisibleElements(slot: HTMLSlotElement | null): boolean {
+    return slot?.assignedElements({ flatten: true }).some((x) => !x.hasAttribute("hidden")) ?? false;
   }
 
   /** @private */

@@ -29,6 +29,7 @@ import {
   ResizeController,
   setCustomEnumState,
   setCustomState,
+  SlotContentController,
 } from "@m3e/web/core";
 
 import { M3eAriaDescriber } from "@m3e/web/core/a11y";
@@ -789,34 +790,6 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   /** @private */ @query(".suffix") private readonly _suffix!: HTMLElement;
   /** @private */ @query(".error") private readonly _error!: HTMLElement;
   /** @private */ @query(".hint") private readonly _hint!: HTMLElement;
-  /** @private */ @query('slot[name="label"]') private readonly _labelSlot!: HTMLSlotElement;
-
-  /**
-   * @private
-   * `slotchange` does not fire when text mutates inside an already-assigned
-   * element, which is how frameworks and runtime localisation set label text.
-   * `characterData` is needed to observe the text node itself changing.
-   */
-  readonly #labelMutationController = new MutationController(this, {
-    target: null,
-    config: { childList: true, subtree: true, characterData: true },
-    callback: () => this.#updateLabel(),
-  });
-
-  /** @private */
-  readonly #hintMutationController = new MutationController(this, {
-    target: null,
-    config: { childList: true, subtree: true, characterData: true },
-    callback: () => this.#handleHintChange(),
-  });
-
-  /** @private */
-  readonly #errorMutationController = new MutationController(this, {
-    target: null,
-    config: { childList: true, subtree: true, characterData: true },
-    callback: () => this.#handleErrorChange(),
-  });
-
   /** @private */
   readonly #pressedController = new PressedController(this, {
     target: null,
@@ -841,6 +814,22 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   constructor() {
     super();
 
+    const config: MutationObserverInit = { childList: true, subtree: true, characterData: true };
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector('slot[name="label"]'),
+      config,
+      callback: (slot) => this.#updateLabel(slot),
+    });
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector('slot[name="hint"]'),
+      config,
+      callback: () => this.#handleHintChange(),
+    });
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector('slot[name="error"]'),
+      config,
+      callback: () => this.#handleErrorChange(),
+    });
     new HoverController(this, { callback: () => setCustomState(this, "--no-animate", false) });
   }
 
@@ -1006,7 +995,7 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
           </span>
           <span class="suffix-text"><slot name="suffix-text"></slot></span>
           <span class="label">
-            <slot name="label" @slotchange=${this.#handleLabelSlotChange}></slot>
+            <slot name="label"></slot>
             ${!this.hideRequiredMarker && this._required
               ? html`<span class="required-marker" aria-hidden="true">&nbsp;*</span>`
               : nothing}
@@ -1017,10 +1006,8 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
         </div>
       </div>
       <span class="subscript" aria-hidden="true">
-        <span class="error"
-          ><slot name="error" @slotchange=${this.#handleErrorChange}>${this._validationMessage}</slot></span
-        >
-        <span class="hint"><slot name="hint" @slotchange=${this.#handleHintChange}></slot></span>
+        <span class="error"><slot name="error">${this._validationMessage}</slot></span>
+        <span class="hint"><slot name="hint"></slot></span>
       </span>`;
   }
 
@@ -1055,25 +1042,12 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
     this.#focusController.observe(this._base);
     this.#pressedController.observe(this._base);
 
-    this.#labelMutationController.observe(this._labelSlot);
-
-    this.#hintMutationController.observe(this._hint.querySelector("slot")!);
-    this.#handleHintChange();
-
-    this.#errorMutationController.observe(this._error.querySelector("slot")!);
-    this.#handleErrorChange();
-
     const controlSlot = this.shadowRoot?.querySelector<HTMLSlotElement>("slot:not([name])");
     if (controlSlot) this.#changeControl(findFormFieldControl(controlSlot));
   }
 
   /** @private */
-  #handleLabelSlotChange(e: Event): void {
-    this.#updateLabel(<HTMLSlotElement>e.target);
-  }
-
-  /** @private */
-  #updateLabel(slot: HTMLSlotElement | null = this._labelSlot): void {
+  #updateLabel(slot: HTMLSlotElement | null): void {
     if (!slot) return;
     setCustomState(this, "--with-label", slot.assignedElements({ flatten: true }).length > 0);
     this._pseudoLabel = getTextContent(slot);

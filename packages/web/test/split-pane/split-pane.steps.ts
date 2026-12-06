@@ -195,6 +195,23 @@ When("the application restores the start pane", async ({ splitPane }) => splitPa
 Then("the separator is visible", async ({ splitPane }) => expect(splitPane.handle).toBeVisible());
 When("the application adds an end pane", async ({ splitPane }) => splitPane.addEndPane());
 
+When("the application hides the {string} pane while disconnected", async ({ splitPane }, pane: string) =>
+  splitPane.pane.evaluate((element, slot) => {
+    const parent = element.parentNode;
+    const content = element.querySelector(`[slot="${slot}"]`);
+    if (!parent || !content) throw new Error("Missing split pane parent or content");
+    element.remove();
+    content.setAttribute("hidden", "");
+    parent.appendChild(element);
+  }, pane),
+);
+When("the application restores the {string} pane", async ({ page }, pane: string) =>
+  page.locator(`m3e-split-pane > [slot="${pane}"]`).evaluate((element) => element.removeAttribute("hidden")),
+);
+When("the application hides the {string} pane again", async ({ page }, pane: string) =>
+  page.locator(`m3e-split-pane > [slot="${pane}"]`).evaluate((element) => element.setAttribute("hidden", "")),
+);
+
 Given("a narrow split-pane viewport and an auto-orientation split pane", async ({ page, splitPane }) => {
   await page.setViewportSize({ width: 400, height: 800 });
   splitPane.prepare('orientation="auto"');

@@ -1,7 +1,7 @@
 import { css, CSSResultGroup, html, PropertyValues, unsafeCSS } from "lit";
 import { property, query } from "lit/decorators.js";
 
-import { customElement, DesignToken, MutationController } from "@m3e/web/core";
+import { customElement, DesignToken, SlotContentController } from "@m3e/web/core";
 
 import type { M3eListElement } from "./ListElement";
 import { M3eListItemButtonElement } from "./ListItemButtonElement";
@@ -285,15 +285,15 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
   /** @private */ #contentId = `m3e-expandable-list-item-${this.#id}-content`;
   /** @private */ #headerId = `m3e-expandable-list-item-${this.#id}-header`;
   /** @private */ #items = new Array<M3eListItemElement>();
-  /** @private */
-  readonly #itemsMutationController = new MutationController(this, {
-    target: null,
-    skipInitial: true,
-    config: { childList: true },
-    callback: () => this.#syncItems(),
-  });
-
   /** @private */ @query('slot[name="items"]') private readonly _itemsSlot?: HTMLSlotElement;
+
+  constructor() {
+    super();
+    new SlotContentController(this, {
+      slot: () => this._itemsSlot,
+      callback: () => this.#syncItems(),
+    });
+  }
 
   /**
    * Whether the element is disabled.
@@ -313,16 +313,6 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
   /** The direct child items of this item. */
   get items(): ReadonlyArray<M3eListItemElement> {
     return this.#items;
-  }
-
-  /** @inheritdoc */
-  override connectedCallback(): void {
-    super.connectedCallback();
-
-    if (this._itemsSlot) {
-      this.#itemsMutationController.observe(this._itemsSlot);
-      this.#syncItems();
-    }
   }
 
   /** @inheritdoc */
@@ -386,7 +376,7 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
         @closing=${this.#handleCollapsibleEvent}
         @closed=${this.#handleCollapsibleEvent}
       >
-        <slot name="items" @slotchange=${this.#handleSlotChange}></slot>
+        <slot name="items"></slot>
       </m3e-collapsible>
     </div>`;
   }
@@ -406,14 +396,6 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
     });
 
     this.dispatchEvent(new Event(e.type, { bubbles: true }));
-  }
-
-  /** @private */
-  #handleSlotChange(): void {
-    if (this._itemsSlot && !this.#itemsMutationController.isObserving(this._itemsSlot)) {
-      this.#itemsMutationController.observe(this._itemsSlot);
-      this.#syncItems();
-    }
   }
 
   /** @private */

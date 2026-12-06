@@ -33,3 +33,13 @@ Feature: Carousel lifecycle
       | tag               |
       | m3e-carousel      |
       | m3e-carousel-grid |
+
+  Scenario: Item visibility is reconciled and observed after reconnection
+    Given a lifecycle "m3e-carousel" collection with four items
+    When the lifecycle collection renders
+    And the application hides lifecycle item 2 while disconnected
+    Then the carousel tracks lifecycle items "Item 1, Item 3, Item 4"
+    When the application restores lifecycle item 2
+    Then the carousel tracks lifecycle items "Item 1, Item 2, Item 3, Item 4"
+    When the application hides lifecycle item 3
+    Then the carousel tracks lifecycle items "Item 1, Item 2, Item 4"

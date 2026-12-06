@@ -3,7 +3,7 @@ import { CSSResultGroup, html, PropertyValues } from "lit";
 import { property, query } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
-import { customElement, MutationController, prefersReducedMotion, setCustomEnumState } from "@m3e/web/core";
+import { customElement, prefersReducedMotion, setCustomEnumState, SlotContentController } from "@m3e/web/core";
 
 import { M3eDirectionality } from "@m3e/web/core/bidi";
 import { SwipeGestureDetail, SwipeGestureDirection } from "@m3e/web/gestures/swipe";
@@ -432,14 +432,23 @@ export class M3eCarouselElement extends CarouselElementBase {
     M3eCarouselElement._resizeObserver.observe(target);
   }
 
-  /** @private */
-  readonly #mutationController = new MutationController(this, {
-    target: null,
-    config: { attributes: true, attributeFilter: ["hidden", "disabled"] },
-    callback: () => this.#handleSlotChange(),
-  });
-
+  /** @private */ #slotTrackingReady = false;
   /** @private */ #directionalityUnsubscribe?: () => void;
+
+  constructor() {
+    super();
+    new SlotContentController(this, {
+      slot: () => this._slot,
+      config: { attributes: true, attributeFilter: ["hidden", "disabled"] },
+      callback: () => {
+        if (this.#slotTrackingReady) {
+          this.#handleSlotChange();
+        } else {
+          this.#syncItems();
+        }
+      },
+    });
+  }
 
   /**
    * The appearance variant of the carousel.
@@ -465,17 +474,18 @@ export class M3eCarouselElement extends CarouselElementBase {
       this.#observeResize(this._viewport);
       this.#observeResize(this._track);
       this.#observeSizeProbes();
-      this.#mutationController.observe(this._slot);
       this.#layoutItems();
 
       if (this.variant !== "uncontained") {
         this.#scrollToSelected(false);
       }
+      this.#slotTrackingReady = true;
     }
   }
 
   /** @inheritdoc */
   override disconnectedCallback(): void {
+    this.#slotTrackingReady = false;
     super.disconnectedCallback();
 
     this.#cancelFling();
@@ -518,11 +528,10 @@ export class M3eCarouselElement extends CarouselElementBase {
     this.#observeResize(this._viewport);
     this.#observeResize(this._track);
     this.#observeSizeProbes();
-    this.#mutationController.observe(this._slot);
-    this.#syncItems();
     this.#layoutItems();
     this.#scrollToSelected();
     this.requestUpdate();
+    this.#slotTrackingReady = true;
   }
 
   /** @inheritdoc */
@@ -619,7 +628,7 @@ export class M3eCarouselElement extends CarouselElementBase {
             role=${vertical ? "presentation" : "row"}
             aria-rowindex=${ifDefined(vertical ? undefined : "1")}
           >
-            <slot @slotchange=${this.#handleSlotChange}></slot>
+            <slot></slot>
           </div>
         </div>
       </div>

@@ -305,6 +305,22 @@ Feature: Split pane
       When the application adds an end pane
       Then the separator is visible
 
+    Scenario Outline: Pane visibility remains synchronized after reconnection
+
+      Given a split pane
+      When the split pane renders
+      And the application hides the "<pane>" pane while disconnected
+      Then the separator is hidden
+      When the application restores the "<pane>" pane
+      Then the separator is visible
+      When the application hides the "<pane>" pane again
+      Then the separator is hidden
+
+      Examples:
+        | pane  |
+        | start |
+        | end   |
+
   Rule: Orientation and form association stay synchronized
 
     Scenario: Auto orientation follows the viewport width

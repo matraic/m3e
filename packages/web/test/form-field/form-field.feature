@@ -309,6 +309,29 @@ Feature: Form field
 
   Rule: Form fields continue coordinating controls after DOM movement
 
+    Scenario: Label and hint changes while disconnected synchronize on reconnection
+      Given a form field with a hint
+      When the form field renders
+      And the application changes the form field label and hint while disconnected
+      Then the form field control is accessible as "Account"
+      And the form field control is described by "Updated help"
+      When the user focuses the form field control
+      Then the form field label is floating
+      And the outline notch matches the label "Account"
+      When the application changes the form field label to "Account number"
+      Then the outline notch matches the label "Account number" and is wider
+      When the application changes the form field hint text node to "Later help"
+      Then the form field control is described by "Later help"
+
+    Scenario: Forced error changes while disconnected update validity after reconnection
+      Given a form field with a manually forced error
+      When the form field renders
+      And the application changes the form field error while disconnected
+      Then the form field control is described by "Updated error"
+      And the form field native validation message is "Updated error"
+      When the application changes the form field error text node to "Later error"
+      Then the form field native validation message is "Later error"
+
     Scenario: Moving a form field preserves its control association and hint
       Given a form field with a hint
       When the form field renders

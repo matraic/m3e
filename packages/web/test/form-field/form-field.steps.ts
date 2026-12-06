@@ -406,6 +406,28 @@ When("the application makes the form field control optional", async ({ formField
     element.required = false;
   }),
 );
+When("the application changes the form field label and hint while disconnected", async ({ formField }) =>
+  formField.field.evaluate((element) => {
+    const parent = element.parentNode;
+    const label = element.querySelector('[slot="label"]');
+    const hint = element.querySelector('[slot="hint"]');
+    if (!parent || !label || !hint) throw new Error("Missing form field parent, label, or hint");
+    element.remove();
+    label.textContent = "Account";
+    hint.textContent = "Updated help";
+    parent.appendChild(element);
+  }),
+);
+When("the application changes the form field error while disconnected", async ({ formField }) =>
+  formField.field.evaluate((element) => {
+    const parent = element.parentNode;
+    const error = element.querySelector('[slot="error"]');
+    if (!parent || !error) throw new Error("Missing form field parent or error");
+    element.remove();
+    error.textContent = "Updated error";
+    parent.appendChild(element);
+  }),
+);
 When("the application replaces the form field control", async ({ formField }) =>
   formField.control.evaluate((element) => {
     const destination = document.querySelector("#removed-controls");

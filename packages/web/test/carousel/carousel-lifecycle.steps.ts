@@ -1,3 +1,4 @@
+import type { M3eCarouselElement } from "@m3e/web/carousel";
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
@@ -53,3 +54,33 @@ Then("all lifecycle items fit the resized collection", async ({ lifecycle }) => 
     })
     .toBe(true);
 });
+
+When("the application hides lifecycle item {int} while disconnected", async ({ lifecycle }, number: number) =>
+  lifecycle.host.evaluate((element, index) => {
+    const parent = element.parentNode;
+    const item = element.querySelectorAll("m3e-carousel-item")[index - 1];
+    if (!parent || !item) throw new Error("Missing carousel parent or item");
+    element.remove();
+    item.setAttribute("hidden", "");
+    parent.appendChild(element);
+  }, number),
+);
+Then("the carousel tracks lifecycle items {string}", async ({ lifecycle }, labels: string) =>
+  expect
+    .poll(() =>
+      lifecycle.host.evaluate((element: M3eCarouselElement) => element.items.map((item) => item.textContent?.trim())),
+    )
+    .toEqual(labels.split(", ")),
+);
+When("the application restores lifecycle item {int}", async ({ lifecycle }, number: number) =>
+  lifecycle.host
+    .locator("m3e-carousel-item")
+    .nth(number - 1)
+    .evaluate((item) => item.removeAttribute("hidden")),
+);
+When("the application hides lifecycle item {int}", async ({ lifecycle }, number: number) =>
+  lifecycle.host
+    .locator("m3e-carousel-item")
+    .nth(number - 1)
+    .evaluate((item) => item.setAttribute("hidden", "")),
+);
