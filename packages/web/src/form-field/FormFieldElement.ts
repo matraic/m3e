@@ -209,7 +209,9 @@ import { FloatLabelType, isFloatLabelType } from "./FloatLabelType";
  * @cssprop --m3e-outlined-form-field-container-shape - Corner radius for outlined container.
  * @cssprop --m3e-form-field-container-shape - Corner radius for filled container.
  * @cssprop --m3e-form-field-hover-container-opacity - Opacity for hover background in filled variant.
+ * @cssprop --m3e-form-field-disabled-color - Color for disabled text.
  * @cssprop --m3e-form-field-disabled-opacity - Opacity for disabled text.
+ * @cssprop --m3e-form-field-disabled-container-color - Background color for the disabled container.
  * @cssprop --m3e-form-field-disabled-container-opacity - Opacity for disabled container background.
  */
 @customElement("m3e-form-field")

@@ -175,5 +175,7 @@ This section details the attributes, slots and CSS custom properties available f
 | `--m3e-outlined-form-field-container-shape`   | Corner radius for outlined container.             |
 | `--m3e-form-field-container-shape`            | Corner radius for filled container.               |
 | `--m3e-form-field-hover-container-opacity`    | Opacity for hover background in filled variant.   |
+| `--m3e-form-field-disabled-color`             | Color for disabled text.                          |
 | `--m3e-form-field-disabled-opacity`           | Opacity for disabled text.                        |
+| `--m3e-form-field-disabled-container-color`   | Background color for the disabled container.      |
 | `--m3e-form-field-disabled-container-opacity` | Opacity for disabled container background.        |
