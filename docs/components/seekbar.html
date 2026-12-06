@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Seekbar for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="An interactive playback timeline with buffered and wavy tracks." />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <link href="seekbar.css" rel="stylesheet" />
+    <link href="api-viewer.css" rel="stylesheet" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
+    <script type="module" src="../showcase.js"></script>
+    <script src="../main.js"></script>
+    <script src="seekbar.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Seekbar</m3e-heading>
+        <p>
+          The <code>m3e-seekbar</code> component combines an interactive playback handle with played, buffered, and
+          remaining tracks. Bind it to audio or video using <code>for</code>, or supply timeline values for standalone
+          use.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">import "@m3e/web/seekbar";</pre>
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Usage</m3e-heading>
+        <p>This section outlines usage examples and configuration guidance for the components in this module.</p>
+
+        <m3e-heading variant="headline" size="small" level="3">Basic usage</m3e-heading>
+        <p>
+          Use <code>m3e-seekbar</code> to select a playback position from a range. By default, the range is
+          <code>0</code> to <code>100</code> and the handle moves in increments of <code>1</code>. Set <code>min</code>,
+          <code>max</code>, <code>step</code>, and <code>value</code> to configure the timeline. Set
+          <code>step="0"</code> for continuous pointer seeking; keyboard arrows then move by one unit.
+        </p>
+        <p>
+          The seekbar is inline-block with a minimum width of <code>200px</code>. Use
+          <code>--m3e-seekbar-min-width</code> to customize the minimum, or set <code>width: 100%</code> to fill its
+          container.
+        </p>
+        <p>
+          User changes emit a cancelable <code>beforeinput</code> event followed by <code>input</code>; a committed seek
+          emits <code>change</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-seekbar class="seekbar" value="28" aria-label="Playback position"></m3e-seekbar>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-seekbar class="seekbar" value="28" aria-label="Playback position"&gt;&lt;/m3e-seekbar&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.seekbar {
+  width: 100%;
+}</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Buffered progress</m3e-heading>
+        <p>
+          Use <code>buffer-value</code> to show buffered progress beyond the current <code>value</code>. Set
+          <code>value</code>, <code>buffer-value</code>, and <code>max</code> in the same units, such as seconds. The
+          played track ends before the handle; the buffered track extends from the handle to the buffered position over
+          the remaining track. Its default color blends the active and remaining track colors. Use
+          <code>--m3e-seekbar-buffer-color</code> to customize it independently. Buffered progress does not constrain
+          seeking.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-seekbar
+              class="seekbar"
+              value="28"
+              buffer-value="70"
+              max="100"
+              aria-label="Playback position"
+            ></m3e-seekbar>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-seekbar
+  class="seekbar"
+  value="28"
+  buffer-value="70"
+  max="100"
+  aria-label="Playback position"
+&gt;&lt;/m3e-seekbar&gt;</pre
+          >
+        </m3e-card>
+        <m3e-heading variant="headline" size="small" level="3">Wavy playback</m3e-heading>
+        <p>
+          Use <code>variant="wavy"</code> and <code>playing</code> to animate the played track. The wave flattens while
+          paused or seeking with a responsive 200ms transition, without changing the height of the control. This example
+          toggles the playback appearance; it does not play audio.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-seekbar
+              id="wavy-seekbar"
+              class="seekbar"
+              variant="wavy"
+              labelled
+              playing
+              value="28"
+              buffer-value="70"
+              max="100"
+              aria-label="Playback position"
+              aria-valuetext="0:28 of 1:40"
+            ></m3e-seekbar>
+            <div class="seekbar-controls">
+              <m3e-button id="playback" variant="tonal">Pause</m3e-button>
+              <span id="position">0:28 / 1:40</span>
+            </div>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-seekbar
+  id="seekbar"
+  class="seekbar"
+  variant="wavy"
+  labelled
+  playing
+  value="28"
+  buffer-value="70"
+  max="100"
+  aria-label="Playback position"
+  aria-valuetext="0:28 of 1:40"
+&gt;&lt;/m3e-seekbar&gt;
+
+&lt;div class="seekbar-controls"&gt;
+  &lt;m3e-button id="playback" variant="tonal"&gt;Pause&lt;/m3e-button&gt;
+  &lt;span id="position"&gt;0:28 / 1:40&lt;/span&gt;
+&lt;/div&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.seekbar {
+  width: 100%;
+}
+
+.seekbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const seekbar = document.querySelector("#seekbar");
+const playback = document.querySelector("#playback");
+const position = document.querySelector("#position");
+
+const formatTime = (value) =&gt;
+  `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, "0")}`;
+
+seekbar.displayWith = formatTime;
+
+const updatePosition = () =&gt; {
+  position.textContent = `${formatTime(seekbar.value)} / ${formatTime(seekbar.max)}`;
+  seekbar.ariaValueText = `${formatTime(seekbar.value)} of ${formatTime(seekbar.max)}`;
+};
+
+playback.addEventListener("click", () =&gt; {
+  seekbar.playing = !seekbar.playing;
+  playback.textContent = seekbar.playing ? "Pause" : "Play";
+});
+
+seekbar.addEventListener("input", updatePosition);
+updatePosition();</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Labels</m3e-heading>
+        <p>
+          Use <code>labelled</code> to show a value label when the handle is hovered, pressed, dragged, or
+          keyboard-focused. Hovering the track or retaining focus after a pointer click does not show the label.
+          Standalone seekbars display the numeric value; media-bound seekbars display elapsed time. Set the
+          <code>displayWith</code> property to a function to customize the label text.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-seekbar class="seekbar" labelled value="28" aria-label="Playback position"></m3e-seekbar>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-seekbar class="seekbar" labelled value="28" aria-label="Playback position"&gt;&lt;/m3e-seekbar&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Disabling</m3e-heading>
+        <p>
+          Use <code>disabled</code> to prevent seeking. A labelled seekbar continues to show its value label on handle
+          hover.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-seekbar
+              class="seekbar"
+              labelled
+              disabled
+              value="28"
+              buffer-value="70"
+              aria-label="Playback position"
+            ></m3e-seekbar>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-seekbar
+  class="seekbar"
+  labelled
+  disabled
+  value="28"
+  buffer-value="70"
+  aria-label="Playback position"
+&gt;&lt;/m3e-seekbar&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Media integration</m3e-heading>
+        <p>
+          Set <code>for</code> to the ID of an audio or video element. The seekbar automatically synchronizes its
+          timeline, buffering, playing state, and accessible time, and commits user seeks to the media. Play and pause
+          controls remain separate. The following example plays high-resolution forest waterfall footage.
+        </p>
+        <p>
+          Seeking is unavailable until the media has a finite, positive duration, or if it reports an error.
+          Infinite-duration live streams are not supported.
+        </p>
+        <m3e-callout>
+          <span slot="label">Seeking preview</span>
+          While you drag the handle, the media can continue playing, but its position updates do not move the handle
+          away from your chosen position. The media seeks to that position when you release the handle.
+        </m3e-callout>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <video
+              id="media-video"
+              class="seekbar-video"
+              preload="metadata"
+              playsinline
+              aria-label="Waterfall in a green forest"
+              src="https://videos.pexels.com/video-files/15287957/15287957-uhd_2730_1440_30fps.mp4"
+            ></video>
+            <m3e-seekbar
+              id="media-seekbar"
+              for="media-video"
+              class="seekbar"
+              variant="wavy"
+              labelled
+              step="0"
+              aria-label="Video playback position"
+            ></m3e-seekbar>
+            <div class="seekbar-controls">
+              <m3e-button id="media-playback" variant="tonal" disabled>Play</m3e-button>
+              <span id="media-position">0:00 / 0:00</span>
+            </div>
+            <p id="media-error" role="alert" hidden></p>
+          </div>
+        </m3e-card>
+        <p>
+          Video:
+          <a
+            href="https://www.pexels.com/video/beautiful-waterfall-in-the-nature-15287957/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Waterfall in a green forest</a
+          >
+          by Engin Akyurt, used unmodified under the
+          <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">Pexels License</a>.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;video
+  id="media"
+  class="seekbar-video"
+  preload="metadata"
+  playsinline
+  src="https://videos.pexels.com/video-files/15287957/15287957-uhd_2730_1440_30fps.mp4"
+  aria-label="Waterfall in a green forest"
+&gt;&lt;/video&gt;
+
+&lt;m3e-seekbar
+  id="seekbar"
+  for="media"
+  class="seekbar"
+  variant="wavy"
+  labelled
+  step="0"
+  aria-label="Video playback position"
+&gt;&lt;/m3e-seekbar&gt;
+
+&lt;div class="seekbar-controls"&gt;
+  &lt;m3e-button id="playback" variant="tonal" disabled&gt;Play&lt;/m3e-button&gt;
+  &lt;span id="position"&gt;0:00 / 0:00&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;p id="error" role="alert" hidden&gt;&lt;/p&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.seekbar-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 8px;
+  background: black;
+}
+
+.seekbar {
+  width: 100%;
+}
+
+.seekbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const media = document.querySelector("#media");
+const seekbar = document.querySelector("#seekbar");
+const playback = document.querySelector("#playback");
+const position = document.querySelector("#position");
+const errorMessage = document.querySelector("#error");
+
+const formatTime = (value) =&gt;
+  `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, "0")}`;
+
+const update = (e) =&gt; {
+  const available = Number.isFinite(media.duration) &amp;&amp; media.duration &gt; 0 &amp;&amp; !media.error;
+  playback.disabled = !available;
+  playback.textContent = media.paused || media.ended ? "Play" : "Pause";
+  const value = e?.type === "input" || seekbar.seeking ? seekbar.value : media.currentTime;
+  position.textContent = `${formatTime(value)} / ${formatTime(available ? media.duration : 0)}`;
+};
+
+playback.addEventListener("click", async () =&gt; {
+  if (!media.paused &amp;&amp; !media.ended) {
+    media.pause();
+    return;
+  }
+
+  errorMessage.hidden = true;
+
+  try {
+    await media.play();
+  } catch (error) {
+    console.error("Unable to play video:", error);
+    errorMessage.textContent = "Unable to play video. Check your connection and try again.";
+    errorMessage.hidden = false;
+    update();
+  }
+});
+
+for (const event of ["input", "change", "pointercancel", "lostpointercapture"]) {
+  seekbar.addEventListener(event, update);
+}
+
+for (const event of [
+  "loadedmetadata", "durationchange", "timeupdate", "play", "pause",
+  "seeking", "seeked", "ended", "emptied",
+]) {
+  media.addEventListener(event, update);
+}
+
+const showLoadError = () =&gt; {
+  console.error("Unable to load video:", media.error);
+  errorMessage.textContent = "Unable to load video. Check your connection and reload the page.";
+  errorMessage.hidden = false;
+  update();
+};
+
+media.addEventListener("error", showLoadError);
+if (media.error) showLoadError();
+update();</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Changing dimensions</m3e-heading>
+        <p>
+          Set <code>--m3e-seekbar-track-height</code>, <code>--m3e-seekbar-handle-width</code>, and
+          <code>--m3e-seekbar-handle-height</code> to customize the tracks and handle. Use the sliders to compare the
+          <code>flat</code> and <code>wavy</code> variants below. You can also adjust the handle gap and wave dimensions
+          using CSS custom properties.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div id="seekbar-dimensions-demo" slot="content" class="seekbar-dimensions-demo">
+            <div class="seekbar-dimension">
+              <span>Track thickness</span>
+              <div class="seekbar-dimension-control">
+                <m3e-slider min="1" max="12" step="1">
+                  <m3e-slider-thumb id="seekbar-track-height" value="4" aria-label="Track thickness"></m3e-slider-thumb>
+                </m3e-slider>
+                <span id="seekbar-track-height-value" class="seekbar-dimension-value">4px</span>
+              </div>
+            </div>
+            <div class="seekbar-dimension">
+              <span>Handle width</span>
+              <div class="seekbar-dimension-control">
+                <m3e-slider min="1" max="12" step="1">
+                  <m3e-slider-thumb id="seekbar-handle-width" value="4" aria-label="Handle width"></m3e-slider-thumb>
+                </m3e-slider>
+                <span id="seekbar-handle-width-value" class="seekbar-dimension-value">4px</span>
+              </div>
+            </div>
+            <div class="seekbar-dimension">
+              <span>Handle height</span>
+              <div class="seekbar-dimension-control">
+                <m3e-slider min="12" max="40" step="1">
+                  <m3e-slider-thumb id="seekbar-handle-height" value="28" aria-label="Handle height"></m3e-slider-thumb>
+                </m3e-slider>
+                <span id="seekbar-handle-height-value" class="seekbar-dimension-value">28px</span>
+              </div>
+            </div>
+            <div class="seekbar-dimension-examples">
+              <div class="seekbar-dimension-example">
+                <span><code>flat</code></span>
+                <m3e-seekbar class="seekbar" value="50" buffer-value="75" aria-label="Flat seekbar"></m3e-seekbar>
+              </div>
+              <div class="seekbar-dimension-example">
+                <span><code>wavy</code></span>
+                <m3e-seekbar
+                  class="seekbar"
+                  variant="wavy"
+                  playing
+                  value="50"
+                  buffer-value="75"
+                  aria-label="Wavy seekbar"
+                ></m3e-seekbar>
+              </div>
+            </div>
+          </div>
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
+        <p>
+          Seekbars implement the ARIA <code>role="slider"</code> pattern, conveying their current position through
+          <code>aria-valuemin</code>, <code>aria-valuemax</code>, and <code>aria-valuenow</code>. The tracks and value
+          label are decorative. When unavailable or disabled, <code>aria-disabled</code> conveys the non-interactive
+          state.
+        </p>
+        <p>
+          Always provide an accessible label via <code>aria-label</code> or <code>aria-labelledby</code>. Set
+          <code>aria-valuetext</code> to a formatted playback time when numeric units would be unclear. Media-bound
+          seekbars supply formatted time automatically unless custom text is provided.
+        </p>
+        <p>
+          Arrow keys seek by one increment, Page Up and Page Down by ten increments, and Home and End select the
+          endpoints. Horizontal arrow direction follows the document direction. Set <code>disabled</code> to prevent
+          seeking and remove the control from the tab order. Reduced motion disables wave travel and amplitude
+          transitions; offscreen controls stop animating.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
+        <p>
+          The <code>@m3e/web</code> package uses
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules#module_specifiers"
+            target="_blank"
+            >JavaScript Modules</a
+          >. To use it directly in a browser without a bundler, use a module script similar to the following.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type="module" src="/node_modules/@m3e/web/dist/seekbar.js"&gt;&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <p>
+          In addition, you must use an
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap"
+            target="_blank"
+            >import map</a
+          >
+          before the module script to include dependencies.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type="importmap"&gt;
+  {
+    "imports": {
+      "tslib": "https://cdn.jsdelivr.net/npm/tslib@2.8.1/+esm",
+      "lit": "https://cdn.jsdelivr.net/npm/lit@3.3.0/+esm",
+      "lit/": "https://cdn.jsdelivr.net/npm/lit@3.3.0/",
+      "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3.3.0/+esm",
+      "lit-html/directive.js": "https://cdn.jsdelivr.net/npm/lit-html@3.3.0/directive.js",
+      "lit-html/directives/if-defined.js": "https://cdn.jsdelivr.net/npm/lit-html@3.3.0/directives/if-defined.js",
+      "lit-html/directives/class-map.js": "https://cdn.jsdelivr.net/npm/lit-html@3.3.0/directives/class-map.js",
+      "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/+esm",
+      "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/",
+      "@m3e/web/core": "/node_modules/@m3e/web/dist/core.js",
+      "@m3e/web/core/bidi": "/node_modules/@m3e/web/dist/core-bidi.js",
+      "@m3e/web/progress-indicator": "/node_modules/@m3e/web/dist/progress-indicator.js"
+    }
+  }
+&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <p>For production builds, use the minified files to ensure optimal load performance.</p>
+
+        <m3e-heading variant="headline" size="medium" level="2">API</m3e-heading>
+        <p>
+          The <code>@m3e/web</code> package includes a
+          <a href="https://github.com/webcomponents/custom-elements-manifest" target="_blank"
+            >Custom Elements Manifest</a
+          >
+          (<code>custom-elements.json</code>), which documents the properties, attributes, slots, events and CSS custom
+          properties of each component.
+        </p>
+        <p>You can explore the API below, or integrate the manifest into your own tooling.</p>
+        <m3e-heading variant="headline" size="small" level="3">m3e-seekbar</m3e-heading>
+        <api-viewer only="m3e-seekbar"></api-viewer>
+      </m3e-content-pane>
+      <m3e-toc class="toc" for="body">
+        <span slot="overline">On this page</span>
+        <span slot="title">Seekbar</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>

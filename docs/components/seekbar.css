@@ -1,0 +1,66 @@
+.seekbar {
+  width: 100%;
+}
+
+.seekbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.seekbar-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 8px;
+  background: black;
+}
+
+.seekbar-dimensions-demo {
+  display: grid;
+  gap: 24px;
+}
+
+.seekbar-dimension {
+  display: grid;
+  gap: 8px;
+}
+
+.seekbar-dimension-control {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.seekbar-dimension-control m3e-slider {
+  flex: 1;
+  min-width: 0;
+  --m3e-slider-min-width: 0px;
+}
+
+.seekbar-dimension-value {
+  flex: none;
+  width: 5ch;
+  text-align: right;
+}
+
+.seekbar-dimension-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.seekbar-dimension-example {
+  display: grid;
+  grid-template-rows: auto 48px;
+  align-items: center;
+  gap: 8px;
+  --m3e-seekbar-min-width: 0px;
+}
+
+@media (max-width: 600px) {
+  .seekbar-dimension-examples {
+    grid-template-columns: 1fr;
+  }
+}
