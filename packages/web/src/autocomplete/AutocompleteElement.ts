@@ -293,7 +293,6 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */ readonly #menuId = `${this.#id}-menu`;
   /** @private */ private _options = new Array<M3eOptionElement>();
   /** @private */ #clone?: HTMLElement;
-  /** @private */ #slot?: HTMLSlotElement | null;
   /** @private */ #ignoreFocusVisible = false;
   /** @private */ #menu?: M3eOptionPanelElement;
   /** @private */ #reopenMenuOnClose = false;
@@ -314,7 +313,6 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */ readonly #menuToggleHandler = (e: ToggleEvent) => this.#handleMenuToggle(e);
   /** @private */ readonly #menuPointerDownHandler = (e: PointerEvent) => this.#handleMenuPointerDown(e);
   /** @private */ readonly #menuPointerUpHandler = (e: PointerEvent) => this.#handleMenuPointerUp(e);
-  /** @private */ readonly #slotChangeHandler = () => this.#handleMutation();
   /** @private */ #menuPressedOption?: M3eOptionElement;
 
   /** @private */ private readonly _listKeyManager = new ListKeyManager<M3eOptionElement>()
@@ -334,6 +332,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     config: {
       childList: true,
       subtree: true,
+      characterData: true,
     },
     callback: () => this.#handleMutation(),
   });
@@ -632,12 +631,10 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
 
   /** @private */
   #initMutation(): void {
-    this.#slot?.removeEventListener("slotchange", this.#slotChangeHandler);
     this.#mutationController.hostDisconnected();
-    this.#slot = this.querySelector<HTMLSlotElement>("slot:not([name])");
-    if (this.#slot) {
-      this.#slot.addEventListener("slotchange", this.#slotChangeHandler);
-      this.#mutationController.observe(this.#slot);
+    const slot = this.querySelector<HTMLSlotElement>("slot:not([name])");
+    if (slot) {
+      this.#mutationController.observe(slot);
     } else {
       this.#mutationController.observe(this);
     }

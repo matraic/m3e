@@ -26,6 +26,12 @@ Feature: Chips and chip sets
     And the application replaces the base chip label with "Accessibility"
     Then the base chip value is "topic"
 
+  Scenario: Mutating nested label text updates the implicit value
+    Given a chip labeled Design with leading and trailing icons
+    When the base chips render
+    And the application changes the nested base chip text to "Motion"
+    Then the base chip value is "Motion"
+
   Scenario: Decorative icons do not create interactive controls
     Given a base chip followed by a focusable button
     When the base chips render

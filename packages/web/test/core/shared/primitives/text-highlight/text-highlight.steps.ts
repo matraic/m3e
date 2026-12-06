@@ -43,6 +43,12 @@ Given("text highlighters testing ends-with matches", ({ highlight }) => {
 Given("a text highlighter containing nested text", ({ highlight }) => {
   highlight.markup = '<m3e-text-highlight term="an">Ba<b>nan</b>a</m3e-text-highlight>';
 });
+When("the application changes the nested highlighted text to {string}", async ({ highlight }, text: string) =>
+  highlight.element.locator("b").evaluate((element, value) => {
+    if (!(element.firstChild instanceof Text)) throw new Error("Missing highlighted text");
+    element.firstChild.data = value;
+  }, text),
+);
 When("the application disables the text highlighter", async ({ highlight }) =>
   highlight.element.evaluate(async (element: M3eTextHighlightElement) => {
     element.disabled = true;

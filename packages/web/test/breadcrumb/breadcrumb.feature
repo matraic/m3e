@@ -59,6 +59,11 @@ Feature: Breadcrumb
       Given a breadcrumb with a custom slash separator
       Then each separator is a slash hidden from assistive technology
 
+    Scenario: Changing a custom separator refreshes its clones
+      Given a breadcrumb with a custom slash separator
+      When the application changes the custom separator
+      Then the separator clones contain the updated text and attribute
+
   Rule: Breadcrumbs update when their items change
 
     Scenario: The final item remains current when breadcrumb items are added and removed

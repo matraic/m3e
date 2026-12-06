@@ -54,6 +54,13 @@ When("the application sets the base chip value to {string}", async ({ chips }, v
   chips.setAttribute(chips.chip, "value", value),
 );
 
+When("the application changes the nested base chip text to {string}", async ({ chips }, text: string) =>
+  chips.chip.locator("> span:not([slot])").evaluate((element, value) => {
+    if (!(element.firstChild instanceof Text)) throw new Error("Missing chip text");
+    element.firstChild.data = value;
+  }, text),
+);
+
 Given("a base chip followed by a focusable button", ({ chips }) => {
   chips.markup = "<m3e-chip>Design</m3e-chip><button>Continue</button>";
 });

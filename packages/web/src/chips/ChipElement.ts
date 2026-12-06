@@ -17,6 +17,7 @@ import {
   renderPseudoLink,
   setCustomEnumState,
   setCustomState,
+  SlotContentController,
   SuppressInitialAnimation,
 } from "@m3e/web/core";
 
@@ -305,6 +306,15 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
   /** @private */ #value?: string;
   /** @private */ #textContent = "";
 
+  constructor() {
+    super();
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector(".label > slot:not([name])"),
+      config: { childList: true, subtree: true, characterData: true },
+      callback: (slot) => (this.#textContent = slot ? getTextContent(slot) : ""),
+    });
+  }
+
   /**
    * The appearance variant of the chip.
    * @default "outlined"
@@ -401,7 +411,7 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
 
   /** @internal */
   protected _renderSlot(): unknown {
-    return html`<slot @slotchange=${this.#handleSlotChange}></slot>`;
+    return html`<slot></slot>`;
   }
 
   /** @private */
@@ -412,11 +422,6 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
   /** @private */
   #handleTrailingIconSlotChange(e: Event): void {
     setCustomState(this, "--with-trailing-icon", hasAssignedNodes(<HTMLSlotElement>e.target));
-  }
-
-  /** @private */
-  #handleSlotChange(e: Event): void {
-    this.#textContent = getTextContent(<HTMLSlotElement>e.target);
   }
 }
 

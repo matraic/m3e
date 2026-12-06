@@ -174,6 +174,18 @@ Then("the destination select form submits {string} as {string}", async ({ page }
 );
 
 When(
+  "the application changes select option {string} text to {string}",
+  async ({ selects }, name: string, text: string) =>
+    selects.sourceOption(name).evaluate((element, value) => {
+      if (!(element.firstChild instanceof Text)) throw new Error("Missing select option text");
+      element.firstChild.data = value;
+    }, text),
+);
+Then("select option {string} is visible", async ({ selects }, label: string) => {
+  await expect(selects.option(label)).toBeVisible();
+});
+
+When(
   "the application adds select option {string} with value {string}",
   async ({ selects }, name: string, value: string) => selects.addOption(name, value),
 );
@@ -276,3 +288,47 @@ Then("the select form-field label floats", async ({ page }) =>
     .poll(() => page.locator("m3e-form-field").evaluate((field) => field.matches(":state(--float-label)")))
     .toBe(true),
 );
+
+Given("a select with forwarded fruit options", async ({ render }) => {
+  await render(
+    '<test-forwarded-select><m3e-option value="apple">Apples</m3e-option></test-forwarded-select>',
+    undefined,
+    `
+      customElements.define("test-forwarded-select", class extends HTMLElement {
+        connectedCallback() {
+          this.attachShadow({ mode: "open" }).innerHTML =
+            '<m3e-select aria-label="Fruit"><slot></slot></m3e-select>';
+        }
+      });
+    `,
+  );
+});
+When(
+  "the application adds a forwarded select option {string} with value {string}",
+  async ({ page }, label: string, value: string) => {
+    await page.locator("test-forwarded-select").evaluate(
+      (host, { label, value }) => {
+        const option = document.createElement("m3e-option");
+        option.setAttribute("value", value);
+        option.textContent = label;
+        host.append(option);
+      },
+      { label, value },
+    );
+  },
+);
+When(
+  "the application renames the forwarded select option {string} to {string}",
+  async ({ page }, label: string, replacement: string) => {
+    await page
+      .locator("test-forwarded-select > m3e-option")
+      .filter({ hasText: label })
+      .evaluate((option, text) => (option.textContent = text), replacement);
+  },
+);
+When("the application removes the forwarded select option {string}", async ({ page }, label: string) => {
+  await page
+    .locator("test-forwarded-select > m3e-option")
+    .filter({ hasText: label })
+    .evaluate((option) => option.remove());
+});

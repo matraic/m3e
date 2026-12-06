@@ -1,3 +1,4 @@
+import type { M3eTreeElement, M3eTreeItemElement } from "@m3e/web/tree";
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
@@ -29,6 +30,39 @@ Then("the new item is tracked without becoming a tab stop", async ({ tree }) => 
   await expect(tree.item("new")).not.toHaveAttribute("tabindex", "0");
 });
 
+When("the application adds a child beneath item {string}", async ({ tree }, id: string) => tree.addChild(id));
+Then("the tree tracks {int} items", async ({ tree }, count: number) => expect.poll(() => tree.itemCount()).toBe(count));
+When("the application selects and activates the child beneath item {string}", async ({ tree }, id: string) =>
+  tree.tree.evaluate((element: M3eTreeElement, itemId) => {
+    const child = element.querySelector<M3eTreeItemElement>(`#${itemId} > m3e-tree-item`);
+    if (!child) throw new Error("Missing child tree item");
+    element.select(child, true);
+  }, id),
+);
+When("the application removes the child beneath item {string}", async ({ tree }, id: string) =>
+  tree.item(id).evaluate((element) => {
+    const child = element.querySelector("m3e-tree-item");
+    if (!child) throw new Error("Missing child tree item");
+    child.remove();
+  }),
+);
+Then("the tree has no selection or active descendant", async ({ tree }) => {
+  await expect.poll(() => tree.selectedIds()).toEqual([]);
+  await expect.poll(() => tree.activeId()).toBeNull();
+});
+
+When("the application adds a child while the tree is disconnected", async ({ tree }) =>
+  tree.tree.evaluate((element) => {
+    const parent = element.parentNode;
+    if (!parent) throw new Error("Missing tree parent");
+    element.remove();
+    const item = element.querySelector("#c");
+    if (!item) throw new Error("Missing tree item");
+    item.insertAdjacentHTML("beforeend", "<m3e-tree-item>Child</m3e-tree-item>");
+    parent.appendChild(element);
+  }),
+);
+
 When("the application enables multi-selection", async ({ tree }) => tree.setMulti(true));
 Then("the tree exposes aria-multiselectable {string}", async ({ tree }, value: string) =>
   expect(tree.tree).toHaveAttribute("aria-multiselectable", value),
@@ -47,7 +81,6 @@ Then("item {string} has no aria-expanded attribute", async ({ tree }, id: string
   expect(tree.item(id)).not.toHaveAttribute("aria-expanded"),
 );
 When("the application expands item {string}", async ({ tree }, id: string) => tree.expandItem(id));
-When("the application adds a child beneath item {string}", async ({ tree }, id: string) => tree.addChild(id));
 Then("item {string} is expandable and collapsed", async ({ tree }, id: string) => {
   await expect(tree.item(id)).toHaveAttribute("aria-expanded", "false");
   await expect.poll(() => tree.itemState(id, "hasChildItems")).toBe(true);
@@ -158,6 +191,15 @@ When("the user presses tree key {string}", async ({ tree }, key: string) => tree
 Then("the active tree item is {string}", async ({ tree }, id: string) => expect.poll(() => tree.activeId()).toBe(id));
 When("the application sets the tree direction to right-to-left", async ({ tree }) => tree.setRightToLeft());
 When("the user types {string} in the tree", async ({ tree }, text: string) => tree.type(text));
+When("the application changes item {string} label text to {string}", async ({ tree }, id: string, text: string) =>
+  tree
+    .item(id)
+    .locator('[slot="label"]')
+    .evaluate((element, value) => {
+      if (!(element.firstChild instanceof Text)) throw new Error("Missing tree label text");
+      element.firstChild.data = value;
+    }, text),
+);
 Given("an M3E tree with a linked item", ({ tree }) => {
   tree.markup = `
     <m3e-tree>

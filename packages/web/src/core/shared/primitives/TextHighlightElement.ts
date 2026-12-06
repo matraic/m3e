@@ -2,6 +2,7 @@
 import { css, CSSResultGroup, html, isServer, LitElement, PropertyValues, unsafeCSS } from "lit";
 import { property } from "lit/decorators.js";
 
+import { SlotContentController } from "../controllers";
 import { customElement } from "../decorators";
 import { TextHighlightMode } from "./TextHighlightMode";
 
@@ -58,6 +59,12 @@ export class M3eTextHighlightElement extends LitElement {
 
   constructor() {
     super();
+
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector("slot"),
+      config: { childList: true, subtree: true, characterData: true },
+      callback: () => this.#highlight(),
+    });
 
     if (this.isSupported) {
       this.#styles = new CSSStyleSheet();
@@ -132,7 +139,7 @@ export class M3eTextHighlightElement extends LitElement {
 
   /** @inheritdoc */
   protected override render(): unknown {
-    return html`<slot @slotchange=${this.#highlight}></slot>`;
+    return html`<slot></slot>`;
   }
 
   /** @private */

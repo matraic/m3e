@@ -105,6 +105,13 @@ Feature: Selection lists
 
   Rule: Selection list values participate in form submission
 
+    Scenario: A selected implicit value follows nested text changes in form data
+
+      Given a form list with a selected text-valued option
+      When the selection list fixture renders
+      And the application changes the selected list option text to "Pear"
+      Then the selected list option and submitted value are "Pear"
+
     Scenario: A changed single selection updates the submitted form value
 
       Given a single-selection list in a form with Blue selected

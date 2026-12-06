@@ -4,13 +4,15 @@ import { MonitorControllerBase, MonitorControllerOptions } from "./MonitorContro
 
 /** Encapsulates options used to configure a `MutationController`. */
 export interface MutationControllerOptions extends MonitorControllerOptions {
-  /** The callback used to process detected changes. */
+  /**
+   * The callback used to process detected changes. Slot assignment changes
+   * invoke the callback with an empty array when there are no mutation records.
+   */
   callback: MutationCallback;
 
   /**
-   * By default, the `callback` is invoked without changes when a
-   * target is observed in order to help maintain initial state. Use
-   * `skipInitial` to skip this step.
+   * Whether to skip collecting pending records during the first host update
+   * after a target is observed. The observer still delivers those records.
    */
   skipInitial?: boolean;
 
@@ -29,7 +31,10 @@ export class MutationController extends MonitorControllerBase {
   /** @private */ #observer?: MutationObserver;
   /** @private */ #unobservedUpdate = true;
   /** @private */ #slotListeners = new Map<HTMLSlotElement, () => void>();
-  /** @private */ #observedSlotted = new Map<HTMLSlotElement, Element[]>();
+  /** @private */ #observedSlotted = new Map<HTMLSlotElement, Node[]>();
+  /** @private */ #pendingRecords: MutationRecord[] = [];
+  /** @private */ #pendingSlotChange = false;
+  /** @private */ #notificationScheduled = false;
 
   /**
    * Initializes a new instance of the `MutationController` class.
@@ -67,6 +72,8 @@ export class MutationController extends MonitorControllerBase {
   override hostDisconnected(): void {
     super.hostDisconnected();
     this.#disconnect();
+    this.#pendingRecords = [];
+    this.#pendingSlotChange = false;
   }
 
   /** @inheritdoc */
@@ -81,15 +88,12 @@ export class MutationController extends MonitorControllerBase {
 
   /** @inheritdoc */
   protected override _unobserve(): void {
-    this.#disconnect();
-
-    for (const target of this.targets) {
-      if (target instanceof HTMLSlotElement) {
-        this.#attachSlotListener(target);
-      } else {
-        this.#observer?.observe(target, this.#config);
+    for (const slot of this.#slotListeners.keys()) {
+      if (!this.isObserving(slot)) {
+        this.#detachSlotListener(slot);
       }
     }
+    this.#refreshObserver();
   }
 
   /** @private */
@@ -108,7 +112,7 @@ export class MutationController extends MonitorControllerBase {
   #attachSlotListener(slot: HTMLSlotElement) {
     if (this.#slotListeners.has(slot)) return;
 
-    const handler = () => this.#onSlotChange(slot);
+    const handler = () => this.#onSlotChange(slot, true);
     slot.addEventListener("slotchange", handler);
     this.#slotListeners.set(slot, () => slot.removeEventListener("slotchange", handler));
 
@@ -127,22 +131,42 @@ export class MutationController extends MonitorControllerBase {
   }
 
   /** @private */
-  #onSlotChange(slot: HTMLSlotElement) {
-    this.#observer?.disconnect();
+  #onSlotChange(slot: HTMLSlotElement, notify = false): void {
+    this.#observedSlotted.set(slot, slot.assignedNodes({ flatten: true }));
+    this.#refreshObserver(notify);
+    this.#unobservedUpdate = true;
+  }
 
-    const slotted = slot.assignedElements({ flatten: true });
-    this.#observedSlotted.set(slot, slotted);
+  /** @private */
+  #refreshObserver(notify = false): void {
+    const observer = this.#observer;
+    if (!observer) return;
 
-    for (const el of slotted) {
-      this.#observer?.observe(el, this.#config);
-    }
-
+    this.#pendingRecords.push(...observer.takeRecords());
+    observer.disconnect();
     for (const target of this.targets) {
-      if (!(target instanceof HTMLSlotElement)) {
-        this.#observer?.observe(target, this.#config);
+      if (target instanceof HTMLSlotElement) {
+        for (const node of this.#observedSlotted.get(target) ?? []) {
+          observer.observe(node, this.#config);
+        }
+      } else {
+        observer.observe(target, this.#config);
       }
     }
 
-    this.#unobservedUpdate = true;
+    this.#pendingSlotChange ||= notify;
+    if ((this.#pendingRecords.length || this.#pendingSlotChange) && !this.#notificationScheduled) {
+      this.#notificationScheduled = true;
+      queueMicrotask(() => {
+        this.#notificationScheduled = false;
+        const records = this.#pendingRecords;
+        const slotChange = this.#pendingSlotChange;
+        this.#pendingRecords = [];
+        this.#pendingSlotChange = false;
+        if (records.length || slotChange) {
+          this.#callback(records, observer);
+        }
+      });
+    }
   }
 }

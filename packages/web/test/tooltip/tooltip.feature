@@ -229,6 +229,36 @@ Feature: Tooltips
       When the tooltip renders
       Then the tooltip control is described by "Head Body text"
 
+    Scenario Outline: Nested tooltip text changes update the description
+      Given a "<kind>" tooltip with nested content
+      When the tooltip renders
+      Then the tooltip control is described by "Original"
+      When the application changes the nested tooltip text to "Updated"
+      Then the tooltip control is described by "Updated"
+
+      Examples:
+        | kind     |
+        | standard |
+        | rich     |
+
+    Scenario: Changing nested subhead text updates the rich tooltip description
+      Given a non-interactive rich tooltip with a subhead and content
+      When the tooltip renders
+      Then the tooltip control is described by "Head Body text"
+      When the application changes the tooltip subhead text to "New head"
+      Then the tooltip control is described by "New head Body text"
+
+    Scenario: Nested actions update rich tooltip interactivity
+      Given a rich tooltip with an action container
+      When the tooltip renders
+      Then the tooltip control is described by "Body"
+      When the application adds an action inside the tooltip container
+      Then the tooltip control announces a dialog popup
+      And the tooltip control has no tooltip description
+      When the application removes the action inside the tooltip container
+      Then the tooltip control is described by "Body"
+      And the tooltip control has no dialog popup
+
     Scenario: An interactive tooltip does not describe its control as static text
       Given an interactive rich tooltip
       When the tooltip renders
@@ -354,6 +384,20 @@ Feature: Tooltips
       When the application removes the tooltip
       Then the original tooltip control has no tooltip description
       And the document has no tooltip description container
+
+      Examples:
+        | kind     |
+        | standard |
+        | rich     |
+
+    Scenario Outline: Text changed while disconnected is described once after reconnection
+      Given a "<kind>" tooltip with nested content
+      When the tooltip renders
+      And the application changes nested tooltip text while disconnected
+      Then the tooltip control is described by "Reconnected"
+      And the document has one tooltip description
+      When the application removes the tooltip
+      Then the document has no tooltip description container
 
       Examples:
         | kind     |

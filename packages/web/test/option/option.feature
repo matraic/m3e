@@ -34,6 +34,13 @@ Feature: Option
       When the options render
       Then option "Apple" is not empty
 
+    Scenario: Mutating assigned text updates the label and fallback value
+
+      Given an option "Apple"
+      When the options render
+      And the application changes the option text node to "Pear"
+      Then option "Pear" has value "Pear" and label "Pear"
+
   Rule: An option reflects its state
 
     Scenario: The selected state is exposed

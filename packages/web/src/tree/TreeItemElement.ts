@@ -17,6 +17,7 @@ import {
   Role,
   Selected,
   setCustomState,
+  SlotContentController,
 } from "@m3e/web/core";
 
 import { selectionManager, typeaheadLabel } from "@m3e/web/core/a11y";
@@ -337,6 +338,15 @@ export class M3eTreeItemElement extends Selected(Disabled(AttachInternals(Role(L
   /** @private */ #link: HTMLAnchorElement | null = null;
   /** @private */ #labelText = "";
 
+  constructor() {
+    super();
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector('slot[name="label"]'),
+      config: { childList: true, subtree: true, characterData: true },
+      callback: (slot) => this.#updateLabel(slot),
+    });
+  }
+
   /**
    * Whether the item is expanded.
    * @default false
@@ -530,7 +540,7 @@ export class M3eTreeItemElement extends Selected(Disabled(AttachInternals(Role(L
           : nothing}
         <div class="icon" aria-hidden="true">${this.#renderIcon()}</div>
         <div class="label">
-          <slot name="label" @slotchange=${this.#handleSlotChange}></slot>
+          <slot name="label"></slot>
         </div>
       </div>
       <m3e-collapsible
@@ -566,12 +576,9 @@ export class M3eTreeItemElement extends Selected(Disabled(AttachInternals(Role(L
   }
 
   /** @private */
-  #handleSlotChange(e: Event): void {
-    this.#labelText = getTextContent(<HTMLSlotElement>e.target, true);
-    this.#link =
-      (<HTMLSlotElement>e.target).assignedElements({ flatten: true }).find((x) => x instanceof HTMLAnchorElement) ??
-      null;
-
+  #updateLabel(slot: HTMLSlotElement | null): void {
+    this.#labelText = slot ? getTextContent(slot, true) : "";
+    this.#link = slot?.assignedElements({ flatten: true }).find((x) => x instanceof HTMLAnchorElement) ?? null;
     this.#link?.setAttribute("tabindex", "-1");
   }
 

@@ -1,7 +1,7 @@
 import { css, CSSResultGroup, html, LitElement } from "lit";
 import { property } from "lit/decorators.js";
 
-import { customElement, Role } from "@m3e/web/core";
+import { customElement, Role, SlotContentController } from "@m3e/web/core";
 
 import type { M3eBreadcrumbItemElement } from "./BreadcrumbItemElement";
 
@@ -112,6 +112,15 @@ export class M3eBreadcrumbElement extends Role(LitElement, "navigation") {
 
   /** @private */ #customSeparator: Element[] = [];
 
+  constructor() {
+    super();
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector('slot[name="separator"]'),
+      config: { attributes: true, childList: true, subtree: true, characterData: true },
+      callback: (slot) => this.#updateSeparator(slot),
+    });
+  }
+
   /**
    * Whether items wrap to a new line.
    * @default false
@@ -122,7 +131,7 @@ export class M3eBreadcrumbElement extends Role(LitElement, "navigation") {
   protected override render(): unknown {
     return html`<div class="base" role="list">
       <slot @slotchange=${this.#handleSlotChange}></slot>
-      <slot name="separator" @slotchange=${this.#handleSeparatorSlotChange}></slot>
+      <slot name="separator"></slot>
     </div>`;
   }
 
@@ -141,8 +150,8 @@ export class M3eBreadcrumbElement extends Role(LitElement, "navigation") {
   }
 
   /** @private */
-  #handleSeparatorSlotChange(e: Event): void {
-    this.#customSeparator = (e.target as HTMLSlotElement).assignedElements({ flatten: true });
+  #updateSeparator(slot: HTMLSlotElement | null): void {
+    this.#customSeparator = slot?.assignedElements({ flatten: true }) ?? [];
     this.querySelectorAll("m3e-breadcrumb-item").forEach((x) => this.#setSeparator(x));
   }
 

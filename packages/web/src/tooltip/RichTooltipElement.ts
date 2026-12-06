@@ -3,7 +3,15 @@ import { css, CSSResultGroup, html, PropertyValues, unsafeCSS } from "lit";
 import { property, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
-import { ClickOutsideController, customElement, DesignToken, getTextContent, hasAssignedNodes } from "@m3e/web/core";
+import {
+  ClickOutsideController,
+  customElement,
+  DesignToken,
+  getTextContent,
+  hasAssignedNodes,
+  SlotContentController,
+} from "@m3e/web/core";
+
 import { M3eAriaDescriber, M3eInteractivityChecker } from "@m3e/web/core/a11y";
 import { AnchorPosition } from "@m3e/web/core/anchoring";
 import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
@@ -253,6 +261,33 @@ export class M3eRichTooltipElement extends TooltipElementBase {
     callback: () => this.hide(),
   });
 
+  constructor() {
+    super();
+
+    const config: MutationObserverInit = {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["href", "tabindex", "contenteditable", "disabled", "aria-disabled"],
+    };
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector('slot[name="subhead"]'),
+      config,
+      callback: (slot) => this.#updateSubhead(slot),
+    });
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector("slot:not([name])"),
+      config,
+      callback: (slot) => this.#updateContent(slot),
+    });
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector('slot[name="actions"]'),
+      config,
+      callback: (slot) => this.#updateActions(slot),
+    });
+  }
+
   /**
    * The position of the tooltip.
    * @default "below-after"
@@ -309,11 +344,11 @@ export class M3eRichTooltipElement extends TooltipElementBase {
     >
       <m3e-elevation level="3"></m3e-elevation>
       <div class="subhead" id="${ifDefined(subheadId)}">
-        <slot name="subhead" @slotchange=${this.#handleSubheadSlotChange}></slot>
+        <slot name="subhead"></slot>
       </div>
-      <div class="content"><slot @slotchange=${this.#handleContentSlotChange}></slot></div>
+      <div class="content"><slot></slot></div>
       <div class="actions">
-        <slot name="actions" @slotchange=${this.#handleActionsSlotChange}></slot>
+        <slot name="actions"></slot>
       </div>
     </div>`;
   }
@@ -463,26 +498,24 @@ export class M3eRichTooltipElement extends TooltipElementBase {
   }
 
   /** @private */
-  #handleSubheadSlotChange(e: Event): void {
-    this._hasSubhead = hasAssignedNodes(e.target as HTMLSlotElement);
+  #updateSubhead(slot: HTMLSlotElement | null): void {
+    this._hasSubhead = slot ? hasAssignedNodes(slot) : false;
     this.shadowRoot?.querySelector(".base")?.classList.toggle("has-subhead", this._hasSubhead);
-    this.#subheadText = this._hasSubhead ? getTextContent(e.target as HTMLSlotElement, true) : "";
-    this.#updateMessage();
-  }
-
-  /** @private */
-  #handleContentSlotChange(e: Event): void {
+    this.#subheadText = slot && this._hasSubhead ? getTextContent(slot, true) : "";
     this._interactive = M3eInteractivityChecker.findInteractiveElements(this, true).length > 0;
-    this.#contentText = getTextContent(e.target as HTMLSlotElement, true);
     this.#updateMessage();
   }
 
   /** @private */
-  #handleActionsSlotChange(e: Event): void {
-    this.shadowRoot
-      ?.querySelector(".base")
-      ?.classList.toggle("has-actions", hasAssignedNodes(e.target as HTMLSlotElement));
+  #updateContent(slot: HTMLSlotElement | null): void {
+    this._interactive = M3eInteractivityChecker.findInteractiveElements(this, true).length > 0;
+    this.#contentText = slot ? getTextContent(slot, true) : "";
+    this.#updateMessage();
+  }
 
+  /** @private */
+  #updateActions(slot: HTMLSlotElement | null): void {
+    this.shadowRoot?.querySelector(".base")?.classList.toggle("has-actions", slot ? hasAssignedNodes(slot) : false);
     this._interactive = M3eInteractivityChecker.findInteractiveElements(this, true).length > 0;
     this.#updateMessage();
   }

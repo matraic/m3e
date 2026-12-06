@@ -180,6 +180,15 @@ Then("the autocomplete has received {string}", async ({ autocomplete }, labels: 
   expect.poll(() => autocomplete.receivedSuggestions()).toEqual(labels.split(", ")),
 );
 
+When(
+  "the application changes autocomplete option {string} text to {string}",
+  async ({ autocomplete }, name: string, text: string) =>
+    autocomplete.originalOption(name).evaluate((element, value) => {
+      if (!(element.firstChild instanceof Text)) throw new Error("Missing autocomplete option text");
+      element.firstChild.data = value;
+    }, text),
+);
+
 Given("an autocomplete with the fruit suggestions open and changes recorded", async ({ autocomplete }) => {
   await autocomplete.show({ orangeValue: "orange-id" });
   await autocomplete.recordChanges();
@@ -259,4 +268,43 @@ Given("a required autocomplete with {string} already selected", async ({ autocom
   await expect(autocomplete.input).toHaveValue(selected);
   await expect(autocomplete.originalOption(selected)).toHaveAttribute("selected", "");
   await expect(autocomplete.input).toHaveAttribute("aria-expanded", "false");
+});
+
+Given("an autocomplete with forwarded fruit suggestions", async ({ render }) => {
+  await render(
+    "<test-forwarded-autocomplete><m3e-option>Apples</m3e-option></test-forwarded-autocomplete>",
+    undefined,
+    `
+      customElements.define("test-forwarded-autocomplete", class extends HTMLElement {
+        connectedCallback() {
+          this.attachShadow({ mode: "open" }).innerHTML = \`
+            <label for="fruit">Fruit</label>
+            <input id="fruit">
+            <m3e-autocomplete for="fruit"><slot></slot></m3e-autocomplete>\`;
+        }
+      });
+    `,
+  );
+});
+When("the application adds a forwarded {string} suggestion", async ({ page }, label: string) => {
+  await page.locator("test-forwarded-autocomplete").evaluate((host, label) => {
+    const option = document.createElement("m3e-option");
+    option.textContent = label;
+    host.append(option);
+  }, label);
+});
+When(
+  "the application renames the forwarded {string} suggestion to {string}",
+  async ({ page }, label: string, replacement: string) => {
+    await page
+      .locator("test-forwarded-autocomplete > m3e-option")
+      .filter({ hasText: label })
+      .evaluate((option, text) => (option.textContent = text), replacement);
+  },
+);
+When("the application removes the forwarded {string} suggestion", async ({ page }, label: string) => {
+  await page
+    .locator("test-forwarded-autocomplete > m3e-option")
+    .filter({ hasText: label })
+    .evaluate((option) => option.remove());
 });

@@ -10,3 +10,4 @@ export * from "./PressedController";
 export * from "./ResizeController";
 export * from "./ScrollController";
 export * from "./ScrollLockController";
+export * from "./SlotContentController";

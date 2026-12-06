@@ -190,6 +190,35 @@ Then("the tooltip control is described by {string}", async ({ tooltip }, descrip
 Given("a non-interactive rich tooltip with a subhead and content", ({ tooltip }) => {
   tooltip.html = tooltip.markup("rich", "", '<span slot="subhead">Head</span>Body text');
 });
+Given("a {string} tooltip with nested content", ({ tooltip }, kind: string) => {
+  tooltip.html = tooltip.markup(kind, "", "<span><b>Original</b></span>");
+});
+When("the application changes the nested tooltip text to {string}", async ({ tooltip }, text: string) =>
+  tooltip.tooltip.locator("b").evaluate((element, value) => {
+    if (!(element.firstChild instanceof Text)) throw new Error("Missing tooltip text");
+    element.firstChild.data = value;
+  }, text),
+);
+
+When("the application changes the tooltip subhead text to {string}", async ({ tooltip }, text: string) =>
+  tooltip.tooltip.locator('[slot="subhead"]').evaluate((element, value) => {
+    if (!(element.firstChild instanceof Text)) throw new Error("Missing tooltip subhead");
+    element.firstChild.data = value;
+  }, text),
+);
+
+Given("a rich tooltip with an action container", ({ tooltip }) => {
+  tooltip.html = tooltip.markup("rich", "", '<span>Body</span><span slot="actions"></span>');
+});
+When("the application adds an action inside the tooltip container", async ({ tooltip }) =>
+  tooltip.tooltip.locator('[slot="actions"]').evaluate((element) => {
+    element.appendChild(document.createElement("button"));
+  }),
+);
+When("the application removes the action inside the tooltip container", async ({ tooltip }) =>
+  tooltip.tooltip.locator('[slot="actions"] button').evaluate((element) => element.remove()),
+);
+
 Then("the tooltip control has no tooltip description", async ({ tooltip }) =>
   expect(tooltip.control).not.toHaveAttribute("aria-describedby"),
 );
@@ -294,6 +323,16 @@ Then("the shadow root has one tooltip description", async ({ page }) =>
 );
 Then("the shadow root has no tooltip description container", async ({ page }) =>
   expect(page.locator("#host .m3e-describedby-message-container")).toHaveCount(0),
+);
+When("the application changes nested tooltip text while disconnected", async ({ tooltip }) =>
+  tooltip.tooltip.evaluate((element) => {
+    const parent = element.parentNode;
+    const text = element.querySelector("b")?.firstChild;
+    if (!parent || !(text instanceof Text)) throw new Error("Missing tooltip parent or nested text");
+    element.remove();
+    text.data = "Reconnected";
+    parent.appendChild(element);
+  }),
 );
 When("the application removes and reinserts the tooltip", async ({ tooltip }) =>
   tooltip.tooltip.evaluate((element) => {

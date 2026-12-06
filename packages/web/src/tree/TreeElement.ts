@@ -6,6 +6,7 @@ import {
   DesignToken,
   FocusController,
   forcedColorsActive,
+  MutationController,
   PressedController,
   registerStyleSheet,
   Role,
@@ -224,6 +225,24 @@ export class M3eTreeElement extends Role(LitElement, "tree") {
   constructor() {
     super();
 
+    new MutationController(this, {
+      skipInitial: true,
+      config: { childList: true, subtree: true },
+      callback: (records) => {
+        if (
+          records.some(
+            (record) =>
+              record.target !== this &&
+              [...record.addedNodes, ...record.removedNodes].some(
+                (node) =>
+                  node instanceof Element && (node.matches("m3e-tree-item") || node.querySelector("m3e-tree-item")),
+              ),
+          )
+        ) {
+          this.#handleSlotChange();
+        }
+      },
+    });
     new PressedController(this, { callback: (pressed) => (this.#ignoreFocus = pressed) });
     new FocusController(this, {
       callback: () => {
@@ -353,6 +372,10 @@ export class M3eTreeElement extends Role(LitElement, "tree") {
     this.addEventListener("keydown", this.#keyDownHandler);
     this.addEventListener("keyup", this.#keyUpHandler);
     this.addEventListener("pointerdown", this.#pointerDownHandler);
+
+    if (this.hasUpdated) {
+      this.#handleSlotChange();
+    }
   }
 
   /** @inheritdoc */

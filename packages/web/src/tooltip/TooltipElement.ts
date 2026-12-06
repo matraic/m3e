@@ -1,7 +1,7 @@
 import { css, CSSResultGroup, html, PropertyValues, unsafeCSS } from "lit";
 import { property } from "lit/decorators.js";
 
-import { customElement, DesignToken, getTextContent, setCustomState } from "@m3e/web/core";
+import { customElement, DesignToken, getTextContent, setCustomState, SlotContentController } from "@m3e/web/core";
 import { M3eAriaDescriber } from "@m3e/web/core/a11y";
 import { AnchorPosition } from "@m3e/web/core/anchoring";
 import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
@@ -177,8 +177,18 @@ export class M3eTooltipElement extends TooltipElementBase {
   `;
 
   /** @private */ #message?: string | null;
+  /** @private */ #attached = false;
   /** @private */ #descriptionRoot?: Document | ShadowRoot;
   /** @private */ #anchorLastPosition?: { x: number; y: number; dir: Direction };
+
+  constructor() {
+    super();
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector("slot"),
+      config: { childList: true, subtree: true, characterData: true },
+      callback: (slot) => this.#updateMessage(slot),
+    });
+  }
 
   /**
    * The position of the tooltip.
@@ -204,6 +214,7 @@ export class M3eTooltipElement extends TooltipElementBase {
   /** @inheritdoc */
   override attach(control: HTMLElement): void {
     super.attach(control);
+    this.#attached = true;
 
     if (this.#message) {
       M3eAriaDescriber.describe(control, this.#message);
@@ -214,10 +225,11 @@ export class M3eTooltipElement extends TooltipElementBase {
 
   /** @inheritdoc */
   override detach(): void {
-    if (this.control && this.#message) {
+    if (this.control && this.#message && this.#descriptionRoot) {
       M3eAriaDescriber.removeDescription(this.control, this.#message, "tooltip", this.#descriptionRoot);
       this.#descriptionRoot = undefined;
     }
+    this.#attached = false;
     super.detach();
   }
 
@@ -251,7 +263,7 @@ export class M3eTooltipElement extends TooltipElementBase {
   /** @inheritdoc */
   protected override render(): unknown {
     return html`<div class="base" popover="manual" @toggle=${this.#handleToggle}>
-      <slot @slotchange=${this.#handleSlotChange}></slot>
+      <slot></slot>
     </div>`;
   }
 
@@ -275,10 +287,10 @@ export class M3eTooltipElement extends TooltipElementBase {
   }
 
   /** @private */
-  #handleSlotChange(e: Event): void {
-    const message = getTextContent(e.target as HTMLSlotElement, true);
-    if (this.isConnected && this.control) {
-      if (this.#message) {
+  #updateMessage(slot: HTMLSlotElement | null): void {
+    const message = slot ? getTextContent(slot, true) : "";
+    if (this.isConnected && this.#attached && this.control) {
+      if (this.#message && this.#descriptionRoot) {
         M3eAriaDescriber.removeDescription(this.control, this.#message, "tooltip", this.#descriptionRoot);
         this.#descriptionRoot = undefined;
       }

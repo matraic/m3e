@@ -181,7 +181,9 @@ When("the user moves down once more", async ({ page }) => page.keyboard.press("A
 Then("the second enabled option is focused", async ({ page }) =>
   expect(page.getByRole("option", { name: "Second" })).toBeFocused(),
 );
-Then("the last option is focused", async ({ page }) => expect(page.getByRole("option", { name: "Last" })).toBeFocused());
+Then("the last option is focused", async ({ page }) =>
+  expect(page.getByRole("option", { name: "Last" })).toBeFocused(),
+);
 When("the user selects the focused option with Space", async ({ page }) => page.keyboard.press("Space"));
 Then("the last option is selected", async ({ page }) =>
   expect(page.getByRole("option", { name: "Last" })).toHaveAttribute("aria-selected", "true"),
@@ -204,13 +206,33 @@ Then("the first option is focused", async ({ page }) =>
 When("the user presses End", async ({ page }) => page.keyboard.press("End"));
 When("the user moves down from the last option", async ({ page }) => page.keyboard.press("ArrowDown"));
 
+Given("a form list with a selected text-valued option", ({ list }) => {
+  list.html = `<form><m3e-selection-list name="fruit" aria-label="Fruit">
+    <m3e-list-option selected><span>Apple</span></m3e-list-option>
+  </m3e-selection-list></form>`;
+});
+When("the application changes the selected list option text to {string}", async ({ page }, text: string) =>
+  page.locator("m3e-list-option span").evaluate((element, value) => {
+    if (!(element.firstChild instanceof Text)) throw new Error("Missing list option text");
+    element.firstChild.data = value;
+  }, text),
+);
+Then("the selected list option and submitted value are {string}", async ({ page, list }, value: string) => {
+  await expect.poll(() => list.selectionValue()).toBe(value);
+  await expect
+    .poll(() => page.locator("form").evaluate((form: HTMLFormElement) => new FormData(form).get("fruit")))
+    .toBe(value);
+});
+
 Given("a single-selection list in a form with Blue selected", ({ list }) => {
   list.html = `<form><m3e-selection-list name="color" aria-label="Color">
     <m3e-list-option value="blue" selected>Blue</m3e-list-option>
     <m3e-list-option value="green">Green</m3e-list-option>
   </m3e-selection-list></form>`;
 });
-When("the user selects Green in the form list", async ({ page }) => page.getByRole("option", { name: "Green" }).click());
+When("the user selects Green in the form list", async ({ page }) =>
+  page.getByRole("option", { name: "Green" }).click(),
+);
 When("the application reads the selection list form data", async ({ list }) => list.readFormData());
 Then("the form value for {string} is {string}", async ({ list }, name: string, value: string) =>
   expect(list.formValues(name)).toEqual([value]),

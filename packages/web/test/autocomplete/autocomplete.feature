@@ -247,6 +247,11 @@ Feature: Autocomplete
 
   Rule: Pointer selection commits only enabled options
 
+    Scenario: Changing an option text node updates open suggestions
+      Given an autocomplete with the fruit suggestions open
+      When the application changes autocomplete option "Apples" text to "Pears"
+      Then the visible suggestions are "Pears, Oranges, Bananas"
+
     Scenario: Clicking an enabled option commits its label and value
       Given an autocomplete with the fruit suggestions open and changes recorded
       When the user clicks the "Oranges" suggestion
@@ -416,3 +421,18 @@ Feature: Autocomplete
       And the user leaves the input
       Then the input shows "Apples"
       And the "Apples" option is selected with a component value of "Apples"
+
+  Rule: Forwarded suggestions stay synchronized
+
+    Scenario: Adding and removing forwarded suggestions updates an open panel
+      Given an autocomplete with forwarded fruit suggestions
+      When the user focuses the input
+      Then the visible suggestions are "Apples"
+      When the application adds a forwarded "Pears" suggestion
+      Then the visible suggestions are "Apples, Pears"
+      When the application renames the forwarded "Pears" suggestion to "Peaches"
+      Then the visible suggestions are "Apples, Peaches"
+      When the application removes the forwarded "Apples" suggestion
+      Then the visible suggestions are "Peaches"
+      When the user clicks the "Peaches" suggestion
+      Then the input shows "Peaches"

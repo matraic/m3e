@@ -140,6 +140,29 @@ Then("each separator is a slash hidden from assistive technology", async ({ brea
     ]),
 );
 
+When("the application changes the custom separator", async ({ breadcrumb }) =>
+  breadcrumb.breadcrumb.locator(':scope > [slot="separator"]').evaluate((element) => {
+    if (!(element.firstChild instanceof Text)) throw new Error("Missing separator text");
+    element.firstChild.data = ">";
+    element.setAttribute("data-style", "updated");
+  }),
+);
+Then("the separator clones contain the updated text and attribute", async ({ breadcrumb }) =>
+  expect
+    .poll(() =>
+      breadcrumb.items.evaluateAll((items) =>
+        items.flatMap((item) => {
+          const separator = item.shadowRoot?.querySelector(".separator [data-style]");
+          return separator ? [{ text: separator.textContent, style: separator.getAttribute("data-style") }] : [];
+        }),
+      ),
+    )
+    .toEqual([
+      { text: ">", style: "updated" },
+      { text: ">", style: "updated" },
+    ]),
+);
+
 Given("a breadcrumb with two items", async ({ breadcrumb }) =>
   breadcrumb.render(`
     <m3e-breadcrumb>

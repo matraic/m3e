@@ -32,6 +32,13 @@ Feature: Text highlighting
     When the text highlighter renders
     Then the text highlighter ranges are "an"
 
+  Scenario: Changing nested text recalculates ranges
+    Given a text highlighter containing nested text
+    When the text highlighter renders
+    Then the text highlighter ranges are "an"
+    When the application changes the nested highlighted text to "no"
+    Then the text highlighter ranges are ""
+
   Scenario: Disabling removes highlights
     Given a text highlighter containing "Apple" with 'term="ap"'
     When the text highlighter renders

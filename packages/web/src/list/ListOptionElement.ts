@@ -17,11 +17,13 @@ import {
   PressedController,
   HoverController,
   customElement,
+  SlotContentController,
 } from "@m3e/web/core";
 
 import { selectionManager } from "@m3e/web/core/a11y";
 
 import { M3eListItemElement } from "./ListItemElement";
+import type { M3eSelectionListElement } from "./SelectionListElement";
 
 /**
  * A selectable option in a list.
@@ -275,6 +277,17 @@ export class M3eListOptionElement extends KeyboardClick(
 
   constructor() {
     super();
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector(".content > slot:not([name])"),
+      config: { childList: true, subtree: true, characterData: true },
+      callback: (slot) => {
+        const oldValue = this.value;
+        this.#textContent = slot ? getTextContent(slot) : "";
+        if (this.selected && oldValue !== this.value) {
+          this.closest<M3eSelectionListElement>("m3e-selection-list")?.requestUpdate();
+        }
+      },
+    });
     new FocusController(this, {
       callback: (_, focusVisible) =>
         this.shadowRoot?.querySelector(".base")?.classList.toggle("focus-visible", focusVisible),
@@ -335,7 +348,7 @@ export class M3eListOptionElement extends KeyboardClick(
       <slot name="leading" @slotchange=${this._handleLeadingSlotChange}></slot>
       <div class="content">
         <slot name="overline"></slot>
-        <slot @slotchange=${this.#handleSlotChange}></slot>
+        <slot></slot>
         <slot name="supporting-text"></slot>
       </div>
       <slot name="trailing" @slotchange=${this._handleTrailingSlotChange}></slot>
@@ -345,11 +358,6 @@ export class M3eListOptionElement extends KeyboardClick(
           : html`<m3e-pseudo-radio ?checked="${this.selected}" ?disabled="${this.disabled}"></m3e-pseudo-radio>`}
       </div>
     </div>`;
-  }
-
-  /** @private */
-  #handleSlotChange(e: Event): void {
-    this.#textContent = getTextContent(<HTMLSlotElement>e.target);
   }
 
   /** @private */

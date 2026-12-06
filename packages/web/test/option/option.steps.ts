@@ -30,6 +30,12 @@ Then("option {string} is empty", async ({ options }, name: string) =>
 Then("option {string} is not empty", async ({ options }, name: string) =>
   expect.poll(() => options.isEmpty(name)).toEqual({ property: false, state: false }),
 );
+When("the application changes the option text node to {string}", async ({ page }, text: string) =>
+  page.locator("m3e-option").evaluate((element, value) => {
+    if (!(element.firstChild instanceof Text)) throw new Error("Missing option text");
+    element.firstChild.data = value;
+  }, text),
+);
 
 Given("a selected option {string}", ({ options }, name: string) => {
   options.html = `<m3e-option selected>${name}</m3e-option>`;

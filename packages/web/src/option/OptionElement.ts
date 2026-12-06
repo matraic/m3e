@@ -14,6 +14,7 @@ import {
   Role,
   Selected,
   setCustomState,
+  SlotContentController,
   TextHighlightMode,
 } from "@m3e/web/core";
 
@@ -251,6 +252,15 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
   /** @internal */ @query(".state-layer") readonly stateLayer?: M3eStateLayerElement;
   /** @private */ @query(".ripple") private readonly _ripple?: M3eRippleElement;
 
+  constructor() {
+    super();
+    new SlotContentController(this, {
+      slot: () => this.shadowRoot?.querySelector("slot:not([name])"),
+      config: { childList: true, subtree: true, characterData: true },
+      callback: (slot) => this.#updateTextContent(slot),
+    });
+  }
+
   /** A string representing the value of the option. */
   @property({ useDefault: true }) get value(): string {
     return this.#value ?? this.#textContent;
@@ -357,7 +367,7 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
             mode="${this.highlightMode}"
             ?disabled="${this.disableHighlight || this.selected}"
           >
-            <slot @slotchange=${this.#handleSlotChange}></slot>
+            <slot></slot>
           </m3e-text-highlight>
         </m3e-text-overflow>
       </div>
@@ -365,8 +375,8 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
   }
 
   /** @private */
-  #handleSlotChange(e: Event): void {
-    this.#textContent = getTextContent(<HTMLSlotElement>e.target);
+  #updateTextContent(slot: HTMLSlotElement | null): void {
+    this.#textContent = slot ? getTextContent(slot) : "";
     setCustomState(this, "--empty", this.isEmpty);
 
     this.#labelReady.resolve();

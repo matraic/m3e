@@ -17,6 +17,24 @@ Feature: Tree
       And the application adds a root tree item "new" named "New"
       Then the new item is tracked without becoming a tab stop
 
+    Scenario: Nested additions and removals update the tree collection
+
+      Given an M3E tree
+      When the tree renders
+      And the application adds a child beneath item "c"
+      Then the tree tracks 8 items
+      When the application selects and activates the child beneath item "c"
+      When the application removes the child beneath item "c"
+      Then the tree tracks 7 items
+      And the tree has no selection or active descendant
+
+    Scenario: Nested changes while disconnected are reconciled on reconnection
+
+      Given an M3E tree
+      When the tree renders
+      And the application adds a child while the tree is disconnected
+      Then the tree tracks 8 items
+
     Scenario: Multi-selection is reflected in the tree's accessible state
 
       Given an M3E tree
@@ -334,6 +352,15 @@ Feature: Tree
       And the user focuses the tree
       And the user presses tree key "Home"
       And the user types "g" in the tree
+      Then the active tree item is "c"
+
+    Scenario: Typeahead uses an updated nested label
+
+      Given an M3E tree
+      When the tree renders
+      And the application changes item "c" label text to "Zebra"
+      And the user focuses the tree
+      And the user types "z" in the tree
       Then the active tree item is "c"
 
     Scenario: Collapsing an ancestor moves the active item to the nearest visible parent

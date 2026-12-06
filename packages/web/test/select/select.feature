@@ -329,6 +329,15 @@ Feature: Select
 
   Rule: Dynamic options stay synchronized with the popup
 
+    Scenario: Changing an option text node updates an open popup
+      Given a single-select labelled "Fruit"
+      When the select renders
+      And the user opens the select
+      And the application changes select option "Apples" text to "Pears"
+      Then select option "Pears" is visible
+      When the user chooses "Pears" in the select
+      Then the select value is "apple"
+
     Scenario: An option added after moving the select can be chosen
       Given a single-select labelled "Fruit"
       When the select renders
@@ -675,3 +684,29 @@ Feature: Select
       Then the select value is "Extra cheese"
       And the select displays the selected label "Extra cheese"
       And the select form-field label floats
+
+    Scenario: A selected text-valued option updates its displayed and submitted value
+      Given a single-select labelled "Toppings"
+      And the select has initially selected toppings without explicit values
+      And the select is in a form
+      When the select renders
+      Then the select value is "Extra cheese"
+      When the application changes select option "Extra cheese" text to "Olives"
+      Then the select value is "Olives"
+      And the select displays the selected label "Olives"
+      And the select form submits "fruit" as "Olives"
+
+  Rule: Forwarded options stay synchronized
+
+    Scenario: Adding and removing forwarded options updates an open select
+      Given a select with forwarded fruit options
+      When the user opens the select
+      Then the select listbox contains 1 options
+      When the application adds a forwarded select option "Pears" with value "pear"
+      Then the select listbox contains 2 options
+      When the application renames the forwarded select option "Pears" to "Peaches"
+      Then select option "Peaches" is visible
+      When the application removes the forwarded select option "Apples"
+      Then the select listbox contains 1 options
+      When the user chooses "Peaches" in the select
+      Then the select value is "pear"

@@ -410,10 +410,10 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
 
   /** @private */
   #handleSlotChange(): void {
-    if (this._itemsSlot) {
+    if (this._itemsSlot && !this.#itemsMutationController.isObserving(this._itemsSlot)) {
       this.#itemsMutationController.observe(this._itemsSlot);
+      this.#syncItems();
     }
-    this.#syncItems();
   }
 
   /** @private */
