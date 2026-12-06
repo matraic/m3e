@@ -94,6 +94,55 @@ Feature: Seekbar
     When the user presses seekbar key "Home"
     Then the seekbar value is 10
 
+  Scenario Outline: Fractional keyboard increments produce accurate values
+    Given a seekbar with attributes "max='200000000000' step='<step>' value='<value>'"
+    When the seekbar renders
+    And the user presses seekbar key "<key>"
+    Then the seekbar accessible value is "<expected>"
+
+    Examples:
+      | step | value        | key        | expected       |
+      | 0.1  | 0.2          | ArrowRight | 0.3            |
+      | 0.1  | 0.3          | ArrowLeft  | 0.2            |
+      | 0.1  | 100000000000 | ArrowRight | 100000000000.1 |
+      | 1e-8 | 2e-8         | ArrowRight | 3e-8           |
+      | 0.07 | 0.2          | PageUp     | 0.9            |
+
+  Scenario: Releasing unrelated keys does not commit a keyboard seek
+    Given a seekbar with attributes "value='20'"
+    When the seekbar renders
+    And the user holds seekbar key "Shift"
+    And the user holds seekbar key "ArrowRight"
+    And the user releases seekbar key "Shift"
+    Then the seekbar is seeking
+    And the seekbar events are "beforeinput,input"
+    When the user releases seekbar key "ArrowRight"
+    Then the seekbar is not seeking
+    And the seekbar events are "beforeinput,input,change"
+
+  Scenario: A keyboard seek commits after all seek keys are released
+    Given a seekbar with attributes "value='20'"
+    When the seekbar renders
+    And the user holds seekbar key "ArrowRight"
+    And the user holds seekbar key "ArrowUp"
+    And the user releases seekbar key "ArrowRight"
+    Then the seekbar is seeking
+    And the seekbar events are "beforeinput,input,beforeinput,input"
+    When the user releases seekbar key "ArrowUp"
+    Then the seekbar is not seeking
+    And the seekbar value is 22
+    And the seekbar events are "beforeinput,input,beforeinput,input,change"
+
+  Scenario: Losing focus commits a held keyboard seek
+    Given a seekbar with attributes "value='20'"
+    When the seekbar renders
+    And the user holds seekbar key "ArrowRight"
+    And the seekbar loses focus
+    Then the seekbar is not seeking
+    And the seekbar events are "beforeinput,input,change"
+    When the user releases seekbar key "ArrowRight"
+    Then the seekbar events are "beforeinput,input,change"
+
   Scenario: Page keys seek by ten increments and clamp to the endpoints
     Given a seekbar with attributes "min='10' max='80' step='3' value='50'"
     When the seekbar renders
@@ -166,8 +215,32 @@ Feature: Seekbar
     And the user starts seeking to 33.25
     Then the seekbar value is 33.25
     When the pointer seek is canceled
-    Then the seekbar events are "beforeinput,input"
+    Then the seekbar value is 20
+    And the seekbar accessible value is "20"
+    And the seekbar events are "beforeinput,input"
     And the seekbar is not seeking
+
+  Scenario: Canceling a standalone seek restores the latest playback update
+    Given a seekbar with attributes "value='20'"
+    When the seekbar renders
+    And the user starts seeking to 60
+    And the application updates the seekbar value to 25
+    And the user moves the seek to 80
+    And the pointer seek is canceled
+    Then the seekbar value is 25
+    And the seekbar accessible value is "25"
+    And the seekbar events are "beforeinput,input,beforeinput,input"
+    And the seekbar is not seeking
+
+  Scenario: A playback update matching the preview is restored after cancellation
+    Given a seekbar with attributes "value='20'"
+    When the seekbar renders
+    And the user starts seeking to 60
+    And the application updates the seekbar value to 60
+    And the user moves the seek to 80
+    And the pointer seek is canceled
+    Then the seekbar value is 60
+    And the seekbar events are "beforeinput,input,beforeinput,input"
 
   Scenario: Reconnecting a seekbar
     Given a seekbar with attributes "variant='wavy' playing value='28'"

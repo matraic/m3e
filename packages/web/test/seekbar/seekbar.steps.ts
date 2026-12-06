@@ -165,13 +165,31 @@ When("the application updates the seekbar value to {int}", ({ seekbar }, value: 
 When("the user finishes seeking", ({ seekbar }) => seekbar.page.mouse.up());
 
 When("seekbar value changes are prevented", ({ seekbar }) =>
-  seekbar.seekbar.evaluate((element) => element.addEventListener("beforeinput", (event) => event.preventDefault())),
+  seekbar.seekbar.evaluate((element) => element.addEventListener("beforeinput", (e) => e.preventDefault())),
 );
 
 When("the user presses seekbar key {string}", async ({ seekbar }, key: string) => {
   await seekbar.seekbar.focus();
   await seekbar.seekbar.press(key);
 });
+
+Then("the seekbar accessible value is {string}", ({ seekbar }, value: string) =>
+  expect(seekbar.seekbar).toHaveAttribute("aria-valuenow", value),
+);
+
+When("the user holds seekbar key {string}", async ({ seekbar }, key: string) => {
+  await seekbar.seekbar.focus();
+  await seekbar.page.keyboard.down(key);
+});
+When("the user releases seekbar key {string}", ({ seekbar }, key: string) => seekbar.page.keyboard.up(key));
+Then("the seekbar is seeking", ({ seekbar }) =>
+  expect.poll(() => seekbar.seekbar.evaluate((element: M3eSeekbarElement) => element.seeking)).toBe(true),
+);
+Then("the seekbar is not seeking", ({ seekbar }) =>
+  expect.poll(() => seekbar.seekbar.evaluate((element: M3eSeekbarElement) => element.seeking)).toBe(false),
+);
+
+When("the seekbar loses focus", ({ seekbar }) => seekbar.seekbar.blur());
 
 Given("the seekbar direction is right-to-left", ({ seekbar }) => {
   seekbar.direction = "rtl";
@@ -217,9 +235,11 @@ When("the pointer seek is canceled", async ({ seekbar }) => {
   );
   await seekbar.page.mouse.up();
 });
-Then("the seekbar is not seeking", ({ seekbar }) =>
-  expect.poll(() => seekbar.seekbar.evaluate((element: M3eSeekbarElement) => element.seeking)).toBe(false),
-);
+
+When("the user moves the seek to {float}", async ({ seekbar }, value: number) => {
+  const point = await seekbar.point(value);
+  await seekbar.page.mouse.move(point.x, point.y);
+});
 
 When("the seekbar is removed and reconnected", ({ seekbar }) =>
   seekbar.seekbar.evaluate(async (element: M3eSeekbarElement) => {
@@ -349,12 +369,7 @@ Then("media {string} has playback position {int}", ({ page }, id: string, value:
   expect.poll(() => page.locator(`#${id}`).evaluate((media: HTMLMediaElement) => media.currentTime)).toBe(value),
 );
 
-When("the user holds seekbar key {string}", async ({ seekbar }, key: string) => {
-  await seekbar.seekbar.focus();
-  await seekbar.page.keyboard.down(key);
-});
 When("the user repeats seekbar key {string}", ({ seekbar }, key: string) => seekbar.page.keyboard.down(key));
-When("the user releases seekbar key {string}", ({ seekbar }, key: string) => seekbar.page.keyboard.up(key));
 
 Given("a seekbar bound to {word} with attributes {string}", ({ seekbar }, kind: string, attributes: string) => {
   if (kind !== "audio" && kind !== "video") throw new Error(`Unknown media kind: ${kind}`);
@@ -573,8 +588,8 @@ When("the page is scrollable", ({ page }) =>
   page.evaluate(() => {
     document.body.style.minHeight = "3000px";
     window.scrollTo(0, 500);
-    document.addEventListener("keydown", (event) => {
-      document.body.dataset.keyDefaultPrevented = String(event.defaultPrevented);
+    document.addEventListener("keydown", (e) => {
+      document.body.dataset.keyDefaultPrevented = String(e.defaultPrevented);
     });
   }),
 );

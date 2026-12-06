@@ -367,7 +367,11 @@ export class M3eSeekbarElement extends SupportsDirectionality(
   /** @private */ #pointerId?: number;
   /** @private */ #pointerValue?: number;
   /** @private */ #startValue = 0;
+  /** @private */ #cancelValue = 0;
+  /** @private */ #value = 0;
+  /** @private */ #settingUserValue = false;
   /** @private */ #keyboardChanged = false;
+  /** @private */ readonly #keyboardKeys = new Set<string>();
 
   /** @private */ readonly #amplitude = new WavyAmplitude({
     flattenDuration: 0.2,
@@ -412,7 +416,15 @@ export class M3eSeekbarElement extends SupportsDirectionality(
    * The playback position.
    * @default 0
    */
-  @property({ type: Number }) value = 0;
+  @property({ type: Number }) get value(): number {
+    return this.#value;
+  }
+  set value(value: number) {
+    if (this.#pointerId !== undefined && !this.#settingUserValue) {
+      this.#cancelValue = value;
+    }
+    this.#value = value;
+  }
 
   /**
    * The buffered playback position.
@@ -506,6 +518,7 @@ export class M3eSeekbarElement extends SupportsDirectionality(
 
     this.#finishPointer(false);
     this.#keyboardChanged = false;
+    this.#keyboardKeys.clear();
 
     super.detach();
 
@@ -555,6 +568,7 @@ export class M3eSeekbarElement extends SupportsDirectionality(
   override disconnectedCallback(): void {
     this.#finishPointer(false);
     this.#keyboardChanged = false;
+    this.#keyboardKeys.clear();
     this._pointerFocused = false;
 
     this.removeEventListener("pointerdown", this.#pointerDown);
@@ -592,6 +606,7 @@ export class M3eSeekbarElement extends SupportsDirectionality(
     if (this.#interactionDisabled || this.max <= this.min) {
       this.#finishPointer(false);
       this.#keyboardChanged = false;
+      this.#keyboardKeys.clear();
     }
 
     this.#updateAccessibility();
@@ -842,9 +857,20 @@ export class M3eSeekbarElement extends SupportsDirectionality(
   }
 
   /** @private */
-  #valueFromPoint(event: PointerEvent): number {
+  #addIncrement(value: number, increment: number, step: number): number {
+    const decimalPlaces = (number: number): number => {
+      const [coefficient, exponent = "0"] = number.toString().split("e");
+      return Math.max(0, (coefficient.split(".")[1]?.length ?? 0) - Number(exponent));
+    };
+    const result = value + increment;
+    const precision = Math.max(decimalPlaces(value), decimalPlaces(step));
+    return precision <= 100 ? Number(result.toFixed(precision)) : result;
+  }
+
+  /** @private */
+  #valueFromPoint(e: PointerEvent): number {
     const bounds = this._track!.getBoundingClientRect();
-    let fraction = bounds.width > 0 ? (event.clientX - bounds.left) / bounds.width : 0;
+    let fraction = bounds.width > 0 ? (e.clientX - bounds.left) / bounds.width : 0;
 
     if (M3eDirectionality.current === "rtl") {
       fraction = 1 - fraction;
@@ -874,7 +900,12 @@ export class M3eSeekbarElement extends SupportsDirectionality(
       this._preview = value;
     }
 
-    this.value = value;
+    this.#settingUserValue = true;
+    try {
+      this.value = value;
+    } finally {
+      this.#settingUserValue = false;
+    }
     this.ariaValueNow = String(value);
     this.#updateMediaValueText();
 
@@ -884,8 +915,8 @@ export class M3eSeekbarElement extends SupportsDirectionality(
   }
 
   /** @private */
-  #seekFromPoint(event: PointerEvent): void {
-    const value = this.#valueFromPoint(event);
+  #seekFromPoint(e: PointerEvent): void {
+    const value = this.#valueFromPoint(e);
     if (value === this.#pointerValue) return;
 
     this.#pointerValue = value;
@@ -893,12 +924,12 @@ export class M3eSeekbarElement extends SupportsDirectionality(
   }
 
   /** @private */
-  readonly #pointerDown = (event: PointerEvent): void => {
+  readonly #pointerDown = (e: PointerEvent): void => {
     if (
       this.#interactionDisabled ||
       this.max <= this.min ||
       this.#pointerId !== undefined ||
-      event.button !== 0 ||
+      e.button !== 0 ||
       !this._track
     ) {
       return;
@@ -909,31 +940,32 @@ export class M3eSeekbarElement extends SupportsDirectionality(
 
     this.focus();
     this._focusRing?.hide();
-    this.#pointerId = event.pointerId;
+    this.#pointerId = e.pointerId;
     this.#startValue = this.#clamp(this.value);
+    this.#cancelValue = this.#startValue;
     this._preview = this.#startValue;
 
-    this.setPointerCapture(event.pointerId);
-    this.#seekFromPoint(event);
+    this.setPointerCapture(e.pointerId);
+    this.#seekFromPoint(e);
   };
 
   /** @private */
-  readonly #pointerMove = (event: PointerEvent): void => {
-    if (event.pointerId === this.#pointerId && !this.#interactionDisabled) {
-      this.#seekFromPoint(event);
+  readonly #pointerMove = (e: PointerEvent): void => {
+    if (e.pointerId === this.#pointerId && !this.#interactionDisabled) {
+      this.#seekFromPoint(e);
     }
   };
 
   /** @private */
-  readonly #pointerUp = (event: PointerEvent): void => {
-    if (event.pointerId !== this.#pointerId) return;
-    this.#seekFromPoint(event);
+  readonly #pointerUp = (e: PointerEvent): void => {
+    if (e.pointerId !== this.#pointerId) return;
+    this.#seekFromPoint(e);
     this.#finishPointer(true);
   };
 
   /** @private */
-  readonly #pointerCancel = (event: PointerEvent): void => {
-    if (event.pointerId === this.#pointerId) this.#finishPointer(false);
+  readonly #pointerCancel = (e: PointerEvent): void => {
+    if (e.pointerId === this.#pointerId) this.#finishPointer(false);
   };
 
   /** @private */
@@ -960,18 +992,22 @@ export class M3eSeekbarElement extends SupportsDirectionality(
         this.#syncMedia();
       }
     } else {
-      this.#syncMedia();
+      if (this.control instanceof HTMLMediaElement) {
+        this.#syncMedia();
+      } else {
+        this.value = this.#clamp(this.#cancelValue);
+      }
       this.ariaValueNow = String(this.#clamp(this.value));
     }
   }
 
   /** @private */
-  readonly #keyDown = (event: KeyboardEvent): void => {
+  readonly #keyDown = (e: KeyboardEvent): void => {
     if (this.#interactionDisabled || this.#pointerId !== undefined) return;
     this._pointerFocused = false;
 
-    if ((event.key === " " || event.key === "Enter") && !event.altKey && !event.ctrlKey && !event.metaKey) {
-      event.preventDefault();
+    if ((e.key === " " || e.key === "Enter") && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
       return;
     }
 
@@ -981,7 +1017,8 @@ export class M3eSeekbarElement extends SupportsDirectionality(
     const ascending = M3eDirectionality.current === "ltr";
 
     let value = this.#clamp(this.value);
-    switch (event.key) {
+    let increment = 0;
+    switch (e.key) {
       case "Home":
         value = this.min;
         break;
@@ -989,35 +1026,43 @@ export class M3eSeekbarElement extends SupportsDirectionality(
         value = this.max;
         break;
       case "ArrowRight":
-        value += ascending ? step : -step;
+        increment = ascending ? step : -step;
         break;
       case "ArrowLeft":
-        value += ascending ? -step : step;
+        increment = ascending ? -step : step;
         break;
       case "ArrowUp":
-        value += step;
+        increment = step;
         break;
       case "ArrowDown":
-        value -= step;
+        increment = -step;
         break;
       case "PageUp":
-        value += step * 10;
+        increment = step * 10;
         break;
       case "PageDown":
-        value -= step * 10;
+        increment = -step * 10;
         break;
       default:
         return;
     }
-    event.preventDefault();
+    e.preventDefault();
+    this.#keyboardKeys.add(e.key);
+    if (increment !== 0) value = this.#addIncrement(value, increment, step);
     this.#keyboardChanged = this.#setUserValue(value) || this.#keyboardChanged;
     this.requestUpdate();
   };
 
   /** @private */
-  readonly #keyUp = (event?: Event): void => {
-    if (event?.type === "blur") {
+  readonly #keyUp = (e?: Event): void => {
+    if (e?.type === "blur") {
       this._pointerFocused = false;
+    }
+
+    if (e instanceof KeyboardEvent) {
+      if (!this.#keyboardKeys.delete(e.key) || this.#keyboardKeys.size > 0) return;
+    } else {
+      this.#keyboardKeys.clear();
     }
 
     if (!this.#keyboardChanged) return;

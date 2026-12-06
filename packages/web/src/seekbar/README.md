@@ -52,7 +52,7 @@ Set `for` to the ID of an `<audio>` or `<video>` element in the same DOM root to
 
 Bound values use seconds. Seeking is unavailable until the media has a finite, positive duration, or when the media reports an error; live streams with infinite duration are not supported. This does not change the author-supplied `disabled` property. Playback updates do not emit seekbar `input` or `change` events. Removing `for` restores the standalone timeline values from before attachment.
 
-Listen for `input` to preview a seek and `change` to commit it. Cancel `beforeinput` to prevent a user value change. During seeking, the preview remains visible despite incoming playback updates. Pointer cancellation discards the preview without emitting `change`.
+Listen for `input` to preview a seek and `change` to commit it. Cancel `beforeinput` to prevent a user value change. During seeking, the preview remains visible despite incoming playback updates. Pointer cancellation restores the latest application-supplied value (or the value at the start of the seek), or the current media position when bound, without emitting `change`.
 
 Set `step="0"` for continuous pointer seeking; keyboard arrows then seek by one unit. Home and End select the endpoints; Page Up and Page Down move by ten increments. Enter and Space do not change the value or trigger their default page actions while the seekbar is focused.
 
