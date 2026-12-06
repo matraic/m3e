@@ -1,15 +1,20 @@
 import type { Page } from "@playwright/test";
 
+import { AutofillHarness } from "../autofill/autofill.harness";
+
 export class FormFieldHarness {
   html = "";
   floatingFontSize = "";
   notchWidth = 0;
   nativeValidationMessage = "";
+  readonly autofill: AutofillHarness;
 
   constructor(
     readonly page: Page,
     private readonly renderFixture: (html: string) => Promise<void>,
-  ) {}
+  ) {
+    this.autofill = new AutofillHarness(page, renderFixture);
+  }
 
   get field() {
     return this.page.locator("m3e-form-field").first();

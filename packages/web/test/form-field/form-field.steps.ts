@@ -1,6 +1,8 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
+import type { M3eFormFieldElement } from "@m3e/web/form-field";
+
 import { expect, test as componentTest } from "../fixtures";
 import { FormFieldHarness } from "./form-field.harness";
 
@@ -41,6 +43,31 @@ Then("the form field label is floating", async ({ formField }) =>
 When("the user leaves the form field control", async ({ formField }) => formField.control.blur());
 When("the user enters {string} in the form field control", async ({ formField }, value: string) =>
   formField.control.fill(value),
+);
+
+Given("a form field with a labelled {string} for autofill", ({ formField }, control: string) => {
+  const markup =
+    control === "textarea"
+      ? '<textarea id="field-control" autocomplete="street-address"></textarea>'
+      : '<input id="field-control" autocomplete="name">';
+  formField.html = `<m3e-form-field><label slot="label" for="field-control">Name</label>${markup}</m3e-form-field>`;
+});
+When("the application observes form field autofill events", async ({ formField }) =>
+  formField.field.evaluate((field) => {
+    field.setAttribute("data-autofill-events", "0");
+    field.addEventListener("autofill", () => {
+      field.setAttribute("data-autofill-events", String(Number(field.getAttribute("data-autofill-events")) + 1));
+    });
+  }),
+);
+When("the browser autofills the form field control without an input event", async ({ formField }) =>
+  formField.autofill.forceAutofill('document.querySelector("#field-control")', "Ada", true),
+);
+Then("the form field does not expose its internal autofill event", async ({ formField }) =>
+  expect(formField.field).toHaveAttribute("data-autofill-events", "0"),
+);
+When("the browser clears the form field control's autofill state and value", async ({ formField }) =>
+  formField.autofill.forceAutofill('document.querySelector("#field-control")', "", false),
 );
 
 Given(
@@ -426,6 +453,32 @@ When("the application makes the form field control optional", async ({ formField
     element.required = false;
   }),
 );
+
+When("a form field reconnects before its first render", async ({ formField, page }) => {
+  await formField.render();
+  const result = await page.evaluate(async () => {
+    const errors: string[] = [];
+    const onError = (e: ErrorEvent) => errors.push(e.message);
+    window.addEventListener("error", onError);
+    try {
+      const field: M3eFormFieldElement = document.createElement("m3e-form-field");
+      field.innerHTML = '<label slot="label" for="field-control">Name</label><input id="field-control">';
+      document.body.append(field);
+      const rendered = Boolean(field.shadowRoot?.querySelector(".base"));
+      field.remove();
+      document.body.append(field);
+      await field.updateComplete;
+      return { rendered, errors };
+    } finally {
+      window.removeEventListener("error", onError);
+    }
+  });
+  expect(result.rendered).toBe(false);
+  expect(result.errors).toEqual([]);
+});
+Then("the form field control is monitored for autofill", async ({ formField }) =>
+  expect(formField.control).toHaveClass(/m3e-autofill-monitored/),
+);
 When("the application changes the form field label and hint while disconnected", async ({ formField }) =>
   formField.field.evaluate((element) => {
     const parent = element.parentNode;
@@ -463,6 +516,9 @@ Then("the removed form field control is not described by {string}", async ({ pag
   expect(page.locator("#old-control")).not.toHaveAccessibleDescription(new RegExp(text)),
 );
 Then("the new form field control is focused", async ({ formField }) => expect(formField.control).toBeFocused());
+Then("the removed form field control is no longer monitored for autofill", async ({ page }) =>
+  expect(page.locator("#old-control")).not.toHaveClass(/m3e-autofill-monitored/),
+);
 When("the application moves the form field into a shadow root", async ({ formField, page }) => {
   await page.evaluate(() => {
     const host = document.createElement("div");

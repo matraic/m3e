@@ -26,6 +26,23 @@ Feature: Form field
       When the user enters "Ada" in the form field control
       Then the form field label is floating
 
+    Scenario Outline: Autofill updates the label without an input event
+      Given a form field with a labelled "<control>" for autofill
+      When the form field renders
+      And the application observes form field autofill events
+      Then the form field label is not floating
+      When the browser autofills the form field control without an input event
+      Then the form field label is floating
+      And the form field does not expose its internal autofill event
+      When the browser clears the form field control's autofill state and value
+      Then the form field label is not floating
+      And the form field does not expose its internal autofill event
+
+      Examples:
+        | control  |
+        | input    |
+        | textarea |
+
     Scenario Outline: A placeholder is hidden until its label floats
       Given a form field with a labelled "<control>" placeholder in "<placement>"
       When the form field renders
@@ -324,6 +341,15 @@ Feature: Form field
 
   Rule: Form fields continue coordinating controls after DOM movement
 
+    Scenario: A field reconnects before its first render
+      When a form field reconnects before its first render
+      Then the form field control is accessible as "Name"
+      And the form field control is monitored for autofill
+      When the user clicks the form field
+      Then the form field control is focused
+      When the user enters "Ada" in the form field control
+      Then the form field label is floating
+
     Scenario: Label and hint changes while disconnected synchronize on reconnection
       Given a form field with a hint
       When the form field renders
@@ -380,6 +406,17 @@ Feature: Form field
       And the removed form field control is not described by "Use at least 4 characters"
       When the user clicks the form field
       Then the new form field control is focused
+
+    Scenario: Autofill monitoring follows a replaced control and a moved field
+      Given a form field labelled "Name"
+      When the form field renders
+      And the application replaces the form field control
+      Then the form field control is monitored for autofill
+      And the removed form field control is no longer monitored for autofill
+      When the application moves the form field to another parent
+      Then the form field control is monitored for autofill
+      When the browser autofills the form field control without an input event
+      Then the form field label is floating
 
     Scenario: Replacing an invalid control does not transfer its invalid state
       Given a required form field with hint and error

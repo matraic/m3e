@@ -33,6 +33,9 @@ import {
 } from "@m3e/web/core";
 
 import { M3eAriaDescriber } from "@m3e/web/core/a11y";
+import type { M3eAutofillElement } from "@m3e/web/autofill";
+
+import "@m3e/web/autofill";
 
 import { findFormFieldControl, FormFieldControl } from "./FormFieldControl";
 import { FormFieldVariant, isFormFieldVariant } from "./FormFieldVariant";
@@ -821,6 +824,7 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   /** @private */ @query(".suffix") private readonly _suffix!: HTMLElement;
   /** @private */ @query(".error") private readonly _error!: HTMLElement;
   /** @private */ @query(".hint") private readonly _hint!: HTMLElement;
+  /** @private */ @query(".autofill") private readonly _autofill!: M3eAutofillElement;
   /** @private */
   readonly #pressedController = new PressedController(this, {
     target: null,
@@ -962,7 +966,7 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   /** @inheritdoc */
   override reconnectedCallback(): void {
     super.reconnectedCallback();
-    this.#initialize();
+    if (this.hasUpdated) this.#initialize();
     this.#disconnectedControl = null;
   }
 
@@ -1039,7 +1043,8 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
       <span class="subscript" aria-hidden="true">
         <span class="error"><slot name="error">${this._validationMessage}</slot></span>
         <span class="hint"><slot name="hint"></slot></span>
-      </span>`;
+      </span>
+      <m3e-autofill class="autofill" @autofill=${this.#handleAutofill}></m3e-autofill>`;
   }
 
   /** @private */
@@ -1127,6 +1132,12 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   }
 
   /** @private */
+  #handleAutofill(e: Event): void {
+    e.stopPropagation();
+    this.notifyControlStateChange();
+  }
+
+  /** @private */
   #handleControlChange(): void {
     this._invalid = !(this.#control?.checkValidity?.() ?? true);
     this.notifyControlStateChange();
@@ -1157,6 +1168,7 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
       this.#descriptions.clear();
 
       this.#controlMutationController.unobserve(this.#control);
+      this._autofill.detach();
       this.#control.removeEventListener("invalid", this.#controlInvalidHandler);
       this.#controlForm?.removeEventListener("reset", this.#formResetHandler);
       this.#removeValueInterceptor?.();
@@ -1183,6 +1195,9 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
     this.#ownsValidity = this.error;
 
     if (this.#control) {
+      if (this.#control instanceof HTMLInputElement || this.#control instanceof HTMLTextAreaElement) {
+        this._autofill.attach(this.#control);
+      }
       this.#controlMutationController.observe(this.#control);
       this.#control.addEventListener("invalid", this.#controlInvalidHandler);
       this.#controlForm?.addEventListener("reset", this.#formResetHandler);
