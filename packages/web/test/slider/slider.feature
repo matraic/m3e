@@ -996,6 +996,21 @@ Feature: Slider
       And slider thumb "Minimum" has transform "matrix(1, 0, 0, 1, 71, 0)"
       And slider thumb "Maximum" has transform "matrix(1, 0, 0, 1, 213, 0)"
 
+    Scenario: Reset after reconnection restores both range thumb defaults
+
+      Given a range slider in a form
+      When the slider renders
+      And the user focuses slider thumb "Minimum"
+      And the user presses slider key "ArrowRight"
+      And the user focuses slider thumb "Maximum"
+      And the user presses slider key "ArrowLeft"
+      Then the range form contains minimum "26" and maximum "74"
+      When the application reconnects the range slider
+      And the user resets the range form
+      Then the range form contains minimum "25" and maximum "75"
+      And slider thumb "Minimum" exposes minimum 0, maximum 75, and value 25
+      And slider thumb "Maximum" exposes minimum 25, maximum 100, and value 75
+
     Scenario: Invalid sizes fall back to extra-small
 
       Given a single slider with attributes 'size="bogus"' and value 50

@@ -253,6 +253,20 @@ Feature: Segmented button
       Then the "Medium" segment is selected
       And the "Large" segment is not selected
 
+    Scenario: Reset after reconnection restores the initial segment selection
+
+      Given a single-select segmented button labelled "Size"
+      And the "Medium" segment starts checked
+      And the segmented button sits in a form
+      When the segmented button renders
+      And the user clicks the "Large" segment
+      Then the "Large" segment is selected
+      When the application reconnects the segmented button
+      And the segmented button form is reset
+      Then the "Medium" segment is selected
+      And the "Large" segment is not selected
+      And the segmented button form submits "size" as "m"
+
   Rule: A multi-select segmented button behaves like a set of toggle buttons
 
     Scenario: The group exposes toggle buttons

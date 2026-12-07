@@ -185,6 +185,16 @@ Feature: Switch
       Then the switch is unchecked
       And the switch exposes checked state "false"
 
+    Scenario: Reset after reconnection restores the original checked state
+      Given an initially checked switch in a form
+      When the switch renders
+      And the user clicks the switch
+      Then the switch is unchecked
+      When the application reconnects the switch
+      And the user resets the switch form
+      Then the switch is checked
+      And the switch exposes checked state "true"
+
     Scenario: A disabled fieldset disables and excludes its switch
       Given a checked switch in a disabled fieldset
       When the switch renders

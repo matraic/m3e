@@ -584,6 +584,14 @@ Then("the field and form contain the initial value", async ({ textField }) => {
   await expect(textField.input).toHaveValue("Ada");
   await expect.poll(() => textField.formState()).toEqual({ value: "Ada", submitted: "Ada", valid: true });
 });
+When("the text field reconnects to its form", async ({ textField }) => {
+  await textField.field.evaluate((field) => {
+    const parent = field.parentElement;
+    if (!parent) throw new Error("Text field parent is missing.");
+    field.remove();
+    parent.append(field);
+  });
+});
 
 Given("a required text field in a disabled fieldset", ({ textField }) => {
   textField.markup = `<form id="text-form"><fieldset disabled>

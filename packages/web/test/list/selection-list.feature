@@ -137,3 +137,15 @@ Feature: Selection lists
       Then resetting the form restores Blue and clears Green
       When the application reads the selection list form data
       Then the form value for "color" is "blue"
+
+    Scenario: Reset after reconnection restores the initial list selection
+
+      Given a single-selection list in a form with Blue selected
+      When the selection list fixture renders
+      And the user selects Green in the form list
+      Then Green is selected and the list value is "green"
+      When the application reconnects the selection list
+      And the application resets the selection list form
+      Then resetting the form restores Blue and clears Green
+      When the application reads the selection list form data
+      Then the form value for "color" is "blue"

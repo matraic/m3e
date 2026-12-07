@@ -126,6 +126,14 @@ Then("the segmented button form submits nothing for {string}", async ({ segmente
 );
 
 When("the segmented button form is reset", async ({ segmented }) => segmented.resetForm());
+When("the application reconnects the segmented button", async ({ segmented }) =>
+  segmented.group.evaluate((element) => {
+    const parent = element.parentElement;
+    if (!parent) throw new Error("Segmented button parent is missing.");
+    element.remove();
+    parent.append(element);
+  }),
+);
 
 Given("a multi-select segmented button labelled {string}", ({ segmented }, label: string) =>
   segmented.prepare(true, label),

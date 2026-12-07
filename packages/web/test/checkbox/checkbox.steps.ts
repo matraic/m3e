@@ -96,7 +96,9 @@ Then("the checkbox has native accessible name {string}", async ({ checkbox }, na
 Given("a checkbox with a native wrapping label", ({ checkbox }) => {
   checkbox.markup = "<label><m3e-checkbox></m3e-checkbox>Receive updates</label>";
 });
-When("the application sets checkbox attribute {string}", async ({ checkbox }, name: string) => checkbox.setAttribute(name));
+When("the application sets checkbox attribute {string}", async ({ checkbox }, name: string) =>
+  checkbox.setAttribute(name),
+);
 When("the application removes checkbox attribute {string}", async ({ checkbox }, name: string) =>
   checkbox.removeAttribute(name),
 );
@@ -129,6 +131,14 @@ Given("an initially indeterminate checkbox in a form", ({ checkbox }) => {
     <button type="reset">Reset</button>
   </form>`;
 });
+When("the checkbox reconnects to its form", async ({ checkbox }) => {
+  await checkbox.checkbox.evaluate((element) => {
+    const parent = element.parentElement;
+    if (!parent) throw new Error("Checkbox parent is missing.");
+    element.remove();
+    parent.append(element);
+  });
+});
 
 Given("a checked checkbox inside a disabled fieldset", ({ checkbox }) => {
   checkbox.markup = `<form id="preferences"><fieldset disabled>
@@ -146,7 +156,9 @@ Given("a checked checkbox with a destination form", ({ checkbox }) => {
     <m3e-checkbox checked name="updates" value="weekly" aria-label="Receive updates"></m3e-checkbox>
   </form><form id="destination"></form>`;
 });
-When("the application moves the checkbox to the destination form", async ({ checkbox }) => checkbox.moveToDestinationForm());
+When("the application moves the checkbox to the destination form", async ({ checkbox }) =>
+  checkbox.moveToDestinationForm(),
+);
 Then("the destination form includes the checkbox value", async ({ checkbox }) =>
   expect.poll(() => checkbox.formValues("destination")).toEqual([["updates", "weekly"]]),
 );

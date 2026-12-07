@@ -549,6 +549,18 @@ Feature: Date input
       And the schedule form contains the date input value as "start"
       And the date input is valid and untouched
 
+    Scenario: Reset after reconnection restores the original date
+      Given a required date input with a local date and a reset button
+      When the date input renders
+      And the user focuses the "Month" date segment
+      And the user presses "ArrowUp" in the date input
+      Then the date input local date is "2024-03-29"
+      When the application reconnects the date input within its form
+      And the user resets the schedule form
+      Then the date input local date is "2024-02-29"
+      And the schedule form contains the date input value as "start"
+      And the date input is valid and untouched
+
     Scenario: A read-only date input is submitted but cannot be edited
       Given a read-only date input with a preset value in a form
       When the date input renders

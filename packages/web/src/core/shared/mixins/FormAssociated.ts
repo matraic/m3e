@@ -47,6 +47,7 @@ export function isFormAssociatedMixin(value: unknown): value is FormAssociatedMi
 
 const _defaultValue = Symbol("_defaultValue");
 const _defaultIndeterminate = Symbol("_defaultIndeterminate");
+const _defaultCaptured = Symbol("_defaultCaptured");
 const _formDisabled = Symbol("_formDisabled");
 
 /**
@@ -64,6 +65,7 @@ export function FormAssociated<T extends Constructor<LitElement & DisabledMixin 
 
     /** @private */ private [_defaultValue]: unknown;
     /** @private */ private [_defaultIndeterminate] = false;
+    /** @private */ private [_defaultCaptured] = false;
     /** @private */ private [_formDisabled] = false;
 
     /** The `HTMLFormElement` associated with this element. */
@@ -117,6 +119,9 @@ export function FormAssociated<T extends Constructor<LitElement & DisabledMixin 
     /** @inheritdoc */
     override connectedCallback(): void {
       super.connectedCallback();
+
+      if (this[_defaultCaptured]) return;
+      this[_defaultCaptured] = true;
 
       if (isCheckedMixin(this)) {
         this[_defaultValue] = this.checked;

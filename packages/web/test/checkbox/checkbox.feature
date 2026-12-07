@@ -193,6 +193,15 @@ Feature: Checkbox
       And the checkbox remains indeterminate
       And the checkbox exposes checked state "mixed"
 
+    Scenario: Form reset restores the initial checked and indeterminate states after reconnection
+      Given an initially indeterminate checkbox in a form
+      When the checkbox renders
+      And the user clicks the checkbox
+      And the checkbox reconnects to its form
+      When the user resets the preferences form
+      Then the checkbox is unchecked
+      And the checkbox remains indeterminate
+
     Scenario: A disabled fieldset disables and excludes its checkbox
       Given a checked checkbox inside a disabled fieldset
       When the checkbox renders

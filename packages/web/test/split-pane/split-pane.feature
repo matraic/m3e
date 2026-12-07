@@ -350,6 +350,17 @@ Feature: Split pane
       And the application resets the split-pane form
       Then the split pane value is 35
 
+    Scenario: Reset after reconnection restores the initial split value
+
+      Given a split pane in a form with initial value 35
+      When the split pane renders
+      And the application changes the split pane value to 60
+      Then the split pane value is 60
+      When the application reconnects the split pane
+      And the application resets the split-pane form
+      Then the split pane value is 35
+      And the split pane form value is "35"
+
     Scenario: A disabled fieldset disables the split pane form control
 
       Given a split pane in a disabled fieldset

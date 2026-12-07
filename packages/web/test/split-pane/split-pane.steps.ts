@@ -232,6 +232,14 @@ Given("a split pane in a form with initial value {int}", ({ splitPane }, value: 
   splitPane.prepareForm(value),
 );
 When("the application resets the split-pane form", async ({ splitPane }) => splitPane.resetForm());
+When("the application reconnects the split pane", async ({ splitPane }) =>
+  splitPane.pane.evaluate((element) => {
+    const parent = element.parentElement;
+    if (!parent) throw new Error("Split pane parent is missing.");
+    element.remove();
+    parent.append(element);
+  }),
+);
 Then("the split pane form value is {string}", async ({ splitPane }, value: string) =>
   expect(await splitPane.formValue("split")).toBe(value),
 );

@@ -183,6 +183,14 @@ Given("an initially unchecked switch in a form", ({ switchControl }) => {
     <m3e-switch aria-label="Wi-Fi"></m3e-switch><button type="reset">Reset</button>
   </form>`;
 });
+When("the application reconnects the switch", async ({ switchControl }) =>
+  switchControl.switch.evaluate((element) => {
+    const parent = element.parentElement;
+    if (!parent) throw new Error("Switch parent is missing.");
+    element.remove();
+    parent.append(element);
+  }),
+);
 
 Given("a checked switch in a disabled fieldset", ({ switchControl }) => {
   switchControl.markup = `<form id="switch-form"><fieldset disabled>
@@ -215,15 +223,6 @@ Then(
 );
 Then("the destination switch form has no values", async ({ switchControl }) =>
   expect.poll(() => switchControl.formValues("switch-destination")).toEqual([]),
-);
-
-When("the application reconnects the switch", async ({ switchControl }) =>
-  switchControl.switch.evaluate((element) => {
-    const parent = element.parentElement;
-    if (!parent) throw new Error("Switch parent is missing.");
-    element.remove();
-    parent.append(element);
-  }),
 );
 
 When("the application cancels the next switch click", async ({ switchControl }) =>

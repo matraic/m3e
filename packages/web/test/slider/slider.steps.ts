@@ -990,6 +990,14 @@ Then(
 When("the user resets the range form", async ({ page }) =>
   page.getByRole("button", { name: "Reset range", exact: true }).click(),
 );
+When("the application reconnects the range slider", async ({ slider }) =>
+  slider.slider.evaluate((element) => {
+    const parent = element.parentElement;
+    if (!parent) throw new Error("Slider parent is missing.");
+    element.remove();
+    parent.append(element);
+  }),
+);
 
 Then("the slider size is {string}", async ({ slider }, size: string) =>
   expect(slider.slider).toHaveAttribute("size", size),

@@ -250,6 +250,14 @@ Then("resetting the form restores Blue and clears Green", async ({ page, list })
   await expect(page.getByRole("option", { name: "Green" })).toHaveAttribute("aria-selected", "false");
   expect(await list.selectionValue()).toBe("blue");
 });
+When("the application reconnects the selection list", async ({ page }) =>
+  page.locator("m3e-selection-list").evaluate((element) => {
+    const parent = element.parentElement;
+    if (!parent) throw new Error("Selection list parent is missing.");
+    element.remove();
+    parent.append(element);
+  }),
+);
 Then("the form values for {string} are {string}", ({ list }, name: string, values: string) =>
   expect(list.formValues(name)).toEqual(values.split(",")),
 );

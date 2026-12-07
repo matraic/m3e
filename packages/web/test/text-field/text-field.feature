@@ -357,6 +357,14 @@ Feature: Text field
       When the form is reset
       Then the field and form contain the initial value
 
+    Scenario: Reset restores the initial value after a text field reconnects
+      Given a form with a text field containing an initial value
+      When the text field renders
+      And the user replaces the text field value
+      And the text field reconnects to its form
+      When the form is reset
+      Then the field and form contain the initial value
+
     Scenario: A disabled fieldset excludes the text field from form data and validation
       Given a required text field in a disabled fieldset
       When the text field renders

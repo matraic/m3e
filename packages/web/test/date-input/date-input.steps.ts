@@ -333,6 +333,14 @@ Then("the date input is valid and untouched", async ({ dateInput }) => {
   await expect.poll(() => dateInput.input.evaluate((input: M3eDateInputElement) => input.untouched)).toBe(true);
   await expect.poll(async () => (await dateInput.validity()).valid).toBe(true);
 });
+When("the application reconnects the date input within its form", async ({ dateInput }) =>
+  dateInput.input.evaluate((input) => {
+    const parent = input.parentElement;
+    if (!parent) throw new Error("Date input parent is missing.");
+    input.remove();
+    parent.append(input);
+  }),
+);
 
 Given("a read-only date input with a preset value in a form", ({ dateInput }) => {
   dateInput.markup = `<form id="schedule"><m3e-date-input name="start" value="${preset}" readonly></m3e-date-input></form>`;
