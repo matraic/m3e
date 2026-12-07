@@ -123,6 +123,47 @@ Feature: Form field
       Then the form field suffix is focused
       And the form field suffix action is invoked once
 
+    Scenario Outline: Textarea adornments align with the first line as the control resizes
+      Given an "<variant>" form field with a <placement> textarea and adornments in <direction> at density <density>
+      When the form field renders
+      Then the form field adornments align with the first textarea line
+      When the form field textarea grows
+      Then the form field adornments align with the first textarea line
+      When the form field textarea is replaced with an input
+      Then the form field adornments are centered on the input
+
+      Examples:
+        | variant  | placement | direction | density |
+        | outlined | direct    | ltr       | 0       |
+        | filled   | direct    | rtl       | -3      |
+        | outlined | nested    | rtl       | -3      |
+        | filled   | nested    | ltr       | 0       |
+
+    Scenario Outline: Outlined native textareas use density-aware vertical spacing
+      Given an "outlined" form field with a direct textarea and adornments in ltr at density <density>
+      When the form field renders
+      Then the native textarea has <spacing> pixels of vertical spacing
+      When the form field textarea grows
+      Then the native textarea has <spacing> pixels of vertical spacing
+
+      Examples:
+        | density | spacing |
+        | 0       | 16      |
+        | -3      | 10      |
+
+    Scenario Outline: Textarea suffix spacing is shared by the form field
+      Given an "<variant>" form field with a <placement> textarea and adornments in <direction> at density <density>
+      When the form field renders
+      Then the form field suffix has a trailing inset of <inset> pixels
+      When the form field textarea is replaced with an input
+      Then the form field suffix has a trailing inset of 8 pixels
+
+      Examples:
+        | variant  | placement | direction | density | inset |
+        | outlined | direct    | ltr       | 0       | 16    |
+        | filled   | direct    | rtl       | -3      | 22    |
+        | outlined | nested    | rtl       | -3      | 22    |
+
   Rule: Form fields communicate hints and validation errors
 
     Scenario: A hint describes the control

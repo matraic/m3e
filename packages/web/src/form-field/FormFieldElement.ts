@@ -33,6 +33,7 @@ import {
 } from "@m3e/web/core";
 
 import { M3eAriaDescriber } from "@m3e/web/core/a11y";
+import { M3eDirectionality } from "@m3e/web/core/bidi";
 import type { M3eAutofillElement } from "@m3e/web/autofill";
 
 import "@m3e/web/autofill";
@@ -242,9 +243,7 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
         margin-block: calc(calc(56px + ${DesignToken.density.calc(-3)}) / 4);
       }
       m3e-form-field:is(:state(--outlined), :--outlined) textarea {
-        margin-block: calc(
-          var(--m3e-form-field-label-line-height, var(--md-sys-typescale-body-small-line-height, 16px)) / 2
-        );
+        margin-block: var(--_form-field-textarea-block-space);
       }
       @media (prefers-reduced-motion) {
         m3e-form-field input::placeholder,
@@ -254,6 +253,7 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
       }
     `);
   }
+
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
@@ -324,6 +324,13 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
       min-width: 0;
       min-height: var(--m3e-form-field-icon-size, 24px);
     }
+    :host(:is(:state(--outlined), :--outlined):is(:state(--with-textarea), :--with-textarea)) .content {
+      /* Keep first-line actions inset even when the textarea line height is reduced. */
+      --_form-field-textarea-block-space: max(
+        calc(16px + ${DesignToken.density.calcHalf(-3)}),
+        calc(28px + ${DesignToken.density.calcHalf(-3)} - 0.5lh)
+      );
+    }
     .prefix,
     .suffix {
       display: flex;
@@ -339,6 +346,17 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
       transition: opacity ${DesignToken.motion.duration.extraLong1};
       user-select: none;
       flex: none;
+    }
+    :host(:is(:state(--with-textarea), :--with-textarea)) :is(.prefix, .suffix) {
+      align-self: flex-start;
+      top: var(--_textarea-base-line-center);
+      transform: translateY(-50%);
+    }
+    :host(:is(:state(--with-textarea), :--with-textarea)) :is(.prefix-text, .suffix-text) {
+      position: relative;
+      align-self: flex-start;
+      top: var(--_textarea-content-line-center);
+      transform: translateY(-50%);
     }
     .input {
       display: inline-flex;
@@ -482,6 +500,10 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
     :host(:is(:state(--with-suffix), :--with-suffix)) .suffix {
       margin-inline-start: 4px;
       margin-inline-end: 8px;
+    }
+    :host(:is(:state(--with-textarea), :--with-textarea):is(:state(--with-suffix), :--with-suffix)) .suffix {
+      /* Leave room for a resize handle alongside suffix touch targets. */
+      margin-inline-end: max(16px, calc(16px - ${DesignToken.density.calcHalf(-3)}));
     }
     :host(:is(:state(--with-suffix), :--with-suffix):is(:state(--with-select), :--with-select)) .suffix {
       margin-inline-start: unset;
@@ -645,7 +667,7 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
     }
     :host(:is(:state(--filled), :--filled)) .content {
       padding-top: calc(24px + ${DesignToken.density.calc(-3)});
-      margin-bottom: 8px;
+      margin-bottom: var(--_form-field-textarea-content-margin-bottom, 8px);
     }
     :host(:is(:state(--filled), :--filled)) .label {
       top: max(0px, calc(8px + ${DesignToken.density.calc(-3)}));
@@ -786,6 +808,7 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   /** @private */ #controlRoot?: Document | ShadowRoot;
   /** @private */ #controlForm?: HTMLFormElement | null;
   /** @private */ #removeValueInterceptor?: () => void;
+  /** @private */ #directionalityUnsubscribe?: () => void;
   /** @private */ readonly #formResetHandler = () => this.#handleFormReset();
   /** @private */ readonly #controlInvalidHandler = () => this.#handleControlInvalid();
 
@@ -799,7 +822,10 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   /** @private */
   readonly #resizeController = new ResizeController(this, {
     target: null,
-    callback: () => this.#handlePrefixResize(),
+    callback: () => {
+      this.#handlePrefixResize();
+      this.#alignTextareaAdornments();
+    },
   });
 
   /** @private */
@@ -820,6 +846,7 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   });
 
   /** @private */ @query(".base") private readonly _base!: HTMLElement;
+  /** @private */ @query(".content") private readonly _content!: HTMLElement;
   /** @private */ @query(".prefix") private readonly _prefix!: HTMLElement;
   /** @private */ @query(".suffix") private readonly _suffix!: HTMLElement;
   /** @private */ @query(".error") private readonly _error!: HTMLElement;
@@ -992,6 +1019,15 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   }
 
   /** @inheritdoc */
+  protected override updated(changedProperties: PropertyValues<this>): void {
+    super.updated(changedProperties);
+
+    if (changedProperties.has("variant")) {
+      this.#alignTextareaAdornments();
+    }
+  }
+
+  /** @inheritdoc */
   protected override update(changedProperties: PropertyValues): void {
     super.update(changedProperties);
 
@@ -1108,6 +1144,56 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   }
 
   /** @private */
+  #alignTextareaAdornments(): void {
+    if (!(this.#control instanceof HTMLTextAreaElement)) return;
+
+    const style = getComputedStyle(this.#control);
+    let lineHeight = parseFloat(style.lineHeight);
+    if (Number.isNaN(lineHeight)) {
+      const measure = document.createElement("span");
+      measure.style.cssText = "position:absolute;visibility:hidden;height:1lh;line-height:normal;";
+      measure.style.fontFamily = style.fontFamily;
+      measure.style.fontSize = style.fontSize;
+      measure.style.fontStyle = style.fontStyle;
+      measure.style.fontWeight = style.fontWeight;
+      measure.style.fontStretch = style.fontStretch;
+      this.renderRoot.appendChild(measure);
+      try {
+        lineHeight = parseFloat(getComputedStyle(measure).height);
+      } finally {
+        measure.remove();
+      }
+    }
+
+    const baseRect = this._base.getBoundingClientRect();
+    const baseStyle = getComputedStyle(this._base);
+    const baseHeight = parseFloat(baseStyle.height);
+    const baseWidth = parseFloat(baseStyle.width);
+
+    if (!baseRect.height || !baseHeight || !baseRect.width || !baseWidth) {
+      return;
+    }
+
+    const scale = baseRect.height / baseHeight;
+    const center = parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop) + lineHeight / 2;
+    const controlRect = this.#control.getBoundingClientRect();
+    const controlTop = controlRect.top;
+    const trailingGap =
+      style.direction === "rtl" ? controlRect.left - baseRect.left : baseRect.right - controlRect.right;
+    const trailingSpace = Math.max(
+      0,
+      trailingGap / (baseRect.width / baseWidth) - Math.min(0, parseFloat(style.marginInlineEnd)),
+    );
+
+    this._base.style.setProperty("--_textarea-base-line-center", `${(controlTop - baseRect.top) / scale + center}px`);
+    this._base.style.setProperty("--_form-field-textarea-trailing-space", `${trailingSpace}px`);
+    this._content.style.setProperty(
+      "--_textarea-content-line-center",
+      `${(controlTop - this._content.getBoundingClientRect().top) / scale + center - parseFloat(getComputedStyle(this._content).paddingTop)}px`,
+    );
+  }
+
+  /** @private */
   #handleSlotChange(e: Event): void {
     this.#changeControl(findFormFieldControl(<HTMLSlotElement>e.target));
   }
@@ -1168,6 +1254,11 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
       this.#descriptions.clear();
 
       this.#controlMutationController.unobserve(this.#control);
+      this.#directionalityUnsubscribe?.();
+      this.#directionalityUnsubscribe = undefined;
+      this.#resizeController.unobserve(this.#control);
+      this.#resizeController.unobserve(this._base);
+      this.#resizeController.unobserve(this._content);
       this._autofill.detach();
       this.#control.removeEventListener("invalid", this.#controlInvalidHandler);
       this.#controlForm?.removeEventListener("reset", this.#formResetHandler);
@@ -1187,6 +1278,20 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
     }
 
     setCustomState(this, "--with-select", this.#control?.tagName === "M3E-SELECT");
+    setCustomState(this, "--with-textarea", this.#control instanceof HTMLTextAreaElement);
+
+    if (this.#control instanceof HTMLTextAreaElement) {
+      this.#directionalityUnsubscribe = M3eDirectionality.observe(() => this.#alignTextareaAdornments());
+      this.#resizeController.observe(this.#control);
+      this.#resizeController.observe(this._base);
+      this.#resizeController.observe(this._content);
+      this.#alignTextareaAdornments();
+    } else {
+      this._base.style.removeProperty("--_textarea-base-line-center");
+      this._base.style.removeProperty("--_form-field-textarea-trailing-space");
+      this._content.style.removeProperty("--_textarea-content-line-center");
+    }
+
     if (hasCustomState(this, "--with-select")) {
       this._base.style.setProperty("--_form-field-cursor", "pointer");
     }

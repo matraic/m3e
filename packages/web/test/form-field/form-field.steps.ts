@@ -192,6 +192,116 @@ Then("the form field suffix action is invoked once", async ({ formField }) =>
   expect(formField.field.getByRole("button", { name: "Clear" })).toHaveAttribute("data-clicks", "1"),
 );
 
+Given(
+  "an {string} form field with a {word} textarea and adornments in {word} at density {int}",
+  ({ formField }, variant: string, placement: string, direction: string, density: number) => {
+    const lineHeight = placement === "nested" ? "normal" : "24px";
+    const control = `<textarea id="field-control" rows="1" style="line-height:${lineHeight}"></textarea>`;
+    formField.html = `<m3e-form-field variant="${variant}" float-label="always" dir="${direction}"
+        style="--m3e-form-field-line-height:24px;--md-sys-density-scale:${density};transform:scale(1.25);transform-origin:top left">
+      <label slot="label" for="field-control">Notes</label>
+      <button slot="prefix" type="button" style="width:40px;height:40px">P</button>
+      <span slot="prefix-text">Prefix</span>
+      ${placement === "nested" ? `<div>${control}</div>` : control}
+      <span slot="suffix-text">Suffix</span>
+      <button slot="suffix" type="button" style="width:40px;height:40px">S</button>
+    </m3e-form-field>`;
+  },
+);
+Then("the form field adornments align with the first textarea line", async ({ formField }) => {
+  await expect
+    .poll(() =>
+      formField.field.evaluate((field) => {
+        const control = field.querySelector("textarea")!;
+        const style = getComputedStyle(control);
+        const base = field.shadowRoot!.querySelector<HTMLElement>(".base")!;
+        const scale = base.getBoundingClientRect().height / parseFloat(getComputedStyle(base).height);
+        let lineHeight = parseFloat(style.lineHeight);
+        if (Number.isNaN(lineHeight)) {
+          const probe = document.createElement("textarea");
+          probe.rows = 1;
+          probe.style.cssText = `position:fixed;visibility:hidden;padding:0;border:0;margin:0;font:${style.font};line-height:normal`;
+          document.body.appendChild(probe);
+          lineHeight = probe.getBoundingClientRect().height;
+          probe.remove();
+        }
+        const lineCenter =
+          control.getBoundingClientRect().top +
+          (parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop) + lineHeight / 2) * scale;
+        const root = field.shadowRoot!;
+        return Math.max(
+          ...[".prefix", ".prefix-text", ".suffix-text", ".suffix"].map((selector) => {
+            const rect = root.querySelector(selector)!.getBoundingClientRect();
+            return Math.abs(rect.top + rect.height / 2 - lineCenter);
+          }),
+        );
+      }),
+    )
+    .toBeLessThan(1);
+});
+Then("the native textarea has {int} pixels of vertical spacing", async ({ formField }, spacing: number) => {
+  await expect
+    .poll(() =>
+      formField.field.evaluate((field) => {
+        const control = field.querySelector("textarea")!;
+        const style = getComputedStyle(control);
+        const base = field.shadowRoot!.querySelector<HTMLElement>(".base")!;
+        const baseRect = base.getBoundingClientRect();
+        const scale = baseRect.height / parseFloat(getComputedStyle(base).height);
+        const rect = control.getBoundingClientRect();
+        return {
+          top: (rect.top - baseRect.top) / scale + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop),
+          bottom:
+            (baseRect.bottom - rect.bottom) / scale +
+            parseFloat(style.borderBottomWidth) +
+            parseFloat(style.paddingBottom),
+        };
+      }),
+    )
+    .toEqual({ top: spacing, bottom: spacing });
+});
+When("the form field textarea grows", async ({ formField }) => {
+  await formField.field.locator("textarea").evaluate((control: HTMLTextAreaElement) => {
+    control.rows = 5;
+    control.style.height = "160px";
+  });
+});
+When("the form field textarea is replaced with an input", async ({ formField }) => {
+  await formField.field.locator("textarea").evaluate((control) => {
+    const input = document.createElement("input");
+    input.id = control.id;
+    if (control.parentElement?.localName === "m3e-form-field") control.replaceWith(input);
+    else control.parentElement?.replaceWith(input);
+  });
+});
+Then("the form field adornments are centered on the input", async ({ formField }) => {
+  await expect.poll(() => formField.state("with-textarea")).toBe(false);
+  const alignment = await formField.field.evaluate((field) => {
+    const root = field.shadowRoot!;
+    const center = (selector: string) => {
+      const rect = root.querySelector(selector)!.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    };
+    return {
+      prefix: Math.abs(center(".prefix") - center(".base")),
+      suffix: Math.abs(center(".suffix") - center(".base")),
+      prefixText: Math.abs(center(".prefix-text") - center(".input")),
+      suffixText: Math.abs(center(".suffix-text") - center(".input")),
+    };
+  });
+  expect(Math.max(...Object.values(alignment))).toBeLessThan(1);
+});
+
+Then("the form field suffix has a trailing inset of {int} pixels", async ({ formField }, inset: number) => {
+  await expect
+    .poll(() =>
+      formField.field.evaluate((field) =>
+        parseFloat(getComputedStyle(field.shadowRoot!.querySelector(".suffix")!).marginInlineEnd),
+      ),
+    )
+    .toBe(inset);
+});
+
 Given("a form field with a hint", ({ formField }) => {
   formField.html = formField.markup(
     "Username",
