@@ -14,6 +14,26 @@ Feature: Text field
       And the application makes the text field required
       Then form validation fails and the text field receives a cancelable invalid event
 
+    Scenario: A newly connected text field can be focused immediately
+      Given a form with an optional text field
+      When the text field renders
+      Then a newly connected text field focuses its native control immediately
+
+    Scenario: Custom validity can be set before the text field renders
+      Given a form with an optional text field
+      When the text field renders
+      Then text field custom validity works before connection and can be cleared
+
+    Scenario: Text field validity reflects pending property changes
+      Given a form with an optional text field
+      When the text field renders
+      Then text field validity immediately reflects required, value, pattern, and readonly changes
+
+    Scenario: Reporting validity before the text field renders focuses its input
+      Given a form with an optional text field
+      When the text field renders
+      Then reporting a new required text field's validity focuses its native control
+
     Scenario: Submitting an invalid form focuses the text field input
       Given a form with a required text field and a submit button
       When the text field renders

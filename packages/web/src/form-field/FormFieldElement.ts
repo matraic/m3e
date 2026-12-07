@@ -1004,6 +1004,11 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     }
   }
 
+  /** @internal */
+  ensureRendered(): void {
+    if (!this.hasUpdated) this.performUpdate();
+  }
+
   /** @inheritdoc */
   protected override firstUpdated(_changedProperties: PropertyValues): void {
     super.firstUpdated(_changedProperties);

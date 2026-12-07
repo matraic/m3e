@@ -51,6 +51,77 @@ Then("form validation fails and the text field receives a cancelable invalid eve
   expect(validity.invalidEventCount).toBe(1);
   expect(validity.invalidEventIsCancelable).toBe(true);
 });
+Then("a newly connected text field focuses its native control immediately", async ({ page }) => {
+  const focused = await page.evaluate(() => {
+    const field = document.createElement("m3e-text-field");
+    field.focus();
+    const detached = document.activeElement !== field;
+    document.body.append(field);
+    const notFocusedOnConnect = document.activeElement !== field;
+    field.focus();
+    const focused = document.activeElement === field && field.shadowRoot?.activeElement?.localName === "input";
+    field.remove();
+    return detached && notFocusedOnConnect && focused;
+  });
+  expect(focused).toBe(true);
+});
+Then("text field custom validity works before connection and can be cleared", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const field = document.createElement("m3e-text-field");
+    field.setCustomValidity("Invalid name");
+    const before = [field.checkValidity(), field.validity.customError, field.validationMessage];
+    document.body.append(field);
+    await field.updateComplete;
+    await field.shadowRoot?.querySelector("m3e-form-field")?.updateComplete;
+    const after = [field.checkValidity(), field.validationMessage];
+    field.setCustomValidity("");
+    const cleared = [field.checkValidity(), field.validity.customError, field.validationMessage];
+    field.remove();
+    return { before, after, cleared };
+  });
+  expect(result).toEqual({
+    before: [false, true, "Invalid name"],
+    after: [false, "Invalid name"],
+    cleared: [true, false, ""],
+  });
+});
+Then("text field validity immediately reflects required, value, pattern, and readonly changes", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const field = document.createElement("m3e-text-field");
+    document.body.append(field);
+    field.required = true;
+    const beforeRender = [field.validity.valueMissing, field.validationMessage !== "", field.checkValidity()];
+    await field.updateComplete;
+    field.value = "abc";
+    field.pattern = "[A-Z]+";
+    const pattern = [field.validationMessage !== "", field.validity.patternMismatch, field.checkValidity()];
+    field.readonly = true;
+    const readonly = [field.checkValidity(), field.validity.valid];
+    field.readonly = false;
+    field.value = "ABC";
+    const populated = [field.checkValidity(), field.validity.valid];
+    field.remove();
+    return { beforeRender, pattern, readonly, populated };
+  });
+  expect(result).toEqual({
+    beforeRender: [true, true, false],
+    pattern: [true, true, false],
+    readonly: [true, true],
+    populated: [true, true],
+  });
+});
+Then("reporting a new required text field's validity focuses its native control", async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const field = document.createElement("m3e-text-field");
+    field.required = true;
+    document.body.append(field);
+    const valid = field.reportValidity();
+    const focused = document.activeElement === field && field.shadowRoot?.activeElement?.localName === "input";
+    field.remove();
+    return { valid, focused };
+  });
+  expect(result).toEqual({ valid: false, focused: true });
+});
 
 Given("a form with a required text field and a submit button", ({ textField }) => {
   textField.markup = `<form id="text-form">

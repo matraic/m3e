@@ -401,26 +401,26 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
 
   /** The start offset of the selection, or `null` for an unsupported input type. */
   get selectionStart(): number | null {
-    return this.#selectionInput.selectionStart;
+    return this.#nativeInput.selectionStart;
   }
   set selectionStart(value: number | null) {
-    this.#selectionInput.selectionStart = value;
+    this.#nativeInput.selectionStart = value;
   }
 
   /** The end offset of the selection, or `null` for an unsupported input type. */
   get selectionEnd(): number | null {
-    return this.#selectionInput.selectionEnd;
+    return this.#nativeInput.selectionEnd;
   }
   set selectionEnd(value: number | null) {
-    this.#selectionInput.selectionEnd = value;
+    this.#nativeInput.selectionEnd = value;
   }
 
   /** The direction of the selection, or `null` for an unsupported input type. */
   get selectionDirection(): "forward" | "backward" | "none" | null {
-    return this.#selectionInput.selectionDirection;
+    return this.#nativeInput.selectionDirection;
   }
   set selectionDirection(value: "forward" | "backward" | "none" | null) {
-    this.#selectionInput.selectionDirection = value;
+    this.#nativeInput.selectionDirection = value;
   }
 
   /** Whether the element is a submittable element that is a candidate for constraint validation. */
@@ -430,11 +430,13 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
 
   /** The validity state of the element. */
   get validity(): ValidityState {
+    this.#syncPendingValidity();
     return this[internals].validity;
   }
 
   /** The error message that would be displayed if the user submits the form, or an empty string if no error message. */
   get validationMessage(): string {
+    this.#syncPendingValidity();
     return this[internals].validationMessage;
   }
 
@@ -444,8 +446,7 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
   }
 
   /** @private */
-  get #selectionInput(): HTMLInputElement {
-    // Selection APIs need the current value and input type, including before the first render.
+  get #nativeInput(): HTMLInputElement {
     if (this.isUpdatePending) this.performUpdate();
     if (!this._input) throw new Error("The text field input is unavailable.");
     return this._input;
@@ -466,7 +467,11 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
 
   /** @inheritdoc */
   override focus(options?: FocusOptions): void {
-    this._input?.focus(options);
+    if (!this.isConnected) return;
+    const input = this.#nativeInput;
+    // The form field must render its slot before the input can receive focus.
+    this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
+    input.focus(options);
   }
 
   /** @inheritdoc */
@@ -481,7 +486,7 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
 
   /** Selects all text in the input. */
   select(): void {
-    this.#selectionInput.select();
+    this.#nativeInput.select();
   }
 
   /**
@@ -491,7 +496,7 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
    * @param {"forward" | "backward" | "none"} direction The selection direction.
    */
   setSelectionRange(start: number | null, end: number | null, direction?: "forward" | "backward" | "none"): void {
-    this.#selectionInput.setSelectionRange(start, end, direction);
+    this.#nativeInput.setSelectionRange(start, end, direction);
   }
 
   /**
@@ -501,7 +506,7 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
   setRangeText(
     ...args: [replacement: string] | [replacement: string, start: number, end: number, selectionMode?: SelectionMode]
   ): void {
-    const input = this.#selectionInput;
+    const input = this.#nativeInput;
     if (args.length === 1) {
       input.setRangeText(args[0]);
     } else if (args.length >= 3) {
@@ -519,7 +524,7 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
    * @returns {boolean} Whether the element is valid.
    */
   checkValidity(): boolean {
-    this.#syncValidity();
+    this.#syncPendingValidity();
     return this[internals].checkValidity();
   }
 
@@ -529,19 +534,19 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
    * @returns {boolean} Whether the element is valid.
    */
   reportValidity(): boolean {
-    this.#syncValidity();
+    if (this.isUpdatePending) this.performUpdate();
+    if (this.isConnected) this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
+    this.#syncPendingValidity();
     return this[internals].reportValidity();
   }
 
   /**
-   * Sets a custom validity message on the input after it has rendered. Pass an empty string to clear the message.
+   * Sets a custom validity message on the input. Pass an empty string to clear the message.
    * @param {string} error The message to use for validity errors.
    */
   setCustomValidity(error: string) {
-    if (this._input) {
-      this._input.setCustomValidity(error);
-      this.#syncValidity();
-    }
+    this.#nativeInput.setCustomValidity(error);
+    this.#syncValidity();
   }
 
   /** @inheritdoc */
@@ -848,6 +853,12 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
   #handleSelect(e: Event): void {
     e.stopPropagation();
     this.dispatchEvent(new Event("select", { bubbles: true, composed: true }));
+  }
+
+  /** @private */
+  #syncPendingValidity(): void {
+    if (this.isUpdatePending) this.performUpdate();
+    this.#syncValidity();
   }
 
   /** @private */

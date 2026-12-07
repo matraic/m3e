@@ -247,7 +247,7 @@ Implicit submission is deferred. When it activates a submit button, the button's
 | `setRangeText(replacement, start?, end?, selectionMode?)` | Replaces the selected text or a specified range and updates the field's value.             |
 | `checkValidity()`                                         | Checks the field's validity and dispatches `invalid` if it is invalid.                     |
 | `reportValidity()`                                        | Checks validity and reports an uncanceled validation error to the user.                    |
-| `setCustomValidity(message)`                              | Sets a custom validity message after the input has rendered; an empty string clears it.    |
+| `setCustomValidity(message)`                              | Sets a custom validity message; an empty string clears it.                                 |
 | `focus(options)`, `blur()`, `click()`                     | Delegate focus, blur, and click to the input.                                              |
 
 Selection ranges and text replacement follow native input restrictions; unsupported input types such as `email` throw
