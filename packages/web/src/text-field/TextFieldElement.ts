@@ -733,7 +733,7 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
         new InputEvent("beforeinput", {
           bubbles: true,
           composed: true,
-          cancelable: true,
+          cancelable: e.cancelable,
           data: e.data,
           dataTransfer: e.dataTransfer,
           detail: e.detail,

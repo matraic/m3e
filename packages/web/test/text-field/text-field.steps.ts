@@ -843,6 +843,20 @@ Then("the field remains empty without an input event", async ({ textField }) => 
     ]);
 });
 
+Then("a noncancelable text field beforeinput is forwarded without cancellation", async ({ textField }) => {
+  const result = await textField.field.evaluate((field: M3eTextFieldElement) => {
+    let forwarded: { cancelable: boolean; defaultPrevented: boolean } | undefined;
+    field.addEventListener("beforeinput", (e) => {
+      e.preventDefault();
+      forwarded = { cancelable: e.cancelable, defaultPrevented: e.defaultPrevented };
+    });
+    const native = new InputEvent("beforeinput", { bubbles: true, composed: true, cancelable: false });
+    field.shadowRoot!.querySelector("input")!.dispatchEvent(native);
+    return { forwarded, nativePrevented: native.defaultPrevented };
+  });
+  expect(result).toEqual({ forwarded: { cancelable: false, defaultPrevented: false }, nativePrevented: false });
+});
+
 When("the application clears the text field", async ({ textField }) => textField.clear());
 Then("the clear action reports the updated value and valid form state", async ({ textField }) => {
   await expect(textField.field).toHaveAttribute("data-events", "input,clear");

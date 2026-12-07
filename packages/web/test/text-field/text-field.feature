@@ -507,6 +507,11 @@ Feature: Text field
       And the user types a character
       Then the field remains empty without an input event
 
+    Scenario: A noncancelable beforeinput remains noncancelable
+      Given a form with an empty text field
+      When the text field renders
+      Then a noncancelable text field beforeinput is forwarded without cancellation
+
     Scenario: A field can be cleared programmatically without a clear button
       Given a form with a text field containing an initial value
       When the text field renders
