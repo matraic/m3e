@@ -724,6 +724,26 @@ Given("a text field with a placeholder and no label", ({ textField }) => {
 When("the application adds a text field label", async ({ textField }) => textField.setLabel("Name"));
 When("the application removes the text field label", async ({ textField }) => textField.setLabel(""));
 
+Given("a text field with a hidden label and placeholder", ({ textField }) => {
+  textField.markup = `<m3e-text-field label="Name" placeholder="Enter a name" hide-label></m3e-text-field>`;
+});
+Then("the text field hidden label is accessible", async ({ textField }) => {
+  await expect(textField.input).toHaveAccessibleName("Name");
+  await expect(textField.field.locator("m3e-form-field")).toHaveAttribute("hide-label", "");
+  await expect(textField.field.locator("m3e-form-field .label")).toHaveCSS("clip-path", "inset(50%)");
+});
+When("the application shows the text field label", async ({ textField }) =>
+  textField.field.evaluate(async (field: M3eTextFieldElement) => {
+    field.hideLabel = false;
+    await field.updateComplete;
+  }),
+);
+Then("the text field label is visible", async ({ textField }) => {
+  await expect(textField.input).toHaveAccessibleName("Name");
+  await expect(textField.field.locator("m3e-form-field")).not.toHaveAttribute("hide-label");
+  await expect(textField.field.locator("m3e-form-field .label")).toHaveCSS("clip-path", "none");
+});
+
 Given("a text field with a label and hint", ({ textField }) => {
   textField.markup = `<m3e-text-field label="Name" hint-text="Your full name" hide-subscript="never"></m3e-text-field>`;
 });

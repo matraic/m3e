@@ -85,6 +85,16 @@ import { isFloatLabelType } from "./FloatLabelType";
  * ```
  *
  * @example
+ * Use `hide-label` to visually hide a label while keeping it accessible.
+ *
+ * ```html
+ * <m3e-form-field hide-label>
+ *   <label slot="label" for="search">Search</label>
+ *   <input id="search" placeholder="Search" />
+ * </m3e-form-field>
+ * ```
+ *
+ * @example
  * Place hint text in the `hint` slot. Use `hide-subscript="never"` to keep the subscript visible.
  *
  * ```html
@@ -184,6 +194,7 @@ import { isFloatLabelType } from "./FloatLabelType";
  * @slot error - Renders error text in the fields's subscript, when the control is invalid.
  *
  * @attr float-label - Specifies whether the label should float always or only when necessary.
+ * @attr hide-label - Whether the label is visually hidden while remaining accessible.
  * @attr hide-required-marker - Whether the required marker should be hidden.
  * @attr hide-subscript - Whether subscript content is hidden.
  * @attr variant - The appearance variant of the field.
@@ -383,6 +394,13 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
         font-size ${DesignToken.motion.duration.short4}, 
         line-height ${DesignToken.motion.duration.short4}`,
       )};
+    }
+    :host([hide-label]) .label {
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     :host(:is(:state(--with-select), :--with-select)) .label {
       margin-inline-end: 24px;
@@ -981,6 +999,9 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     if (_changedProperties.has("hideSubscript")) {
       this.#applyHideSubscriptType();
     }
+    if (_changedProperties.has("hideLabel")) {
+      this.#updateLabel(this.shadowRoot?.querySelector('slot[name="label"]') ?? null);
+    }
   }
 
   /** @inheritdoc */
@@ -1092,7 +1113,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */
   #updateLabel(slot: HTMLSlotElement | null): void {
     if (!slot) return;
-    setCustomState(this, "--with-label", slot.assignedElements({ flatten: true }).length > 0);
+    setCustomState(this, "--with-label", !this.hideLabel && slot.assignedElements({ flatten: true }).length > 0);
     this._pseudoLabel = getTextContent(slot);
   }
 

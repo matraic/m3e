@@ -25,6 +25,53 @@ When("the user clicks the form field", async ({ formField }) =>
 );
 Then("the form field control is focused", async ({ formField }) => expect(formField.control).toBeFocused());
 
+Given(
+  "an {string} form field with a hidden label and a {word} control",
+  ({ formField }, variant: string, placement: string) => {
+    const control = '<input id="field-control" placeholder="Enter a name">';
+    formField.html = `<m3e-form-field variant="${variant}" hide-label>
+      <label slot="label" for="field-control">Name</label>
+      <span slot="prefix-text">Prefix</span>
+      ${placement === "nested" ? `<div>${control}</div>` : control}
+    </m3e-form-field>`;
+  },
+);
+Then("the form field label is visually hidden", async ({ formField }) => {
+  const label = formField.field.locator(".label");
+  await expect(label).toHaveCSS("clip-path", "inset(50%)");
+  await expect.poll(() => formField.state("with-label")).toBe(false);
+  if ((await formField.field.getAttribute("variant")) === "outlined") {
+    await expect(formField.field.locator(".outline-notch")).toHaveCSS("display", "none");
+  }
+});
+Then("the form field placeholder is visible", async ({ formField }) => {
+  await expect.poll(() => formField.placeholderOpacity()).toBe("1");
+});
+Then("the form field prefix text is visible", async ({ formField }) =>
+  expect(formField.field.locator(".prefix-text")).toHaveCSS("opacity", "1"),
+);
+When("the user focuses the form field control", async ({ formField }) => formField.control.focus());
+When("the user leaves the form field control", async ({ formField }) => formField.control.blur());
+When("the application shows the form field label", async ({ formField }) =>
+  formField.field.evaluate(async (field: M3eFormFieldElement) => {
+    field.hideLabel = false;
+    await field.updateComplete;
+  }),
+);
+Then("the form field label is visually shown", async ({ formField }) => {
+  await expect(formField.field.locator(".label")).toHaveCSS("clip-path", "none");
+  await expect.poll(() => formField.state("with-label")).toBe(true);
+});
+Then("the form field placeholder is hidden", async ({ formField }) => {
+  await expect.poll(() => formField.placeholderOpacity()).toBe("0");
+});
+When("the application hides the form field label", async ({ formField }) =>
+  formField.field.evaluate(async (field: M3eFormFieldElement) => {
+    field.hideLabel = true;
+    await field.updateComplete;
+  }),
+);
+
 Given("outlined and filled form fields", ({ formField }) => {
   formField.html = `<m3e-form-field variant="outlined"><input aria-label="Outlined field"></m3e-form-field>
     <m3e-form-field variant="filled"><input aria-label="Filled field"></m3e-form-field>`;
@@ -36,11 +83,9 @@ Then("the form fields have their configured variants", async ({ page }) => {
 Then("the form field label is not floating", async ({ formField }) =>
   expect.poll(() => formField.state("float-label")).toBe(false),
 );
-When("the user focuses the form field control", async ({ formField }) => formField.control.focus());
 Then("the form field label is floating", async ({ formField }) =>
   expect.poll(() => formField.state("float-label")).toBe(true),
 );
-When("the user leaves the form field control", async ({ formField }) => formField.control.blur());
 When("the user enters {string} in the form field control", async ({ formField }, value: string) =>
   formField.control.fill(value),
 );
@@ -83,13 +128,6 @@ Given(
     </m3e-form-field>`;
   },
 );
-Then("the form field placeholder is hidden", async ({ formField }) => {
-  await expect.poll(() => formField.placeholderOpacity()).toBe("0");
-});
-Then("the form field placeholder is visible", async ({ formField }) => {
-  await expect.poll(() => formField.placeholderOpacity()).toBe("1");
-});
-
 Given("a form field labelled {string} with an always-floating label", ({ formField }, label: string) => {
   formField.html = formField.markup(label, 'float-label="always"');
 });

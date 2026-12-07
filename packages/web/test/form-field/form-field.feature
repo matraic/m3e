@@ -10,6 +10,29 @@ Feature: Form field
       When the user clicks the form field
       Then the form field control is focused
 
+    Scenario Outline: A hidden label remains accessible without hiding the placeholder or affix
+      Given an "<variant>" form field with a hidden label and a <placement> control
+      When the form field renders
+      Then the form field control is accessible as "Name"
+      And the form field label is visually hidden
+      And the form field placeholder is visible
+      And the form field prefix text is visible
+      When the user focuses the form field control
+      Then the form field label is visually hidden
+      When the user leaves the form field control
+      When the application shows the form field label
+      Then the form field label is visually shown
+      And the form field placeholder is hidden
+      When the application hides the form field label
+      Then the form field label is visually hidden
+      And the form field control is accessible as "Name"
+      And the form field placeholder is visible
+
+      Examples:
+        | variant  | placement |
+        | outlined | direct    |
+        | filled   | nested    |
+
     Scenario: The form field supports both appearance variants
       Given outlined and filled form fields
       When the form field renders

@@ -31,6 +31,15 @@ Use `float-label="always"` to keep the label floated above the control.
 </m3e-form-field>
 ```
 
+Use `hide-label` to visually hide a label while keeping it accessible.
+
+```html
+<m3e-form-field hide-label>
+  <label slot="label" for="search">Search</label>
+  <input id="search" placeholder="Search" />
+</m3e-form-field>
+```
+
 Place hint text in the `hint` slot. Use `hide-subscript="never"` to keep the subscript visible.
 
 ```html
@@ -121,6 +130,7 @@ This section details the attributes, slots and CSS custom properties available f
 | Attribute              | Type                                | Default      | Description                                                              |
 | ---------------------- | ----------------------------------- | ------------ | ------------------------------------------------------------------------ |
 | `variant`              | `"filled"` \| `"outlined"`          | `"outlined"` | The appearance variant of the field.                                     |
+| `hide-label`           | `boolean`                           | `false`      | Visually hide the label while keeping it accessible.                     |
 | `hide-required-marker` | `boolean`                           | `false`      | Whether the required marker should be hidden.                            |
 | `hide-subscript`       | `"always"` \| `"auto"` \| `"never"` | `"auto"`     | Whether subscript content is hidden.                                     |
 | `float-label`          | `"always"` \| `"auto"`              | `"auto"`     | Specifies whether the label should float always or only when necessary.  |

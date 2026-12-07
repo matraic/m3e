@@ -462,6 +462,15 @@ Feature: Text field
       When the application removes the text field label
       Then the text field placeholder is visible
 
+    Scenario: A visually hidden text field label remains accessible
+      Given a text field with a hidden label and placeholder
+      When the text field renders
+      Then the text field hidden label is accessible
+      And the text field placeholder is visible
+      When the application shows the text field label
+      Then the text field placeholder is hidden
+      And the text field label is visible
+
     Scenario: Label and hint describe the native input
       Given a text field with a label and hint
       When the text field renders

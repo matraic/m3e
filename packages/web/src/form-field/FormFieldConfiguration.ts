@@ -15,6 +15,9 @@ export interface FormFieldConfigurationMixin {
   /** Whether the required marker is hidden. */
   hideRequiredMarker: boolean;
 
+  /** Whether the label is visually hidden. */
+  hideLabel: boolean;
+
   /** Whether subscript content is hidden. */
   hideSubscript: HideSubscriptType;
 
@@ -46,6 +49,12 @@ export function FormFieldConfiguration<T extends Constructor<LitElement>>(
      * @default false
      */
     @property({ attribute: "hide-required-marker", type: Boolean, reflect: true }) hideRequiredMarker = false;
+
+    /**
+     * Whether the label is visually hidden.
+     * @default false
+     */
+    @property({ attribute: "hide-label", type: Boolean, reflect: true }) hideLabel = false;
 
     /**
      * Whether subscript content is hidden.

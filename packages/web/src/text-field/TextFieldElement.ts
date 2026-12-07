@@ -52,6 +52,13 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * ```
  *
  * @example
+ * Use `hide-label` to visually hide a label while keeping it accessible.
+ *
+ * ```html
+ * <m3e-text-field label="Search" placeholder="Search" hide-label></m3e-text-field>
+ * ```
+ *
+ * @example
  * Set `placeholder` and `hint-text` to provide guidance. Use `hide-subscript="never"` to keep the hint visible.
  *
  * ```html
@@ -166,6 +173,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @attr error - Whether to apply `error-text` as a custom validity error.
  * @attr error-text - The message displayed when the input is invalid.
  * @attr float-label - Whether the label floats always or only when needed.
+ * @attr hide-label - Whether the label is visually hidden while remaining accessible.
  * @attr hide-counter - Whether the character counter is hidden.
  * @attr hide-required-marker - Whether the required marker is hidden.
  * @attr hide-subscript - Whether hint and error content is hidden.
@@ -580,6 +588,7 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
         class="field"
         variant="${this.variant}"
         float-label="${this.floatLabel}"
+        ?hide-label="${this.hideLabel}"
         ?hide-required-marker="${this.hideRequiredMarker}"
         hide-subscript="${this.hideSubscript}"
         ?error="${this.error}"
