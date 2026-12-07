@@ -118,15 +118,51 @@ Given("two radios named {string} outside a group", ({ radioGroup }, name: string
 );
 
 Given("the radio group is inside a form", ({ radioGroup }) => radioGroup.insideForm());
+When("the application reconnects the {string} radio", async ({ radioGroup }, name: string) =>
+  radioGroup.radio(name).evaluate((radio) => {
+    const parent = radio.parentElement;
+    if (!parent) throw new Error("Radio parent is missing.");
+    radio.remove();
+    parent.append(radio);
+  }),
+);
 Then("the form submits {string} for {string}", async ({ radioGroup }, value: string, name: string) =>
   expect(await radioGroup.formValue(name)).toBe(value),
 );
 Then("the form submits nothing for {string}", async ({ radioGroup }, name: string) =>
   expect(await radioGroup.formValue(name)).toBeNull(),
 );
-When("the user resets the form", async ({ page }) =>
-  page.locator("form").evaluate((form) => (form as HTMLFormElement).reset()),
+When("the user resets the form", async ({ page }) => {
+  const errors = await page.locator("form").evaluate((form: HTMLFormElement) => {
+    const errors: string[] = [];
+    const onError = (e: ErrorEvent) => errors.push(e.message);
+    window.addEventListener("error", onError);
+    try {
+      form.reset();
+    } finally {
+      window.removeEventListener("error", onError);
+    }
+    return errors;
+  });
+  expect(errors).toEqual([]);
+});
+When("the application reconnects the radio group", async ({ radioGroup }) =>
+  radioGroup.group.evaluate((group) => {
+    const parent = group.parentElement;
+    if (!parent) throw new Error("Radio group parent is missing.");
+    group.remove();
+    parent.append(group);
+  }),
 );
+When("the application marks the radio group touched and dirty", async ({ radioGroup }) =>
+  radioGroup.markTouchedAndDirty(true),
+);
+Then("the radio group and its radios are pristine and untouched", async ({ radioGroup }) => {
+  await expect.poll(() => radioGroup.group.evaluate((group) => group.matches(":state(--dirty)"))).toBe(false);
+  await expect.poll(() => radioGroup.group.evaluate((group) => group.matches(":state(--touched)"))).toBe(false);
+  expect((await radioGroup.states("--dirty")).some(Boolean)).toBe(false);
+  expect((await radioGroup.states("--touched")).some(Boolean)).toBe(false);
+});
 
 Given("the radio group is required", ({ radioGroup }) => radioGroup.setGroupAttribute("required"));
 Then("the radio group is invalid", async ({ radioGroup }) => expect(await radioGroup.isValid()).toBe(false));
@@ -148,9 +184,6 @@ Then("no radio has the invalid state", async ({ radioGroup }) =>
   expect.poll(async () => (await radioGroup.states("--invalid")).some(Boolean)).toBe(false),
 );
 
-When("the application marks the radio group touched and dirty", async ({ radioGroup }) =>
-  radioGroup.markTouchedAndDirty(true),
-);
 Then("every radio is touched and dirty", async ({ radioGroup }) =>
   expect((await radioGroup.states("--touched", "--dirty")).every(Boolean)).toBe(true),
 );

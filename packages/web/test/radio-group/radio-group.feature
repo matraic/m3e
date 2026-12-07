@@ -273,6 +273,18 @@ Feature: Radio group
 
   Rule: The checked radio submits its value with a form
 
+    Scenario: A standalone radio resets its original state after reconnection
+
+      Given two radios named "pet" outside a group
+      And the radio group is inside a form
+      When the radio group renders
+      And the user clicks the "Cat" radio
+      Then the "Cat" radio is checked
+      When the application reconnects the "Cat" radio
+      And the user resets the form
+      Then the "Cat" radio is not checked
+      And the form submits nothing for "pet"
+
     Scenario: The selected value is submitted
 
       Given a "Size" radio group with Small, Medium, and Large radios
@@ -318,6 +330,23 @@ Feature: Radio group
       And the user resets the form
       Then no radio is checked
       And the radio group value is none
+
+    Scenario: Reset after reconnection restores the original radio group selection
+
+      Given a "Size" radio group with Small, Medium, and Large radios
+      And the radio group is inside a form
+      And the "Medium" radio starts checked
+      When the radio group renders
+      And the user clicks the "Large" radio
+      Then the radio group value is "l"
+      When the application reconnects the radio group
+      And the application marks the radio group touched and dirty
+      And the user resets the form
+      Then the "Medium" radio is checked
+      And the "Large" radio is not checked
+      And the radio group value is "m"
+      And the form submits "m" for "size"
+      And the radio group and its radios are pristine and untouched
 
   Rule: A required group is invalid until a radio is checked
 

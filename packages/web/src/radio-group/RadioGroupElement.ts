@@ -213,6 +213,12 @@ export class M3eRadioGroupElement extends Labelled(
   }
 
   /** @inheritdoc */
+  formResetCallback(): void {
+    this.markAsPristine();
+    this.markAsUntouched();
+  }
+
+  /** @inheritdoc */
   protected override update(changedProperties: PropertyValues<this>): void {
     super.update(changedProperties);
 
