@@ -239,6 +239,10 @@
       "types": "./dist/src/text-field/index.d.ts",
       "default": "./dist/text-field.js"
     },
+    "./textarea": {
+      "types": "./dist/src/textarea/index.d.ts",
+      "default": "./dist/textarea.js"
+    },
     "./textarea-autosize": {
       "types": "./dist/src/textarea-autosize/index.d.ts",
       "default": "./dist/textarea-autosize.js"

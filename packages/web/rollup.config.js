@@ -70,6 +70,7 @@ const inputs = [
   "switch",
   "tabs",
   "text-field",
+  "textarea",
   "textarea-autosize",
   "theme",
   "timepicker",
