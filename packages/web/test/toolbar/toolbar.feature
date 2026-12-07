@@ -132,3 +132,116 @@ Feature: Toolbar
       And the user presses "ArrowLeft" in the toolbar
       Then toolbar action "Three" is focused
       And toolbar action tab indexes are "-1, -1, 0"
+
+  Rule: An exit-always toolbar leaves and returns as its scroll container scrolls
+    The toolbar floats near the bottom of a frame that clips it and is attached to a scroll container with `for`.
+
+    Scenario: A toolbar without a scroll behavior stays in place
+      Given a floating toolbar attached to a scroll container without a scroll behavior
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by 40 pixels without the scroll ending
+      Then the toolbar has moved 0 pixels toward the "bottom" edge
+      And the toolbar has no "scroll-behavior" attribute
+
+    Scenario: The toolbar follows the distance scrolled in both directions
+      Given a floating toolbar in "exit-always" mode
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by 20 pixels without the scroll ending
+      Then the toolbar has moved 20 pixels toward the "bottom" edge
+      When the user scrolls the toolbar's container up by 8 pixels without the scroll ending
+      Then the toolbar has moved 12 pixels toward the "bottom" edge
+
+    Scenario: The toolbar returns as soon as the user scrolls up, far from the top
+      Given a floating toolbar in "exit-always" mode
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by 600 pixels without the scroll ending
+      Then the toolbar is fully outside its container past the "bottom" edge
+      And the toolbar is inert
+      When the user scrolls the toolbar's container up by 30 pixels without the scroll ending
+      Then the toolbar is 30 pixels short of its exit distance toward the "bottom" edge
+      When the user scrolls the toolbar's container up by 300 pixels without the scroll ending
+      Then the toolbar has moved 0 pixels toward the "bottom" edge
+      And the toolbar is not inert
+
+    Scenario Outline: The toolbar exits toward the chosen edge
+      Given a floating toolbar in "exit-always" mode exiting toward "<direction>" in a "<dir>" document
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by 600 pixels without the scroll ending
+      Then the toolbar is fully outside its container past the "<edge>" edge
+
+      Examples:
+        | direction | dir | edge   |
+        | bottom    | ltr | bottom |
+        | top       | ltr | top    |
+        | start     | ltr | left   |
+        | end       | ltr | right  |
+        | start     | rtl | right  |
+        | end       | rtl | left   |
+
+    Scenario: Invalid scroll values fall back to defaults
+      Given a floating toolbar with attributes 'scroll-behavior="x" exit-direction="x"'
+      When the floating toolbar renders
+      Then the toolbar scroll behavior is "none" and its exit direction is "bottom"
+      When the user scrolls the toolbar's container down by 40 pixels without the scroll ending
+      Then the toolbar has moved 0 pixels toward the "bottom" edge
+
+    Scenario: Removing the scroll behavior restores the toolbar
+      Given a floating toolbar in "exit-always" mode
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by 600 pixels without the scroll ending
+      And the application sets the toolbar scroll behavior to "none"
+      Then the toolbar has moved 0 pixels toward the "bottom" edge
+      And the toolbar is not inert
+
+    Scenario: The toolbar keeps an inert state set by the application
+      Given a floating toolbar in "exit-always" mode
+      When the floating toolbar renders
+      And the application makes the toolbar inert
+      And the user scrolls the toolbar's container down by 600 pixels without the scroll ending
+      And the user scrolls the toolbar's container up by 600 pixels without the scroll ending
+      Then the toolbar has moved 0 pixels toward the "bottom" edge
+      And the toolbar is inert
+
+  Rule: A partly exited toolbar settles when scrolling ends
+
+    Scenario Outline: The toolbar settles toward the nearer side
+      Given a floating toolbar in "exit-always" mode in a browser that supports "scrollend"
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by <percent>% of its exit distance and scrolling ends
+      Then the toolbar settles <state>
+
+      Examples:
+        | percent | state                       |
+        | 30      | in its resting place        |
+        | 70      | fully outside its container |
+
+    Scenario: A settle starts from where the toolbar is on screen
+      Given a floating toolbar in "exit-always" mode in a browser that supports "scrollend"
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by 70% of its exit distance and the settle is paused at its start
+      Then the toolbar has moved 70% of its exit distance toward the "bottom" edge
+
+    Scenario: Scrolling during a settle continues from where the toolbar is on screen
+      Given a floating toolbar in "exit-always" mode in a browser that supports "scrollend"
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by 70% of its exit distance and the settle is paused half way
+      And the user scrolls the toolbar's container up by 10 pixels without the scroll ending
+      Then the toolbar is 10 pixels closer to its resting place than where the settle was paused
+
+    Scenario: The toolbar settles with the default effects spring
+      Given a floating toolbar in "exit-always" mode in a browser that supports "scrollend"
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by 70% of its exit distance and scrolling ends
+      Then the toolbar settles using the "--md-sys-motion-spring-default-effects" token
+
+    Scenario Outline: The toolbar settles without motion when the user prefers <preference>
+      Given the user prefers <preference> while using the toolbar
+      And a floating toolbar in "exit-always" mode in a browser that supports "scrollend"
+      When the floating toolbar renders
+      And the user scrolls the toolbar's container down by 70% of its exit distance and scrolling ends
+      Then the toolbar is fully outside its container past the "bottom" edge without an animation
+
+      Examples:
+        | preference     |
+        | reduced motion |
+        | forced colors  |

@@ -2,7 +2,13 @@ import React from "react";
 import { createComponent } from "@lit/react";
 
 import { M3eToolbarElement } from "@m3e/web/toolbar";
-export type { M3eToolbarElement, ToolbarVariant, ToolbarShape } from "@m3e/web/toolbar";
+export type {
+  M3eToolbarElement,
+  ToolbarExitDirection,
+  ToolbarScrollBehavior,
+  ToolbarVariant,
+  ToolbarShape,
+} from "@m3e/web/toolbar";
 
 /**
  * React binding for the `m3e-toolbar` Web Component from `@m3e/web/toolbar`.

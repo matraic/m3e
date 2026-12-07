@@ -1,12 +1,26 @@
 import { CSSResultGroup, html, LitElement, PropertyValues } from "lit";
 import { property } from "lit/decorators.js";
 
-import { AttachInternals, customElement, Role, setCustomEnumState, Vertical, waitForUpdate } from "@m3e/web/core";
+import {
+  AttachInternals,
+  customElement,
+  HtmlFor,
+  Role,
+  setCustomEnumState,
+  setCustomState,
+  Vertical,
+  waitForUpdate,
+} from "@m3e/web/core";
 import { RovingTabIndexManager, M3eInteractivityChecker } from "@m3e/web/core/a11y";
 import { M3eDirectionality } from "@m3e/web/core/bidi";
 
+import { isToolbarExitDirection, ToolbarExitDirection } from "./ToolbarExitDirection";
+import { isToolbarScrollBehavior, ToolbarScrollBehavior } from "./ToolbarScrollBehavior";
 import { isToolbarVariant, ToolbarVariant } from "./ToolbarVariant";
 import { isToolbarShape, ToolbarShape } from "./ToolbarShape";
+
+/** A physical edge of the screen toward which a toolbar exits. */
+type ExitEdge = "top" | "bottom" | "left" | "right";
 
 import { ToolbarShapeStyle, ToolbarStyle, ToolbarVariantStyle } from "./styles";
 
@@ -72,6 +86,39 @@ import { ToolbarShapeStyle, ToolbarStyle, ToolbarVariantStyle } from "./styles";
  * ```
  *
  * @example
+ * Attach a floating toolbar to a scroll container with `for` and use `scroll-behavior="exit-always"` to slide
+ * it out of view as the container scrolls down and back in as soon as it scrolls up. Use `exit-direction`
+ * to choose the edge it exits toward: `bottom` (default), `top`, `start` or `end`.
+ *
+ * ```html
+ * <div class="frame">
+ *   <div id="scrollContainer">
+ *     <div class="scroll-item">Scroll down to hide, up to reveal</div>
+ *   </div>
+ *   <m3e-toolbar for="scrollContainer" scroll-behavior="exit-always" variant="vibrant" shape="rounded">
+ *     <!-- Content omitted for brevity -->
+ *   </m3e-toolbar>
+ * </div>
+ * ```
+ *
+ * ```css
+ * .frame {
+ *   position: relative;
+ *   overflow: clip;
+ * }
+ * #scrollContainer {
+ *   overflow-y: auto;
+ *   height: 300px;
+ * }
+ * m3e-toolbar[for="scrollContainer"] {
+ *   position: absolute;
+ *   bottom: 16px;
+ *   left: 50%;
+ *   transform: translateX(-50%);
+ * }
+ * ```
+ *
+ * @example
  * Apply a density scale of `-3` to adjust spacing.
  *
  * ```html
@@ -91,6 +138,9 @@ import { ToolbarShapeStyle, ToolbarStyle, ToolbarVariantStyle } from "./styles";
  * @slot - Renders the content of the toolbar.
  *
  * @attr elevated - Whether the toolbar is elevated.
+ * @attr exit-direction - The edge toward which the toolbar exits when hidden by its scroll behavior.
+ * @attr for - The identifier of the scroll container to which this element is attached.
+ * @attr scroll-behavior - The behavior applied when the attached scroll container is scrolled.
  * @attr shape - The shape of the toolbar.
  * @attr variant - The appearance variant of the toolbar.
  * @attr vertical - Whether the element is oriented vertically.
@@ -210,12 +260,21 @@ import { ToolbarShapeStyle, ToolbarStyle, ToolbarVariantStyle } from "./styles";
  * @cssprop --m3e-toolbar-vibrant-pressed-selected-label-color - Selected label color on press for the vibrant variant.
  */
 @customElement("m3e-toolbar")
-export class M3eToolbarElement extends Vertical(Role(AttachInternals(LitElement), "toolbar")) {
+export class M3eToolbarElement extends HtmlFor(Vertical(Role(AttachInternals(LitElement), "toolbar"))) {
   /** The styles of the element. */
   static override styles: CSSResultGroup = [ToolbarStyle, ToolbarShapeStyle, ToolbarVariantStyle];
 
+  /** @private */ readonly #scrollHandler = () => this.#handleScroll();
+  /** @private */ readonly #scrollEndHandler = () => this.#settle();
+
   /** @private */ #directionalitySubscription?: () => void;
   /** @private */ #slotChangeVersion = 0;
+  /** @private */ #settleTimer?: number;
+  /** @private */ #lastScrollTop = 0;
+  /** @private */ #exitOffset = 0;
+  /** @private */ #exitLimit = 0;
+  /** @private */ #settling = false;
+  /** @private */ #inertByScroll = false;
   /** @private */ #focusKeyManager = new RovingTabIndexManager()
     .withHomeAndEnd()
     .withWrap()
@@ -239,6 +298,37 @@ export class M3eToolbarElement extends Vertical(Role(AttachInternals(LitElement)
    */
   @property({ type: Boolean, reflect: true }) elevated = false;
 
+  /**
+   * The behavior applied when the attached scroll container is scrolled.
+   * @default "none"
+   */
+  @property({ attribute: "scroll-behavior", reflect: true, useDefault: true })
+  scrollBehavior: ToolbarScrollBehavior = "none";
+
+  /**
+   * The edge toward which the toolbar exits when hidden by its scroll behavior.
+   * @default "bottom"
+   */
+  @property({ attribute: "exit-direction", reflect: true, useDefault: true })
+  exitDirection: ToolbarExitDirection = "bottom";
+
+  /** @inheritdoc */
+  override attach(control: HTMLElement): void {
+    super.attach(control);
+
+    this.#lastScrollTop = this.#getScrollTop(control);
+    control.addEventListener("scroll", this.#scrollHandler, { passive: true });
+    control.addEventListener("scrollend", this.#scrollEndHandler, { passive: true });
+  }
+
+  /** @inheritdoc */
+  override detach(): void {
+    this.control?.removeEventListener("scroll", this.#scrollHandler);
+    this.control?.removeEventListener("scrollend", this.#scrollEndHandler);
+    this.#resetExit();
+    super.detach();
+  }
+
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
@@ -246,9 +336,14 @@ export class M3eToolbarElement extends Vertical(Role(AttachInternals(LitElement)
     this.#applyVariant();
     this.#applyShape();
 
-    this.#directionalitySubscription = M3eDirectionality.observe(
-      () => (this.#focusKeyManager.directionality = M3eDirectionality.current),
-    );
+    this.#directionalitySubscription = M3eDirectionality.observe(() => {
+      this.#focusKeyManager.directionality = M3eDirectionality.current;
+
+      // The physical edge of a start or end exit flips with the direction.
+      if (this.exitDirection === "start" || this.exitDirection === "end") {
+        this.#resetExit();
+      }
+    });
   }
 
   /** @inheritdoc */
@@ -266,6 +361,15 @@ export class M3eToolbarElement extends Vertical(Role(AttachInternals(LitElement)
     }
     if (_changedProperties.has("variant")) {
       this.#applyVariant();
+    }
+    if (_changedProperties.has("scrollBehavior")) {
+      this.#applyScrollBehavior();
+    }
+    if (_changedProperties.has("exitDirection")) {
+      if (!isToolbarExitDirection(this.exitDirection)) {
+        this.exitDirection = "bottom";
+      }
+      this.#resetExit();
     }
   }
 
@@ -301,6 +405,181 @@ export class M3eToolbarElement extends Vertical(Role(AttachInternals(LitElement)
       this.variant = "standard";
     }
     setCustomEnumState(this, this.variant, "standard", "vibrant");
+  }
+
+  /** @private */
+  #applyScrollBehavior(): void {
+    if (!isToolbarScrollBehavior(this.scrollBehavior)) {
+      this.scrollBehavior = "none";
+    }
+    setCustomState(this, "--exit-always", this.scrollBehavior === "exit-always");
+    if (this.scrollBehavior !== "exit-always") {
+      this.#resetExit();
+    }
+  }
+
+  /** @private */
+  #handleScroll(): void {
+    const control = this.control;
+    if (!control) return;
+
+    const scrollTop = this.#getScrollTop(control);
+    const delta = scrollTop - this.#lastScrollTop;
+    this.#lastScrollTop = scrollTop;
+
+    if (this.scrollBehavior !== "exit-always") return;
+
+    // If the browser does not report when scrolling has finished, settles once scrolling has been idle.
+    clearTimeout(this.#settleTimer);
+    if (!("onscrollend" in window)) {
+      this.#settleTimer = setTimeout(() => this.#settle(), 150);
+    }
+
+    if (delta === 0) return;
+
+    // Like the Compose floating toolbar, the toolbar moves by the distance scrolled, with no threshold. It starts
+    // exiting on the first pixel scrolled down and starts returning on the first pixel scrolled up.
+
+    const offset = this.#interruptSettle();
+    const limit = this.#measureExitLimit();
+    this.#setExitOffset(Math.min(limit, Math.max(0, offset + delta)), limit);
+  }
+
+  /** @private */
+  #settle(): void {
+    clearTimeout(this.#settleTimer);
+    if (this.scrollBehavior !== "exit-always" || !this.control) return;
+
+    const offset = this.#exitOffset;
+    const limit = this.#exitLimit;
+    if (offset <= 0 || offset >= limit) return;
+
+    // When scrolling stops part way, the toolbar settles toward the nearer side, as in Compose. Compose treats
+    // less than 1% as fully visible, so that is restored without motion.
+
+    // A scroll and its end can be reported in the same frame, before the latest offset was ever styled. Without a
+    // style flush, the settle would then start from the previous offset (such as the resting place).
+
+    void this.offsetWidth;
+
+    const fraction = offset / limit;
+    this.#setSettling(fraction >= 0.01);
+    this.#setExitOffset(fraction < 0.5 ? 0 : limit, limit);
+  }
+
+  /** @private */
+  #interruptSettle(): number {
+    // A scroll during a settle continues from where the toolbar is on screen, not from the settle target.
+
+    if (!this.#settling) return this.#exitOffset;
+
+    const [x = 0, y = 0] = getComputedStyle(this)
+      .translate.split(" ")
+      .map((value) => parseFloat(value) || 0);
+
+    this.#setSettling(false);
+    const edge = this.#getExitEdge();
+    return Math.abs(edge === "top" || edge === "bottom" ? y : x);
+  }
+
+  /** @private */
+  #measureExitLimit(): number {
+    // The toolbar exits fully, past the visible edge of its scroll container, as Compose moves it past the edge of
+    // its parent. The resting position excludes the offset currently applied (without a settle in progress, the
+    // toolbar is drawn at that offset).
+
+    const control = this.control;
+    if (!control) return 0;
+
+    const edge = this.#getExitEdge();
+    const [dx, dy] = this.#getExitTranslation(edge, this.#exitOffset);
+    const rect = this.getBoundingClientRect();
+    const top = rect.top - dy;
+    const bottom = rect.bottom - dy;
+    const left = rect.left - dx;
+    const right = rect.right - dx;
+
+    const bounds = control.getBoundingClientRect();
+    switch (edge) {
+      case "bottom":
+        return Math.max(rect.height, Math.min(bounds.bottom, window.innerHeight) - top);
+      case "top":
+        return Math.max(rect.height, bottom - Math.max(bounds.top, 0));
+      case "left":
+        return Math.max(rect.width, right - Math.max(bounds.left, 0));
+      case "right":
+        return Math.max(rect.width, Math.min(bounds.right, window.innerWidth) - left);
+    }
+  }
+
+  /** @private */
+  #setExitOffset(offset: number, limit: number): void {
+    this.#exitOffset = offset;
+    this.#exitLimit = limit;
+
+    if (offset > 0) {
+      const [x, y] = this.#getExitTranslation(this.#getExitEdge(), offset);
+      this.style.setProperty("--_toolbar-exit-translate", `${x}px ${y}px`);
+    } else {
+      this.style.removeProperty("--_toolbar-exit-translate");
+    }
+
+    // Like the Compose floating toolbar, a toolbar that is moved from its resting place cannot be focused.
+    // Being inert also lets pointer input reach the content behind it.
+
+    if (offset > 0 && !this.inert) {
+      this.inert = true;
+      this.#inertByScroll = true;
+    } else if (offset === 0 && this.#inertByScroll) {
+      this.inert = false;
+      this.#inertByScroll = false;
+    }
+  }
+
+  /** @private */
+  #resetExit(): void {
+    clearTimeout(this.#settleTimer);
+    this.#setSettling(false);
+    this.#setExitOffset(0, 0);
+  }
+
+  /** @private */
+  #setSettling(settling: boolean): void {
+    this.#settling = settling;
+    setCustomState(this, "--settling", settling);
+  }
+
+  /** @private */
+  #getExitEdge(): ExitEdge {
+    const rtl = M3eDirectionality.current === "rtl";
+    switch (this.exitDirection) {
+      case "start":
+        return rtl ? "right" : "left";
+      case "end":
+        return rtl ? "left" : "right";
+      default:
+        return this.exitDirection;
+    }
+  }
+
+  /** @private */
+  #getExitTranslation(edge: ExitEdge, offset: number): [number, number] {
+    switch (edge) {
+      case "bottom":
+        return [0, offset];
+      case "top":
+        return [0, -offset];
+      case "left":
+        return [-offset, 0];
+      case "right":
+        return [offset, 0];
+    }
+  }
+
+  /** @private */
+  #getScrollTop(control: HTMLElement): number {
+    // Overscroll (such as rubber-banding) is ignored, so it does not move the toolbar.
+    return Math.min(Math.max(0, control.scrollTop), Math.max(0, control.scrollHeight - control.clientHeight));
   }
 
   /** @private */

@@ -3,7 +3,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
-import { ToolbarHarness, toolbarFixture } from "./toolbar.harness";
+import { floatingToolbarFixture, ToolbarEdge, ToolbarHarness, toolbarFixture } from "./toolbar.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ toolbar: ToolbarHarness }>({
   toolbar: async ({ page, render }, use) => use(new ToolbarHarness(page, render)),
@@ -121,3 +121,150 @@ When("the application changes toolbar direction to {string}", async ({ page }, d
     document.documentElement.dir = value;
   }, direction),
 );
+
+Given("a floating toolbar attached to a scroll container without a scroll behavior", async ({ toolbar }) => {
+  toolbar.markup = floatingToolbarFixture();
+});
+Given("a floating toolbar in {string} mode", async ({ toolbar }, mode: string) => {
+  toolbar.markup = floatingToolbarFixture(`scroll-behavior="${mode}"`);
+});
+Given(
+  "a floating toolbar in {string} mode exiting toward {string} in a {string} document",
+  async ({ toolbar }, mode: string, direction: string, dir: string) => {
+    toolbar.markup = floatingToolbarFixture(`scroll-behavior="${mode}" exit-direction="${direction}"`);
+    toolbar.direction = dir;
+  },
+);
+Given("a floating toolbar with attributes {string}", async ({ toolbar }, attrs: string) => {
+  toolbar.markup = floatingToolbarFixture(attrs);
+});
+Given(
+  'a floating toolbar in {string} mode in a browser that supports "scrollend"',
+  async ({ toolbar }, mode: string) => {
+    test.skip(!(await toolbar.supportsScrollEnd()), "scrollend is not supported");
+    toolbar.markup = floatingToolbarFixture(`scroll-behavior="${mode}"`);
+  },
+);
+Given("the user prefers {word} {word} while using the toolbar", async ({ page }, first: string, second: string) => {
+  const preference = `${first} ${second}`;
+  if (preference === "reduced motion") await page.emulateMedia({ reducedMotion: "reduce" });
+  else if (preference === "forced colors") await page.emulateMedia({ forcedColors: "active" });
+  else throw new Error(`Unknown preference: ${preference}`);
+});
+
+When("the floating toolbar renders", async ({ toolbar }) => toolbar.showAttached());
+When(
+  "the user scrolls the toolbar's container {word} by {int} pixels without the scroll ending",
+  async ({ toolbar }, direction: string, pixels: number) => {
+    await toolbar.suppressScrollEnd();
+    await toolbar.scrollBy(direction === "up" ? -pixels : pixels);
+  },
+);
+When(
+  "the user scrolls the toolbar's container down by {int}% of its exit distance and scrolling ends",
+  async ({ toolbar }, percent: number) =>
+    toolbar.scrollBy(Math.round(((await toolbar.exitDistance("bottom")) * percent) / 100), true),
+);
+When(
+  "the user scrolls the toolbar's container down by {int}% of its exit distance and the settle is paused at its start",
+  async ({ toolbar }, percent: number) =>
+    toolbar.scrollAndPauseSettle(Math.round(((await toolbar.exitDistance("bottom")) * percent) / 100), 0),
+);
+When(
+  "the user scrolls the toolbar's container down by {int}% of its exit distance and the settle is paused half way",
+  async ({ toolbar }, percent: number) =>
+    toolbar.scrollAndPauseSettle(Math.round(((await toolbar.exitDistance("bottom")) * percent) / 100)),
+);
+When("the application sets the toolbar scroll behavior to {string}", async ({ toolbar }, value: string) =>
+  toolbar.toolbar.evaluate(async (element: M3eToolbarElement, value) => {
+    element.scrollBehavior = value as M3eToolbarElement["scrollBehavior"];
+    await element.updateComplete;
+  }, value),
+);
+When("the application makes the toolbar inert", async ({ toolbar }) =>
+  toolbar.toolbar.evaluate((element: M3eToolbarElement) => {
+    element.inert = true;
+  }),
+);
+
+Then("the toolbar has moved {int} pixels toward the {string} edge", async ({ toolbar }, pixels: number, edge: string) =>
+  expect(await toolbar.offsetToward(edge as ToolbarEdge)).toBeCloseTo(pixels, 0),
+);
+Then(
+  "the toolbar has moved {int}% of its exit distance toward the {string} edge",
+  async ({ toolbar }, percent: number, edge: string) =>
+    expect(await toolbar.offsetToward(edge as ToolbarEdge)).toBeCloseTo(
+      Math.round(((await toolbar.exitDistance(edge as ToolbarEdge)) * percent) / 100),
+      0,
+    ),
+);
+Then(
+  "the toolbar is {int} pixels short of its exit distance toward the {string} edge",
+  async ({ toolbar }, pixels: number, edge: string) =>
+    expect(await toolbar.offsetToward(edge as ToolbarEdge)).toBeCloseTo(
+      (await toolbar.exitDistance(edge as ToolbarEdge)) - pixels,
+      0,
+    ),
+);
+Then("the toolbar is fully outside its container past the {string} edge", async ({ toolbar }, edge: string) =>
+  expect(await toolbar.offsetToward(edge as ToolbarEdge)).toBeCloseTo(
+    await toolbar.exitDistance(edge as ToolbarEdge),
+    0,
+  ),
+);
+Then(
+  "the toolbar is fully outside its container past the {string} edge without an animation",
+  async ({ toolbar }, edge: string) => {
+    expect(await toolbar.toolbar.evaluate((element) => element.getAnimations().length)).toBe(0);
+    expect(await toolbar.offsetToward(edge as ToolbarEdge)).toBeCloseTo(
+      await toolbar.exitDistance(edge as ToolbarEdge),
+      0,
+    );
+  },
+);
+Then("the toolbar has no {string} attribute", async ({ toolbar }, name: string) =>
+  expect(toolbar.toolbar).not.toHaveAttribute(name),
+);
+Then("the toolbar is inert", async ({ toolbar }) =>
+  expect(await toolbar.toolbar.evaluate((element: HTMLElement) => element.inert)).toBe(true),
+);
+Then("the toolbar is not inert", async ({ toolbar }) =>
+  expect(await toolbar.toolbar.evaluate((element: HTMLElement) => element.inert)).toBe(false),
+);
+Then(
+  "the toolbar scroll behavior is {string} and its exit direction is {string}",
+  async ({ toolbar }, behavior: string, direction: string) =>
+    expect(
+      await toolbar.toolbar.evaluate((element: M3eToolbarElement) => [element.scrollBehavior, element.exitDirection]),
+    ).toEqual([behavior, direction]),
+);
+Then(
+  "the toolbar is {int} pixels closer to its resting place than where the settle was paused",
+  async ({ toolbar }, pixels: number) => {
+    expect(toolbar.pausedOffset).toBeGreaterThan(0);
+    expect(await toolbar.offsetToward("bottom")).toBeCloseTo(toolbar.pausedOffset - pixels, 0);
+  },
+);
+Then("the toolbar settles in its resting place", async ({ toolbar }) =>
+  expect.poll(() => toolbar.offsetToward("bottom")).toBeCloseTo(0, 0),
+);
+Then("the toolbar settles fully outside its container", async ({ toolbar }) => {
+  const distance = await toolbar.exitDistance("bottom");
+  await expect.poll(() => toolbar.offsetToward("bottom")).toBeCloseTo(distance, 0);
+});
+Then("the toolbar settles using the {string} token", async ({ toolbar }, token: string) => {
+  const [actual, expected] = await toolbar.toolbar.evaluate((element, token) => {
+    const probe = document.createElement("div");
+    probe.style.transition = `translate var(${token})`;
+    document.body.append(probe);
+    const read = (target: Element) => {
+      const style = getComputedStyle(target);
+      return [style.transitionProperty, style.transitionDuration, style.transitionTimingFunction];
+    };
+    const result = [read(element), read(probe)];
+    probe.remove();
+    return result;
+  }, token);
+  expect(expected[1]).not.toBe("0s");
+  expect(actual).toEqual(expected);
+});
