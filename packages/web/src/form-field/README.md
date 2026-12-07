@@ -139,13 +139,6 @@ This section details the attributes, slots and CSS custom properties available f
 | `hint`        | Renders hint text in the subscript area when the control is valid.          |
 | `error`       | Renders error text in the subscript area when the control is invalid.       |
 
-#### 🧠 Notes
-
-- Only one control should be slotted at a time.
-- `hint` and `error` slots are mutually exclusive based on control validity.
-- Prefix/suffix slots support both decorative and interactive content.
-- Floating label behavior is automatically coordinated with control state and value.
-
 ### 🎛️ CSS Custom Properties
 
 | Property                                      | Description                                       |
