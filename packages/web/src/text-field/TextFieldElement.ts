@@ -16,7 +16,7 @@ import {
   isFormSubmitterMixin,
 } from "@m3e/web/core";
 
-import { FormFieldVariant, HideSubscriptType, FloatLabelType } from "@m3e/web/form-field";
+import { FormFieldPresentation } from "@m3e/web/form-field";
 
 import "@m3e/web/form-field";
 import "@m3e/web/icon-button";
@@ -235,7 +235,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @cssprop --m3e-icon-button-pressed-icon-color - Action button icon color when pressed.
  */
 @customElement("m3e-text-field")
-export class M3eTextFieldElement extends FormAssociated(Disabled(AttachInternals(LitElement))) {
+export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement)))) {
   // Preserve HTMLElement's native reflected properties and enumerated spellcheck semantics.
   static override properties = {
     inputMode: { attribute: false, noAccessor: true },
@@ -302,76 +302,16 @@ export class M3eTextFieldElement extends FormAssociated(Disabled(AttachInternals
   @state() private _passwordVisible = false;
 
   /**
-   * The label of the field.
-   * @default ""
-   */
-  @property({ reflect: false, useDefault: true }) label: string = "";
-
-  /**
    * Text that appears in the field's control when it has no value set.
    * @default ""
    */
   @property({ reflect: false, useDefault: true }) placeholder: string = "";
 
   /**
-   * The appearance variant of the field.
-   * @default "outlined"
-   */
-  @property({ reflect: true, useDefault: true }) variant: FormFieldVariant = "outlined";
-
-  /**
-   * Whether the required marker should be hidden.
-   * @default false
-   */
-  @property({ attribute: "hide-required-marker", type: Boolean, reflect: true }) hideRequiredMarker = false;
-
-  /**
    * Whether the character counter is hidden.
    * @default false
    */
   @property({ attribute: "hide-counter", type: Boolean, reflect: true }) hideCounter = false;
-
-  /**
-   * Whether subscript content is hidden.
-   * @default "auto"
-   */
-  @property({ attribute: "hide-subscript", reflect: true, useDefault: true }) hideSubscript: HideSubscriptType = "auto";
-
-  /**
-   * Specifies whether the label should float always or only when necessary.
-   * @default "auto"
-   */
-  @property({ attribute: "float-label", reflect: true, useDefault: true }) floatLabel: FloatLabelType = "auto";
-
-  /**
-   * Manually forces the field into an error state.
-   * @default false
-   */
-  @property({ type: Boolean, reflect: false, useDefault: true }) error = false;
-
-  /**
-   * Error text in the field's subscript when the input is invalid.
-   * @default ""
-   */
-  @property({ attribute: "error-text", reflect: false, useDefault: true }) errorText: string = "";
-
-  /**
-   * Hint text in the field's subscript when the input is valid.
-   * @default ""
-   */
-  @property({ attribute: "hint-text", reflect: false, useDefault: true }) hintText: string = "";
-
-  /**
-   * Text rendered before the input.
-   * @default ""
-   */
-  @property({ attribute: "prefix-text", reflect: false, useDefault: true }) prefixText: string = "";
-
-  /**
-   * Text rendered after the input.
-   * @default ""
-   */
-  @property({ attribute: "suffix-text", reflect: false, useDefault: true }) suffixText: string = "";
 
   /**
    * The value of the field.

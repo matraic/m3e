@@ -3,6 +3,7 @@ export * from "./Checked";
 export * from "./CheckedIndeterminate";
 export * from "./CheckedOrSelected";
 export * from "./ConstraintValidation";
+export * from "./Constructor";
 export * from "./Dirty";
 export * from "./Disabled";
 export * from "./DisabledInteractive";

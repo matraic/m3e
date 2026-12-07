@@ -8,7 +8,7 @@
  */
 
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues, unsafeCSS } from "lit";
-import { property, query, state } from "lit/decorators.js";
+import { query, state } from "lit/decorators.js";
 
 import {
   AttachInternals,
@@ -39,9 +39,10 @@ import type { M3eAutofillElement } from "@m3e/web/autofill";
 import "@m3e/web/autofill";
 
 import { findFormFieldControl, FormFieldControl } from "./FormFieldControl";
-import { FormFieldVariant, isFormFieldVariant } from "./FormFieldVariant";
-import { HideSubscriptType, isHideSubscriptType } from "./HideSubscriptType";
-import { FloatLabelType, isFloatLabelType } from "./FloatLabelType";
+import { FormFieldConfiguration } from "./FormFieldConfiguration";
+import { isFormFieldVariant } from "./FormFieldVariant";
+import { isHideSubscriptType } from "./HideSubscriptType";
+import { isFloatLabelType } from "./FloatLabelType";
 
 /**
  * A container for form controls that applies Material Design styling and behavior.
@@ -219,7 +220,7 @@ import { FloatLabelType, isFloatLabelType } from "./FloatLabelType";
  * @cssprop --m3e-form-field-disabled-container-opacity - Opacity for disabled container background.
  */
 @customElement("m3e-form-field")
-export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(LitElement)) {
+export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallback(AttachInternals(LitElement))) {
   static {
     registerStyleSheet(css`
       m3e-form-field input::placeholder,
@@ -915,36 +916,6 @@ export class M3eFormFieldElement extends ReconnectedCallback(AttachInternals(Lit
   get control() {
     return this.#control;
   }
-
-  /**
-   * The appearance variant of the field.
-   * @default "outlined"
-   */
-  @property({ reflect: true, useDefault: true }) variant: FormFieldVariant = "outlined";
-
-  /**
-   * Whether the required marker should be hidden.
-   * @default false
-   */
-  @property({ attribute: "hide-required-marker", type: Boolean, reflect: true }) hideRequiredMarker = false;
-
-  /**
-   * Whether subscript content is hidden.
-   * @default "auto"
-   */
-  @property({ attribute: "hide-subscript", reflect: true, useDefault: true }) hideSubscript: HideSubscriptType = "auto";
-
-  /**
-   * Specifies whether the label should float always or only when necessary.
-   * @default "auto"
-   */
-  @property({ attribute: "float-label", reflect: true, useDefault: true }) floatLabel: FloatLabelType = "auto";
-
-  /**
-   * Manually forces the field into an error state using the error slot text.
-   * @default false
-   */
-  @property({ type: Boolean, reflect: false, useDefault: true }) error = false;
 
   /**
    * Notifies the form field that the state of the hosted `control` has changed.
