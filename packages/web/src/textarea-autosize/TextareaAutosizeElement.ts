@@ -162,6 +162,10 @@ export class M3eTextareaAutosizeElement extends HtmlFor(Role(LitElement, "none")
       return;
     }
 
+    if (force) {
+      this.#cachedPlaceholderHeight = undefined;
+    }
+
     this.#cacheTextareaLineHeight();
     this.#cacheTextareaPlaceholderHeight();
 
@@ -239,9 +243,11 @@ export class M3eTextareaAutosizeElement extends HtmlFor(Role(LitElement, "none")
     }
 
     const value = this.control.value;
+    const { selectionStart, selectionEnd, selectionDirection } = this.control;
     this.control.value = this.control.placeholder;
     this.#cachedPlaceholderHeight = this.#measureScrollHeight();
     this.control.value = value;
+    this.control.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
   }
 
   /** @private */
@@ -320,8 +326,8 @@ export class M3eTextareaAutosizeElement extends HtmlFor(Role(LitElement, "none")
       return;
     }
 
-    const { selectionStart, selectionEnd } = this.control;
-    this.control.setSelectionRange(selectionStart, selectionEnd);
+    const { selectionStart, selectionEnd, selectionDirection } = this.control;
+    this.control.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
   }
 
   /** @private */
