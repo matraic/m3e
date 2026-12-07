@@ -156,3 +156,59 @@ Feature: Filter chips and filter chip sets
     When the user presses "Space" in the filter set
     Then filter chip "Design" is not selected
     And the filter set events are ""
+
+  Scenario: Reset after reconnection restores the initial single filter selection
+    Given an initially selected filter set in a form
+    When the filter chips render
+    And the user clicks filter chip "Accessibility"
+    Then the filter form includes only "accessibility"
+    When the application reconnects the filter set
+    And the application marks the filter set dirty and touched
+    And the application observes filter set events
+    And the filter form is reset
+    Then filter chip "Design" exposes radio state "true"
+    And filter chip "Accessibility" exposes radio state "false"
+    And the filter form includes only "design"
+    And the filter set events are ""
+    And the filter set is pristine and untouched
+
+  Scenario: Reset after reconnection restores all initial multiple filter selections
+    Given a multi-select filter set with initial selections in a form
+    When the filter chips render
+    And the user clicks filter chip "Design"
+    And the user clicks filter chip "Motion"
+    When the application reconnects the filter set
+    And the filter form is reset
+    Then filter chip "Design" exposes pressed state "true"
+    And filter chip "Accessibility" exposes pressed state "true"
+    And filter chip "Motion" exposes pressed state "false"
+    And the filter form values are Design and Accessibility
+
+  Scenario: Reset clears filters selected after an initially empty selection
+    Given a multi-select filter set in a form
+    When the filter chips render
+    And the user clicks filter chip "Design"
+    And the application reconnects the filter set
+    And the filter form is reset
+    Then filter chip "Design" exposes pressed state "false"
+    And the filter form has no values
+
+  Scenario: Reset honors single selection after changing from multiple selection
+    Given a multi-select filter set with initial selections in a form
+    When the filter chips render
+    And the application removes filter set attribute "multi"
+    And the user clicks filter chip "Motion"
+    And the filter form is reset
+    Then filter chip "Design" exposes radio state "true"
+    And filter chip "Accessibility" exposes radio state "false"
+    And the filter form includes only "design"
+
+  Scenario: Reset immediately after enabling multiple selection restores every default
+    Given a multi-select filter set with initial selections in a form
+    When the filter chips render
+    And the application removes filter set attribute "multi"
+    Then filter chip "Accessibility" exposes radio state "false"
+    When the application enables multiple filters and immediately resets the form
+    Then filter chip "Design" exposes pressed state "true"
+    And filter chip "Accessibility" exposes pressed state "true"
+    And the filter form values are Design and Accessibility

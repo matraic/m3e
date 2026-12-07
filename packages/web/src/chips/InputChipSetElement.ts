@@ -28,6 +28,13 @@ import { M3eChipSetElement } from "./ChipSetElement";
 import { M3eInputChipElement } from "./InputChipElement";
 import { InputChipSetChangeEventDetail } from "./InputChipSetChangeEventDetail";
 
+/** @private */
+interface InputChipSnapshot {
+  chip: M3eInputChipElement;
+  parent: Node;
+  nextSibling: Node | null;
+}
+
 /**
  * A container that transforms user input into a cohesive set of interactive chips, supporting entry, editing, and removal of discrete values.
  *
@@ -209,6 +216,7 @@ export class M3eInputChipSetElement
   /** @private */ #ignoreInputChange = false;
   /** @private */ #input: HTMLInputElement | null = null;
   /** @private */ #tabindex = 0;
+  /** @private */ #defaultChips?: readonly InputChipSnapshot[];
 
   /** @private */ @state() private _focused = false;
 
@@ -286,9 +294,44 @@ export class M3eInputChipSetElement
   }
 
   /** @inheritdoc */
+  formResetCallback(): void {
+    const defaults = this.#captureDefaultChips();
+    const defaultChips = new Set(defaults.map(({ chip }) => chip));
+
+    for (const chip of this.chips) {
+      if (!defaultChips.has(chip)) {
+        chip.remove();
+      }
+    }
+
+    // Restore in reverse so a removed chip can use the next restored chip as its anchor.
+    for (let i = defaults.length - 1; i >= 0; i--) {
+      const { chip, parent: originalParent, nextSibling } = defaults[i];
+
+      // Do not reclaim a chip moved to another connected parent.
+      if (chip.isConnected && !this.contains(chip)) continue;
+
+      const parent = originalParent === this || this.contains(originalParent) ? originalParent : this;
+      let referenceNode: Node | null = nextSibling;
+      if (referenceNode?.parentNode !== parent) {
+        referenceNode = defaults.slice(i + 1).find((entry) => entry.chip.parentNode === parent)?.chip ?? null;
+      }
+
+      if (chip.parentNode !== parent || chip.nextSibling !== referenceNode) {
+        parent.insertBefore(chip, referenceNode);
+      }
+    }
+
+    this.requestUpdate();
+    this.markAsPristine();
+    this.markAsUntouched();
+  }
+
+  /** @inheritdoc */
   protected override firstUpdated(_changedProperties: PropertyValues): void {
     super.firstUpdated(_changedProperties);
 
+    this.#captureDefaultChips();
     if (!this.hasAttribute("tabindex")) {
       this.setAttribute("tabindex", `${this.#tabindex}`);
     }
@@ -335,8 +378,21 @@ export class M3eInputChipSetElement
   }
 
   /** @private */
+  #captureDefaultChips(): readonly InputChipSnapshot[] {
+    if (!this.#defaultChips) {
+      this.#defaultChips = this.chips.map((chip) => {
+        const parent = chip.parentNode;
+        if (!parent) throw new Error("Initial input chip parent is missing.");
+        return { chip, parent, nextSibling: chip.nextSibling };
+      });
+    }
+    return this.#defaultChips;
+  }
+
+  /** @private */
   async #handleSlotChange(): Promise<void> {
     const { added, removed } = this.#listManager.setItems([...this.querySelectorAll("m3e-input-chip")]);
+    this.requestUpdate();
 
     for (const chip of added) {
       await waitForUpdate(chip);
@@ -352,6 +408,7 @@ export class M3eInputChipSetElement
       x.cell.removeEventListener("click", this.#chipClickHandler);
     });
 
+    this.requestUpdate();
     this.#listKeyManager.setItems(
       this.#listManager.items.flatMap((x) => (x.removeButton ? [x.cell, x.removeButton] : [x.cell])),
     );

@@ -124,6 +124,7 @@ export class M3eFilterChipSetElement extends Labelled(
   Dirty(Touched(FormAssociated(Disabled(AttachInternals(Role(M3eChipSetElement, "radiogroup")))))),
 ) {
   /** @private */ #directionalitySubscription?: () => void;
+  /** @private */ #defaultSelectedChips?: readonly M3eFilterChipElement[];
 
   /** @internal */
   readonly [selectionManager] = new SelectionManager<M3eFilterChipElement>()
@@ -195,6 +196,33 @@ export class M3eFilterChipSetElement extends Labelled(
   }
 
   /** @inheritdoc */
+  formResetCallback(): void {
+    const defaultChips = this.#captureDefaultSelection();
+    const manager = this[selectionManager];
+    manager.multi = this.multi;
+    this.#handleSlotChange();
+
+    for (const chip of [...manager.selectedItems]) {
+      manager.deselect(chip);
+    }
+
+    const availableDefaults = defaultChips.filter((chip) => manager.items.includes(chip));
+    const chipsToRestore = this.multi ? availableDefaults : availableDefaults.slice(0, 1);
+    for (const chip of chipsToRestore) {
+      manager.select(chip, false);
+    }
+
+    this.markAsPristine();
+    this.markAsUntouched();
+  }
+
+  /** @inheritdoc */
+  protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+    super.firstUpdated(changedProperties);
+    this.#captureDefaultSelection();
+  }
+
+  /** @inheritdoc */
   protected override update(changedProperties: PropertyValues<this>): void {
     super.update(changedProperties);
 
@@ -230,6 +258,15 @@ export class M3eFilterChipSetElement extends Labelled(
       @keydown=${this.#handleKeyDown}
       @change=${this.#handleChange}
     ></slot>`;
+  }
+
+  /** @private */
+  #captureDefaultSelection(): readonly M3eFilterChipElement[] {
+    if (!this.#defaultSelectedChips) {
+      const selected = [...this.querySelectorAll("m3e-filter-chip")].filter((chip) => chip.selected);
+      this.#defaultSelectedChips = this.multi ? selected : selected.slice(0, 1);
+    }
+    return this.#defaultSelectedChips;
   }
 
   /** @private */

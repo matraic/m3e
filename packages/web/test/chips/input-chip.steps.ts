@@ -1,3 +1,4 @@
+import type { M3eInputChipSetElement } from "@m3e/web/chips";
 import { createBdd } from "playwright-bdd";
 
 import { expect } from "../fixtures";
@@ -143,7 +144,7 @@ When("the application observes both input sets", async ({ chips, page }) => {
   await chips.recordInputChanges(page.locator("#destination-input-set"));
 });
 When("the application moves TypeScript into the destination input set", async ({ chips, page }) =>
-  chips.moveToSet(page.locator("m3e-input-chip"), "destination-input-set"),
+  chips.moveToSet(page.locator("m3e-input-chip").filter({ hasText: "TypeScript" }), "destination-input-set"),
 );
 Then("the destination input set contains TypeScript", async ({ page }) =>
   expect(page.locator("#destination-input-set > m3e-input-chip")).toHaveText("TypeScript"),
@@ -153,4 +154,63 @@ Then("only the destination input set reports removal", async ({ chips, page }) =
   await expect(chips.inputSet).toHaveAttribute("data-changes", "");
   await expect(page.locator("#destination-input-set")).toHaveAttribute("data-changes", "remove:TypeScript");
   await expect(page.locator("#destination-input-set")).toHaveAttribute("data-removes", "1");
+});
+
+Given("an input chip set with initial keywords in a form", ({ chips }) => {
+  chips.markup = `<form id="chip-form"><m3e-input-chip-set name="keywords" required aria-label="Keywords">
+    <m3e-input-chip removable remove-label="Remove TypeScript">TypeScript</m3e-input-chip>
+    <m3e-input-chip removable remove-label="Remove JavaScript">JavaScript</m3e-input-chip>${inputMarkup}
+  </m3e-input-chip-set></form>`;
+});
+When("the application prevents input chip form submission", async ({ chips }) => chips.observeSubmit());
+When("the application observes the original TypeScript chip", async ({ chips }) =>
+  chips.inputSet
+    .locator("m3e-input-chip")
+    .filter({ hasText: "TypeScript" })
+    .evaluate((chip) => {
+      const set = chip.closest("m3e-input-chip-set");
+      if (!set) throw new Error("Input chip set is missing.");
+      let removes = 0;
+      chip.addEventListener("remove", () => set.setAttribute("data-original-removes", `${++removes}`));
+    }),
+);
+Then("the input chip form values are {string}", async ({ chips }, values: string) =>
+  expect.poll(() => chips.formValues()).toEqual(values.split(",").map((value) => ["keywords", value])),
+);
+When("the application reconnects the input chip set", async ({ chips }) => chips.reconnect(chips.inputSet));
+When("the application marks the input chip set dirty and touched", async ({ chips }) =>
+  chips.inputSet.evaluate((set: M3eInputChipSetElement) => {
+    set.markAsDirty();
+    set.markAsTouched();
+  }),
+);
+When("the input chip form is reset", async ({ chips }) => chips.resetForm());
+Then("the input chip set is valid, pristine, and untouched", async ({ chips }) =>
+  expect
+    .poll(() =>
+      chips.inputSet.evaluate((set: M3eInputChipSetElement) => [set.checkValidity(), set.pristine, set.untouched]),
+    )
+    .toEqual([true, true, true]),
+);
+Then("the original TypeScript chip has been removed twice", async ({ chips }) =>
+  expect(chips.inputSet).toHaveAttribute("data-original-removes", "2"),
+);
+
+Given("an empty input chip set in a form", ({ chips }) => {
+  chips.markup = `<form id="chip-form"><m3e-input-chip-set name="keywords" required aria-label="Keywords">
+    ${inputMarkup}</m3e-input-chip-set></form>`;
+});
+Then("the input chip form has no values", async ({ chips }) => expect.poll(() => chips.formValues()).toEqual([]));
+Then("the input chip set is invalid, pristine, and untouched", async ({ chips }) =>
+  expect
+    .poll(() =>
+      chips.inputSet.evaluate((set: M3eInputChipSetElement) => [set.checkValidity(), set.pristine, set.untouched]),
+    )
+    .toEqual([false, true, true]),
+);
+
+Given("an input chip set with initial keywords in a form and a destination set", ({ chips }) => {
+  chips.markup = `<form id="chip-form"><m3e-input-chip-set name="keywords" aria-label="Keywords">
+    <m3e-input-chip removable>TypeScript</m3e-input-chip><m3e-input-chip>JavaScript</m3e-input-chip>${inputMarkup}
+  </m3e-input-chip-set></form><m3e-input-chip-set id="destination-input-set" aria-label="Destination"></m3e-input-chip-set>`;
 });

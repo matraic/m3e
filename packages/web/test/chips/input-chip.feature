@@ -191,3 +191,48 @@ Feature: Input chips and input chip sets
       Then the input chip set contains 1 chips
       And the input chip changes are ""
 
+  Rule: Input chip sets reset their initial collection
+
+    Scenario: Reset after reconnection restores removed chips and removes added chips
+      Given an input chip set with initial keywords in a form
+      When the input chips render
+      And the application prevents input chip form submission
+      And the application observes input chip changes
+      And the application observes the original TypeScript chip
+      And the user clicks the chip remove button "Remove TypeScript"
+      And the user enters input chip value "Rust"
+      Then the input chip form values are "JavaScript,Rust"
+      When the application reconnects the input chip set
+      And the application marks the input chip set dirty and touched
+      And the input chip form is reset
+      Then the input chip form values are "TypeScript,JavaScript"
+      And the input chip set contains 2 chips
+      And the TypeScript input chip has a labeled grid cell
+      And the input chip changes are "remove:TypeScript, add:Rust"
+      And the input chip set is valid, pristine, and untouched
+      When the user clicks the chip remove button "Remove TypeScript"
+      Then the input chip changes are "remove:TypeScript, add:Rust, remove:TypeScript"
+      And the original TypeScript chip has been removed twice
+      When the input chip form is reset
+      Then the input chip form values are "TypeScript,JavaScript"
+
+    Scenario: Reset clears chips added to an initially empty input set
+      Given an empty input chip set in a form
+      When the input chips render
+      And the application prevents input chip form submission
+      And the user enters input chip value "Rust"
+      And the application reconnects the input chip set
+      And the input chip form is reset
+      Then the input chip set contains 0 chips
+      And the input chip form has no values
+      And the input chip set is invalid, pristine, and untouched
+
+    Scenario: Reset leaves an initial chip moved to another set with its new owner
+      Given an input chip set with initial keywords in a form and a destination set
+      When the input chips render
+      And the application moves TypeScript into the destination input set
+      And the application reconnects the input chip set
+      And the input chip form is reset
+      Then the destination input set contains TypeScript
+      And the input chip form values are "JavaScript"
+

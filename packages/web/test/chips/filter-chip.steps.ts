@@ -144,3 +144,31 @@ When(
   "the application sets filter chip {string} attribute {string}",
   async ({ chips }, name: string, attribute: string) => chips.setAttribute(chips.filterChip(name), attribute),
 );
+When("the application reconnects the filter set", async ({ chips }) => chips.reconnect(chips.filterSet));
+When("the application marks the filter set dirty and touched", async ({ chips }) =>
+  chips.filterSet.evaluate((set: M3eFilterChipSetElement) => {
+    set.markAsDirty();
+    set.markAsTouched();
+  }),
+);
+When("the filter form is reset", async ({ chips }) => chips.resetForm());
+Then("the filter set is pristine and untouched", async ({ chips }) => {
+  await expect.poll(() => chips.filterSet.evaluate((set) => set.matches(":state(--dirty)"))).toBe(false);
+  await expect.poll(() => chips.filterSet.evaluate((set) => set.matches(":state(--touched)"))).toBe(false);
+});
+
+Given("a multi-select filter set with initial selections in a form", ({ chips }) => {
+  chips.markup = `<form id="chip-form"><m3e-filter-chip-set multi name="topic" aria-label="Topics">
+    <m3e-filter-chip value="design" selected>Design</m3e-filter-chip>
+    <m3e-filter-chip value="accessibility" selected>Accessibility</m3e-filter-chip>
+    <m3e-filter-chip value="motion">Motion</m3e-filter-chip>
+  </m3e-filter-chip-set></form>`;
+});
+When("the application enables multiple filters and immediately resets the form", async ({ chips }) =>
+  chips.filterSet.evaluate((set: M3eFilterChipSetElement) => {
+    set.multi = true;
+    const form = set.form;
+    if (!form) throw new Error("Filter form is missing.");
+    form.reset();
+  }),
+);

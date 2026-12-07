@@ -114,6 +114,29 @@ export class ChipsHarness {
       .evaluate((form: HTMLFormElement) => Array.from(new FormData(form).entries()));
   }
 
+  reconnect(target: Locator) {
+    return target.evaluate((element) => {
+      const parent = element.parentElement;
+      if (!parent) throw new Error("Chip set parent is missing.");
+      element.remove();
+      parent.append(element);
+    });
+  }
+
+  resetForm() {
+    return this.page.locator("#chip-form").evaluate((form: HTMLFormElement) => {
+      const errors: string[] = [];
+      const onError = (e: ErrorEvent) => errors.push(e.message);
+      window.addEventListener("error", onError);
+      try {
+        form.reset();
+      } finally {
+        window.removeEventListener("error", onError);
+      }
+      if (errors.length) throw new Error(`Chip form reset failed: ${errors.join(", ")}`);
+    });
+  }
+
   observeSubmit() {
     return this.page.locator("#chip-form").evaluate((form: HTMLFormElement) => {
       form.setAttribute("data-submissions", "0");
