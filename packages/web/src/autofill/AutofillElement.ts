@@ -14,6 +14,11 @@ export interface AutofillEventDetail {
 /**
  * A non-visual element that monitors a native input or textarea for browser autofill.
  *
+ * @description
+ * The `m3e-autofill` element monitors a native input or textarea for browser autofill state changes.
+ * It detects changes through browser autofill selectors and CSS animations and emits an `autofill`
+ * event when the state changes.
+ *
  * @example
  * ```html
  * <input id="email" type="email" autocomplete="email">
