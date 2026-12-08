@@ -1,0 +1,851 @@
+import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
+import { property, query } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
+import { live } from "lit/directives/live.js";
+
+import {
+  AttachInternals,
+  customElement,
+  dateConverter,
+  defaultValue,
+  Disabled,
+  FormAssociated,
+  formValue,
+  internals,
+  timeConverter,
+  TimeParts,
+} from "@m3e/web/core";
+
+import {
+  DateInputTimeFormat,
+  DateInputType,
+  isDateInputTimeFormat,
+  isDateInputType,
+  M3eDateInputElement,
+} from "@m3e/web/date-input";
+
+import type { CalendarView } from "@m3e/web/calendar";
+import { DatepickerVariant, M3eDatepickerElement } from "@m3e/web/datepicker";
+import { FormFieldPresentation } from "@m3e/web/form-field";
+import type { TimepickerMode, TimepickerOrientation } from "@m3e/web/timepicker";
+
+import "@m3e/web/date-input";
+import "@m3e/web/form-field";
+import "@m3e/web/icon-button";
+import "@m3e/web/timepicker";
+
+/**
+ * A segmented date and time field with integrated form-field presentation and pickers.
+ *
+ * @description
+ * `m3e-date-field` combines `m3e-date-input` with a form field and the appropriate
+ * date and time pickers. Its value is a `Date` or `null`; form submissions use an
+ * ISO timestamp, as with `m3e-date-input`.
+ *
+ * @example
+ * Provide a label to create a date field with segmented entry and a calendar picker.
+ *
+ * ```html
+ * <m3e-date-field label="Date"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Set an initial value using the `value` attribute.
+ *
+ * ```html
+ * <m3e-date-field label="Date" value="2026-01-15"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Use `type` to choose date, time, or combined date and time entry.
+ *
+ * ```html
+ * <m3e-date-field label="Date"></m3e-date-field>
+ * <m3e-date-field label="Time" type="time"></m3e-date-field>
+ * <m3e-date-field label="Appointment" type="datetime"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Choose a date or time with the integrated pickers.
+ *
+ * ```html
+ * <m3e-date-field label="Appointment" type="datetime" value="2026-01-15T14:30:00"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Configure the integrated pickers.
+ *
+ * ```html
+ * <m3e-date-field label="Date" datepicker-start-view="year" datepicker-start-at="2026-01-15"></m3e-date-field>
+ * <m3e-date-field label="Time" type="time" timepicker-mode="input" timepicker-hide-mode-toggle></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Set the variant, supporting text, and floating label.
+ *
+ * ```html
+ * <m3e-date-field label="Outlined" hint-text="Choose a date" hide-subscript="never"></m3e-date-field>
+ * <m3e-date-field label="Filled" variant="filled" float-label="always"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Set `time-format` to `12`, `24`, or `auto`.
+ *
+ * ```html
+ * <m3e-date-field label="Time" type="time" time-format="24" value="2026-01-15T14:30:00"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Use `show-seconds` to edit seconds.
+ *
+ * ```html
+ * <m3e-date-field label="Time" type="time" show-seconds value="2026-01-15T14:30:45"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Use `min-date` and `max-date` to restrict dates.
+ *
+ * ```html
+ * <m3e-date-field label="Date" value="2026-01-15" min-date="2026-01-01" max-date="2026-01-31">
+ * </m3e-date-field>
+ * ```
+ *
+ * @example
+ * Set `blackoutDates` to identify unavailable dates.
+ *
+ * ```html
+ * <m3e-date-field id="blackout-dates" label="Weekday" value="2026-01-15"></m3e-date-field>
+ * ```
+ *
+ * ```js
+ * document.querySelector("#blackout-dates").blackoutDates = (date) => date.getDay() === 0 || date.getDay() === 6;
+ * ```
+ *
+ * @example
+ * Set `specialDates` to highlight dates in the calendar.
+ *
+ * ```html
+ * <m3e-date-field id="special-dates" label="Date" datepicker-start-at="2026-01-15"></m3e-date-field>
+ * ```
+ *
+ * ```js
+ * document.querySelector("#special-dates").specialDates = (date) =>
+ *   date.getFullYear() === 2026 && date.getMonth() === 0 && date.getDate() === 20;
+ * ```
+ *
+ * @example
+ * Use `min-time` and `max-time` to restrict times.
+ *
+ * ```html
+ * <m3e-date-field label="Time" type="time" time-format="24" value="2026-01-15T10:30:00"
+ *   min-time="09:00" max-time="17:00"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Set `blackoutTimes` to identify unavailable times.
+ *
+ * ```html
+ * <m3e-date-field id="blackout-times" label="Time" type="time" time-format="24" value="2026-01-15T10:30:00">
+ * </m3e-date-field>
+ * ```
+ *
+ * ```js
+ * document.querySelector("#blackout-times").blackoutTimes = (time) => time.hour === 12;
+ * ```
+ *
+ * @example
+ * Use `clearable` to offer a clear action, `readonly` to prevent editing, or `disabled` to disable the field.
+ *
+ * ```html
+ * <m3e-date-field label="Clearable date" value="2026-01-15" clearable></m3e-date-field>
+ * <!-- Additional fields omitted for brevity -->
+ * ```
+ *
+ * @example
+ * Use a date field in a form.
+ *
+ * ```html
+ * <form id="date-field-form" class="date-field-form">
+ *   <m3e-date-field label="Appointment" name="appointment" type="datetime" required clearable
+ *     error-text="Choose an appointment"></m3e-date-field>
+ *   <m3e-button variant="filled" type="submit">Submit</m3e-button>
+ *   <m3e-button type="reset">Reset</m3e-button>
+ *   <output id="date-field-result" aria-live="polite"></output>
+ * </form>
+ * ```
+ *
+ * ```css
+ * .date-field-form {
+ *   display: flex;
+ *   flex-wrap: wrap;
+ *   align-items: flex-start;
+ *   gap: 16px;
+ * }
+ *
+ * .date-field-form output {
+ *   flex-basis: 100%;
+ * }
+ * ```
+ *
+ * ```js
+ * const form = document.querySelector("#date-field-form");
+ * const result = document.querySelector("#date-field-result");
+ * form.addEventListener("submit", (e) => {
+ *   e.preventDefault();
+ *   result.textContent = `Appointment: ${new FormData(form).get("appointment")}`;
+ * });
+ * form.addEventListener("reset", () => {
+ *   result.textContent = "";
+ * });
+ * ```
+ *
+ * @example
+ * Customize picker labels for localization.
+ *
+ * ```html
+ * <m3e-date-field label="Appointment" type="datetime" calendar-label="Choose a date"
+ *   timepicker-dial-label="Choose a time" confirm-label="Apply" dismiss-label="Back"></m3e-date-field>
+ * ```
+ *
+ * @tag m3e-date-field
+ *
+ * @slot prefix - Content displayed before the input.
+ * @slot suffix - Content displayed after the input.
+ * @slot clear-icon - Overrides the clear button icon.
+ * @slot datepicker-icon - Overrides the calendar button icon.
+ * @slot timepicker-icon - Overrides the timepicker button icon.
+ *
+ * @attr label - The label of the field.
+ * @attr name - The name used when submitting the associated form.
+ * @attr value - The initial date and time as an ISO-style string.
+ * @attr type - The input mode: date, time, or datetime.
+ * @attr time-format - The time format: 12, 24, or auto.
+ * @attr show-seconds - Whether seconds are editable.
+ * @attr picker-variant - The presentation variant for both pickers.
+ * @attr datepicker-start-view - The initial calendar view.
+ * @attr datepicker-start-at - The initial calendar period.
+ * @attr timepicker-orientation - The timepicker's layout orientation.
+ * @attr timepicker-mode - The initial timepicker mode.
+ * @attr timepicker-hide-mode-toggle - Whether the timepicker mode toggle is hidden.
+ * @attr min-date - The minimum allowed date.
+ * @attr max-date - The maximum allowed date.
+ * @attr min-time - The minimum allowed time.
+ * @attr max-time - The maximum allowed time.
+ * @attr required - Whether a value is required.
+ * @attr readonly - Whether the field is read-only.
+ * @attr disabled - Whether the field is disabled.
+ * @attr variant - The form-field appearance.
+ * @attr float-label - Whether the label floats always or when needed.
+ * @attr hide-label - Whether the label is visually hidden.
+ * @attr hide-required-marker - Whether the required marker is hidden.
+ * @attr hide-subscript - Whether hint and error content is hidden.
+ * @attr hint-text - Supporting text displayed when valid.
+ * @attr error-text - Text displayed when invalid.
+ * @attr error - Whether to apply error-text as a custom validity error.
+ * @attr prefix-text - Text displayed before the input.
+ * @attr suffix-text - Text displayed after the input.
+ * @attr clearable - Whether the field offers a clear button.
+ * @attr clear-label - The accessible label of the clear button.
+ * @attr month-label - The accessible label of the month segment.
+ * @attr day-label - The accessible label of the day segment.
+ * @attr year-label - The accessible label of the year segment.
+ * @attr hour-label - The accessible label of the hour segment.
+ * @attr minute-label - The accessible label of the minute segment.
+ * @attr second-label - The accessible label of the second segment.
+ * @attr period-label - The accessible label of the period segment.
+ * @attr datepicker-label - The accessible label of the calendar button.
+ * @attr timepicker-label - The accessible label of the timepicker button.
+ * @attr confirm-label - The label of the picker confirmation buttons.
+ * @attr dismiss-label - The label of the picker dismissal buttons.
+ * @attr calendar-label - The calendar picker's header label.
+ * @attr previous-month-label - The calendar's previous-month button label.
+ * @attr previous-year-label - The calendar's previous-year button label.
+ * @attr previous-multi-year-label - The calendar's previous multi-year button label.
+ * @attr next-month-label - The calendar's next-month button label.
+ * @attr next-year-label - The calendar's next-year button label.
+ * @attr next-multi-year-label - The calendar's next multi-year button label.
+ * @attr timepicker-dial-label - The timepicker's dial mode header.
+ * @attr timepicker-input-label - The timepicker's input mode header.
+ * @attr timepicker-mode-toggle-label - The timepicker's mode toggle label.
+ * @attr timepicker-period-toggle-label - The timepicker's AM/PM toggle label.
+ *
+ * @fires beforeinput - Dispatched before an edit; canceling it prevents the edit.
+ * @fires input - Dispatched after an edit, including when the value is incomplete.
+ * @fires change - Dispatched when the user commits a change.
+ * @fires clear - Dispatched after the field is cleared.
+ * @fires invalid - Dispatched when constraint validation fails.
+ *
+ * @cssprop --m3e-form-field-font-size - Font size for the form field container text.
+ * @cssprop --m3e-form-field-font-weight - Font weight for the form field container text.
+ * @cssprop --m3e-form-field-line-height - Line height for the form field container text.
+ * @cssprop --m3e-form-field-tracking - Letter spacing for the form field container text.
+ * @cssprop --m3e-form-field-label-font-size - Font size for the floating label.
+ * @cssprop --m3e-form-field-label-font-weight - Font weight for the floating label.
+ * @cssprop --m3e-form-field-label-line-height - Line height for the floating label.
+ * @cssprop --m3e-form-field-label-tracking - Letter spacing for the floating label.
+ * @cssprop --m3e-form-field-subscript-font-size - Font size for hint and error text.
+ * @cssprop --m3e-form-field-subscript-font-weight - Font weight for hint and error text.
+ * @cssprop --m3e-form-field-subscript-line-height - Line height for hint and error text.
+ * @cssprop --m3e-form-field-subscript-tracking - Letter spacing for hint and error text.
+ * @cssprop --m3e-form-field-color - Text color for the form field container.
+ * @cssprop --m3e-form-field-subscript-color - Color for hint and error text.
+ * @cssprop --m3e-form-field-invalid-color - Color used when the control is invalid.
+ * @cssprop --m3e-form-field-focused-outline-color - Outline color when focused.
+ * @cssprop --m3e-form-field-focused-color - Label color when focused.
+ * @cssprop --m3e-form-field-outline-color - Outline color in the outlined variant.
+ * @cssprop --m3e-form-field-container-color - Background color in the filled variant.
+ * @cssprop --m3e-form-field-hover-container-color - Hover background color in the filled variant.
+ * @cssprop --m3e-form-field-width - Width of the form field container.
+ * @cssprop --m3e-form-field-icon-size - Size of prefix, suffix, and action icons.
+ * @cssprop --m3e-outlined-form-field-container-shape - Corner radius for the outlined container.
+ * @cssprop --m3e-form-field-container-shape - Corner radius for the filled container.
+ * @cssprop --m3e-form-field-hover-container-opacity - Hover background opacity in the filled variant.
+ * @cssprop --m3e-form-field-disabled-color - Color for disabled text.
+ * @cssprop --m3e-form-field-disabled-opacity - Opacity for disabled text.
+ * @cssprop --m3e-form-field-disabled-container-color - Background color for the disabled container.
+ * @cssprop --m3e-form-field-disabled-container-opacity - Opacity for the disabled container background.
+ * @cssprop --m3e-date-input-color - Color of the date input text when enabled.
+ * @cssprop --m3e-date-input-disabled-color - Color of the date input text when disabled.
+ * @cssprop --m3e-date-input-disabled-opacity - Opacity applied to disabled date input text.
+ * @cssprop --m3e-date-input-focused-container-color - Background color of the focused segment.
+ * @cssprop --m3e-date-input-focused-color - Text color of the focused segment.
+ * @cssprop --m3e-calendar-item-special-container-color - Background color of highlighted calendar dates.
+ * @cssprop --m3e-calendar-item-special-color - Text color of highlighted calendar dates.
+ * @cssprop --m3e-calendar-item-special-ripple-color - Ripple color of highlighted calendar dates.
+ * @cssprop --m3e-calendar-item-special-hover-color - Hover state layer color of highlighted calendar dates.
+ * @cssprop --m3e-calendar-item-special-focus-color - Focus state layer color of highlighted calendar dates.
+ * @cssprop --m3e-icon-button-icon-color - Action button icon color.
+ * @cssprop --m3e-icon-button-hover-icon-color - Action button icon color on hover.
+ * @cssprop --m3e-icon-button-focus-icon-color - Action button icon color on focus.
+ * @cssprop --m3e-icon-button-pressed-icon-color - Action button icon color when pressed.
+ */
+@customElement("m3e-date-field")
+export class M3eDateFieldElement extends FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement)))) {
+  /** The styles of the element. */
+  static override styles: CSSResultGroup = css`
+    :host {
+      display: inline-flex;
+      min-width: 0;
+      width: var(--m3e-form-field-width, 270px);
+    }
+    :host([hidden]) {
+      display: none;
+    }
+    .field {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .action-icon,
+    ::slotted([slot="clear-icon"]),
+    ::slotted([slot="datepicker-icon"]),
+    ::slotted([slot="timepicker-icon"]) {
+      width: 1em;
+      font-size: var(--m3e-form-field-icon-size, 24px);
+    }
+    slot[name="clear-icon"],
+    slot[name="datepicker-icon"],
+    slot[name="timepicker-icon"] {
+      --m3e-icon-size: var(--m3e-form-field-icon-size, 24px);
+    }
+  `;
+
+  @query("m3e-date-input", true) private _input?: M3eDateInputElement;
+  @query("m3e-datepicker") private _datepicker?: M3eDatepickerElement;
+  private _value?: Date | null;
+  #customValidity = "";
+
+  constructor() {
+    super();
+    this.addEventListener("invalid", () => this._input?.checkValidity());
+  }
+
+  /** The selected date and time. */
+  @property({ converter: dateConverter })
+  get value(): Date | null {
+    return this._value ?? null;
+  }
+  set value(value: Date | null) {
+    if (value && Number.isNaN(value.getTime())) {
+      console.error("[m3e-date-field] Invalid date assigned to value");
+      return;
+    }
+    this._value = value;
+  }
+
+  /** The interaction mode for date and time entry. */
+  @property({ useDefault: true }) type: DateInputType = "date";
+
+  /** The time format used by the input and timepicker. */
+  @property({ attribute: "time-format", useDefault: true }) timeFormat: DateInputTimeFormat = "12";
+
+  /** Whether seconds are editable. */
+  @property({ attribute: "show-seconds", type: Boolean }) showSeconds = false;
+
+  /** The presentation variant for both pickers. */
+  @property({ attribute: "picker-variant" }) pickerVariant: DatepickerVariant = "auto";
+
+  /** The initial calendar view. */
+  @property({ attribute: "datepicker-start-view" }) datepickerStartView: CalendarView = "month";
+
+  /** The initial calendar period. */
+  @property({ attribute: "datepicker-start-at", converter: dateConverter }) datepickerStartAt: Date | null = null;
+
+  /** A predicate identifying dates to highlight in the calendar. */
+  @property({ attribute: false }) specialDates: ((date: Date) => boolean) | null = null;
+
+  /** The timepicker's layout orientation. */
+  @property({ attribute: "timepicker-orientation" }) timepickerOrientation: TimepickerOrientation = "vertical";
+
+  /** The initial timepicker mode. */
+  @property({ attribute: "timepicker-mode" }) timepickerMode: TimepickerMode = "dial";
+
+  /** Whether the timepicker mode toggle is hidden. */
+  @property({ attribute: "timepicker-hide-mode-toggle", type: Boolean }) timepickerHideModeToggle = false;
+
+  /** The earliest permitted date. */
+  @property({ attribute: "min-date", converter: dateConverter }) minDate: Date | null = null;
+
+  /** The latest permitted date. */
+  @property({ attribute: "max-date", converter: dateConverter }) maxDate: Date | null = null;
+
+  /** The earliest permitted time. */
+  @property({ attribute: "min-time", converter: timeConverter }) minTime: TimeParts | null = null;
+
+  /** The latest permitted time. */
+  @property({ attribute: "max-time", converter: timeConverter }) maxTime: TimeParts | null = null;
+
+  /** A predicate identifying dates that cannot be selected. */
+  @property({ attribute: false }) blackoutDates: ((date: Date) => boolean) | null = null;
+
+  /** A predicate identifying times that cannot be selected. */
+  @property({ attribute: false }) blackoutTimes?: (time: TimeParts) => boolean;
+
+  /** Whether a value is required. */
+  @property({ type: Boolean, useDefault: true }) required = false;
+
+  /** Whether editing is disabled while the field remains focusable. */
+  @property({ type: Boolean, reflect: true, useDefault: true }) readonly = false;
+
+  /** Whether the field offers a clear button. */
+  @property({ type: Boolean, reflect: true }) clearable = false;
+
+  /** The accessible label of the clear button. */
+  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+
+  /** The accessible label of the month segment. */
+  @property({ attribute: "month-label" }) monthLabel = "Month";
+
+  /** The accessible label of the day segment. */
+  @property({ attribute: "day-label" }) dayLabel = "Day";
+
+  /** The accessible label of the year segment. */
+  @property({ attribute: "year-label" }) yearLabel = "Year";
+
+  /** The accessible label of the hour segment. */
+  @property({ attribute: "hour-label" }) hourLabel = "Hour";
+
+  /** The accessible label of the minute segment. */
+  @property({ attribute: "minute-label" }) minuteLabel = "Minute";
+
+  /** The accessible label of the second segment. */
+  @property({ attribute: "second-label" }) secondLabel = "Second";
+
+  /** The accessible label of the period segment. */
+  @property({ attribute: "period-label" }) periodLabel = "Period";
+
+  /** The accessible label of the calendar button. */
+  @property({ attribute: "datepicker-label" }) datepickerLabel = "Open calendar";
+
+  /** The accessible label of the timepicker button. */
+  @property({ attribute: "timepicker-label" }) timepickerLabel = "Open time picker";
+
+  /** The label of the picker confirmation buttons. */
+  @property({ attribute: "confirm-label" }) confirmLabel = "OK";
+
+  /** The label of the picker dismissal buttons. */
+  @property({ attribute: "dismiss-label" }) dismissLabel = "Cancel";
+
+  /** The calendar picker's header label. */
+  @property({ attribute: "calendar-label" }) calendarLabel = "Select date";
+
+  /** The accessible label of the calendar's previous-month button. */
+  @property({ attribute: "previous-month-label" }) previousMonthLabel = "Previous month";
+
+  /** The accessible label of the calendar's previous-year button. */
+  @property({ attribute: "previous-year-label" }) previousYearLabel = "Previous year";
+
+  /** The accessible label of the calendar's previous multi-year button. */
+  @property({ attribute: "previous-multi-year-label" }) previousMultiYearLabel = "Previous 24 years";
+
+  /** The accessible label of the calendar's next-month button. */
+  @property({ attribute: "next-month-label" }) nextMonthLabel = "Next month";
+
+  /** The accessible label of the calendar's next-year button. */
+  @property({ attribute: "next-year-label" }) nextYearLabel = "Next year";
+
+  /** The accessible label of the calendar's next multi-year button. */
+  @property({ attribute: "next-multi-year-label" }) nextMultiYearLabel = "Next 24 years";
+
+  /** The timepicker's dial mode header. */
+  @property({ attribute: "timepicker-dial-label" }) timepickerDialLabel = "Select time";
+
+  /** The timepicker's input mode header. */
+  @property({ attribute: "timepicker-input-label" }) timepickerInputLabel = "Edit time";
+
+  /** The accessible label of the timepicker's mode toggle. */
+  @property({ attribute: "timepicker-mode-toggle-label" }) timepickerModeToggleLabel = "Toggle input picker";
+
+  /** The accessible label of the timepicker's AM/PM toggle. */
+  @property({ attribute: "timepicker-period-toggle-label" }) timepickerPeriodToggleLabel = "AM or PM";
+
+  /** Whether the field is a candidate for constraint validation. */
+  get willValidate(): boolean {
+    return this[internals].willValidate;
+  }
+
+  /** The validity state of the field. */
+  get validity(): ValidityState {
+    this.#syncPendingValidity();
+    return this[internals].validity;
+  }
+
+  /** The validation message, or an empty string when valid. */
+  get validationMessage(): string {
+    this.#syncPendingValidity();
+    return this[internals].validationMessage;
+  }
+
+  /** @internal */
+  override get [formValue](): string | File | FormData | null {
+    return this.value?.toISOString() ?? null;
+  }
+
+  /** @private */
+  get #input(): M3eDateInputElement {
+    if (this.isUpdatePending) this.performUpdate();
+    if (!this._input) throw new Error("The date field input is unavailable.");
+    return this._input;
+  }
+
+  /** @inheritdoc */
+  override focus(options?: FocusOptions): void {
+    if (!this.isConnected) return;
+    const input = this.#input;
+    this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
+    input.ensureRendered();
+    input.focus(options);
+  }
+
+  /** @inheritdoc */
+  override blur(): void {
+    this._input?.blur();
+  }
+
+  /** Clears an editable field, including partial entries, and dispatches input followed by clear. */
+  clear(): void {
+    if (this.disabled || this.readonly || (!this.value && (!this._input || this._input.isEmpty))) return;
+    const input = this.#input;
+    input.clearValue();
+    this.value = null;
+    this.requestUpdate();
+    this.#syncValidity();
+    this.focus();
+    this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+    this.dispatchEvent(new Event("clear", { bubbles: true, composed: true }));
+  }
+
+  /** Checks the field's validity and dispatches invalid when necessary. */
+  checkValidity(): boolean {
+    this.#syncPendingValidity();
+    return this[internals].checkValidity();
+  }
+
+  /** Reports the field's validity and focuses the invalid control unless canceled. */
+  reportValidity(): boolean {
+    if (this.isUpdatePending) this.performUpdate();
+    if (this.isConnected) this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
+    this.#syncPendingValidity();
+    return this[internals].reportValidity();
+  }
+
+  /** Sets a custom validity message; pass an empty string to clear it. */
+  setCustomValidity(error: string): void {
+    this.#customValidity = error;
+    this.#input.setCustomValidity(error);
+    this.#syncValidity();
+  }
+
+  /** Called when the associated form is reset. */
+  formResetCallback(): void {
+    const value = this[defaultValue];
+    if (value !== null && !(value instanceof Date)) throw new Error("The date field default value is invalid.");
+    this.value = value;
+    this._input?.resetValue(value);
+    this.#syncValidity();
+    this.renderRoot.querySelector("m3e-form-field")?.resetControlState();
+  }
+
+  /** @inheritdoc */
+  protected override willUpdate(changed: PropertyValues<this>): void {
+    super.willUpdate(changed);
+    if (changed.has("type") && !isDateInputType(this.type)) this.type = "date";
+    if (changed.has("timeFormat") && !isDateInputTimeFormat(this.timeFormat)) this.timeFormat = "12";
+  }
+
+  /** @inheritdoc */
+  protected override updated(changed: PropertyValues<this>): void {
+    super.updated(changed);
+    if (this._input) {
+      this._input.blackoutDates = this.blackoutDates;
+      this._input.blackoutTimes = this.blackoutTimes;
+      this._input.minTime = this.minTime;
+      this._input.maxTime = this.maxTime;
+    }
+    if (this._datepicker) this._datepicker.specialDates = this.specialDates;
+    this.#syncValidity();
+  }
+
+  /** @inheritdoc */
+  protected override render(): unknown {
+    return html`
+      <m3e-form-field
+        class="field"
+        variant="${this.variant}"
+        float-label="${this.floatLabel}"
+        ?hide-label="${this.hideLabel}"
+        ?hide-required-marker="${this.hideRequiredMarker}"
+        hide-subscript="${this.hideSubscript}"
+        ?error="${this.error}"
+      >
+        ${this.label ? html`<label slot="label" for="input">${this.label}</label>` : nothing}
+        <slot name="prefix" slot="prefix"></slot>
+        ${this.prefixText ? html`<span slot="prefix-text">${this.prefixText}</span>` : nothing}
+        <m3e-date-input
+          id="input"
+          aria-label="${ifDefined(this.label || undefined)}"
+          type="${this.type}"
+          time-format="${this.timeFormat}"
+          ?show-seconds="${this.showSeconds}"
+          min-date="${ifDefined(this.minDate?.toISOString())}"
+          max-date="${ifDefined(this.maxDate?.toISOString())}"
+          month-label="${this.monthLabel}"
+          day-label="${this.dayLabel}"
+          year-label="${this.yearLabel}"
+          hour-label="${this.hourLabel}"
+          minute-label="${this.minuteLabel}"
+          second-label="${this.secondLabel}"
+          period-label="${this.periodLabel}"
+          ?required="${this.required}"
+          ?readonly="${this.readonly}"
+          ?disabled="${this.disabled}"
+          .value="${live(this.value)}"
+          @beforeinput=${this.#handleBeforeInput}
+          @input=${this.#handleInput}
+          @change=${this.#handleChange}
+          @focusout=${this.#handleFocusOut}
+        ></m3e-date-input>
+        ${this.suffixText ? html`<span slot="suffix-text">${this.suffixText}</span>` : nothing}
+        ${this.#renderClearButton()} ${this.type !== "time" ? this.#renderDateButton() : nothing}
+        ${this.type !== "date" ? this.#renderTimeButton() : nothing}
+        <slot name="suffix" slot="suffix"></slot>
+        ${this.hintText ? html`<span slot="hint">${this.hintText}</span>` : nothing}
+        ${this.errorText ? html`<span slot="error">${this.errorText}</span>` : nothing}
+      </m3e-form-field>
+      ${this.type !== "time"
+        ? html`<m3e-datepicker
+            id="datepicker"
+            for="input"
+            variant="${this.pickerVariant}"
+            start-view="${this.datepickerStartView}"
+            start-at="${ifDefined(this.datepickerStartAt?.toISOString())}"
+            label="${this.calendarLabel}"
+            confirm-label="${this.confirmLabel}"
+            dismiss-label="${this.dismissLabel}"
+            previous-month-label="${this.previousMonthLabel}"
+            previous-year-label="${this.previousYearLabel}"
+            previous-multi-year-label="${this.previousMultiYearLabel}"
+            next-month-label="${this.nextMonthLabel}"
+            next-year-label="${this.nextYearLabel}"
+            next-multi-year-label="${this.nextMultiYearLabel}"
+            @change=${this.#handleDatepickerChange}
+          >
+          </m3e-datepicker>`
+        : nothing}
+      ${this.type !== "date"
+        ? html`<m3e-timepicker
+            id="timepicker"
+            for="input"
+            variant="${this.pickerVariant}"
+            orientation="${this.timepickerOrientation}"
+            mode="${this.timepickerMode}"
+            ?hide-mode-toggle="${this.timepickerHideModeToggle}"
+            confirm-label="${this.confirmLabel}"
+            dismiss-label="${this.dismissLabel}"
+            dial-label="${this.timepickerDialLabel}"
+            input-label="${this.timepickerInputLabel}"
+            hour-label="${this.hourLabel}"
+            minute-label="${this.minuteLabel}"
+            second-label="${this.secondLabel}"
+            mode-toggle-label="${this.timepickerModeToggleLabel}"
+            period-toggle-label="${this.timepickerPeriodToggleLabel}"
+            @beforeinput=${this.#stopPickerEvent}
+            @input=${this.#stopPickerEvent}
+            @change=${this.#stopPickerEvent}
+          >
+          </m3e-timepicker>`
+        : nothing}
+    `;
+  }
+
+  /** @private */
+  #renderClearButton(): unknown {
+    if (!this.clearable || this.disabled || this.readonly || (!this.value && (!this._input || this._input.isEmpty))) {
+      return nothing;
+    }
+    return html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
+      <slot name="clear-icon">
+        <svg
+          class="action-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M5 5l14 14M19 5L5 19"></path>
+        </svg>
+      </slot>
+    </m3e-icon-button>`;
+  }
+
+  /** @private */
+  #renderDateButton(): unknown {
+    return html`<m3e-icon-button
+      slot="suffix"
+      aria-label="${this.datepickerLabel}"
+      ?disabled="${this.disabled || this.readonly}"
+    >
+      <slot name="datepicker-icon">
+        <svg
+          class="action-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+          <path d="M7 3v4m10-4v4M3 10h18"></path>
+        </svg>
+      </slot>
+      <m3e-datepicker-toggle for="datepicker"></m3e-datepicker-toggle>
+    </m3e-icon-button>`;
+  }
+
+  /** @private */
+  #renderTimeButton(): unknown {
+    return html`<m3e-icon-button
+      slot="suffix"
+      aria-label="${this.timepickerLabel}"
+      ?disabled="${this.disabled || this.readonly}"
+    >
+      <slot name="timepicker-icon">
+        <svg
+          class="action-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 6v6l4 2"></path>
+        </svg>
+      </slot>
+      <m3e-timepicker-toggle for="timepicker"></m3e-timepicker-toggle>
+    </m3e-icon-button>`;
+  }
+
+  /** @private */
+  #handleBeforeInput(e: Event): void {
+    e.stopPropagation();
+    if (!this.dispatchEvent(new Event("beforeinput", { bubbles: true, composed: true, cancelable: e.cancelable }))) {
+      e.preventDefault();
+    }
+  }
+
+  /** @private */
+  #handleInput(e: Event): void {
+    e.stopPropagation();
+    this.value = this.#input.value;
+    this.requestUpdate();
+    this.#syncValidity();
+    this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+  }
+
+  /** @private */
+  #handleChange(e: Event): void {
+    e.stopPropagation();
+    this.value = this.#input.value;
+    this.#syncValidity();
+    this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+  }
+
+  /** @private */
+  #handleFocusOut(): void {
+    this.#syncValidity();
+  }
+
+  /** @private */
+  #handleDatepickerChange(e: Event): void {
+    e.stopPropagation();
+    const picker = e.currentTarget;
+    if (picker instanceof M3eDatepickerElement && this.type === "datetime" && this.value) {
+      if (picker.date) {
+        const date = new Date(picker.date);
+        date.setHours(
+          this.value.getHours(),
+          this.value.getMinutes(),
+          this.value.getSeconds(),
+          this.value.getMilliseconds(),
+        );
+        picker.date = date;
+      }
+    }
+  }
+
+  /** @private */
+  #stopPickerEvent(e: Event): void {
+    e.stopPropagation();
+  }
+
+  /** @private */
+  #syncPendingValidity(): void {
+    if (this.isUpdatePending) this.performUpdate();
+    this.#syncValidity();
+  }
+
+  /** @private */
+  #syncValidity(): void {
+    if (!this.isConnected) {
+      this[internals].setValidity(this.#customValidity ? { customError: true } : {}, this.#customValidity);
+      return;
+    }
+    if (!this._input) return;
+    this._input.ensureRendered();
+    this._input.markAsTouched();
+    const validity = this._input.validity;
+    const anchor = this._input.validationAnchor ?? this._input;
+    this[internals].setValidity(
+      this._input.willValidate ? validity : {},
+      this._input.willValidate ? this._input.validationMessage : "",
+      anchor,
+    );
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "m3e-date-field": M3eDateFieldElement;
+  }
+}

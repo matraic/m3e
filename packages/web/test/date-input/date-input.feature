@@ -791,6 +791,28 @@ Feature: Date input
 
   Rule: Segment edits emit editing events even while the value is incomplete
 
+    Scenario Outline: The emptiness property reflects partial segment edits
+      Given an empty "<type>" date input in "<format>" format with seconds "<seconds>"
+      When the date input renders
+      Then the date input emptiness is "true"
+      When the application observes date input emptiness during input
+      And the user focuses the "<segment>" date segment
+      And the user types "<entry>" in the date input
+      Then the date input has no value
+      And the date input emptiness is "false"
+      When the user presses "Delete" in the date input
+      Then the date input emptiness is "true"
+      And the observed date input emptiness is "false, true"
+      When the application sets the date input value to "2026-01-15T14:30:45"
+      Then the date input emptiness is "false"
+
+      Examples:
+        | type     | format | seconds | segment | entry |
+        | date     | 24     | false   | Year    | 1     |
+        | time     | 12     | false   | Period  | p     |
+        | time     | 24     | true    | Second  | 1     |
+        | datetime | 24     | false   | Month   | 1     |
+
     Scenario: Typing emits input for each edit and change on blur
       Given an empty 24-hour time input
       When the date input renders

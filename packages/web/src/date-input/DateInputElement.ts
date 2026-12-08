@@ -493,11 +493,14 @@ export class M3eDateInputElement
 
   /** @inheritdoc */
   get shouldLabelFloat(): boolean {
-    return hasCustomState(this, "--focus") || !this._isEmpty;
+    return hasCustomState(this, "--focus") || !this.isEmpty;
   }
 
-  /** @private */
-  private get _isEmpty(): boolean {
+  /**
+   * Whether all segments in the current editing mode are empty.
+   * A partial entry is not empty, even when `value` is `null`.
+   */
+  get isEmpty(): boolean {
     if (this.value) return false;
 
     switch (this.type) {
@@ -605,7 +608,7 @@ export class M3eDateInputElement
     const validity = super[validate]();
     if (!validity && this._value && this.touched && !this.readOnly) {
       // Value is missing when required and empty
-      if (this.required && this._isEmpty) {
+      if (this.required && this.isEmpty) {
         return { valueMissing: true };
       }
 
@@ -657,12 +660,39 @@ export class M3eDateInputElement
 
   /** @inheritdoc */
   override focus(options?: FocusOptions): void {
-    this.shadowRoot?.querySelector<HTMLSpanElement>("[tabindex='0']")?.focus(options);
+    this.validationAnchor?.focus(options);
+  }
+
+  /** @internal */
+  get validationAnchor(): HTMLSpanElement | null {
+    return this.shadowRoot?.querySelector<HTMLSpanElement>("[tabindex='0']") ?? null;
+  }
+
+  /** @internal */
+  ensureRendered(): void {
+    if (this.isUpdatePending) this.performUpdate();
+  }
+
+  /** @internal */
+  clearValue(): void {
+    this.value = null;
+    this._buffer = {};
+    this.#updateValueBuffer();
+  }
+
+  /** @internal */
+  resetValue(value: Date | null): void {
+    this.value = value;
+    this.#changed = false;
+    this._buffer = {};
+    this.#updateValueBuffer();
+    this.markAsPristine();
+    this.markAsUntouched();
   }
 
   /** @inheritdoc */
   override blur(): void {
-    this.shadowRoot?.querySelector<HTMLSpanElement>("[tabindex='0']")?.blur();
+    this.validationAnchor?.blur();
   }
 
   /** @internal */
@@ -786,7 +816,7 @@ export class M3eDateInputElement
     }
 
     if (_changedProperties.has("value") || _changedProperties.has(<keyof M3eDateInputElement>"_value")) {
-      setCustomState(this, "--empty", this._isEmpty);
+      setCustomState(this, "--empty", this.isEmpty);
     }
 
     if (this.id && (_changedProperties.has("disabled") || _changedProperties.has("readOnly"))) {

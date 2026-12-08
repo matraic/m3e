@@ -828,7 +828,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */ #controlForm?: HTMLFormElement | null;
   /** @private */ #removeValueInterceptor?: () => void;
   /** @private */ #directionalityUnsubscribe?: () => void;
-  /** @private */ readonly #formResetHandler = () => this.#handleFormReset();
+  /** @private */ readonly #formResetHandler = () => this.resetControlState();
   /** @private */ readonly #controlInvalidHandler = () => this.#handleControlInvalid();
 
   /** @private */
@@ -1007,6 +1007,12 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @internal */
   ensureRendered(): void {
     if (!this.hasUpdated) this.performUpdate();
+  }
+
+  /** @internal */
+  resetControlState(): void {
+    this._invalid = false;
+    setTimeout(() => this.notifyControlStateChange());
   }
 
   /** @inheritdoc */
@@ -1224,12 +1230,6 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   #handleControlChange(): void {
     this._invalid = !(this.#control?.checkValidity?.() ?? true);
     this.notifyControlStateChange();
-  }
-
-  /** @private */
-  #handleFormReset(): void {
-    this._invalid = false;
-    setTimeout(() => this.notifyControlStateChange());
   }
 
   /** @private */

@@ -23,6 +23,7 @@ const inputs = [
   "checkbox",
   "chips",
   "content-pane",
+  "date-field",
   "datepicker",
   "date-input",
   "dialog",

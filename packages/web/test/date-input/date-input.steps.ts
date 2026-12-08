@@ -432,6 +432,30 @@ Given("an empty required 12-hour time input in a form", ({ dateInput }) => {
     required></m3e-date-input></form>`;
 });
 
+Given(
+  "an empty {string} date input in {string} format with seconds {string}",
+  ({ dateInput }, type: string, format: string, seconds: string) => {
+    dateInput.markup = `<m3e-date-input type="${type}" time-format="${format}" ${
+      seconds === "true" ? "show-seconds" : ""
+    }></m3e-date-input>`;
+  },
+);
+Then("the date input emptiness is {string}", async ({ dateInput }, value: string) =>
+  expect.poll(() => dateInput.input.evaluate((input: M3eDateInputElement) => input.isEmpty)).toBe(value === "true"),
+);
+When("the application observes date input emptiness during input", async ({ dateInput }) => {
+  await dateInput.input.evaluate((input: M3eDateInputElement) => {
+    const values: boolean[] = [];
+    input.addEventListener("input", () => {
+      values.push(input.isEmpty);
+      input.setAttribute("data-emptiness", values.join(", "));
+    });
+  });
+});
+Then("the observed date input emptiness is {string}", async ({ dateInput }, values: string) =>
+  expect(dateInput.input).toHaveAttribute("data-emptiness", values),
+);
+
 Given("an empty 24-hour time input", ({ dateInput }) => {
   dateInput.markup = '<m3e-date-input type="time" time-format="24"></m3e-date-input>';
 });

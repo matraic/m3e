@@ -31,6 +31,7 @@
     "checkbox",
     "chips",
     "content-pane",
+    "date-field",
     "datepicker",
     "date-input",
     "dialog",
@@ -171,6 +172,10 @@
     "./content-pane": {
       "types": "./dist/src/content-pane/index.d.ts",
       "default": "./dist/content-pane.js"
+    },
+    "./date-field": {
+      "types": "./dist/src/date-field/index.d.ts",
+      "default": "./dist/date-field.js"
     },
     "./datepicker": {
       "types": "./dist/src/datepicker/index.d.ts",

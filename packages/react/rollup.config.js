@@ -18,6 +18,7 @@ const inputs = [
   "chips",
   "content-pane",
   "core",
+  "date-field",
   "date-input",
   "datepicker",
   "dialog",

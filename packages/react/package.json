@@ -87,6 +87,10 @@
       "types": "./dist/src/datepicker/index.d.ts",
       "default": "./dist/datepicker.js"
     },
+    "./date-field": {
+      "types": "./dist/src/date-field/index.d.ts",
+      "default": "./dist/date-field.js"
+    },
     "./date-input": {
       "types": "./dist/src/date-input/index.d.ts",
       "default": "./dist/date-input.js"

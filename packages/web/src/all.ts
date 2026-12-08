@@ -14,6 +14,7 @@ export * from "./carousel";
 export * from "./checkbox";
 export * from "./chips";
 export * from "./content-pane";
+export * from "./date-field";
 export * from "./core";
 export * from "./datepicker";
 export * from "./date-input";
