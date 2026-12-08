@@ -13,11 +13,12 @@ import "@m3e/web/icon-button";
 import "@m3e/web/textarea-autosize";
 
 /**
- * A multiline text control with integrated form-field presentation and optional autosizing.
+ * A multiline text field with integrated form-field presentation and optional autosizing.
  *
  * @description
- * `m3e-textarea` combines a native textarea with `m3e-form-field`, participates in forms and
- * constraint validation, and can resize to fit its content.
+ * The `m3e-textarea` component combines a native textarea with `m3e-form-field`,
+ * participates in form submission and constraint validation, and can automatically
+ * resize to fit its content.
  *
  * @example
  * Set `variant` to `outlined` or `filled`.

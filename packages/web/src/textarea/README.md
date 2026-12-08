@@ -1,7 +1,7 @@
 # @m3e/web/textarea
 
-The `m3e-textarea` component combines a native multiline text control with `m3e-form-field` styling, labels, hints,
-validation, and form participation. It can optionally resize to fit its content.
+The `m3e-textarea` component combines a native textarea with `m3e-form-field`, participates in form submission
+and constraint validation, and can automatically resize to fit its content.
 
 ```ts
 import "@m3e/web/textarea";
@@ -9,7 +9,7 @@ import "@m3e/web/textarea";
 
 ## 🗂️ Elements
 
-- `m3e-textarea` — A ready-made multiline form control with optional autosizing.
+- `m3e-textarea` — A multiline text field with integrated form-field presentation and optional autosizing.
 
 ## 🧪 Examples
 
@@ -179,48 +179,43 @@ Set `--md-sys-density-scale` to adjust the field's density.
 
 ## 📖 API Reference
 
-### Form and autofill behavior
-
-The textarea participates in its enclosing form or the form identified by `form`. Its value is submitted under
-`name`, and form reset restores its initial value. Disabled fields are excluded from form data and validation;
-read-only fields are submitted but not validated. Enter inserts a newline rather than submitting the form.
-
-Browser autofill is monitored by [`m3e-autofill`](../autofill/README.md), including its browser and animation
-limitations.
-
-### Autosizing
-
-Autosizing is off by default. When enabled, the existing
-[`m3e-textarea-autosize`](../textarea-autosize/README.md) helper resizes the control and disables manual resizing.
-The `rows` setting applies when autosizing is off; while it is on, the textarea starts at one row.
-`min-rows` and `max-rows` constrain its height; zero leaves a limit unset. Value changes, including form reset,
-are reflected in the height. Turning autosizing off restores the previous height and manual resizing.
-
-Prefix and suffix content, including the clear button, aligns with the first line as the textarea changes height.
-Space is reserved at the trailing edge when suffix content is present so it does not cover the resize handle.
+This section details the attributes, events, slots, and CSS custom properties available for the `m3e-textarea` component.
 
 ### ⚙️ Attributes
 
-| Attribute                                 | Default         | Description                                                  |
-| ----------------------------------------- | --------------- | ------------------------------------------------------------ |
-| `label`, `name`, `value`                  | `""`            | Field label, form name, and value.                           |
-| `variant`                                 | `"outlined"`    | `outlined` or `filled` form-field appearance.                |
-| `rows`, `cols`                            | `2`, `20`       | Native textarea dimensions.                                  |
-| `autosize`                                | `false`         | Resize to fit the content.                                   |
-| `min-rows`, `max-rows`                    | `0`             | Autosize row limits; zero leaves a limit unset.              |
-| `placeholder`, `autocomplete`             | `""`            | Native placeholder and autocomplete hint.                    |
-| `inputmode`, `enterkeyhint`, `spellcheck` | Browser default | Native keyboard and spellchecking options.                   |
-| `required`, `readonly`, `disabled`        | `false`         | Native validation and interaction states.                    |
-| `minlength`, `maxlength`                  | `-1`            | Native length constraints; negative values leave them unset. |
-| `float-label`                             | `"auto"`        | `auto` or `always` floating label.                           |
-| `hide-label`                              | `false`         | Visually hide the label while keeping it accessible.         |
-| `hide-required-marker`, `hide-counter`    | `false`         | Hide the required marker or character counter.               |
-| `hide-subscript`                          | `"auto"`        | `auto`, `always`, or `never` hide hint and error content.    |
-| `hint-text`, `error-text`                 | `""`            | Supporting and validation text.                              |
-| `error`                                   | `false`         | Apply `error-text` as a custom validity error.               |
-| `prefix-text`, `suffix-text`              | `""`            | Text displayed before or after the textarea.                 |
-| `clearable`                               | `false`         | Show a clear button for an editable, nonempty textarea.      |
-| `clear-label`                             | `"Clear"`       | Accessible label for the clear button.                       |
+| Attribute              | Type                                | Default         | Description                                             |
+| ---------------------- | ----------------------------------- | --------------- | ------------------------------------------------------- |
+| `label`                | `string`                            | `""`            | Field label.                                            |
+| `name`                 | `string`                            | `""`            | Name used in form submission.                           |
+| `value`                | `string`                            | `""`            | Value of the textarea.                                  |
+| `variant`              | `"outlined"` \| `"filled"`          | `"outlined"`    | Form-field appearance.                                  |
+| `rows`                 | `number`                            | `2`             | Native visible rows when autosizing is disabled.        |
+| `cols`                 | `number`                            | `20`            | Native visible width in average character widths.       |
+| `autosize`             | `boolean`                           | `false`         | Resize to fit the content.                              |
+| `min-rows`             | `number`                            | `0`             | Minimum autosize rows; zero leaves the limit unset.     |
+| `max-rows`             | `number`                            | `0`             | Maximum autosize rows; zero leaves the limit unset.     |
+| `placeholder`          | `string`                            | `""`            | Text displayed when the textarea is empty.              |
+| `autocomplete`         | `string`                            | `""`            | Native autocomplete hint.                               |
+| `inputmode`            | `string`                            | Browser default | Native virtual keyboard hint.                           |
+| `enterkeyhint`         | `string`                            | Browser default | Native virtual keyboard enter key hint.                 |
+| `spellcheck`           | `"true"` \| `"false"`               | Browser default | Native spellchecking setting.                           |
+| `required`             | `boolean`                           | `false`         | Whether a value is required.                            |
+| `readonly`             | `boolean`                           | `false`         | Whether the textarea is read-only.                      |
+| `disabled`             | `boolean`                           | `false`         | Whether the field is disabled.                          |
+| `minlength`            | `number`                            | `-1`            | Minimum input length; negative leaves it unset.         |
+| `maxlength`            | `number`                            | `-1`            | Maximum input length; negative leaves it unset.         |
+| `float-label`          | `"auto"` \| `"always"`              | `"auto"`        | Whether the label floats always or only when needed.    |
+| `hide-label`           | `boolean`                           | `false`         | Visually hide the label while keeping it accessible.    |
+| `hide-required-marker` | `boolean`                           | `false`         | Hide the required marker.                               |
+| `hide-counter`         | `boolean`                           | `false`         | Hide the character counter.                             |
+| `hide-subscript`       | `"auto"` \| `"always"` \| `"never"` | `"auto"`        | Control hint and error visibility.                      |
+| `hint-text`            | `string`                            | `""`            | Supporting text displayed when valid.                   |
+| `error-text`           | `string`                            | `""`            | Text displayed when invalid.                            |
+| `error`                | `boolean`                           | `false`         | Apply `error-text` as a custom validity error.          |
+| `prefix-text`          | `string`                            | `""`            | Text displayed before the textarea.                     |
+| `suffix-text`          | `string`                            | `""`            | Text displayed after the textarea.                      |
+| `clearable`            | `boolean`                           | `false`         | Show a clear button for an editable, nonempty textarea. |
+| `clear-label`          | `string`                            | `"Clear"`       | Accessible label for the clear button.                  |
 
 ### 🧩 Slots
 
@@ -232,15 +227,14 @@ Space is reserved at the trailing edge when suffix content is present so it does
 
 ### 🔔 Events
 
-`beforeinput`, `input`, `change`, `clear`, `invalid`, and `select` are forwarded from the textarea. Canceling a
-cancelable `beforeinput` prevents the edit. Clearing dispatches `input` followed by `clear`.
-
-### 🛠️ Methods and properties
-
-The field exposes `form`, `labels`, `willValidate`, `validity`, `validationMessage`, `selectionStart`, `selectionEnd`,
-and `selectionDirection`. It provides `focus()`, `blur()`, `click()`, `select()`, `setSelectionRange()`,
-`setRangeText()`, `checkValidity()`, `reportValidity()`, `setCustomValidity()`, and `clear()`. Use
-`resizeToFitContent(force?)` to request an explicit autosize calculation after external layout changes.
+| Event         | Description                                                                    |
+| ------------- | ------------------------------------------------------------------------------ |
+| `beforeinput` | Dispatched before a user edit; canceling it prevents the edit when cancelable. |
+| `input`       | Dispatched when the user edits or clears the value.                            |
+| `change`      | Dispatched when the textarea commits a value change.                           |
+| `clear`       | Dispatched when the value is cleared, following `input`.                       |
+| `invalid`     | Dispatched when constraint validation fails.                                   |
+| `select`      | Dispatched when text is selected.                                              |
 
 ### 🎛️ CSS Custom Properties
 
