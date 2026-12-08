@@ -37,12 +37,12 @@ import "@m3e/web/icon-button";
 import "@m3e/web/timepicker";
 
 /**
- * A segmented date and time field with integrated form-field presentation and pickers.
+ * A segmented date and time field with integrated form-field presentation and picker support.
  *
  * @description
- * `m3e-date-field` combines `m3e-date-input` with a form field and the appropriate
- * date and time pickers. Its value is a `Date` or `null`; form submissions use an
- * ISO timestamp, as with `m3e-date-input`.
+ * The `m3e-date-field` component combines `m3e-date-input` with `m3e-form-field`,
+ * supports date and time entry with integrated pickers, and participates in form
+ * submission and constraint validation.
  *
  * @example
  * Provide a label to create a date field with segmented entry and a calendar picker.

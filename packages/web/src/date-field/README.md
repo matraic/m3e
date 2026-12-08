@@ -1,10 +1,7 @@
 # @m3e/web/date-field
 
-The `m3e-date-field` component combines segmented date and time entry with form-field presentation and integrated
-pickers. The `date`, `time`, and `datetime` modes provide a calendar, a timepicker, or both.
-
-The `value` property is a `Date` or `null`. The `value`, `min-date`, and `max-date` attributes accept the same
-ISO-style strings as [`m3e-date-input`](../date-input/README.md). Form submission uses an ISO timestamp.
+The `m3e-date-field` component combines `m3e-date-input` with `m3e-form-field`, supports date and time entry with
+integrated pickers, and participates in form submission and constraint validation.
 
 ```ts
 import "@m3e/web/date-field";
@@ -12,7 +9,7 @@ import "@m3e/web/date-field";
 
 ## 🗂️ Elements
 
-- `m3e-date-field` — A date and time field with integrated pickers.
+- `m3e-date-field` — A segmented date and time field with integrated form-field presentation and picker support.
 
 ## 🧪 Examples
 
@@ -184,69 +181,88 @@ Customize picker labels for localization.
 
 ## 📖 API Reference
 
-### ⚙️ Attributes and properties
+This section details the attributes, events, slots, and CSS custom properties available for the `m3e-date-field` component.
 
-| Attribute                                                    | Default                                      | Description                                                                         |
-| ------------------------------------------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `label`, `name`                                              | `""`                                         | Field label and form name.                                                          |
-| `value`                                                      | `null`                                       | Selected date and time; the property is a `Date` or `null`.                         |
-| `type`                                                       | `"date"`                                     | `date`, `time`, or `datetime` entry.                                                |
-| `time-format`                                                | `"12"`                                       | `12`, `24`, or `auto` time format.                                                  |
-| `show-seconds`                                               | `false`                                      | Allow editing seconds.                                                              |
-| `picker-variant`                                             | `"auto"`                                     | Presentation for both pickers: `auto`, `docked`, or `modal`.                        |
-| `datepicker-start-view`                                      | `"month"`                                    | Initial calendar view: `month`, `year`, or `multi-year`.                            |
-| `datepicker-start-at`                                        | `null`                                       | Initial calendar period as an ISO-style date.                                       |
-| `specialDates`                                               | `null`                                       | Property-only predicate identifying dates to highlight in the calendar.             |
-| `timepicker-orientation`                                     | `"vertical"`                                 | Timepicker layout: `vertical`, `horizontal`, or `auto`.                             |
-| `timepicker-mode`                                            | `"dial"`                                     | Initial timepicker mode: `dial` or `input`.                                         |
-| `timepicker-hide-mode-toggle`                                | `false`                                      | Hide the timepicker mode toggle.                                                    |
-| `min-date`, `max-date`                                       | `null`                                       | Earliest and latest permitted dates.                                                |
-| `min-time`, `max-time`                                       | `null`                                       | Earliest and latest permitted times.                                                |
-| `blackoutDates`, `blackoutTimes`                             | unset                                        | Predicates that identify unavailable dates or times; properties only.               |
-| `required`, `readonly`, `disabled`                           | `false`                                      | Validation and interaction states.                                                  |
-| `variant`                                                    | `"outlined"`                                 | `outlined` or `filled` form-field appearance.                                       |
-| `float-label`                                                | `"auto"`                                     | `auto` or `always` floating label.                                                  |
-| `hide-label`                                                 | `false`                                      | Visually hide the label while keeping it accessible.                                |
-| `hide-required-marker`                                       | `false`                                      | Hide the required marker.                                                           |
-| `hide-subscript`                                             | `"auto"`                                     | Control hint and error visibility.                                                  |
-| `hint-text`, `error-text`                                    | `""`                                         | Supporting and validation text.                                                     |
-| `error`                                                      | `false`                                      | Apply `error-text` as a custom validity error.                                      |
-| `prefix-text`, `suffix-text`                                 | `""`                                         | Text displayed before or after the input.                                           |
-| `clearable`                                                  | `false`                                      | Show a clear button when an editable field has any entered segments.                |
-| `clear-label`                                                | `"Clear"`                                    | Accessible label for the clear button.                                              |
-| `datepicker-label`                                           | `"Open calendar"`                            | Accessible label for the calendar button.                                           |
-| `timepicker-label`                                           | `"Open time picker"`                         | Accessible label for the timepicker button.                                         |
-| `confirm-label`, `dismiss-label`                             | `"OK"`, `"Cancel"`                           | Labels for both pickers' confirmation and dismissal buttons.                        |
-| `calendar-label`                                             | `"Select date"`                              | Calendar picker header label.                                                       |
-| `previous-month-label`, `next-month-label`                   | `"Previous month"`, `"Next month"`           | Calendar month navigation labels.                                                   |
-| `previous-year-label`, `next-year-label`                     | `"Previous year"`, `"Next year"`             | Calendar year navigation labels.                                                    |
-| `previous-multi-year-label`, `next-multi-year-label`         | `"Previous 24 years"`, `"Next 24 years"`     | Calendar multi-year navigation labels.                                              |
-| `timepicker-dial-label`, `timepicker-input-label`            | `"Select time"`, `"Edit time"`               | Timepicker dial and input mode headers.                                             |
-| `timepicker-mode-toggle-label`                               | `"Toggle input picker"`                      | Accessible label for the timepicker mode toggle.                                    |
-| `timepicker-period-toggle-label`                             | `"AM or PM"`                                 | Accessible label for the timepicker period toggle.                                  |
-| `month-label`, `day-label`, `year-label`                     | `"Month"`, `"Day"`, `"Year"`                 | Accessible date segment labels.                                                     |
-| `hour-label`, `minute-label`, `second-label`, `period-label` | `"Hour"`, `"Minute"`, `"Second"`, `"Period"` | Accessible time segment labels; hour, minute, and second also label the timepicker. |
+### ⚙️ Attributes
+
+| Attribute                        | Type                                       | Default                 | Description                                               |
+| -------------------------------- | ------------------------------------------ | ----------------------- | --------------------------------------------------------- |
+| `label`                          | `string`                                   | `""`                    | Field label.                                              |
+| `name`                           | `string`                                   | `""`                    | Name used in form submission.                             |
+| `value`                          | `Date \| null`                             | `null`                  | Selected date and time.                                   |
+| `type`                           | `"date"` \| `"time"` \| `"datetime"`       | `"date"`                | Date and time entry mode.                                 |
+| `time-format`                    | `"12"` \| `"24"` \| `"auto"`               | `"12"`                  | Time format.                                              |
+| `show-seconds`                   | `boolean`                                  | `false`                 | Allow editing seconds.                                    |
+| `picker-variant`                 | `"auto"` \| `"docked"` \| `"modal"`        | `"auto"`                | Presentation for both pickers.                            |
+| `datepicker-start-view`          | `"month"` \| `"year"` \| `"multi-year"`    | `"month"`               | Initial calendar view.                                    |
+| `datepicker-start-at`            | `Date \| null`                             | `null`                  | Initial calendar period.                                  |
+| `timepicker-orientation`         | `"vertical"` \| `"horizontal"` \| `"auto"` | `"vertical"`            | Timepicker layout.                                        |
+| `timepicker-mode`                | `"dial"` \| `"input"`                      | `"dial"`                | Initial timepicker mode.                                  |
+| `timepicker-hide-mode-toggle`    | `boolean`                                  | `false`                 | Hide the timepicker mode toggle.                          |
+| `min-date`                       | `Date \| null`                             | `null`                  | Earliest permitted date.                                  |
+| `max-date`                       | `Date \| null`                             | `null`                  | Latest permitted date.                                    |
+| `min-time`                       | `TimeParts \| null`                        | `null`                  | Earliest permitted time.                                  |
+| `max-time`                       | `TimeParts \| null`                        | `null`                  | Latest permitted time.                                    |
+| `required`                       | `boolean`                                  | `false`                 | Whether a value is required.                              |
+| `readonly`                       | `boolean`                                  | `false`                 | Whether the field is read-only.                           |
+| `disabled`                       | `boolean`                                  | `false`                 | Whether the field is disabled.                            |
+| `variant`                        | `"outlined"` \| `"filled"`                 | `"outlined"`            | Form-field appearance.                                    |
+| `float-label`                    | `"auto"` \| `"always"`                     | `"auto"`                | Whether the label floats always or only when needed.      |
+| `hide-label`                     | `boolean`                                  | `false`                 | Visually hide the label while keeping it accessible.      |
+| `hide-required-marker`           | `boolean`                                  | `false`                 | Hide the required marker.                                 |
+| `hide-subscript`                 | `"auto"` \| `"always"` \| `"never"`        | `"auto"`                | Control hint and error visibility.                        |
+| `hint-text`                      | `string`                                   | `""`                    | Supporting text displayed when valid.                     |
+| `error-text`                     | `string`                                   | `""`                    | Text displayed when invalid.                              |
+| `error`                          | `boolean`                                  | `false`                 | Apply `error-text` as a custom validity error.            |
+| `prefix-text`                    | `string`                                   | `""`                    | Text displayed before the input.                          |
+| `suffix-text`                    | `string`                                   | `""`                    | Text displayed after the input.                           |
+| `clearable`                      | `boolean`                                  | `false`                 | Show a clear button when editable segments are populated. |
+| `clear-label`                    | `string`                                   | `"Clear"`               | Accessible label for the clear button.                    |
+| `datepicker-label`               | `string`                                   | `"Open calendar"`       | Accessible label for the calendar button.                 |
+| `timepicker-label`               | `string`                                   | `"Open time picker"`    | Accessible label for the timepicker button.               |
+| `confirm-label`                  | `string`                                   | `"OK"`                  | Picker confirmation button label.                         |
+| `dismiss-label`                  | `string`                                   | `"Cancel"`              | Picker dismissal button label.                            |
+| `calendar-label`                 | `string`                                   | `"Select date"`         | Calendar picker header label.                             |
+| `previous-month-label`           | `string`                                   | `"Previous month"`      | Calendar previous-month button label.                     |
+| `next-month-label`               | `string`                                   | `"Next month"`          | Calendar next-month button label.                         |
+| `previous-year-label`            | `string`                                   | `"Previous year"`       | Calendar previous-year button label.                      |
+| `next-year-label`                | `string`                                   | `"Next year"`           | Calendar next-year button label.                          |
+| `previous-multi-year-label`      | `string`                                   | `"Previous 24 years"`   | Calendar previous multi-year button label.                |
+| `next-multi-year-label`          | `string`                                   | `"Next 24 years"`       | Calendar next multi-year button label.                    |
+| `timepicker-dial-label`          | `string`                                   | `"Select time"`         | Timepicker dial mode header.                              |
+| `timepicker-input-label`         | `string`                                   | `"Edit time"`           | Timepicker input mode header.                             |
+| `timepicker-mode-toggle-label`   | `string`                                   | `"Toggle input picker"` | Accessible label for the timepicker mode toggle.          |
+| `timepicker-period-toggle-label` | `string`                                   | `"AM or PM"`            | Accessible label for the timepicker period toggle.        |
+| `month-label`                    | `string`                                   | `"Month"`               | Accessible label for the month segment.                   |
+| `day-label`                      | `string`                                   | `"Day"`                 | Accessible label for the day segment.                     |
+| `year-label`                     | `string`                                   | `"Year"`                | Accessible label for the year segment.                    |
+| `hour-label`                     | `string`                                   | `"Hour"`                | Accessible label for the hour segment and timepicker.     |
+| `minute-label`                   | `string`                                   | `"Minute"`              | Accessible label for the minute segment and timepicker.   |
+| `second-label`                   | `string`                                   | `"Second"`              | Accessible label for the second segment and timepicker.   |
+| `period-label`                   | `string`                                   | `"Period"`              | Accessible label for the period segment.                  |
 
 ### 🧩 Slots
 
-| Slot                                 | Description                        |
-| ------------------------------------ | ---------------------------------- |
-| `prefix`, `suffix`                   | Content before or after the input. |
-| `clear-icon`                         | Overrides the default clear icon.  |
-| `datepicker-icon`, `timepicker-icon` | Override the picker button icons.  |
+| Slot              | Description                           |
+| ----------------- | ------------------------------------- |
+| `prefix`          | Content before the input.             |
+| `suffix`          | Content after the input.              |
+| `clear-icon`      | Overrides the default clear icon.     |
+| `datepicker-icon` | Overrides the calendar button icon.   |
+| `timepicker-icon` | Overrides the timepicker button icon. |
 
 ### 🔔 Events
 
-`beforeinput`, `input`, `change`, `clear`, and `invalid` are dispatched by the field. Canceling a cancelable
-`beforeinput` prevents a segmented edit. Segment edits dispatch `input` even when the value is incomplete.
-Clearing, including a partial entry, dispatches `input` followed by `clear`.
+| Event         | Description                                                                  |
+| ------------- | ---------------------------------------------------------------------------- |
+| `beforeinput` | Dispatched before a segmented edit; canceling it prevents a cancelable edit. |
+| `input`       | Dispatched after an edit, including an incomplete entry or a clear.          |
+| `change`      | Dispatched when the user commits a change.                                   |
+| `clear`       | Dispatched when the field is cleared, following `input`.                     |
+| `invalid`     | Dispatched when constraint validation fails.                                 |
+
 Timepicker editing events do not bubble from the field; confirming a changed selection dispatches `change`.
 Capture listeners can still observe the timepicker's native composed editing events.
-
-### 🛠️ Methods and properties
-
-The field exposes `form`, `labels`, `willValidate`, `validity`, and `validationMessage`, and provides `focus()`,
-`blur()`, `clear()`, `checkValidity()`, `reportValidity()`, and `setCustomValidity()`.
 
 ### 🎛️ CSS Custom Properties
 
