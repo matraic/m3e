@@ -921,7 +921,8 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       hasCustomState(this, "--pressed") ||
       (this.#control?.shouldLabelFloat !== undefined
         ? this.#control.shouldLabelFloat === true
-        : typeof this.#control?.value == "string" && this.#control.value.length > 0)
+        : (typeof this.#control?.value == "string" && this.#control.value.length > 0) ||
+          (this.#control instanceof HTMLInputElement && this.#control.validity.badInput))
     );
   }
 
