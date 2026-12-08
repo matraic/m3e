@@ -405,3 +405,23 @@ Given("a 24-hour time input with second-level limits in a form", ({ dateInput })
   dateInput.markup = `<form id="schedule"><m3e-date-input type="time" time-format="24" show-seconds
     value="2024-01-15T08:15:29" min-time="08:15:30" max-time="17:30:45"></m3e-date-input></form>`;
 });
+
+Given("an empty required 24-hour time input in a form", ({ dateInput }) => {
+  dateInput.markup = `<form id="schedule"><m3e-date-input name="start" type="time" time-format="24"
+    required></m3e-date-input></form>`;
+});
+Then("the schedule form contains the current date input value as {string}", async ({ dateInput }, name: string) => {
+  const value = await dateInput.value();
+  expect(value).not.toBeNull();
+  await expect.poll(() => dateInput.formValues()).toEqual([[name, value]]);
+});
+
+Given("an empty required 24-hour time input with seconds in a form", ({ dateInput }) => {
+  dateInput.markup = `<form id="schedule"><m3e-date-input name="start" type="time" time-format="24"
+    show-seconds required></m3e-date-input></form>`;
+});
+
+Given("an empty required 12-hour time input in a form", ({ dateInput }) => {
+  dateInput.markup = `<form id="schedule"><m3e-date-input name="start" type="time" time-format="12"
+    required></m3e-date-input></form>`;
+});

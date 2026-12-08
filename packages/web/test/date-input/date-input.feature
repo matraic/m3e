@@ -738,3 +738,53 @@ Feature: Date input
       Then the date input is valid
       When the application sets the date input value to "2024-01-15T17:30:46"
       Then the date input reports a range overflow
+
+  Rule: Empty time inputs accept complete entries
+
+    Scenario: Entering 24-hour time produces a form value
+      Given an empty required 24-hour time input in a form
+      When the date input renders
+      And the user focuses the "Hour" date segment
+      And the user types "14" in the date input
+      And the user leaves the date input
+      Then the date input reports an incomplete value
+      When the user focuses the "Minute" date segment
+      And the user types "30" in the date input
+      And the user leaves the date input
+      Then the date input local time is "14:30:00.000"
+      And the date input is valid
+      And the schedule form contains the current date input value as "start"
+      When the application sets date input attribute "max-time" to "13:00"
+      Then the date input reports a range overflow
+
+    Scenario: A 24-hour entry with seconds requires the seconds segment
+      Given an empty required 24-hour time input with seconds in a form
+      When the date input renders
+      And the user focuses the "Hour" date segment
+      And the user types "14" in the date input
+      And the user focuses the "Minute" date segment
+      And the user types "30" in the date input
+      And the user leaves the date input
+      Then the date input reports an incomplete value
+      When the user focuses the "Second" date segment
+      And the user types "45" in the date input
+      And the user leaves the date input
+      Then the date input local time is "14:30:45.000"
+      And the date input is valid
+      And the schedule form contains the current date input value as "start"
+
+    Scenario: A 12-hour entry requires the period segment
+      Given an empty required 12-hour time input in a form
+      When the date input renders
+      And the user focuses the "Hour" date segment
+      And the user types "02" in the date input
+      And the user focuses the "Minute" date segment
+      And the user types "30" in the date input
+      And the user leaves the date input
+      Then the date input reports an incomplete value
+      When the user focuses the "Period" date segment
+      And the user types "p" in the date input
+      And the user leaves the date input
+      Then the date input local time is "14:30:00.000"
+      And the date input is valid
+      And the schedule form contains the current date input value as "start"

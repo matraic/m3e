@@ -1021,7 +1021,6 @@ export class M3eDateInputElement
         if (
           hour !== undefined &&
           minute !== undefined &&
-          period !== undefined &&
           (!this.showSeconds || second !== undefined) &&
           (this.#timeFormat === "24" || this._value.period !== undefined)
         ) {
