@@ -140,30 +140,6 @@ Set `--md-sys-density-scale` to adjust the field's density.
 
 This section details the attributes, properties, events, slots, methods, and CSS custom properties available for the `m3e-text-field` component.
 
-### Autofill
-
-The field monitors its native input for browser autofill and synchronizes its value, validation, and presentation.
-Detection has the same browser and animation limitations as [`m3e-autofill`](../autofill/README.md).
-
-### Form submission
-
-The field participates in its enclosing form, or in the form identified by its `form` attribute. Its current value is
-submitted under its `name`. Disabled fields, including those in a disabled fieldset, are excluded from form data and
-validation; read-only fields remain in form data but are not validated. Resetting the form restores the field's initial
-value.
-
-The field participates in constraint validation, including `required`, `type`, `minlength`, `maxlength`, `pattern`, and
-custom validity. An invalid field prevents submission; validation can focus its input unless its `invalid` event is
-canceled. Form `novalidate` and native submit-button `formnovalidate` overrides apply.
-
-Pressing Enter activates the first associated submit button in document order, including an externally associated
-button. A disabled default button prevents implicit submission; a later button is not substituted. Without a submit
-button, Enter submits only if the form has at most one text-like input or text field. Canceling Enter or the submit
-button's click prevents submission. Enter during composition or with Alt, Control, or Meta does not submit.
-
-Implicit submission is deferred. When it activates a submit button, the button's click event is synthetic
-(`isTrusted` is `false`).
-
 ### ⚙️ Attributes
 
 | Attribute              | Type                                                                      | Default           | Description                                                                     |

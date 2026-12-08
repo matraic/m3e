@@ -552,3 +552,58 @@ Feature: Text field
       Given a text field with selectable text
       When the text field renders
       Then focus, blur and click operate on the input
+
+  Rule: Text field implicit submission validates forms
+
+    Scenario Outline: Enter validates before submitting the text field
+      Given a required text field with a "<submitter>" implicit submitter
+      When the text field implicit submission form renders
+      Then Enter reports the invalid text field and submits when valid
+
+      Examples:
+        | submitter |
+        | native    |
+        | m3e       |
+        | none      |
+
+    Scenario Outline: Validation overrides allow an invalid text field to submit
+      Given a required text field with a "<submitter>" implicit submitter
+      When the text field implicit submission form renders
+      Then Enter submits the invalid text field without validation
+
+      Examples:
+        | submitter         |
+        | form-novalidate   |
+        | button-novalidate |
+        | m3e-novalidate    |
+        | none-novalidate   |
+
+    Scenario Outline: Enter validates other controls from the text field
+      Given a required text field with a "<submitter>" implicit submitter
+      When the text field implicit submission form renders
+      Then another invalid control prevents text field submission
+
+      Examples:
+        | submitter |
+        | native    |
+        | none      |
+
+    Scenario: Text field submission respects cancellation and modifiers
+      Given a required text field with a "native" implicit submitter
+      When the text field implicit submission form renders
+      Then canceled and modified Enter and disabled or canceled buttons do not submit the text field form
+
+    Scenario: A custom validity error prevents text field submission
+      Given a required text field with a "native" implicit submitter
+      When the text field implicit submission form renders
+      Then custom validity prevents text field submission until cleared
+
+    Scenario Outline: Text field Enter uses an externally associated submitter
+      Given a required text field with an external "<submitter>" implicit submitter
+      When the text field implicit submission form renders
+      Then Enter submits the text field form using the external submitter
+
+      Examples:
+        | submitter |
+        | native    |
+        | image     |

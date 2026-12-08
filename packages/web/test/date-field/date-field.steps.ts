@@ -6,10 +6,15 @@ import type { M3eDatepickerElement } from "@m3e/web/datepicker";
 import type { M3eTimepickerElement } from "@m3e/web/timepicker";
 
 import { expect, test as componentTest } from "../fixtures";
+import { ImplicitSubmissionHarness } from "../implicit-submission.harness";
 import { DateFieldHarness } from "./date-field.harness";
 
-export const test = mergeTests(componentTest, bddTest).extend<{ dateField: DateFieldHarness }>({
+export const test = mergeTests(componentTest, bddTest).extend<{
+  dateField: DateFieldHarness;
+  implicit: ImplicitSubmissionHarness;
+}>({
   dateField: async ({ page, render }, use) => use(new DateFieldHarness(page, render)),
+  implicit: async ({ page, render }, use) => use(new ImplicitSubmissionHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
 
@@ -563,3 +568,136 @@ When("the application clears the date field", async ({ dateField }) => {
 When("the user deletes the current date field segment", async ({ dateField }) => {
   await dateField.page.keyboard.press("Delete");
 });
+
+Given("a {string} date field in a form for implicit submission", ({ dateField }, type: string) => {
+  dateField.markup = `<form><m3e-date-field label="Date" name="date" type="${type}"
+    value="2026-01-15T14:30:00"></m3e-date-field><button type="submit">Submit</button></form>`;
+});
+Then("Enter submits the date field form once without editing the segment", async ({ dateField }) => {
+  await dateField.form.evaluate((form: HTMLFormElement) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      form.dataset.submissions = String(Number(form.dataset.submissions ?? 0) + 1);
+      form.dataset.value = String(new FormData(form).get("date"));
+    });
+  });
+  const value = await dateField.field.evaluate((field: M3eDateFieldElement) => field.value?.toISOString());
+  const segment = dateField.input.getByRole("spinbutton").first();
+  const content = await segment.innerHTML();
+  await segment.focus();
+  await segment.press("Enter");
+  await expect(dateField.form).toHaveAttribute("data-submissions", "1");
+  await expect(dateField.form).toHaveAttribute("data-value", value!);
+  expect(await segment.innerHTML()).toBe(content);
+});
+Then("another blocking control prevents date field submission", async ({ dateField }) => {
+  await dateField.form.evaluate((form: HTMLFormElement) => {
+    form.querySelector("button")!.remove();
+    form.append(document.createElement("m3e-text-field"));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      form.dataset.submitted = "yes";
+    });
+  });
+  const segment = dateField.input.getByRole("spinbutton", { name: "Month" });
+  await segment.focus();
+  await segment.press("Enter");
+  await dateField.page.waitForTimeout(100);
+  await expect(dateField.form).not.toHaveAttribute("data-submitted");
+  await dateField.form.locator("m3e-text-field").evaluate((field) => field.remove());
+  await segment.press("Enter");
+  await expect(dateField.form).toHaveAttribute("data-submitted", "yes");
+});
+Then(
+  "cancellation and a disabled button prevent date field submission, but read-only does not",
+  async ({ dateField }) => {
+    await dateField.form.evaluate((form: HTMLFormElement) => {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        form.dataset.submitted = "yes";
+      });
+      form.querySelector("m3e-date-field")!.addEventListener("keydown", (e) => e.preventDefault(), { once: true });
+    });
+    const segment = dateField.input.getByRole("spinbutton", { name: "Month" });
+    await segment.focus();
+    await segment.press("Enter");
+    await dateField.page.waitForTimeout(100);
+    await expect(dateField.form).not.toHaveAttribute("data-submitted");
+    await dateField.form.locator("button").evaluate((button: HTMLButtonElement) => (button.disabled = true));
+    await segment.press("Enter");
+    await dateField.page.waitForTimeout(100);
+    await expect(dateField.form).not.toHaveAttribute("data-submitted");
+    await dateField.form.locator("button").evaluate((button: HTMLButtonElement) => (button.disabled = false));
+    await dateField.field.evaluate((field: M3eDateFieldElement) => (field.readonly = true));
+    await segment.press("Enter");
+    await expect(dateField.form).toHaveAttribute("data-submitted", "yes");
+  },
+);
+Then("Enter confirms the date field {string} without submitting", async ({ dateField }, picker: string) => {
+  await dateField.form.evaluate((form: HTMLFormElement) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      form.dataset.submitted = "yes";
+    });
+  });
+  const isCalendar = picker === "calendar";
+  await dateField.field.getByRole("button", { name: isCalendar ? "Open calendar" : "Open time picker" }).click();
+  const panel = dateField.field.locator(isCalendar ? "m3e-datepicker" : "m3e-timepicker");
+  const segment = dateField.input.getByRole("spinbutton", { name: "Month" });
+  await segment.focus();
+  await segment.press("Enter");
+  await dateField.page.waitForTimeout(100);
+  await expect(dateField.form).not.toHaveAttribute("data-submitted");
+  if (!isCalendar) {
+    await panel.getByRole("button", { name: "Toggle input picker" }).click();
+    await panel.getByRole("spinbutton", { name: "Hour", exact: true }).fill("03");
+  }
+  const confirm = panel.getByRole("button", { name: "OK", exact: true });
+  await expect(confirm).toBeEnabled();
+  await confirm.focus();
+  await confirm.press("Enter");
+  await expect
+    .poll(() => panel.evaluate((element: M3eDatepickerElement | M3eTimepickerElement) => element.isOpen))
+    .toBe(false);
+  await dateField.page.waitForTimeout(100);
+  await expect(dateField.form).not.toHaveAttribute("data-submitted");
+});
+
+Given("a required date field with a {string} implicit submitter", ({ implicit }, submitter: string) => {
+  implicit.configure("date-field", submitter);
+});
+When("the date field implicit submission form renders", async ({ implicit }) => implicit.render());
+Then("Enter reports the invalid date field and submits when valid", async ({ implicit }) =>
+  implicit.expectInvalidThenValid(),
+);
+Then("Enter submits the invalid date field without validation", async ({ implicit }) =>
+  implicit.expectValidationBypassed(),
+);
+Then("another invalid control prevents date field submission", async ({ implicit }) =>
+  implicit.expectOtherInvalidControl(),
+);
+Then(
+  "canceled and modified Enter and disabled or canceled buttons do not submit the date field form",
+  async ({ implicit }) => implicit.expectCanceledSubmission(),
+);
+Then("custom validity prevents date field submission until cleared", async ({ implicit }) =>
+  implicit.expectCustomInvalidity(),
+);
+Then("a partially entered date field prevents submission until complete", async ({ implicit }) => {
+  await implicit.editor.focus();
+  await implicit.editor.pressSequentially("1");
+  await implicit.press();
+  await expect(implicit.field).toHaveAttribute("data-invalid", "1");
+  await implicit.expectNotSubmitted();
+  expect(await implicit.field.evaluate((field: M3eDateFieldElement) => field.validity.typeMismatch)).toBe(true);
+  await implicit.setValid();
+  await implicit.press();
+  await expect(implicit.form).toHaveAttribute("data-submissions", "1");
+});
+
+Given("a required date field with an external {string} implicit submitter", ({ implicit }, submitter: string) => {
+  implicit.configure("date-field", submitter, true);
+});
+Then("Enter submits the date field form using the external submitter", async ({ implicit }) =>
+  implicit.expectExternalSubmitter(),
+);

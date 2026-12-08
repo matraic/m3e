@@ -11,6 +11,8 @@ import {
   Disabled,
   FormAssociated,
   formValue,
+  handleImplicitSubmission,
+  ImplicitSubmissionBlocker,
   internals,
   timeConverter,
   TimeParts,
@@ -27,7 +29,7 @@ import {
 import type { CalendarView } from "@m3e/web/calendar";
 import { DatepickerVariant, M3eDatepickerElement } from "@m3e/web/datepicker";
 import { FormFieldPresentation } from "@m3e/web/form-field";
-import type { TimepickerMode, TimepickerOrientation } from "@m3e/web/timepicker";
+import type { M3eTimepickerElement, TimepickerMode, TimepickerOrientation } from "@m3e/web/timepicker";
 
 import "@m3e/web/date-input";
 import "@m3e/web/form-field";
@@ -320,7 +322,9 @@ import "@m3e/web/timepicker";
  * @cssprop --m3e-icon-button-pressed-icon-color - Action button icon color when pressed.
  */
 @customElement("m3e-date-field")
-export class M3eDateFieldElement extends FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement)))) {
+export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
+  FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement)))),
+) {
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
@@ -351,6 +355,7 @@ export class M3eDateFieldElement extends FormFieldPresentation(FormAssociated(Di
 
   @query("m3e-date-input", true) private _input?: M3eDateInputElement;
   @query("m3e-datepicker") private _datepicker?: M3eDatepickerElement;
+  @query("m3e-timepicker") private _timepicker?: M3eTimepickerElement;
   private _value?: Date | null;
   #customValidity = "";
 
@@ -640,6 +645,7 @@ export class M3eDateFieldElement extends FormFieldPresentation(FormAssociated(Di
           ?disabled="${this.disabled}"
           .value="${live(this.value)}"
           @beforeinput=${this.#handleBeforeInput}
+          @keydown=${this.#handleInputKeyDown}
           @input=${this.#handleInput}
           @change=${this.#handleChange}
           @focusout=${this.#handleFocusOut}
@@ -764,6 +770,12 @@ export class M3eDateFieldElement extends FormFieldPresentation(FormAssociated(Di
       </slot>
       <m3e-timepicker-toggle for="timepicker"></m3e-timepicker-toggle>
     </m3e-icon-button>`;
+  }
+
+  /** @private */
+  #handleInputKeyDown(e: KeyboardEvent): void {
+    if (this._datepicker?.isOpen || this._timepicker?.isOpen) return;
+    handleImplicitSubmission(e, this);
   }
 
   /** @private */

@@ -4,14 +4,17 @@ import type { M3eTextFieldElement } from "@m3e/web/text-field";
 
 import { expect, test as componentTest } from "../fixtures";
 import { AutofillHarness } from "../autofill/autofill.harness";
+import { ImplicitSubmissionHarness } from "../implicit-submission.harness";
 import { TextFieldHarness } from "./text-field.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
   textField: TextFieldHarness;
   autofill: AutofillHarness;
+  implicit: ImplicitSubmissionHarness;
 }>({
   textField: async ({ page, render }, use) => use(new TextFieldHarness(page, render)),
   autofill: async ({ page, render }, use) => use(new AutofillHarness(page, render)),
+  implicit: async ({ page, render }, use) => use(new ImplicitSubmissionHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
 
@@ -950,3 +953,31 @@ Then("focus, blur and click operate on the input", async ({ textField }) => {
   await expect(textField.input).not.toBeFocused();
   expect(await textField.click()).toBe(1);
 });
+
+Given("a required text field with a {string} implicit submitter", ({ implicit }, submitter: string) => {
+  implicit.configure("text-field", submitter);
+});
+When("the text field implicit submission form renders", async ({ implicit }) => implicit.render());
+Then("Enter reports the invalid text field and submits when valid", async ({ implicit }) =>
+  implicit.expectInvalidThenValid(),
+);
+Then("Enter submits the invalid text field without validation", async ({ implicit }) =>
+  implicit.expectValidationBypassed(),
+);
+Then("another invalid control prevents text field submission", async ({ implicit }) =>
+  implicit.expectOtherInvalidControl(),
+);
+Then(
+  "canceled and modified Enter and disabled or canceled buttons do not submit the text field form",
+  async ({ implicit }) => implicit.expectCanceledSubmission(),
+);
+Then("custom validity prevents text field submission until cleared", async ({ implicit }) =>
+  implicit.expectCustomInvalidity(),
+);
+
+Given("a required text field with an external {string} implicit submitter", ({ implicit }, submitter: string) => {
+  implicit.configure("text-field", submitter, true);
+});
+Then("Enter submits the text field form using the external submitter", async ({ implicit }) =>
+  implicit.expectExternalSubmitter(),
+);

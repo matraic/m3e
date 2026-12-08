@@ -10,10 +10,9 @@ import {
   Disabled,
   FormAssociated,
   formValue,
+  handleImplicitSubmission,
+  ImplicitSubmissionBlocker,
   internals,
-  isDisabledInteractiveMixin,
-  isDisabledMixin,
-  isFormSubmitterMixin,
 } from "@m3e/web/core";
 
 import { FormFieldPresentation } from "@m3e/web/form-field";
@@ -243,7 +242,9 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @cssprop --m3e-icon-button-pressed-icon-color - Action button icon color when pressed.
  */
 @customElement("m3e-text-field")
-export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement)))) {
+export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
+  FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement)))),
+) {
   // Preserve HTMLElement's native reflected properties and enumerated spellcheck semantics.
   static override properties = {
     inputMode: { attribute: false, noAccessor: true },
@@ -788,65 +789,7 @@ export class M3eTextFieldElement extends FormFieldPresentation(FormAssociated(Di
 
   /** @private */
   #handleKeyDown(e: KeyboardEvent): void {
-    if (!e.isTrusted || e.key !== "Enter" || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
-
-    setTimeout(() => {
-      if (e.defaultPrevented || this.disabled) return;
-
-      const form = this.form;
-      if (!form || !form.isConnected) return;
-
-      const controls = Array.from(form.elements);
-      const root = form.getRootNode();
-      if (!(root instanceof Document || root instanceof ShadowRoot)) return;
-      const images = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="image"]')).filter(
-        (input) => input.form === form,
-      );
-      const submitters = [...controls, ...images].filter(
-        (control): control is HTMLElement =>
-          (control instanceof HTMLButtonElement && control.type === "submit") ||
-          (control instanceof HTMLInputElement && (control.type === "submit" || control.type === "image")) ||
-          (isFormSubmitterMixin(control) && control.type === "submit"),
-      );
-      submitters.sort((a, b) => {
-        if (a === b) return 0;
-        return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-      });
-
-      const submitter = submitters[0];
-      if (submitter) {
-        if (
-          submitter.matches(":disabled") ||
-          (isDisabledMixin(submitter) && submitter.disabled) ||
-          (isDisabledInteractiveMixin(submitter) && submitter.disabledInteractive)
-        ) {
-          return;
-        }
-        submitter.click();
-        return;
-      }
-
-      const blockingTypes = [
-        "text",
-        "search",
-        "tel",
-        "url",
-        "email",
-        "password",
-        "date",
-        "month",
-        "week",
-        "time",
-        "datetime-local",
-        "number",
-      ];
-      const blockingFields = controls.filter(
-        (control) =>
-          control instanceof M3eTextFieldElement ||
-          (control instanceof HTMLInputElement && blockingTypes.includes(control.type)),
-      );
-      if (blockingFields.length <= 1) form.requestSubmit();
-    });
+    handleImplicitSubmission(e, this);
   }
 
   /** @private */

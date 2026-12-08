@@ -270,3 +270,94 @@ Feature: Date field
       Then the date field clear button is visible
       When the user deletes the current date field segment
       Then the date field clear button is hidden
+
+  Rule: Enter can submit a date field's form
+
+    Scenario Outline: Enter submits while editing a date field
+      Given a "<type>" date field in a form for implicit submission
+      When the date field renders
+      Then Enter submits the date field form once without editing the segment
+
+      Examples:
+        | type     |
+        | date     |
+        | time     |
+        | datetime |
+
+    Scenario: A second blocking control prevents submission without a submit button
+      Given a "date" date field in a form for implicit submission
+      When the date field renders
+      Then another blocking control prevents date field submission
+
+    Scenario: Canceled Enter and a disabled default button prevent submission
+      Given a "date" date field in a form for implicit submission
+      When the date field renders
+      Then cancellation and a disabled button prevent date field submission, but read-only does not
+
+    Scenario Outline: Enter in an open picker does not submit the form
+      Given a "datetime" date field in a form for implicit submission
+      When the date field renders
+      Then Enter confirms the date field "<picker>" without submitting
+
+      Examples:
+        | picker     |
+        | calendar   |
+        | timepicker |
+
+    Scenario Outline: Enter validates before submitting the date field
+      Given a required date field with a "<submitter>" implicit submitter
+      When the date field implicit submission form renders
+      Then Enter reports the invalid date field and submits when valid
+
+      Examples:
+        | submitter |
+        | native    |
+        | m3e       |
+        | none      |
+
+    Scenario Outline: Validation overrides allow an invalid date field to submit
+      Given a required date field with a "<submitter>" implicit submitter
+      When the date field implicit submission form renders
+      Then Enter submits the invalid date field without validation
+
+      Examples:
+        | submitter         |
+        | form-novalidate   |
+        | button-novalidate |
+        | m3e-novalidate    |
+        | none-novalidate   |
+
+    Scenario Outline: Enter validates other controls from the date field
+      Given a required date field with a "<submitter>" implicit submitter
+      When the date field implicit submission form renders
+      Then another invalid control prevents date field submission
+
+      Examples:
+        | submitter |
+        | native    |
+        | none      |
+
+    Scenario: Date field submission respects cancellation and modifiers
+      Given a required date field with a "native" implicit submitter
+      When the date field implicit submission form renders
+      Then canceled and modified Enter and disabled or canceled buttons do not submit the date field form
+
+    Scenario: A custom validity error prevents date field submission
+      Given a required date field with a "native" implicit submitter
+      When the date field implicit submission form renders
+      Then custom validity prevents date field submission until cleared
+
+    Scenario: A partial date prevents implicit submission
+      Given a required date field with a "native" implicit submitter
+      When the date field implicit submission form renders
+      Then a partially entered date field prevents submission until complete
+
+    Scenario Outline: Date field Enter uses an externally associated submitter
+      Given a required date field with an external "<submitter>" implicit submitter
+      When the date field implicit submission form renders
+      Then Enter submits the date field form using the external submitter
+
+      Examples:
+        | submitter |
+        | native    |
+        | image     |

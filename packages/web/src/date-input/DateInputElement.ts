@@ -16,6 +16,8 @@ import {
   FormAssociated,
   formValue,
   hasCustomState,
+  handleImplicitSubmission,
+  ImplicitSubmissionBlocker,
   isDisabledMixin,
   ReadOnly,
   Required,
@@ -295,11 +297,13 @@ type DateInputBuffer<T> = {
  */
 @customElement("m3e-date-input")
 export class M3eDateInputElement
-  extends Dirty(
-    Touched(
-      Required(
-        ConstraintValidation(FormAssociated(ReadOnly(Disabled(AttachInternals(Role(LitElement, "group")))))),
-        false,
+  extends ImplicitSubmissionBlocker(
+    Dirty(
+      Touched(
+        Required(
+          ConstraintValidation(FormAssociated(ReadOnly(Disabled(AttachInternals(Role(LitElement, "group")))))),
+          false,
+        ),
       ),
     ),
   )
@@ -606,7 +610,7 @@ export class M3eDateInputElement
   /** @internal */
   override [validate](): ValidityStateFlags | undefined {
     const validity = super[validate]();
-    if (!validity && this._value && this.touched && !this.readOnly) {
+    if (!validity && this._value && !this.readOnly) {
       // Value is missing when required and empty
       if (this.required && this.isEmpty) {
         return { valueMissing: true };
@@ -1001,7 +1005,7 @@ export class M3eDateInputElement
       @pointerdown=${this.#handleFieldPointerDown}
       @drop=${this.#handleFieldPreventDefault}
       @paste=${this.#handleFieldPreventDefault}
-      @beforeinput=${this.#handleFieldPreventDefaultReadonly}
+      @beforeinput=${this.#handleFieldBeforeInput}
       @input=${this.#handleFieldPreventDefaultReadonly}
       >${displayValue ?? (value !== undefined ? String(value).padStart(maxLength, "0") : placeholder)}</span
     >`;
@@ -1305,6 +1309,10 @@ export class M3eDateInputElement
         }
         break;
 
+      case "Enter":
+        handleImplicitSubmission(e, this);
+        break;
+
       case "Tab":
         break;
 
@@ -1410,6 +1418,16 @@ export class M3eDateInputElement
   /** @private */
   #handleFieldPreventDefault(e: Event): void {
     e.preventDefault();
+  }
+
+  /** @private */
+  #handleFieldBeforeInput(e: InputEvent): void {
+    if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak") {
+      e.preventDefault();
+      e.stopPropagation();
+    } else if (this.readOnly) {
+      e.preventDefault();
+    }
   }
 
   /** @private */

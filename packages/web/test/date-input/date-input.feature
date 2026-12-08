@@ -495,9 +495,8 @@ Feature: Date input
     Scenario: Invalid submission is blocked until the date is corrected
       Given a required empty date input with a submit button
       When the date input renders
-      And the application observes schedule form submissions and invalid events
-      And the user focuses the "Month" date segment
-      And the user leaves the date input
+      Then the empty date input is invalid while untouched
+      When the application observes schedule form submissions and invalid events
       And the user submits the schedule form
       Then the schedule form has 0 submissions
       And the date input has 1 invalid event
@@ -924,3 +923,79 @@ Feature: Date input
       And the user leaves the date input
       Then the date input local date is "2028-02-29"
       And the date input event years are "2, 20, 202, 2028"
+
+  Rule: Enter can submit a date input's form
+
+    Scenario Outline: Enter submits while editing a date input
+      Given a "<type>" date input in a form for implicit submission
+      When the date input renders
+      Then Enter submits the date input form once without editing the segment
+
+      Examples:
+        | type     |
+        | date     |
+        | time     |
+        | datetime |
+
+    Scenario: Other blockers and canceled Enter prevent submission
+      Given a "date" date input in a form for implicit submission
+      When the date input renders
+      Then another blocking control and a canceled Enter prevent date input submission
+
+    Scenario Outline: Enter validates before submitting the date input
+      Given a required date input with a "<submitter>" implicit submitter
+      When the date input implicit submission form renders
+      Then Enter reports the invalid date input and submits when valid
+
+      Examples:
+        | submitter |
+        | native    |
+        | m3e       |
+        | none      |
+
+    Scenario Outline: Validation overrides allow an invalid date input to submit
+      Given a required date input with a "<submitter>" implicit submitter
+      When the date input implicit submission form renders
+      Then Enter submits the invalid date input without validation
+
+      Examples:
+        | submitter         |
+        | form-novalidate   |
+        | button-novalidate |
+        | m3e-novalidate    |
+        | none-novalidate   |
+
+    Scenario Outline: Enter validates other controls from the date input
+      Given a required date input with a "<submitter>" implicit submitter
+      When the date input implicit submission form renders
+      Then another invalid control prevents date input submission
+
+      Examples:
+        | submitter |
+        | native    |
+        | none      |
+
+    Scenario: Date input submission respects cancellation and modifiers
+      Given a required date input with a "native" implicit submitter
+      When the date input implicit submission form renders
+      Then canceled and modified Enter and disabled or canceled buttons do not submit the date input form
+
+    Scenario: A custom validity error prevents date input submission
+      Given a required date input with a "native" implicit submitter
+      When the date input implicit submission form renders
+      Then custom validity prevents date input submission until cleared
+
+    Scenario: A partial date prevents implicit submission
+      Given a required date input with a "native" implicit submitter
+      When the date input implicit submission form renders
+      Then a partially entered date input prevents submission until complete
+
+    Scenario Outline: Date input Enter uses an externally associated submitter
+      Given a required date input with an external "<submitter>" implicit submitter
+      When the date input implicit submission form renders
+      Then Enter submits the date input form using the external submitter
+
+      Examples:
+        | submitter |
+        | native    |
+        | image     |

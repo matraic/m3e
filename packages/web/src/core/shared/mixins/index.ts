@@ -12,6 +12,7 @@ export * from "./FormAssociated";
 export * from "./FormSubmitter";
 export * from "./hasKeys";
 export * from "./HtmlFor";
+export * from "./ImplicitSubmissionBlocker";
 export * from "./KeyboardClick";
 export * from "./Labelled";
 export * from "./LinkButton";

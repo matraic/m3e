@@ -7,6 +7,7 @@ export * from "./generateClipPaths";
 export * from "./getScrollbarWidth";
 export * from "./getTextContent";
 export * from "./guid";
+export * from "./handleImplicitSubmission";
 export * from "./hasAssignedNodes";
 export * from "./interceptProperty";
 export * from "./prefersReducedMotion";
