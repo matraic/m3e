@@ -282,9 +282,9 @@ type DateInputBuffer<T> = {
  * @attr required - Whether a value is required for the element.
  * @attr name - The name that identifies the element when submitting the associated form.
  *
- * @fires beforeinput - Dispatched before the value changes.
- * @fires input - Dispatched when the value changes.
- * @fires change - Dispatched when the value changes.
+ * @fires beforeinput - Dispatched before a segment edit; canceling it prevents the edit.
+ * @fires input - Dispatched after a segment edit, including when the value remains incomplete.
+ * @fires change - Dispatched when focus leaves after a segment edit.
  * @fires invalid - Dispatched when a form is submitted and the element fails constraint validation.
  *
  * @cssprop --m3e-date-input-color - Color of the date input text when enabled.
@@ -374,6 +374,8 @@ export class M3eDateInputElement
   /** @private */ #changed = false;
   /** @private */ #pendingFocus?: () => void;
   /** @private */ #ignoreValueUpdate = false;
+  // Keep other segments intact while a typed value is still provisional.
+  /** @private */ #bufferedValue?: Date;
 
   /** @private */ @state() private _activeField: DateInputFieldSegment = "month";
   /** @private */ @state() private _value: DateInputBuffer<number> = {};
@@ -729,9 +731,10 @@ export class M3eDateInputElement
     }
 
     if (_changedProperties.has("value")) {
-      if (!this.#ignoreValueUpdate) {
+      if (!this.#ignoreValueUpdate && this.value !== this.#bufferedValue) {
         this.#updateValueBuffer();
       }
+      this.#bufferedValue = undefined;
     }
 
     if (_changedProperties.has("value") || _changedProperties.has(<keyof M3eDateInputElement>"_value")) {
@@ -959,17 +962,15 @@ export class M3eDateInputElement
 
   /** @private */
   #handleFocusOut(e: FocusEvent): void {
+    if (this._buffer[this._activeField] !== undefined && this.value) this.#updateValueBuffer();
     if (
       e.relatedTarget instanceof HTMLSpanElement &&
       e.relatedTarget.classList.contains("field") &&
       this.shadowRoot?.contains(e.relatedTarget)
     ) {
-      this.#commitBuffer(this._activeField);
+      this._buffer = { ...this._buffer, [this._activeField]: undefined };
       return;
     }
-
-    // Commit active buffer.
-    this.#commitBuffer(this._activeField);
 
     // Always clear buffer and deselect all when leaving input
     this._buffer = {};
@@ -989,13 +990,13 @@ export class M3eDateInputElement
   }
 
   /** @private */
-  #commitBuffer(id: DateInputFieldSegment): void {
+  #applyBufferedSegment(id: DateInputFieldSegment): void {
     const buffered = this._buffer[id];
     if (buffered === undefined) return;
-    this._buffer = { ...this._buffer, [id]: undefined };
     const next = Number(buffered);
     if (next === this._value[id]) return;
     this._value = { ...this._value, [id]: next };
+    if (id === "period") this.#updateHourFromPeriod();
 
     const { month, day, year, hour, minute, second, period } = this._value;
 
@@ -1005,9 +1006,9 @@ export class M3eDateInputElement
       case "date": {
         if (year !== undefined && month !== undefined && day !== undefined) {
           // Use existing time if set; otherwise, these default to 0 (midnight).
-          newDate = new Date(
+          newDate = this.#createDate(
             year,
-            month - 1,
+            month,
             this.#clampDay(day, month, year),
             this.#adjustHourForPeriod(hour, period) ?? 0,
             minute ?? 0,
@@ -1028,11 +1029,11 @@ export class M3eDateInputElement
           const current =
             year !== undefined && month !== undefined && day !== undefined ? { month, day, year } : this.#getCurrent();
 
-          newDate = new Date(
+          newDate = this.#createDate(
             current.year,
-            current.month - 1,
+            current.month,
             current.day,
-            this.#adjustHourForPeriod(hour, period),
+            this.#adjustHourForPeriod(hour, period) ?? 0,
             minute,
             second ?? 0,
           );
@@ -1050,11 +1051,11 @@ export class M3eDateInputElement
           (!this.showSeconds || second !== undefined) &&
           (this.#timeFormat === "24" || this._value.period !== undefined)
         ) {
-          newDate = new Date(
+          newDate = this.#createDate(
             year,
-            month - 1,
+            month,
             this.#clampDay(day, month, year),
-            this.#adjustHourForPeriod(hour, period),
+            this.#adjustHourForPeriod(hour, period) ?? 0,
             minute,
             second ?? 0,
           );
@@ -1063,22 +1064,45 @@ export class M3eDateInputElement
       }
     }
 
-    // If neither date nor time was complete, nothing to update
-    if (!newDate) return;
-
-    // Emit change only if the date actually changed
-    const oldValue = this.value;
-    if (!oldValue || oldValue.getTime() !== newDate.getTime()) {
+    if (newDate && (!this.value || this.value.getTime() !== newDate.getTime())) {
+      this.#bufferedValue = newDate;
       this.value = newDate;
-
-      if (this.dispatchEvent(new Event("beforeinput", { bubbles: true, cancelable: true }))) {
-        this.#changed = true;
-        this.dispatchEvent(new Event("input", { bubbles: true }));
-      } else {
-        this.value = oldValue;
-        this.#updateValueBuffer();
-      }
     }
+  }
+
+  /** @private */
+  #performEdit(update: () => void): boolean {
+    if (!this.dispatchEvent(new Event("beforeinput", { bubbles: true, cancelable: true }))) return false;
+    update();
+    this.#changed = true;
+    this.dispatchEvent(new Event("input", { bubbles: true }));
+    return true;
+  }
+
+  /** @private */
+  #setSegment(id: DateInputFieldSegment, value: number | undefined): void {
+    if (this._value[id] === value && this._buffer[id] === undefined) return;
+    this.#performEdit(() => {
+      this._value = { ...this._value, [id]: value };
+      this._buffer = { ...this._buffer, [id]: undefined };
+      if (id === "hour") this.#updatePeriodFromHour();
+      else if (id === "period") this.#updateHourFromPeriod();
+      this.#updateValue();
+    });
+  }
+
+  /** @private */
+  #typeSegment(id: DateInputFieldSegment, value: string): boolean {
+    if (
+      this._buffer[id] === value ||
+      (id === "period" && this._buffer[id] === undefined && this._value.period === Number(value))
+    ) {
+      return false;
+    }
+    return this.#performEdit(() => {
+      this._buffer = { ...this._buffer, [id]: value };
+      this.#applyBufferedSegment(id);
+    });
   }
 
   /** @private */
@@ -1100,12 +1124,8 @@ export class M3eDateInputElement
       case "Delete":
         e.preventDefault();
         if (!this.readOnly) {
-          if (this._value[id] !== undefined) {
-            this._value = { ...this._value };
-            this._value[id] = undefined;
-            this._buffer = { ...this._buffer };
-            this._buffer[id] = undefined;
-            this.#updateValue();
+          if (this._value[id] !== undefined || this._buffer[id] !== undefined) {
+            this.#setSegment(id, undefined);
           } else {
             const fields = [...(this.shadowRoot?.querySelectorAll<HTMLSpanElement>(".field") ?? [])];
             const index = fields.indexOf(field);
@@ -1138,23 +1158,11 @@ export class M3eDateInputElement
       case "Up":
         e.preventDefault();
         if (!this.readOnly) {
-          this.#commitBuffer(id);
-
           const now = Number(field.ariaValueNow);
           const min = Number(field.ariaValueMin);
           const max = Number(field.ariaValueMax);
 
-          this._value = { ...this._value };
-          this._value[id] = !field.ariaValueNow ? this.#getCurrent()[id] : now >= max ? min : now + 1;
-
-          // Special handling for period (AM/PM)
-          if (id === "hour") {
-            this.#updatePeriodFromHour();
-          } else if (id === "period") {
-            this.#updateHourFromPeriod();
-          }
-
-          this.#updateValue();
+          this.#setSegment(id, !field.ariaValueNow ? this.#getCurrent()[id] : now >= max ? min : now + 1);
         }
         break;
 
@@ -1162,41 +1170,18 @@ export class M3eDateInputElement
       case "Down":
         e.preventDefault();
         if (!this.readOnly) {
-          this.#commitBuffer(id);
-
           const now = Number(field.ariaValueNow);
           const min = Number(field.ariaValueMin);
           const max = Number(field.ariaValueMax);
 
-          this._value = { ...this._value };
-          this._value[id] = !field.ariaValueNow ? this.#getCurrent()[id] : now <= min ? max : now - 1;
-
-          // Special handling for period (AM/PM)
-          if (id === "hour") {
-            this.#updatePeriodFromHour();
-          } else if (id === "period") {
-            this.#updateHourFromPeriod();
-          }
-
-          this.#updateValue();
+          this.#setSegment(id, !field.ariaValueNow ? this.#getCurrent()[id] : now <= min ? max : now - 1);
         }
         break;
 
       case "Home":
         e.preventDefault();
         if (!this.readOnly) {
-          this.#commitBuffer(id);
-          this._value = { ...this._value };
-          this._value[id] = Number(field.ariaValueMin);
-
-          // Special handling for period (AM/PM)
-          if (id === "hour") {
-            this.#updatePeriodFromHour();
-          } else if (id === "period") {
-            this.#updateHourFromPeriod();
-          }
-
-          this.#updateValue();
+          this.#setSegment(id, Number(field.ariaValueMin));
         }
 
         break;
@@ -1204,18 +1189,7 @@ export class M3eDateInputElement
       case "End":
         e.preventDefault();
         if (!this.readOnly) {
-          this.#commitBuffer(id);
-          this._value = { ...this._value };
-          this._value[id] = Number(field.ariaValueMax);
-
-          // Special handling for period (AM/PM)
-          if (id === "hour") {
-            this.#updatePeriodFromHour();
-          } else if (id === "period") {
-            this.#updateHourFromPeriod();
-          }
-
-          this.#updateValue();
+          this.#setSegment(id, Number(field.ariaValueMax));
         }
 
         break;
@@ -1223,57 +1197,33 @@ export class M3eDateInputElement
       case "PageUp":
         e.preventDefault();
         if (!this.readOnly) {
-          this.#commitBuffer(id);
-
           const now = Number(field.ariaValueNow);
           const min = Number(field.ariaValueMin);
           const max = Number(field.ariaValueMax);
 
-          this._value = { ...this._value };
           if (!field.ariaValueNow) {
-            this._value[id] = this.#getCurrent()[id];
+            this.#setSegment(id, this.#getCurrent()[id]);
           } else {
             const next = now + 5;
-            this._value[id] = next > max ? min + ((next - min) % (max - min + 1)) : next;
+            this.#setSegment(id, next > max ? min + ((next - min) % (max - min + 1)) : next);
           }
-
-          // Special handling for period (AM/PM)
-          if (id === "hour") {
-            this.#updatePeriodFromHour();
-          } else if (id === "period") {
-            this.#updateHourFromPeriod();
-          }
-
-          this.#updateValue();
         }
         break;
 
       case "PageDown":
         e.preventDefault();
         if (!this.readOnly) {
-          this.#commitBuffer(id);
-
           const now = Number(field.ariaValueNow);
           const min = Number(field.ariaValueMin);
           const max = Number(field.ariaValueMax);
 
-          this._value = { ...this._value };
           if (!field.ariaValueNow) {
-            this._value[id] = this.#getCurrent()[id];
+            this.#setSegment(id, this.#getCurrent()[id]);
           } else {
             const next = now - 5;
             const range = max - min + 1;
-            this._value[id] = next < min ? min + ((((next - min) % range) + range) % range) : next;
+            this.#setSegment(id, next < min ? min + ((((next - min) % range) + range) % range) : next);
           }
-
-          // Special handling for period (AM/PM)
-          if (id === "hour") {
-            this.#updatePeriodFromHour();
-          } else if (id === "period") {
-            this.#updateHourFromPeriod();
-          }
-
-          this.#updateValue();
         }
         break;
 
@@ -1289,11 +1239,9 @@ export class M3eDateInputElement
         // Special handling for period (AM/PM)
         if (id === "period") {
           if (e.key.toLowerCase() === "a") {
-            this._buffer = { ...this._buffer };
-            this._buffer.period = "0";
+            this.#typeSegment(id, "0");
           } else if (e.key.toLowerCase() === "p") {
-            this._buffer = { ...this._buffer };
-            this._buffer.period = "1";
+            this.#typeSegment(id, "1");
           }
 
           e.preventDefault();
@@ -1338,11 +1286,8 @@ export class M3eDateInputElement
           break;
         }
 
-        this._buffer = { ...this._buffer };
-        this._buffer[id] = next;
-
         // Auto‑advance if no more digits possible
-        if (num * 10 > max) {
+        if (this.#typeSegment(id, next) && num * 10 > max) {
           const fields = [...(this.shadowRoot?.querySelectorAll<HTMLSpanElement>(".field") ?? [])];
           const index = fields.indexOf(field);
           fields[index + 1]?.focus();
@@ -1363,29 +1308,16 @@ export class M3eDateInputElement
     e.preventDefault();
 
     if (!this.readOnly) {
-      this.#commitBuffer(id);
-
       const now = Number(field.ariaValueNow);
       const min = Number(field.ariaValueMin);
       const max = Number(field.ariaValueMax);
       const delta = Math.sign(e.deltaY);
 
-      this._value = { ...this._value };
-
       if (delta > 0) {
-        this._value[id] = !field.ariaValueNow ? this.#getCurrent()[id] : now <= min ? max : now - 1;
+        this.#setSegment(id, !field.ariaValueNow ? this.#getCurrent()[id] : now <= min ? max : now - 1);
       } else if (delta < 0) {
-        this._value[id] = !field.ariaValueNow ? this.#getCurrent()[id] : now >= max ? min : now + 1;
+        this.#setSegment(id, !field.ariaValueNow ? this.#getCurrent()[id] : now >= max ? min : now + 1);
       }
-
-      // Special handling for period (AM/PM)
-      if (id === "hour") {
-        this.#updatePeriodFromHour();
-      } else if (id === "period") {
-        this.#updateHourFromPeriod();
-      }
-
-      this.#updateValue();
     }
   }
 
@@ -1499,7 +1431,14 @@ export class M3eDateInputElement
 
               const clampedDay = this.#clampDay(day, month, year);
               this._value = { ...this._value, day: clampedDay };
-              this.value = new Date(year, month - 1, clampedDay, base.getHours(), base.getMinutes(), base.getSeconds());
+              this.value = this.#createDate(
+                year,
+                month,
+                clampedDay,
+                base.getHours(),
+                base.getMinutes(),
+                base.getSeconds(),
+              );
             }
           }
           break;
@@ -1510,7 +1449,7 @@ export class M3eDateInputElement
             if (
               hour === undefined ||
               minute === undefined ||
-              second === undefined ||
+              (this.showSeconds && second === undefined) ||
               (this.#timeFormat === "12" && period === undefined)
             ) {
               this.value = null;
@@ -1520,13 +1459,13 @@ export class M3eDateInputElement
                 this._value = { ...this._value, month, day, year };
               }
             } else {
-              this.value = new Date(
+              this.value = this.#createDate(
                 base.getFullYear(),
-                base.getMonth(),
+                base.getMonth() + 1,
                 base.getDate(),
-                this.#adjustHourForPeriod(hour, period),
+                this.#adjustHourForPeriod(hour, period) ?? 0,
                 minute,
-                second,
+                second ?? 0,
               );
             }
           }
@@ -1542,35 +1481,26 @@ export class M3eDateInputElement
               day === undefined ||
               hour === undefined ||
               minute === undefined ||
-              second === undefined ||
+              (this.showSeconds && second === undefined) ||
               (this.#timeFormat === "12" && period === undefined)
             ) {
               this.value = null;
             } else {
               const clampedDay = this.#clampDay(day, month, year);
               this._value = { ...this._value, day: clampedDay };
-              this.value = new Date(
+              this.value = this.#createDate(
                 year,
-                month - 1,
+                month,
                 clampedDay,
-                this.#adjustHourForPeriod(hour, period),
+                this.#adjustHourForPeriod(hour, period) ?? 0,
                 minute,
-                second,
+                second ?? 0,
               );
             }
           }
           break;
       }
 
-      if (oldValue?.getTime() !== this.value?.getTime()) {
-        if (this.dispatchEvent(new Event("beforeinput", { bubbles: true, cancelable: true }))) {
-          this.#changed = true;
-          this.dispatchEvent(new Event("input", { bubbles: true }));
-        } else {
-          this.value = oldValue;
-          this.#updateValueBuffer();
-        }
-      }
       await waitForUpdate(this);
     } finally {
       this.#ignoreValueUpdate = false;
@@ -1599,6 +1529,13 @@ export class M3eDateInputElement
       if (period === 0 && hour === 12) hour = 0;
     }
     return hour;
+  }
+
+  /** @private */
+  #createDate(year: number, month: number, day: number, hour: number, minute: number, second: number): Date {
+    const date = new Date(year, month - 1, day, hour, minute, second);
+    if (year < 100) date.setFullYear(year);
+    return date;
   }
 
   /** @private */

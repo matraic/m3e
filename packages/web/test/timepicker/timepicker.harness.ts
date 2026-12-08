@@ -6,6 +6,7 @@ export class TimepickerHarness {
   attributes = 'date="2026-01-15T14:30:00" format="24" mode="input"';
   withToggle = false;
   withTimeInput = false;
+  inputAttributes = 'type="time" time-format="24" value="2026-01-15T14:30:00"';
 
   constructor(
     private readonly page: Page,
@@ -37,11 +38,7 @@ export class TimepickerHarness {
           : '<button id="trigger">Choose time</button>'
       }
       <button id="outside" style="margin-top: 400px">Outside</button>
-      ${
-        this.withTimeInput
-          ? '<m3e-date-input id="time-input" type="time" time-format="24" value="2026-01-15T14:30:00"></m3e-date-input>'
-          : ""
-      }
+      ${this.withTimeInput ? `<m3e-date-input id="time-input" ${this.inputAttributes}></m3e-date-input>` : ""}
       <m3e-timepicker id="picker" aria-label="Choose a time" ${
         this.withTimeInput ? 'for="time-input"' : ""
       } ${this.attributes}></m3e-timepicker>

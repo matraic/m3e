@@ -6,6 +6,7 @@ export class DatepickerHarness {
   attributes = 'start-at="2026-01-15"';
   withToggle = false;
   withInput = false;
+  inputAttributes = 'value="2026-01-15"';
 
   constructor(
     private readonly page: Page,
@@ -27,7 +28,7 @@ export class DatepickerHarness {
     await this.renderFixture(`
       <button id="trigger">Choose date${this.withToggle ? '<m3e-datepicker-toggle for="picker"></m3e-datepicker-toggle>' : ""}</button>
       <button id="other-trigger">Other date</button>
-      ${this.withInput ? '<m3e-date-input id="date-input" value="2026-01-15"></m3e-date-input>' : ""}
+      ${this.withInput ? `<m3e-date-input id="date-input" ${this.inputAttributes}></m3e-date-input>` : ""}
       <m3e-datepicker id="picker" aria-label="Choose a date" ${this.withInput ? 'for="date-input"' : ""} ${this.attributes}></m3e-datepicker>
     `);
     if (this.withInput) {

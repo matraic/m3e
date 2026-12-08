@@ -400,6 +400,12 @@ Given(
     time-format="${format}" show-seconds value="2024-01-15T10:30:45"></m3e-date-input></form>`;
   },
 );
+Then("the date input events are ordered for clearing and {int} typed edits", async ({ dateInput }, count: number) => {
+  const events = ["beforeinput", "input", "change"];
+  for (let i = 0; i < count; i++) events.push("beforeinput", "input");
+  events.push("change");
+  await expect(dateInput.input).toHaveAttribute("data-events", events.join(", "));
+});
 
 Given("a 24-hour time input with second-level limits in a form", ({ dateInput }) => {
   dateInput.markup = `<form id="schedule"><m3e-date-input type="time" time-format="24" show-seconds
@@ -424,4 +430,44 @@ Given("an empty required 24-hour time input with seconds in a form", ({ dateInpu
 Given("an empty required 12-hour time input in a form", ({ dateInput }) => {
   dateInput.markup = `<form id="schedule"><m3e-date-input name="start" type="time" time-format="12"
     required></m3e-date-input></form>`;
+});
+
+Given("an empty 24-hour time input", ({ dateInput }) => {
+  dateInput.markup = '<m3e-date-input type="time" time-format="24"></m3e-date-input>';
+});
+When("the application cancels the next date input edit", async ({ dateInput }) => {
+  await dateInput.input.evaluate((input) =>
+    input.addEventListener("beforeinput", (e) => e.preventDefault(), { once: true }),
+  );
+});
+When("the application observes values at date input editing events", async ({ dateInput }) => {
+  await dateInput.input.evaluate((input: M3eDateInputElement) => {
+    const values: string[] = [];
+    for (const type of ["beforeinput", "input"]) {
+      input.addEventListener(type, (e) => {
+        const value = input.value;
+        const time = value
+          ? [value.getHours(), value.getMinutes()].map((part) => String(part).padStart(2, "0")).join(":")
+          : "null";
+        values.push(`${e.type}=${time}`);
+        input.setAttribute("data-event-values", values.join(", "));
+      });
+    }
+  });
+});
+Then("the date input event values are {string}", async ({ dateInput }, values: string) => {
+  await expect(dateInput.input).toHaveAttribute("data-event-values", values);
+});
+When("the application observes years at date input events", async ({ dateInput }) => {
+  await dateInput.input.evaluate((input: M3eDateInputElement) => {
+    const years: number[] = [];
+    input.addEventListener("input", () => {
+      if (!input.value) throw new Error("Date input has no value.");
+      years.push(input.value.getFullYear());
+      input.setAttribute("data-event-years", years.join(", "));
+    });
+  });
+});
+Then("the date input event years are {string}", async ({ dateInput }, years: string) => {
+  await expect(dateInput.input).toHaveAttribute("data-event-years", years);
 });

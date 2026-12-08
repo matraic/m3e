@@ -163,7 +163,7 @@ Feature: Date input
       And the date input value is "2024-01-15T10:30:00.000Z"
       And the date input events are "beforeinput"
 
-    Scenario: Typing a complete hour commits once when moving to the next segment
+    Scenario: Typing a complete hour emits an edit for each digit
       Given a 24-hour time input with local morning value and seconds
       When the date input renders
       And the application observes date input events
@@ -173,7 +173,7 @@ Feature: Date input
       And date segment "Hour" exposes value "12" from "0" to "23"
       When the user leaves the date input
       Then the date input local hour is 12
-      And the date input events are "beforeinput, input, change"
+      And the date input events are "beforeinput, input, beforeinput, input, change"
 
     Scenario: Canceling beforeinput prevents a typed hour from committing
       Given a 24-hour time input with local morning value and seconds
@@ -183,7 +183,7 @@ Feature: Date input
       And the user types "12" in the date input
       And the user leaves the date input
       Then the date input value has not changed
-      And the date input events are "beforeinput"
+      And the date input events are "beforeinput, beforeinput"
 
   Rule: Values participate in form submission and validation
 
@@ -645,16 +645,16 @@ Feature: Date input
       Then the date input is valid
       And the date input value has not changed
       And the schedule form contains the date input value as "start"
-      And the date input events are "beforeinput, input, change, beforeinput, input, change"
+      And the date input events are ordered for clearing and <edits> typed edits
 
       Examples:
-        | type     | format | segment | digits |
-        | time     | 24     | Minute  | 30     |
-        | time     | 24     | Second  | 45     |
-        | time     | 12     | Period  | a      |
-        | datetime | 24     | Day     | 15     |
-        | datetime | 24     | Second  | 45     |
-        | datetime | 12     | Period  | a      |
+        | type     | format | segment | digits | edits |
+        | time     | 24     | Minute  | 30     | 2     |
+        | time     | 24     | Second  | 45     | 2     |
+        | time     | 12     | Period  | a      | 1     |
+        | datetime | 24     | Day     | 15     | 2     |
+        | datetime | 24     | Second  | 45     | 2     |
+        | datetime | 12     | Period  | a      | 1     |
 
     Scenario: Clearing all required time segments reports a missing value
       Given a required "time" input with seconds in "24" format in a form
@@ -788,3 +788,117 @@ Feature: Date input
       Then the date input local time is "14:30:00.000"
       And the date input is valid
       And the schedule form contains the current date input value as "start"
+
+  Rule: Segment edits emit editing events even while the value is incomplete
+
+    Scenario: Typing emits input for each edit and change on blur
+      Given an empty 24-hour time input
+      When the date input renders
+      And the application observes date input events
+      And the user focuses the "Hour" date segment
+      And the user types "1" in the date input
+      Then date segment "Hour" exposes value "1" from "0" to "23"
+      And the date input has no value
+      And the date input events are "beforeinput, input"
+      When the user types "4" in the date input
+      Then the date input events are "beforeinput, input, beforeinput, input"
+      When the user leaves the date input
+      Then the date input reports an incomplete value
+      And the date input events are "beforeinput, input, beforeinput, input, change"
+      When the user focuses the "Minute" date segment
+      And the user types "3" in the date input
+      Then the date input local time is "14:03:00.000"
+      And the date input events are "beforeinput, input, beforeinput, input, change, beforeinput, input"
+      When the user types "0" in the date input
+      And the user leaves the date input
+      Then the date input local time is "14:30:00.000"
+      And the date input events are "beforeinput, input, beforeinput, input, change, beforeinput, input, beforeinput, input, change"
+
+    Scenario: Canceling a partial segment edit preserves earlier partial input
+      Given an empty 24-hour time input
+      When the date input renders
+      And the application observes date input events
+      And the user focuses the "Hour" date segment
+      And the user types "1" in the date input
+      And the application cancels the next date input edit
+      And the user types "4" in the date input
+      Then date segment "Hour" exposes value "1" from "0" to "23"
+      And the date input has no value
+      And the date input events are "beforeinput, input, beforeinput"
+      When the user leaves the date input
+      Then the date input events are "beforeinput, input, beforeinput, change"
+
+    Scenario: Clearing an incomplete segment emits editing events
+      Given an empty 24-hour time input
+      When the date input renders
+      And the application observes date input events
+      And the user focuses the "Hour" date segment
+      And the user types "1" in the date input
+      And the user presses "Delete" in the date input
+      Then the "Hour" date segment has no value
+      And the date input has no value
+      And the date input events are "beforeinput, input, beforeinput, input"
+      When the user leaves the date input
+      Then the date input events are "beforeinput, input, beforeinput, input, change"
+
+    Scenario: Canceling an arrow edit preserves the typed buffer
+      Given an empty 24-hour time input
+      When the date input renders
+      And the application observes date input events
+      And the user focuses the "Hour" date segment
+      And the user types "1" in the date input
+      And the application cancels the next date input edit
+      And the user presses "ArrowUp" in the date input
+      And the user types "4" in the date input
+      Then date segment "Hour" exposes value "14" from "0" to "23"
+      And the date input events are "beforeinput, input, beforeinput, beforeinput, input"
+
+    Scenario: Editing events expose the old and new values in order
+      Given a 24-hour time input with local morning value and seconds
+      When the date input renders
+      And the application observes values at date input editing events
+      And the user focuses the "Hour" date segment
+      And the user types "12" in the date input
+      Then the date input event values are "beforeinput=10:30, input=01:30, beforeinput=01:30, input=12:30"
+
+    Scenario: A typed period edit immediately updates an afternoon time
+      Given a 12-hour time input with a local afternoon value
+      When the date input renders
+      And the application observes date input events
+      And the user focuses the "Period" date segment
+      And the user types "a" in the date input
+      Then the date input local hour is 3
+      And the date input events are "beforeinput, input"
+      When the user types "p" in the date input
+      And the user leaves the date input
+      Then the date input local hour is 15
+      And the date input events are "beforeinput, input, beforeinput, input, change"
+
+    Scenario: A keyboard adjustment can complete a time without seconds
+      Given an empty 24-hour time input
+      When the date input renders
+      And the user focuses the "Hour" date segment
+      And the user types "14" in the date input
+      And the user focuses the "Minute" date segment
+      And the user presses "End" in the date input
+      Then the date input local time is "14:59:00.000"
+
+    Scenario: Selecting the current period does not emit an edit
+      Given a 12-hour time input with a local morning value
+      When the date input renders
+      And the application observes date input events
+      And the user focuses the "Period" date segment
+      And the user types "a" in the date input
+      And the user leaves the date input
+      Then the date input value has not changed
+      And the date input events are ""
+
+    Scenario: Typing a leap year preserves February 29
+      Given a date input with local date "2024-02-29"
+      When the date input renders
+      And the application observes years at date input events
+      And the user focuses the "Year" date segment
+      And the user types "2028" in the date input
+      And the user leaves the date input
+      Then the date input local date is "2028-02-29"
+      And the date input event years are "2, 20, 202, 2028"

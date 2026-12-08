@@ -265,6 +265,20 @@ Feature: Timepicker
       When the user clicks the timepicker trigger
       Then the timepicker trigger is collapsed
 
+    Scenario Outline: Opening shows a time entered with arrow keys
+      Given a timepicker associated with an empty "<type>" input in "<format>" format
+      When the timepicker renders
+      And the user completes the timepicker's date input with arrow keys
+      And the application opens the timepicker
+      Then the timepicker displays the associated date input's time
+
+      Examples:
+        | type     | format |
+        | time     | 12     |
+        | time     | 24     |
+        | datetime | 12     |
+        | datetime | 24     |
+
     Scenario: Confirming updates the associated time-enabled date input
       Given a timepicker associated with a time-enabled date input
       When the timepicker renders

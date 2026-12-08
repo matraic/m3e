@@ -1,5 +1,6 @@
 import { mergeTests, type Page } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
+import type { M3eDateInputElement } from "@m3e/web/date-input";
 import type { M3eTimepickerElement } from "@m3e/web/timepicker";
 
 import { expect, test as componentTest } from "../fixtures";
@@ -178,6 +179,47 @@ Then("the timepicker trigger has a dialog popup", async ({ timepicker }) =>
   expect(timepicker.trigger).toHaveAttribute("aria-haspopup", "dialog"),
 );
 When("the user clicks the timepicker trigger", async ({ timepicker }) => timepicker.trigger.click());
+
+Given(
+  "a timepicker associated with an empty {string} input in {string} format",
+  ({ timepicker }, type: string, format: string) => {
+    timepicker.withTimeInput = true;
+    timepicker.inputAttributes = `type="${type}" time-format="${format}"`;
+    timepicker.attributes = 'mode="input"';
+  },
+);
+When("the user completes the timepicker's date input with arrow keys", async ({ page, timepicker }) => {
+  const type = await timepicker.timeInput.getAttribute("type");
+  const format = await timepicker.timeInput.getAttribute("time-format");
+  const segments = [...(type === "datetime" ? ["Month", "Day", "Year"] : []), "Hour", "Minute"];
+  if (format === "12") segments.push("Period");
+  await timepicker.timeInput.getByRole("spinbutton", { name: segments[0], exact: true }).focus();
+  for (const [index] of segments.entries()) {
+    if (index) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowUp");
+  }
+});
+Then("the timepicker displays the associated date input's time", async ({ page, timepicker }) => {
+  const expected = await timepicker.timeInput.evaluate((input: M3eDateInputElement) => {
+    if (!input.value) throw new Error("The date input is incomplete.");
+    const hour = input.value.getHours();
+    return {
+      hour: String(input.timeFormat === "12" ? hour % 12 || 12 : hour).padStart(2, "0"),
+      minute: String(input.value.getMinutes()).padStart(2, "0"),
+      period: hour >= 12 ? "PM" : "AM",
+      format: input.timeFormat,
+    };
+  });
+  await expect(field(page, "Hour")).toHaveValue(expected.hour);
+  await expect(field(page, "Minute")).toHaveValue(expected.minute);
+  if (expected.format === "12") {
+    await expect(page.getByRole("radio", { name: expected.period, exact: true })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  }
+});
+
 Given("a timepicker associated with a time-enabled date input", ({ timepicker }) => {
   timepicker.withTimeInput = true;
 });

@@ -234,9 +234,9 @@ This section details the attributes, events, and CSS custom properties available
 
 | Event         | Description                                                                      |
 | ------------- | -------------------------------------------------------------------------------- |
-| `beforeinput` | Dispatched before the value changes.                                             |
-| `input`       | Dispatched when the value changes.                                               |
-| `change`      | Dispatched when the value changes.                                               |
+| `beforeinput` | Dispatched before a segment edit; canceling it prevents the edit.                |
+| `input`       | Dispatched after a segment edit, including when the value remains incomplete.    |
+| `change`      | Dispatched when focus leaves after a segment edit.                               |
 | `invalid`     | Dispatched when a form is submitted and the element fails constraint validation. |
 
 ### 🎛️ CSS Custom Properties

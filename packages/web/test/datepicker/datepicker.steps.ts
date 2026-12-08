@@ -1,6 +1,7 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eCalendarElement } from "@m3e/web/calendar";
+import type { M3eDateInputElement } from "@m3e/web/date-input";
 import type { M3eDatepickerElement } from "@m3e/web/datepicker";
 
 import { expect, test as componentTest } from "../fixtures";
@@ -140,6 +141,33 @@ Then("the datepicker range is empty", async ({ datepicker }) =>
     })
     .toEqual([null, null]),
 );
+
+Given("a datepicker associated with an empty {string} input", ({ datepicker }, type: string) => {
+  datepicker.withInput = true;
+  datepicker.inputAttributes = `type="${type}" time-format="24"`;
+  datepicker.attributes = "";
+});
+When("the user completes the datepicker's date input with arrow keys", async ({ page, datepicker }) => {
+  const type = await datepicker.input.getAttribute("type");
+  const segments = type === "datetime" ? ["Month", "Day", "Year", "Hour", "Minute"] : ["Month", "Day", "Year"];
+  await datepicker.input.getByRole("spinbutton", { name: segments[0], exact: true }).focus();
+  for (const [index] of segments.entries()) {
+    if (index) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowUp");
+  }
+});
+Then("the datepicker selects the associated date input's date", async ({ datepicker }) => {
+  const label = await datepicker.input.evaluate((input: M3eDateInputElement) => {
+    if (!input.value) throw new Error("The date input is incomplete.");
+    return new Intl.DateTimeFormat(navigator.language, { year: "numeric", month: "long", day: "numeric" }).format(
+      input.value,
+    );
+  });
+  await expect(datepicker.picker.getByRole("grid").getByRole("button", { name: label, exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
 
 Given("a datepicker associated with a date input", ({ datepicker }) => {
   datepicker.withInput = true;

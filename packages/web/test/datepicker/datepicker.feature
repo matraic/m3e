@@ -133,6 +133,18 @@ Feature: Datepicker
 
   Rule: A datepicker integrates with a date input
 
+    Scenario Outline: Opening shows a date entered with arrow keys
+      Given a datepicker associated with an empty "<type>" input
+      When the datepicker renders
+      And the user completes the datepicker's date input with arrow keys
+      And the application opens the datepicker
+      Then the datepicker selects the associated date input's date
+
+      Examples:
+        | type     |
+        | date     |
+        | datetime |
+
     Scenario: Confirming updates the associated date input
       Given a datepicker associated with a date input
       When the datepicker renders
