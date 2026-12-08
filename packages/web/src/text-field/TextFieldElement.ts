@@ -23,15 +23,12 @@ import "@m3e/web/icon-button";
 import { isTextFieldType, TextFieldType } from "./TextFieldType";
 
 /**
- * A ready-made text field with integrated labeling, validation, and supporting text.
+ * A single-line text field with integrated form-field presentation and validation.
  *
  * @description
- * The `m3e-text-field` component combines a native text input with `m3e-form-field` styling,
- * floating labels, hints, and validation messages. It supports text, email, password, search,
- * telephone, and URL input types and participates in form submission and constraint validation.
- *
- * Use prefix and suffix slots for additional content, or enable the built-in clear button.
- * The internal form field's CSS custom properties can be set on the text field.
+ * The `m3e-text-field` component combines a native text input with `m3e-form-field`,
+ * supports common text-based input types, and participates in form submission and
+ * constraint validation.
  *
  * @example
  * Set a label and name to use a text field in a form.

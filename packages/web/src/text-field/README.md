@@ -1,6 +1,8 @@
 # @m3e/web/text-field
 
-The `m3e-text-field` component combines a native text input with `m3e-form-field` styling, floating labels, hints, and validation messages. It supports text, email, password, search, telephone, and URL input types and participates in form submission and constraint validation.
+The `m3e-text-field` component combines a native text input with `m3e-form-field`,
+supports common text-based input types, and participates in form submission and
+constraint validation.
 
 ```ts
 import "@m3e/web/text-field";
@@ -8,7 +10,7 @@ import "@m3e/web/text-field";
 
 ## 🗂️ Elements
 
-- `m3e-text-field` — A ready-made text field with integrated labeling, validation, and supporting text.
+- `m3e-text-field` — A single-line text field with integrated form-field presentation and validation.
 
 ## 🧪 Examples
 
@@ -138,7 +140,7 @@ Set `--md-sys-density-scale` to adjust the field's density.
 
 ## 📖 API Reference
 
-This section details the attributes, properties, events, slots, methods, and CSS custom properties available for the `m3e-text-field` component.
+This section details the attributes, events, slots, and CSS custom properties available for the `m3e-text-field` component.
 
 ### ⚙️ Attributes
 
@@ -176,22 +178,6 @@ This section details the attributes, properties, events, slots, methods, and CSS
 | `show-password-label`  | `string`                                                                  | `"Show password"` | The accessible label for showing the password.                                  |
 | `hide-password-label`  | `string`                                                                  | `"Hide password"` | The accessible label for hiding the password.                                   |
 
-### 🔧 Properties
-
-| Property             | Description                                                            |
-| -------------------- | ---------------------------------------------------------------------- |
-| `inputMode`          | The native virtual keyboard hint.                                      |
-| `enterKeyHint`       | The native virtual keyboard enter key hint.                            |
-| `spellcheck`         | Whether spellchecking is enabled.                                      |
-| `selectionStart`     | The selection's start offset, or `null` for an unsupported input type. |
-| `selectionEnd`       | The selection's end offset, or `null` for an unsupported input type.   |
-| `selectionDirection` | The selection direction, or `null` for an unsupported input type.      |
-| `form`               | The associated form, or `null` if there is none.                       |
-| `labels`             | The labels associated with the field.                                  |
-| `willValidate`       | Whether the field is a candidate for constraint validation.            |
-| `validity`           | The validity state of the field.                                       |
-| `validationMessage`  | The validation message, or an empty string if there is no error.       |
-
 ### 🔔 Events
 
 | Event         | Description                                                                    |
@@ -212,22 +198,6 @@ This section details the attributes, properties, events, slots, methods, and CSS
 | `clear-icon`         | Overrides the default clear icon.             |
 | `show-password-icon` | Overrides the icon used to show the password. |
 | `hide-password-icon` | Overrides the icon used to hide the password. |
-
-### 🛠️ Methods
-
-| Method                                                    | Description                                                                                |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `clear()`                                                 | Clears an editable, nonempty field, focuses the input, and dispatches `input` and `clear`. |
-| `select()`                                                | Selects all text in the input.                                                             |
-| `setSelectionRange(start, end, direction?)`               | Sets the selection range and optional direction.                                           |
-| `setRangeText(replacement, start?, end?, selectionMode?)` | Replaces the selected text or a specified range and updates the field's value.             |
-| `checkValidity()`                                         | Checks the field's validity and dispatches `invalid` if it is invalid.                     |
-| `reportValidity()`                                        | Checks validity and reports an uncanceled validation error to the user.                    |
-| `setCustomValidity(message)`                              | Sets a custom validity message; an empty string clears it.                                 |
-| `focus(options)`, `blur()`, `click()`                     | Delegate focus, blur, and click to the input.                                              |
-
-Selection ranges and text replacement follow native input restrictions; unsupported input types such as `email` throw
-`InvalidStateError`. When specifying a range for `setRangeText()`, both `start` and `end` are required.
 
 ### 🎛️ CSS Custom Properties
 
