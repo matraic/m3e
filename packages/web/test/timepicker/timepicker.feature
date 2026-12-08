@@ -279,6 +279,80 @@ Feature: Timepicker
         | datetime | 12     |
         | datetime | 24     |
 
+    Scenario Outline: Choosing a time preserves entered datetime date segments
+      Given a timepicker associated with an empty "datetime" input in "24" format
+      When the timepicker renders
+      And the user enters date segments "<date>" in the timepicker's datetime input
+      And the application opens the timepicker
+      And the user fills timepicker field "Hour" with "14"
+      And the user fills timepicker field "Minute" with "30"
+      And the application observes timepicker and date input changes
+      And the user activates timepicker action "OK"
+      Then the timepicker's datetime input has date segments "<date>" and time "14:30"
+      And the timepicker's datetime input is "<state>"
+      And the timepicker's date input dispatches 1 change event
+
+      Examples:
+        | date       | state      |
+        | 2030-01-15 | complete   |
+        | 2030-01    | incomplete |
+
+    Scenario: A datetime remains editable after selecting a time with an incomplete date
+      Given a timepicker associated with an empty "datetime" input in "24" format
+      When the timepicker renders
+      And the user enters date segments "2030-01" in the timepicker's datetime input
+      And the application opens the timepicker
+      And the user fills timepicker field "Hour" with "14"
+      And the user fills timepicker field "Minute" with "30"
+      And the user activates timepicker action "OK"
+      And the user enters "15" in the "Day" timepicker datetime segment
+      Then the timepicker's datetime input has date segments "2030-01-15" and time "14:30"
+      And the timepicker's datetime input is "complete"
+
+    Scenario: A 12-hour timepicker preserves a partially entered datetime date
+      Given a timepicker associated with an empty "datetime" input in "12" format
+      When the timepicker renders
+      And the user enters date segments "2030-01" in the timepicker's datetime input
+      And the application opens the timepicker
+      And the user fills timepicker field "Hour" with "02"
+      And the user fills timepicker field "Minute" with "30"
+      And the user activates timepicker radio "PM"
+      And the user activates timepicker action "OK"
+      Then the timepicker's datetime input has date segments "2030-01" and time "14:30"
+      And the timepicker's datetime input is "incomplete"
+      And the timepicker's datetime period is "PM"
+
+    Scenario: A timepicker with seconds preserves a partially entered datetime date
+      Given a timepicker associated with an empty "datetime" input in "24" format
+      And the timepicker datetime input shows seconds
+      When the timepicker renders
+      And the user enters date segments "2030-01" in the timepicker's datetime input
+      And the application opens the timepicker
+      And the user fills timepicker field "Hour" with "14"
+      And the user fills timepicker field "Minute" with "30"
+      And the user fills timepicker field "Second" with "45"
+      And the user activates timepicker action "OK"
+      Then the timepicker's datetime input has date segments "2030-01" and time "14:30"
+      And the timepicker's datetime input is "incomplete"
+      And the timepicker datetime segment "Second" has value "45"
+      When the user enters "15" in the "Day" timepicker datetime segment
+      Then the timepicker datetime has local time "14:30:45"
+
+    Scenario: Confirming unchanged time segments does not change an incomplete datetime
+      Given a timepicker associated with an empty "datetime" input in "24" format
+      When the timepicker renders
+      And the user enters date segments "2030-01" in the timepicker's datetime input
+      And the user enters "14" in the "Hour" timepicker datetime segment
+      And the user enters "30" in the "Minute" timepicker datetime segment
+      And the application opens the timepicker
+      And the user fills timepicker field "Hour" with "14"
+      And the user fills timepicker field "Minute" with "30"
+      And the application observes timepicker and date input changes
+      And the user activates timepicker action "OK"
+      Then the timepicker's datetime input has date segments "2030-01" and time "14:30"
+      And the timepicker's datetime input is "incomplete"
+      And the timepicker's date input dispatches 0 change events
+
     Scenario: Confirming updates the associated time-enabled date input
       Given a timepicker associated with a time-enabled date input
       When the timepicker renders

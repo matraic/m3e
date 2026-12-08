@@ -145,6 +145,48 @@ Feature: Datepicker
         | date     |
         | datetime |
 
+    Scenario Outline: Choosing a date preserves entered datetime time segments
+      Given a datepicker associated with an empty datetime input
+      When the datepicker renders
+      And the user enters "<time>" in the datepicker's datetime input
+      And the application opens the datepicker
+      And the application observes datepicker and date input changes
+      And the user selects "January 20, 2026" in the datepicker
+      And the user activates the datepicker action "OK"
+      Then the datetime input has date "2026-01-20" and time segments "<time>"
+      And the datetime input is "<state>"
+      And the associated date input dispatches 1 change event
+
+      Examples:
+        | time  | state      |
+        | 14:30 | complete   |
+        | 14    | incomplete |
+
+    Scenario: A datetime remains editable after selecting a date with an incomplete time
+      Given a datepicker associated with an empty datetime input
+      When the datepicker renders
+      And the user enters "14" in the datepicker's datetime input
+      And the application opens the datepicker
+      And the user selects "January 20, 2026" in the datepicker
+      And the user activates the datepicker action "OK"
+      And the user enters "30" in the "Minute" datepicker datetime segment
+      Then the datetime input has date "2026-01-20" and time segments "14:30"
+      And the datetime input is "complete"
+
+    Scenario: A date selection preserves a missing seconds segment
+      Given a datepicker associated with an empty datetime input
+      And the datepicker datetime input shows seconds
+      When the datepicker renders
+      And the user enters "14:30" in the datepicker's datetime input
+      And the application opens the datepicker
+      And the user selects "January 20, 2026" in the datepicker
+      And the user activates the datepicker action "OK"
+      Then the datetime input is "incomplete"
+      And the datepicker datetime segment "Second" is empty
+      When the user enters "45" in the "Second" datepicker datetime segment
+      Then the datetime input has date "2026-01-20" and time segments "14:30"
+      And the datetime input is "complete"
+
     Scenario: Confirming updates the associated date input
       Given a datepicker associated with a date input
       When the datepicker renders

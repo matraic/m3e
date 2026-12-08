@@ -665,6 +665,54 @@ export class M3eDateInputElement
     this.shadowRoot?.querySelector<HTMLSpanElement>("[tabindex='0']")?.blur();
   }
 
+  /** @internal */
+  async applyPickerValue(date: Date | null, part: "date" | "time"): Promise<boolean> {
+    if (this.type === "datetime" && !this.value && date) {
+      const { year, month, day, hour, minute, second, period } = this._value;
+      const hasDate = year !== undefined || month !== undefined || day !== undefined;
+      const hasTime =
+        hour !== undefined ||
+        minute !== undefined ||
+        (this.showSeconds && second !== undefined) ||
+        (this.#timeFormat === "12" && period !== undefined);
+
+      if (part === "date" && hasTime) {
+        const nextYear = date.getFullYear();
+        const nextMonth = date.getMonth() + 1;
+        const nextDay = date.getDate();
+        if (year === nextYear && month === nextMonth && day === nextDay) return false;
+        this._value = { ...this._value, year: nextYear, month: nextMonth, day: nextDay };
+        this._buffer = { ...this._buffer, year: undefined, month: undefined, day: undefined };
+        await this.#updateValue();
+        return true;
+      }
+
+      if (part === "time" && hasDate) {
+        const nextHour = date.getHours();
+        const nextMinute = date.getMinutes();
+        const nextSecond = this.showSeconds ? date.getSeconds() : second;
+        const nextPeriod = nextHour >= 12 ? 1 : 0;
+        if (
+          hour === nextHour &&
+          minute === nextMinute &&
+          (!this.showSeconds || second === nextSecond) &&
+          (this.#timeFormat === "24" || period === nextPeriod)
+        ) {
+          return false;
+        }
+        this._value = { ...this._value, hour: nextHour, minute: nextMinute, second: nextSecond, period: nextPeriod };
+        this._buffer = { ...this._buffer, hour: undefined, minute: undefined, second: undefined, period: undefined };
+        await this.#updateValue();
+        return true;
+      }
+    }
+
+    if (this.value?.getTime() === date?.getTime()) return false;
+    this.value = date;
+    await waitForUpdate(this);
+    return true;
+  }
+
   /** @inheritdoc */
   protected override willUpdate(_changedProperties: PropertyValues<this>): void {
     super.willUpdate(_changedProperties);

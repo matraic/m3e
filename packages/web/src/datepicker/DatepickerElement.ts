@@ -912,9 +912,7 @@ export class M3eDatepickerElement extends HtmlFor(
   async #updateInput(): Promise<void> {
     if (this.control) {
       const dateInput = <M3eDateInputElement>this.control;
-      if (dateInput.value?.getTime() !== this.date?.getTime()) {
-        dateInput.value = this.date;
-        await waitForUpdate(dateInput);
+      if (await dateInput.applyPickerValue(this.date, "date")) {
         dateInput.dispatchEvent(new Event("change", { bubbles: true }));
       }
     }

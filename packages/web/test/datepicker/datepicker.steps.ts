@@ -169,17 +169,78 @@ Then("the datepicker selects the associated date input's date", async ({ datepic
   );
 });
 
-Given("a datepicker associated with a date input", ({ datepicker }) => {
+Given("a datepicker associated with an empty datetime input", ({ datepicker }) => {
   datepicker.withInput = true;
+  datepicker.inputAttributes = 'type="datetime" time-format="24"';
+  datepicker.attributes = 'start-at="2026-01-15"';
+});
+When("the user enters {string} in the datepicker's datetime input", async ({ page, datepicker }, time: string) => {
+  const [hour, minute] = time.split(":");
+  await datepicker.input.getByRole("spinbutton", { name: "Hour", exact: true }).focus();
+  await page.keyboard.type(hour);
+  if (minute) {
+    await datepicker.input.getByRole("spinbutton", { name: "Minute", exact: true }).focus();
+    await page.keyboard.type(minute);
+  }
 });
 When("the application observes datepicker and date input changes", async ({ datepicker }) =>
   datepicker.observeChanges(true),
 );
-Then("the associated date input date is {string}", async ({ datepicker }, date: string) =>
-  expect.poll(() => datepicker.inputDate()).toBe(date),
+Then(
+  "the datetime input has date {string} and time segments {string}",
+  async ({ datepicker }, date: string, time: string) => {
+    const [year, month, day] = date.split("-").map(Number);
+    const [hour, minute] = time.split(":").map(Number);
+    for (const [name, value] of [
+      ["Year", year],
+      ["Month", month],
+      ["Day", day],
+      ["Hour", hour],
+      ["Minute", minute],
+    ] as const) {
+      const segment = datepicker.input.getByRole("spinbutton", { name, exact: true });
+      if (value === undefined) await expect(segment).not.toHaveAttribute("aria-valuenow");
+      else await expect(segment).toHaveAttribute("aria-valuenow", String(value));
+    }
+    await expect
+      .poll(() =>
+        datepicker.input.evaluate((input: M3eDateInputElement) => {
+          const value = input.value;
+          return (
+            value && [value.getFullYear(), value.getMonth() + 1, value.getDate(), value.getHours(), value.getMinutes()]
+          );
+        }),
+      )
+      .toEqual(minute === undefined ? null : [year, month, day, hour, minute]);
+  },
 );
+Then("the datetime input is {string}", async ({ datepicker }, state: string) => {
+  await expect.poll(() => datepicker.inputDate()).toBe(state === "complete" ? "2026-01-20" : null);
+});
 Then("the associated date input dispatches {int} change event", async ({ datepicker }, count: number) =>
   expect(datepicker.input).toHaveAttribute("data-changes", String(count)),
+);
+
+When(
+  "the user enters {string} in the {string} datepicker datetime segment",
+  async ({ page, datepicker }, value: string, segment: string) => {
+    await datepicker.input.getByRole("spinbutton", { name: segment, exact: true }).focus();
+    await page.keyboard.type(value);
+  },
+);
+
+Given("the datepicker datetime input shows seconds", ({ datepicker }) => {
+  datepicker.inputAttributes += " show-seconds";
+});
+Then("the datepicker datetime segment {string} is empty", async ({ datepicker }, name: string) => {
+  await expect(datepicker.input.getByRole("spinbutton", { name, exact: true })).not.toHaveAttribute("aria-valuenow");
+});
+
+Given("a datepicker associated with a date input", ({ datepicker }) => {
+  datepicker.withInput = true;
+});
+Then("the associated date input date is {string}", async ({ datepicker }, date: string) =>
+  expect.poll(() => datepicker.inputDate()).toBe(date),
 );
 
 Given("a clearable datepicker associated with a date input", ({ datepicker }) => {

@@ -56,6 +56,8 @@ Set `type="time"` to show time segments or `type="datetime"` to show both date a
 ```
 
 Set each picker's `for` to the id of the date input it updates. Set each toggle's `for` to the id of the picker it opens.
+For a `datetime` input, confirming a picker preserves any entered segments in the other portion. If that portion
+is partially entered, its missing segments remain empty and `value` stays `null` until all required segments are complete.
 
 ```html
 <m3e-form-field variant="outlined">
@@ -232,12 +234,12 @@ This section details the attributes, events, and CSS custom properties available
 
 ### 🔔 Events
 
-| Event         | Description                                                                      |
-| ------------- | -------------------------------------------------------------------------------- |
-| `beforeinput` | Dispatched before a segment edit; canceling it prevents the edit.                |
-| `input`       | Dispatched after a segment edit, including when the value remains incomplete.    |
-| `change`      | Dispatched when focus leaves after a segment edit.                               |
-| `invalid`     | Dispatched when a form is submitted and the element fails constraint validation. |
+| Event         | Description                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `beforeinput` | Dispatched before a segment edit; canceling it prevents the edit.                            |
+| `input`       | Dispatched after a segment edit, including when the value remains incomplete.                |
+| `change`      | Dispatched when focus leaves after a segment edit or an associated picker changes the input. |
+| `invalid`     | Dispatched when a form is submitted and the element fails constraint validation.             |
 
 ### 🎛️ CSS Custom Properties
 

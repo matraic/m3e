@@ -220,20 +220,91 @@ Then("the timepicker displays the associated date input's time", async ({ page, 
   }
 });
 
-Given("a timepicker associated with a time-enabled date input", ({ timepicker }) => {
-  timepicker.withTimeInput = true;
-});
+When(
+  "the user enters date segments {string} in the timepicker's datetime input",
+  async ({ page, timepicker }, date: string) => {
+    const [year, month, day] = date.split("-");
+    for (const [name, value] of [
+      ["Month", month],
+      ["Day", day],
+      ["Year", year],
+    ]) {
+      if (value) {
+        await timepicker.timeInput.getByRole("spinbutton", { name, exact: true }).focus();
+        await page.keyboard.type(value);
+      }
+    }
+  },
+);
 When("the application observes timepicker and date input changes", async ({ timepicker }) =>
   timepicker.observeChanges(true),
 );
-Then("the associated date input time is {string}", async ({ timepicker }, value: string) =>
-  expect.poll(() => timepicker.inputTime()).toBe(value),
+Then(
+  "the timepicker's datetime input has date segments {string} and time {string}",
+  async ({ timepicker }, date: string, time: string) => {
+    const [year, month, day] = date.split("-").map(Number);
+    const [hour, minute] = time.split(":").map(Number);
+    for (const [name, value] of [
+      ["Year", year],
+      ["Month", month],
+      ["Day", day],
+      ["Hour", hour],
+      ["Minute", minute],
+    ] as const) {
+      const segment = timepicker.timeInput.getByRole("spinbutton", { name, exact: true });
+      if (value === undefined) await expect(segment).not.toHaveAttribute("aria-valuenow");
+      else await expect(segment).toHaveAttribute("aria-valuenow", String(value));
+    }
+    await expect
+      .poll(() =>
+        timepicker.timeInput.evaluate((input: M3eDateInputElement) => {
+          const value = input.value;
+          return (
+            value && [value.getFullYear(), value.getMonth() + 1, value.getDate(), value.getHours(), value.getMinutes()]
+          );
+        }),
+      )
+      .toEqual(day === undefined ? null : [year, month, day, hour, minute]);
+  },
 );
+Then("the timepicker's datetime input is {string}", async ({ timepicker }, state: string) => {
+  await expect.poll(() => timepicker.inputTime()).toBe(state === "complete" ? "14:30:00" : null);
+});
 Then("the timepicker's date input dispatches {int} change event", async ({ timepicker }, count: number) =>
   expect(timepicker.timeInput).toHaveAttribute("data-changes", String(count)),
 );
+
+When(
+  "the user enters {string} in the {string} timepicker datetime segment",
+  async ({ page, timepicker }, value: string, segment: string) => {
+    await timepicker.timeInput.getByRole("spinbutton", { name: segment, exact: true }).focus();
+    await page.keyboard.type(value);
+  },
+);
+Then("the timepicker's datetime period is {string}", async ({ timepicker }, period: string) => {
+  await expect(timepicker.timeInput.getByRole("spinbutton", { name: "Period", exact: true })).toHaveText(period);
+});
+
+Given("the timepicker datetime input shows seconds", ({ timepicker }) => {
+  timepicker.inputAttributes += " show-seconds";
+});
+Then(
+  "the timepicker datetime segment {string} has value {string}",
+  async ({ timepicker }, name: string, value: string) =>
+    expect(timepicker.timeInput.getByRole("spinbutton", { name, exact: true })).toHaveAttribute("aria-valuenow", value),
+);
+Then("the timepicker datetime has local time {string}", async ({ timepicker }, time: string) =>
+  expect.poll(() => timepicker.inputTime()).toBe(time),
+);
 Then("the timepicker's date input dispatches {int} change events", async ({ timepicker }, count: number) =>
   expect(timepicker.timeInput).toHaveAttribute("data-changes", String(count)),
+);
+
+Given("a timepicker associated with a time-enabled date input", ({ timepicker }) => {
+  timepicker.withTimeInput = true;
+});
+Then("the associated date input time is {string}", async ({ timepicker }, value: string) =>
+  expect.poll(() => timepicker.inputTime()).toBe(value),
 );
 
 Given("a modal timepicker", ({ timepicker }) => {
