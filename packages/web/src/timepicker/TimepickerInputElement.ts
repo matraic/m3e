@@ -435,6 +435,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
             class="period-toggle"
             period="${this.period}"
             orientation="horizontal"
+            aria-label="${this.periodToggleLabel}"
             @change=${this.#handlePeriodChange}
           ></m3e-timepicker-input-period-toggle>`
         : nothing}`;

@@ -28,8 +28,22 @@ Feature: Timepicker
       When the timepicker renders
       And the application opens the timepicker
       Then timepicker field "Hour" has value "02"
+      And the timepicker period group is named "AM or PM"
       And the timepicker radio "PM" is checked
       And the timepicker radio "AM" is not checked
+
+    Scenario Outline: Period group labels are accessible in both orientations
+      Given a 12-hour timepicker with "<orientation>" orientation and a custom period label
+      When the timepicker renders
+      And the application opens the timepicker
+      Then the timepicker period group is named "Choose period"
+      When the application changes the timepicker period label
+      Then the timepicker period group is named "Day period"
+
+      Examples:
+        | orientation |
+        | vertical    |
+        | horizontal  |
 
     Scenario: Seconds are exposed when requested
       Given a timepicker with seconds

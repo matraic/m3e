@@ -46,12 +46,26 @@ Then("the timepicker has no period control", async ({ page }) => expect(page.get
 Given("a 12-hour timepicker", ({ timepicker }) => {
   timepicker.attributes = 'date="2026-01-15T14:30:00" format="12" mode="input"';
 });
+Then("the timepicker period group is named {string}", async ({ page }, name: string) =>
+  expect(page.getByRole("radiogroup", { name, exact: true })).toBeVisible(),
+);
 Then("the timepicker radio {string} is checked", async ({ page }, name: string) =>
   expect(page.getByRole("radio", { name, exact: true })).toHaveAttribute("aria-checked", "true"),
 );
 Then("the timepicker radio {string} is not checked", async ({ page }, name: string) =>
   expect(page.getByRole("radio", { name, exact: true })).toHaveAttribute("aria-checked", "false"),
 );
+
+Given("a 12-hour timepicker with {string} orientation and a custom period label", ({ timepicker }, orientation) => {
+  timepicker.attributes = `date="2026-01-15T14:30:00" format="12" mode="input"
+    orientation="${orientation}" period-toggle-label="Choose period"`;
+});
+When("the application changes the timepicker period label", async ({ timepicker }) => {
+  await timepicker.picker.evaluate((element: M3eTimepickerElement) => {
+    element.periodToggleLabel = "Day period";
+  });
+});
+
 Given("a timepicker with seconds", ({ timepicker }) => {
   timepicker.attributes = 'date="2026-01-15T14:30:00" format="24" mode="input" show-seconds';
 });
