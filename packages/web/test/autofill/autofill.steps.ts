@@ -67,6 +67,60 @@ When("the browser autofills the other input", async ({ autofill }) =>
 Then("the original input is no longer monitored", async ({ page }) =>
   expect(page.locator("#input")).not.toHaveClass(/m3e-autofill-monitored/),
 );
+When("the monitor attaches directly to the other input", async ({ page }) => {
+  const attached = await page.locator("#monitor").evaluate((monitor: M3eAutofillElement) => {
+    const other = document.querySelector<HTMLElement>("#other");
+    if (!other) throw new Error("Other input is missing.");
+    monitor.attach(other);
+    return monitor.control === other;
+  });
+  expect(attached).toBe(true);
+  await expect(page.locator("#other")).toHaveClass(/m3e-autofill-monitored/);
+});
+Then("the monitor resets its autofill state without an event", async ({ page }) => {
+  expect(await page.locator("#monitor").evaluate((monitor: M3eAutofillElement) => monitor.isAutofilled)).toBe(false);
+  await expect(page.locator("#monitor")).toHaveAttribute("data-events", "[true]");
+});
+Then("the monitor reports autofill for both inputs", async ({ page }) => {
+  await expect(page.locator("#monitor")).toHaveAttribute("data-events", "[true,true]");
+  expect(await page.locator("#monitor").evaluate((monitor: M3eAutofillElement) => monitor.isAutofilled)).toBe(true);
+});
+
+Then("attaching a {string} to the monitor is rejected", async ({ page }, target: string) => {
+  const result = await page.locator("#monitor").evaluate((monitor: M3eAutofillElement, tag) => {
+    const invalid = document.createElement(tag);
+    document.body.append(invalid);
+    try {
+      monitor.attach(invalid);
+      throw new Error("An unsupported target was accepted.");
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+      return {
+        message: error.message,
+        control: monitor.control?.id,
+        monitored: invalid.classList.contains("m3e-autofill-monitored"),
+      };
+    } finally {
+      invalid.remove();
+    }
+  }, target);
+  expect(result).toEqual({
+    message: "The autofill target must be an input or textarea.",
+    control: "input",
+    monitored: false,
+  });
+  await expect(page.locator("#input")).toHaveClass(/m3e-autofill-monitored/);
+});
+
+Then("attaching a detached input to the monitor is rejected", async ({ page }) => {
+  await expect(
+    page.locator("#monitor").evaluate((monitor: M3eAutofillElement) => {
+      monitor.attach(document.createElement("input"));
+    }),
+  ).rejects.toThrow("The autofill target must belong to a document or shadow root.");
+  expect(await page.locator("#monitor").evaluate((monitor: M3eAutofillElement) => monitor.control?.id)).toBe("input");
+  await expect(page.locator("#input")).toHaveClass(/m3e-autofill-monitored/);
+});
 
 When("the autofill monitor is disconnected and reconnected", async ({ page }) => {
   await page.locator("#monitor").evaluate((monitor) => {

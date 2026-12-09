@@ -38,6 +38,39 @@ Feature: Autofill
     Then the monitor reports that the input is autofilled
     And the original input is no longer monitored
 
+  Scenario: A monitor can attach directly to another input
+    Given an input with an autofill monitor and another input
+    When the autofill fixture renders
+    And the application observes autofill events
+    And the browser autofills the monitored input
+    Then the monitor reports that the input is autofilled
+    When the monitor attaches directly to the other input
+    Then the monitor resets its autofill state without an event
+    When the browser autofills the other input
+    Then the monitor reports autofill for both inputs
+    And the original input is no longer monitored
+
+  Scenario Outline: An unsupported target cannot replace a monitored input
+    Given an input with an autofill monitor
+    When the autofill fixture renders
+    And the application observes autofill events
+    Then attaching a "<target>" to the monitor is rejected
+    When the browser autofills the monitored input
+    Then the monitor reports that the input is autofilled
+
+    Examples:
+      | target       |
+      | select       |
+      | m3e-textarea |
+
+  Scenario: A detached input cannot replace a monitored input
+    Given an input with an autofill monitor
+    When the autofill fixture renders
+    And the application observes autofill events
+    Then attaching a detached input to the monitor is rejected
+    When the browser autofills the monitored input
+    Then the monitor reports that the input is autofilled
+
   Scenario: A monitor resumes after reconnection
     Given an input with an autofill monitor
     When the autofill fixture renders
