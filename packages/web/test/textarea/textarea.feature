@@ -91,6 +91,11 @@ Feature: Textarea
       When the textarea renders
       Then a noncancelable textarea beforeinput is forwarded without cancellation
 
+    Scenario: The counter reflects the effective native maximum length
+      Given a textarea with a value and hint
+      When the textarea renders
+      Then the textarea counter follows native maximum length parsing
+
   Rule: Textareas can grow to fit their content
 
     Scenario Outline: Adornments and the clear button stay aligned as a textarea grows

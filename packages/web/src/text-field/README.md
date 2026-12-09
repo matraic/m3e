@@ -160,7 +160,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `readonly`             | `boolean`                                                                 | `false`           | Whether the input is read-only.                                                 |
 | `disabled`             | `boolean`                                                                 | `false`           | Whether the field is disabled.                                                  |
 | `minlength`            | `number`                                                                  | `-1`              | The minimum input length; negative leaves it unset.                             |
-| `maxlength`            | `number`                                                                  | `-1`              | The maximum input length; a nonnegative value displays a counter unless hidden. |
+| `maxlength`            | `number`                                                                  | `-1`              | The maximum input length.                                                       |
 | `pattern`              | `string`                                                                  | `""`              | The regular expression used to validate the input value.                        |
 | `float-label`          | `"always"` \| `"auto"`                                                    | `"auto"`          | Whether the label floats always or only when needed.                            |
 | `hide-label`           | `boolean`                                                                 | `false`           | Visually hide the label while keeping it accessible.                            |

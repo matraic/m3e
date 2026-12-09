@@ -176,7 +176,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @attr hint-text - The hint displayed when the input is valid.
  * @attr inputmode - The virtual keyboard hint forwarded to the input.
  * @attr label - The label of the field.
- * @attr maxlength - The maximum input length; also displays a character counter unless hidden.
+ * @attr maxlength - The maximum input length.
  * @attr minlength - The minimum input length.
  * @attr name - The name used when submitting the associated form.
  * @attr pattern - The regular expression used to validate the input value.
@@ -344,7 +344,7 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
   @property({ type: Boolean, reflect: false, useDefault: true }) readonly: boolean = false;
 
   /**
-   * The maximum input length. A nonnegative value also displays a character counter unless hidden.
+   * The maximum input length.
    * @default -1
    */
   @property({ attribute: "maxlength", type: Number, reflect: false, useDefault: true }) maxLength: number = -1;
@@ -689,18 +689,13 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #renderSubscript(): unknown {
-    if (!this.hintText && !(this.maxLength > -1 && !this.hideCounter)) return nothing;
+    const maxLength = this.maxLength > -1 ? Number.parseInt(String(this.maxLength), 10) : -1;
+    const showCounter = !this.hideCounter && maxLength >= 0 && maxLength <= 0x7fffffff;
+    if (!this.hintText && !showCounter) return nothing;
     return html`<div class="subscript" slot="hint">
       <span class="hint">${this.hintText}</span>
-      ${this.#renderCounter()}
+      ${showCounter ? html`<span class="counter">${this.value.length} / ${maxLength}</span>` : nothing}
     </div>`;
-  }
-
-  /** @private */
-  #renderCounter(): unknown {
-    return this.maxLength > -1 && !this.hideCounter
-      ? html`<span class="counter">${this.value.length} / ${this.maxLength}</span>`
-      : nothing;
   }
 
   /** @private */

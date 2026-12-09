@@ -190,6 +190,11 @@ Feature: Text field
       When the text field renders
       Then the text field has no hint content
 
+    Scenario: The counter reflects the effective native maximum length
+      Given a text field with a maximum length and hint
+      When the text field renders
+      Then the text field counter follows native maximum length parsing
+
   Rule: Text fields support native selection APIs
 
     Scenario: Selection methods and properties control the input and report selection events

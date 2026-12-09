@@ -203,7 +203,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `readonly`             | `boolean`                           | `false`         | Whether the textarea is read-only.                      |
 | `disabled`             | `boolean`                           | `false`         | Whether the field is disabled.                          |
 | `minlength`            | `number`                            | `-1`            | Minimum input length; negative leaves it unset.         |
-| `maxlength`            | `number`                            | `-1`            | Maximum input length; negative leaves it unset.         |
+| `maxlength`            | `number`                            | `-1`            | The maximum input length.                               |
 | `float-label`          | `"auto"` \| `"always"`              | `"auto"`        | Whether the label floats always or only when needed.    |
 | `hide-label`           | `boolean`                           | `false`         | Visually hide the label while keeping it accessible.    |
 | `hide-required-marker` | `boolean`                           | `false`         | Hide the required marker.                               |

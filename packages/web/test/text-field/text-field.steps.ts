@@ -425,6 +425,42 @@ Then("the text field has no hint content", async ({ textField }) => {
   await expect(textField.input).toHaveAttribute("maxlength", "5");
 });
 
+Then("the text field counter follows native maximum length parsing", async ({ textField }) => {
+  const results = await textField.field.evaluate(async (field: M3eTextFieldElement) => {
+    const results: [number, string | null][] = [];
+    for (const value of [Infinity, NaN, -2, -0.5, 1.5, 1e21, 0, 2147483648, 5]) {
+      field.maxLength = value;
+      await field.updateComplete;
+      results.push([
+        field.shadowRoot!.querySelector("input")!.maxLength,
+        field.shadowRoot!.querySelector(".counter")?.textContent ?? null,
+      ]);
+    }
+    field.setAttribute("maxlength", "Infinity");
+    await field.updateComplete;
+    results.push([
+      field.shadowRoot!.querySelector("input")!.maxLength,
+      field.shadowRoot!.querySelector(".counter")?.textContent ?? null,
+    ]);
+    return results;
+  });
+  expect(results).toEqual([
+    [-1, null],
+    [-1, null],
+    [-1, null],
+    [0, "3 / 0"],
+    [1, "3 / 1"],
+    [1, "3 / 1"],
+    [0, "3 / 0"],
+    [-1, null],
+    [5, "3 / 5"],
+    [-1, null],
+  ]);
+  await expect(textField.field.locator('div[slot="hint"] > .hint')).toHaveText("Your name");
+  await textField.field.evaluate((field: M3eTextFieldElement) => (field.hintText = ""));
+  await expect(textField.field.locator('div.subscript[slot="hint"]')).toHaveCount(0);
+});
+
 Given("a text field with selectable text", ({ textField }) => {
   textField.markup = `<m3e-text-field label="Name" value="Ada Lovelace"></m3e-text-field>`;
 });

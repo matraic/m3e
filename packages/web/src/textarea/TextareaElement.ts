@@ -211,7 +211,7 @@ import "@m3e/web/textarea-autosize";
  * @attr readonly - Whether the textarea is read-only.
  * @attr disabled - Whether the field is disabled.
  * @attr minlength - The minimum input length.
- * @attr maxlength - The maximum input length; also displays a counter unless hidden.
+ * @attr maxlength - The maximum input length.
  * @attr float-label - Whether the label floats always or only when needed.
  * @attr hide-label - Whether the label is visually hidden while remaining accessible.
  * @attr hide-required-marker - Whether the required marker is hidden.
@@ -391,7 +391,7 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
   @property({ type: Boolean, useDefault: true }) readonly = false;
 
   /**
-   * The maximum input length, or -1 when unset.
+   * The maximum input length.
    * @default -1
    */
   @property({ attribute: "maxlength", type: Number, useDefault: true }) maxLength = -1;
@@ -680,17 +680,13 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
 
   /** @private */
   #renderSubscript(): unknown {
-    if (!this.hintText && !(this.maxLength > -1 && !this.hideCounter)) return nothing;
+    const maxLength = this.maxLength > -1 ? Number.parseInt(String(this.maxLength), 10) : -1;
+    const showCounter = !this.hideCounter && maxLength >= 0 && maxLength <= 0x7fffffff;
+    if (!this.hintText && !showCounter) return nothing;
     return html`<div class="subscript" slot="hint">
-      <span class="hint">${this.hintText}</span>${this.#renderCounter()}
+      <span class="hint">${this.hintText}</span>
+      ${showCounter ? html`<span class="counter">${this.value.length} / ${maxLength}</span>` : nothing}
     </div>`;
-  }
-
-  /** @private */
-  #renderCounter(): unknown {
-    return this.maxLength > -1 && !this.hideCounter
-      ? html`<span class="counter">${this.value.length} / ${this.maxLength}</span>`
-      : nothing;
   }
 
   /** @private */

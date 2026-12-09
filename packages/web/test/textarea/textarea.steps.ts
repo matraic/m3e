@@ -245,6 +245,45 @@ Then("a noncancelable textarea beforeinput is forwarded without cancellation", a
   expect(result).toEqual({ forwarded: { cancelable: false, defaultPrevented: false }, nativePrevented: false });
 });
 
+Given("a textarea with a value and hint", ({ textarea }) => {
+  textarea.markup = `<m3e-textarea value="Ada" hint-text="Your note"></m3e-textarea>`;
+});
+Then("the textarea counter follows native maximum length parsing", async ({ textarea }) => {
+  const results = await textarea.field.evaluate(async (field: M3eTextareaElement) => {
+    const results: [number, string | null][] = [];
+    for (const value of [Infinity, NaN, -2, -0.5, 1.5, 1e21, 0, 2147483648, 5]) {
+      field.maxLength = value;
+      await field.updateComplete;
+      results.push([
+        field.shadowRoot!.querySelector("textarea")!.maxLength,
+        field.shadowRoot!.querySelector(".counter")?.textContent ?? null,
+      ]);
+    }
+    field.setAttribute("maxlength", "Infinity");
+    await field.updateComplete;
+    results.push([
+      field.shadowRoot!.querySelector("textarea")!.maxLength,
+      field.shadowRoot!.querySelector(".counter")?.textContent ?? null,
+    ]);
+    return results;
+  });
+  expect(results).toEqual([
+    [-1, null],
+    [-1, null],
+    [-1, null],
+    [0, "3 / 0"],
+    [1, "3 / 1"],
+    [1, "3 / 1"],
+    [0, "3 / 0"],
+    [-1, null],
+    [5, "3 / 5"],
+    [-1, null],
+  ]);
+  await expect(textarea.field.locator('div[slot="hint"] > .hint')).toHaveText("Your note");
+  await textarea.field.evaluate((field: M3eTextareaElement) => (field.hintText = ""));
+  await expect(textarea.field.locator('div.subscript[slot="hint"]')).toHaveCount(0);
+});
+
 Given("an autosizing {string} textarea with adornments", ({ textarea }, variant: string) => {
   textarea.markup = `<m3e-textarea label="Notes" variant="${variant}" autosize min-rows="1"
       value="One" clearable prefix-text="Prefix" suffix-text="Suffix"
