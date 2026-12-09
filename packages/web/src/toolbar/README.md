@@ -61,6 +61,36 @@ Use `vertical` to orient the toolbar vertically.
 </m3e-toolbar>
 ```
 
+Attach a floating toolbar to a scroll container with `for` and use `scroll-behavior="exit-always"` to slide it out of view as the container scrolls down and back in as soon as it scrolls up. Use `exit-direction` to choose the edge it exits toward: `bottom` (default), `top`, `start` or `end`.
+
+```html
+<div class="frame">
+  <div id="scrollContainer">
+    <div class="scroll-item">Scroll down to hide, up to reveal</div>
+  </div>
+  <m3e-toolbar for="scrollContainer" scroll-behavior="exit-always" variant="vibrant" shape="rounded">
+    <!-- Content omitted for brevity -->
+  </m3e-toolbar>
+</div>
+```
+
+```css
+.frame {
+  position: relative;
+  overflow: clip;
+}
+#scrollContainer {
+  overflow-y: auto;
+  height: 300px;
+}
+m3e-toolbar[for="scrollContainer"] {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+```
+
 Apply a density scale of `-3` to adjust spacing.
 
 ```html
@@ -81,12 +111,15 @@ This section details the attributes, slots and CSS custom properties available f
 
 ### ⚙️ Attributes
 
-| Attribute  | Type      | Default      | Description                                 |
-| ---------- | --------- | ------------ | ------------------------------------------- |
-| `elevated` | `boolean` | `false`      | Whether the toolbar is elevated.            |
-| `shape`    | `string`  | `"square"`   | The shape of the toolbar.                   |
-| `variant`  | `string`  | `"standard"` | The appearance variant of the toolbar.      |
-| `vertical` | `boolean` | `false`      | Whether the element is oriented vertically. |
+| Attribute         | Type      | Default      | Description                                                                 |
+| ----------------- | --------- | ------------ | --------------------------------------------------------------------------- |
+| `elevated`        | `boolean` | `false`      | Whether the toolbar is elevated.                                            |
+| `exit-direction`  | `string`  | `"bottom"`   | The edge toward which the toolbar exits when hidden by its scroll behavior. |
+| `for`             | `string`  |              | The identifier of the scroll container to which this element is attached.   |
+| `scroll-behavior` | `string`  | `"none"`     | The behavior applied when the attached scroll container is scrolled.        |
+| `shape`           | `string`  | `"square"`   | The shape of the toolbar.                                                   |
+| `variant`         | `string`  | `"standard"` | The appearance variant of the toolbar.                                      |
+| `vertical`        | `boolean` | `false`      | Whether the element is oriented vertically.                                 |
 
 ### 🧩 Slots
 

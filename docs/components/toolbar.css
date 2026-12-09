@@ -1,0 +1,20 @@
+.frame {
+  position: relative;
+  overflow: clip;
+}
+#exitAlwaysContainer {
+  overflow-y: auto;
+  height: 300px;
+}
+m3e-toolbar[for="exitAlwaysContainer"] {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.scroll-item {
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

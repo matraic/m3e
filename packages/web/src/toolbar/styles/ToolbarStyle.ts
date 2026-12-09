@@ -16,6 +16,12 @@ export const ToolbarStyle = css`
   :host([hidden]) {
     display: none;
   }
+  :host(:is(:state(--exit-always), :--exit-always)) {
+    translate: var(--_toolbar-exit-translate, none);
+  }
+  :host(:is(:state(--settling), :--settling)) {
+    transition: translate ${DesignToken.motion.spring.defaultEffects};
+  }
   .base,
   .state-layer,
   .elevation {
@@ -77,12 +83,14 @@ export const ToolbarStyle = css`
       color: CanvasText;
       outline: 1px solid CanvasText;
     }
+    :host(:is(:state(--settling), :--settling)),
     .state-layer,
     .base {
       transition: none;
     }
   }
   @media (prefers-reduced-motion) {
+    :host(:is(:state(--settling), :--settling)),
     .state-layer,
     .base {
       transition: none;

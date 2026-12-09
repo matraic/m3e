@@ -18,6 +18,7 @@
     />
     <link href="../main.css" rel="stylesheet" />
     <link href="api-viewer.css" rel="stylesheet" />
+    <link href="toolbar.css" rel="stylesheet" />
     <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
     <script type="module" src="../showcase.js"></script>
     <script src="../main.js"></script>
@@ -202,6 +203,79 @@
 &lt;m3e-toolbar variant=&quot;vibrant&quot; shape=&quot;rounded&quot; vertical&gt;
   &lt;!-- Content omitted for brevity --&gt;
 &lt;/m3e-toolbar&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Scroll behavior</m3e-heading>
+        <p>
+          Attach a floating toolbar to a scroll container with the <code>for</code> attribute and set
+          <code>scroll-behavior</code> to <code>exit-always</code> to slide it out of view as the container scrolls
+          down. The toolbar moves by the distance scrolled and leaves past the edge of the container. It starts
+          returning as soon as the container scrolls up, wherever the scroll position is. When scrolling stops part way,
+          the toolbar settles toward the nearer side. Use <code>exit-direction</code> to choose the edge it exits
+          toward: <code>bottom</code> (default), <code>top</code>, <code>start</code> or <code>end</code>. While it is
+          moved from its resting place, the toolbar is inert, so it cannot be focused and pointer input reaches the
+          content behind it.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <div class="frame">
+              <div id="exitAlwaysContainer">
+                <div class="scroll-item">Scroll down to hide, up to reveal</div>
+                <div class="scroll-item">Keep scrolling</div>
+              </div>
+              <m3e-toolbar for="exitAlwaysContainer" scroll-behavior="exit-always" variant="vibrant" shape="rounded">
+                <m3e-icon-button aria-label="Back">
+                  <m3e-icon name="arrow_back"></m3e-icon>
+                </m3e-icon-button>
+                <m3e-icon-button aria-label="Forward">
+                  <m3e-icon name="arrow_forward"></m3e-icon>
+                </m3e-icon-button>
+                <m3e-icon-button aria-label="Add" width="wide" variant="filled">
+                  <m3e-icon name="add"></m3e-icon>
+                </m3e-icon-button>
+                <m3e-icon-button aria-label="Picture in picture">
+                  <m3e-icon name="picture_in_picture"></m3e-icon>
+                </m3e-icon-button>
+                <m3e-icon-button aria-label="More options">
+                  <m3e-icon name="more_vert"></m3e-icon>
+                </m3e-icon-button>
+              </m3e-toolbar>
+            </div>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;div class=&quot;frame&quot;&gt;
+  &lt;div id=&quot;scrollContainer&quot;&gt;
+    &lt;div class=&quot;scroll-item&quot;&gt;Scroll down to hide, up to reveal&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;m3e-toolbar for=&quot;scrollContainer&quot; scroll-behavior=&quot;exit-always&quot; variant=&quot;vibrant&quot; shape=&quot;rounded&quot;&gt;
+    &lt;!-- Content omitted for brevity --&gt;
+  &lt;/m3e-toolbar&gt;
+&lt;/div&gt;
+&lt;style&gt;
+  .frame {
+    position: relative;
+    overflow: clip;
+  }
+  #scrollContainer {
+    overflow-y: auto;
+    height: 300px;
+  }
+  m3e-toolbar[for=&quot;scrollContainer&quot;] {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .scroll-item {
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+&lt;/style&gt;</pre
           >
         </m3e-card>
 
