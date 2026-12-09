@@ -79,6 +79,12 @@ Feature: Textarea
       When the user clears the textarea
       Then the textarea is empty and reports input followed by clear
 
+    Scenario: Selection APIs control the textarea and forward selection events
+      Given a clearable textarea with a value
+      When the textarea renders
+      Then textarea selection methods and properties control the selected range
+      And the textarea forwards selection events
+
     Scenario: Preventing beforeinput stops an edit
       Given a form with a required textarea
       When the textarea renders

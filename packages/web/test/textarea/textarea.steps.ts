@@ -218,6 +218,40 @@ Then("the textarea is empty and reports input followed by clear", async ({ texta
   await expect(textarea.textarea).toBeFocused();
   await expect(textarea.field).toHaveAttribute("data-events", "input,clear");
 });
+Then("textarea selection methods and properties control the selected range", async ({ textarea }) => {
+  const result = await textarea.field.evaluate((field: M3eTextareaElement) => {
+    const form = field.form;
+    if (!form) throw new Error("Textarea form is missing.");
+    field.parentElement?.addEventListener("select", (e) => {
+      field.setAttribute("data-select-target", String(e.target === field && e.bubbles));
+    });
+    let editEvents = 0;
+    field.addEventListener("input", () => editEvents++);
+    field.addEventListener("change", () => editEvents++);
+    field.select();
+    const all = [field.selectionStart, field.selectionEnd];
+    field.selectionStart = 1;
+    field.selectionEnd = 4;
+    field.selectionDirection = "backward";
+    const properties = [field.selectionStart, field.selectionEnd, field.selectionDirection];
+    field.setSelectionRange(6, 11, "forward");
+    const range = [field.selectionStart, field.selectionEnd, field.selectionDirection];
+    field.setRangeText("Hi", 0, 5, "end");
+    const replacement = [field.value, new FormData(form).get(field.name), field.selectionStart, field.selectionEnd];
+    return { all, properties, range, replacement, editEvents };
+  });
+  expect(result).toEqual({
+    all: [0, 11],
+    properties: [1, 4, "backward"],
+    range: [6, 11, "forward"],
+    replacement: ["Hi world", "Hi world", 2, 2],
+    editEvents: 0,
+  });
+  await expect(textarea.textarea).toHaveValue("Hi world");
+});
+Then("the textarea forwards selection events", async ({ textarea }) => {
+  await expect(textarea.field).toHaveAttribute("data-select-target", "true");
+});
 
 When("the application cancels textarea beforeinput", async ({ textarea }) => {
   await textarea.field.evaluate((field) => field.addEventListener("beforeinput", (e) => e.preventDefault()));
