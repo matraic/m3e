@@ -43,6 +43,7 @@ export * from "./menu";
 export * from "./nav-bar";
 export * from "./nav-menu";
 export * from "./nav-rail";
+export * from "./number-field";
 export * from "./option";
 export * from "./paginator";
 export * from "./progress-indicator";

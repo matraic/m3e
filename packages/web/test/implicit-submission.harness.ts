@@ -1,9 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { M3eDateFieldElement } from "@m3e/web/date-field";
 import type { M3eDateInputElement } from "@m3e/web/date-input";
+import type { M3eNumberFieldElement } from "@m3e/web/number-field";
 import type { M3eTextFieldElement } from "@m3e/web/text-field";
 
-type Field = "text-field" | "date-input" | "date-field";
+type Field = "text-field" | "number-field" | "date-input" | "date-field";
 
 export class ImplicitSubmissionHarness {
   markup = "";
@@ -86,6 +87,12 @@ export class ImplicitSubmissionHarness {
         case "text-field": {
           const field = document.querySelector<M3eTextFieldElement>("m3e-text-field")!;
           field.value = "valid";
+          await field.updateComplete;
+          break;
+        }
+        case "number-field": {
+          const field = document.querySelector<M3eNumberFieldElement>("m3e-number-field")!;
+          field.value = 7;
           await field.updateComplete;
           break;
         }

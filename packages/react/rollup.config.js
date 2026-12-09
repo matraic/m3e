@@ -38,6 +38,7 @@ const inputs = [
   "nav-bar",
   "nav-menu",
   "nav-rail",
+  "number-field",
   "option",
   "paginator",
   "progress-indicator",

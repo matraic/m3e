@@ -163,6 +163,10 @@
       "types": "./dist/src/nav-rail/index.d.ts",
       "default": "./dist/nav-rail.js"
     },
+    "./number-field": {
+      "types": "./dist/src/number-field/index.d.ts",
+      "default": "./dist/number-field.js"
+    },
     "./option": {
       "types": "./dist/src/option/index.d.ts",
       "default": "./dist/option.js"
