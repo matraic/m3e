@@ -55,6 +55,33 @@ Then("the checkbox is not keyboard focusable", async ({ checkbox }) =>
   expect(checkbox.checkbox).not.toHaveAttribute("tabindex"),
 );
 When("the application clicks the checkbox", async ({ checkbox }) => checkbox.clickProgrammatically());
+When("the application dispatches a synthetic checkbox click", async ({ checkbox }) => {
+  await checkbox.checkbox.evaluate((element) => {
+    let targetListenerCalled = false;
+    let parentListenerCalled = false;
+    const parent = element.parentElement;
+    if (!parent) throw new Error("Checkbox parent is missing.");
+    element.addEventListener("click", () => (targetListenerCalled = true));
+    parent.addEventListener("click", () => (parentListenerCalled = true));
+    const e = new MouseEvent("click", { bubbles: true, cancelable: true, composed: true });
+    const accepted = element.dispatchEvent(e);
+    element.setAttribute(
+      "data-synthetic-click",
+      JSON.stringify({ accepted, defaultPrevented: e.defaultPrevented, targetListenerCalled, parentListenerCalled }),
+    );
+  });
+});
+Then("the synthetic checkbox click is canceled and does not propagate", async ({ checkbox }) => {
+  await expect(checkbox.checkbox).toHaveAttribute(
+    "data-synthetic-click",
+    JSON.stringify({
+      accepted: false,
+      defaultPrevented: true,
+      targetListenerCalled: false,
+      parentListenerCalled: false,
+    }),
+  );
+});
 
 Given("a checkbox named {string} with value {string} in a form", ({ checkbox }, name: string, value: string) => {
   checkbox.markup = `<form id="preferences">

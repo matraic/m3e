@@ -60,6 +60,15 @@ Feature: Checkbox
       When the application clicks the checkbox
       Then the checkbox is unchecked
 
+    Scenario: A disabled checkbox cancels a synthetic click
+      Given a disabled checkbox
+      When the checkbox renders
+      And the application observes checkbox events
+      And the application dispatches a synthetic checkbox click
+      Then the synthetic checkbox click is canceled and does not propagate
+      And the checkbox is unchecked
+      And the checkbox events are ""
+
   Rule: Checkboxes participate in forms
 
     Scenario: Only checked checkboxes submit their name and value
