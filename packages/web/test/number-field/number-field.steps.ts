@@ -361,6 +361,13 @@ Then("the incomplete number remains invalid and can be completed after a rerende
 });
 
 Then("clearing removes the incomplete entry and reports the clear events", async ({ page, numberField }) => {
+  const clear = numberField.field.getByRole("button", { name: "Clear" });
+  const decrement = numberField.field.getByRole("button", { name: "Decrease" });
+  const clearBounds = await clear.boundingBox();
+  const decrementBounds = await decrement.boundingBox();
+  expect(clearBounds).not.toBeNull();
+  expect(decrementBounds).not.toBeNull();
+  expect(clearBounds!.x + clearBounds!.width).toBeLessThanOrEqual(decrementBounds!.x);
   await page.evaluate(() => {
     const field = document.querySelector("m3e-number-field")!;
     const events: string[] = [];

@@ -648,6 +648,17 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
           @select=${this.#handleSelect}
         />
         ${this.suffixText ? html`<span slot="suffix-text">${this.suffixText}</span>` : nothing}
+        ${this.clearable && hasEntry && !this.disabled && !this.readonly
+          ? html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
+              <slot name="clear-icon">
+                <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
+                  <path
+                    d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"
+                  />
+                </svg>
+              </slot>
+            </m3e-icon-button>`
+          : nothing}
         <span class="stepper" slot="suffix">
           <m3e-icon-button
             aria-label="${this.decrementLabel}"
@@ -676,17 +687,6 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
             </slot>
           </m3e-icon-button>
         </span>
-        ${this.clearable && hasEntry && !this.disabled && !this.readonly
-          ? html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
-              <slot name="clear-icon">
-                <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
-                  <path
-                    d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"
-                  />
-                </svg>
-              </slot>
-            </m3e-icon-button>`
-          : nothing}
         <slot name="suffix" slot="suffix"></slot>
         ${this.hintText ? html`<span slot="hint">${this.hintText}</span>` : nothing}
         ${this.errorText ? html`<span slot="error">${this.errorText}</span>` : nothing}
