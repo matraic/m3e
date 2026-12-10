@@ -15,19 +15,20 @@ import {
   internals,
 } from "@m3e/web/core";
 
-import { FormFieldPresentation } from "@m3e/web/form-field";
-import type { M3eFormFieldElement } from "@m3e/web/form-field";
+import { FormFieldPresentation, M3eFormFieldElement } from "@m3e/web/form-field";
 
 import "@m3e/web/autofill";
 import "@m3e/web/form-field";
 import "@m3e/web/icon-button";
 
+import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGrouping";
+
 /**
  * A numeric field with integrated form-field presentation and step controls.
  *
  * @description
- * The `m3e-number-field` component combines a native number input with `m3e-form-field`,
- * provides step controls, and participates in form submission and constraint validation.
+ * The `m3e-number-field` component combines a native input with `m3e-form-field`, provides step controls,
+ * supports locale-aware formatting, and participates in form submission and constraint validation.
  *
  * @example
  * Set `variant` to `outlined` or `filled`.
@@ -57,6 +58,31 @@ import "@m3e/web/icon-button";
  *
  * ```html
  * <m3e-number-field label="Amount" prefix-text="$" step="any" value="12.5"></m3e-number-field>
+ * ```
+ *
+ * @example
+ * Use `grouping` to format a value while displaying and editing it. The field submits the numeric value.
+ *
+ * ```html
+ * <m3e-number-field label="Amount" grouping="auto" min-fraction-digits="2"
+ *   name="amount" value="1234.5"></m3e-number-field>
+ * ```
+ *
+ * @example
+ * Use `precision` to limit fractional digits and `min-fraction-digits` to control displayed trailing zeros.
+ * An editable field commits a rounded value on blur. Step controls are disabled when the next step cannot satisfy
+ * precision and bounds.
+ *
+ * ```html
+ * <m3e-number-field label="Amount" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
+ * ```
+ *
+ * @example
+ * Override the locale's grouping and decimal separators.
+ *
+ * ```html
+ * <m3e-number-field label="Amount" grouping="always" group-separator="_"
+ *   decimal-separator="." value="1234.5"></m3e-number-field>
  * ```
  *
  * @example
@@ -185,6 +211,11 @@ import "@m3e/web/icon-button";
  * @attr min - The minimum allowed value.
  * @attr max - The maximum allowed value.
  * @attr step - The positive step interval, or `any`.
+ * @attr grouping - Whether to use no grouping, locale-preferred grouping, or always group integer digits.
+ * @attr group-separator - A custom grouping separator.
+ * @attr decimal-separator - The decimal separator, or `default` to use the locale separator.
+ * @attr precision - The maximum fractional digits accepted while editing, or `null` for unrestricted precision.
+ * @attr min-fraction-digits - The minimum fractional digits displayed.
  * @attr name - The name used when submitting the associated form.
  * @attr label - The label of the field.
  * @attr placeholder - Text displayed when the input is empty.
@@ -210,7 +241,7 @@ import "@m3e/web/icon-button";
  * @attr increment-label - The accessible label of the increment button.
  *
  * @fires beforeinput - Dispatched before a user edit; canceling it prevents the edit when cancelable.
- * @fires input - Dispatched when the user edits, steps, or clears the field.
+ * @fires input - Dispatched when the user edits, steps, clears, or commits a rounded value.
  * @fires change - Dispatched when the input commits a value change or a step button is activated.
  * @fires clear - Dispatched when the value is cleared.
  * @fires invalid - Dispatched when constraint validation fails.
@@ -317,6 +348,9 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @private */ private _min?: number | null;
   /** @private */ private _max?: number | null;
   /** @private */ private _step?: number | "any";
+  /** @private */ private _customValidity = "";
+  /** @private */ private _stepping = false;
+  /** @private */ private _initializedInput?: HTMLInputElement;
   /**
    * Base constructors can request an update before this class's private fields exist.
    * @private
@@ -339,8 +373,9 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   set value(value: number | null) {
     this._value = value !== null && Number.isFinite(value) ? value : null;
+
     if (this._input) {
-      this._input.value = this.value === null ? "" : String(this.value);
+      this.#writeInputValue();
       this.requestUpdate();
       this.#syncValidity();
     }
@@ -394,6 +429,36 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   }
 
   /**
+   * Whether to use no grouping, locale-preferred grouping, or always group integer digits.
+   * @default "none"
+   */
+  @property({ useDefault: true }) grouping: NumberFieldGrouping = "none";
+
+  /**
+   * A custom single-character grouping separator.
+   * @default ""
+   */
+  @property({ attribute: "group-separator", useDefault: true }) groupSeparator = "";
+
+  /**
+   * The decimal separator, or "default" to use the locale separator.
+   * @default "default"
+   */
+  @property({ attribute: "decimal-separator", useDefault: true }) decimalSeparator = "default";
+
+  /**
+   * The maximum number of fractional digits accepted while editing, or `null` for unrestricted precision.
+   * @default null
+   */
+  @property({ type: Number }) precision: number | null = null;
+
+  /**
+   * The minimum number of fractional digits shown.
+   * @default null
+   */
+  @property({ type: Number, attribute: "min-fraction-digits" }) minFractionDigits: number | null = null;
+
+  /**
    * The placeholder displayed when the field is empty.
    * @default ""
    */
@@ -444,7 +509,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** Whether the field is a candidate for constraint validation. */
   get willValidate(): boolean {
     this.#syncPendingValidity();
-    return !this.disabled && this[internals].willValidate;
+    return !this.disabled && !this.readonly && this[internals].willValidate;
   }
 
   /** The validity state of the field. */
@@ -461,35 +526,30 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @internal */
   override get [formValue](): string | File | FormData | null {
-    if (this.disabled) return null;
-    return this._input?.value ?? (this.value === null ? "" : String(this.value));
+    return this.disabled ? null : this.value === null ? "" : String(this.value);
   }
 
   /** @private */
-  get #nativeInput(): HTMLInputElement {
-    if (this.isUpdatePending) this.performUpdate();
-    if (!this._input) throw new Error("The number field input is unavailable.");
-    return this._input;
-  }
-
-  /** @private */
-  get #defaultInputValue(): string | undefined {
+  get #defaultNumericValue(): string | undefined {
     const value = this.getAttribute("value");
     if (value === null) return undefined;
+
     const number = Number(value);
     return Number.isFinite(number) ? String(number) : undefined;
   }
 
+  /** @private */
+  get #input(): HTMLInputElement {
+    if (this.isUpdatePending) this.performUpdate();
+    if (!this._input) throw new Error("The number field input is unavailable.");
+
+    this.#configureInput(this._input);
+    return this._input;
+  }
+
   /** Clears an editable field, including an incomplete entry, and dispatches input followed by clear. */
   clear(): void {
-    if (
-      !this._input ||
-      this.disabled ||
-      this.readonly ||
-      (this._input.value === "" && !this._input.validity.badInput)
-    ) {
-      return;
-    }
+    if (this.disabled || this.readonly || !this._input || (!this._input.value && !this.#hasBadInput)) return;
 
     this._input.focus();
     this._input.value = "";
@@ -500,9 +560,8 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @inheritdoc */
   override focus(options?: FocusOptions): void {
     if (!this.isConnected) return;
-    const input = this.#nativeInput;
     this.renderRoot.querySelector<M3eFormFieldElement>(".field")?.ensureRendered();
-    input.focus(options);
+    this.#input.focus(options);
   }
 
   /** @inheritdoc */
@@ -517,21 +576,17 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** Selects the contents of the input. */
   select(): void {
-    this.#nativeInput.select();
+    this.#input.select();
   }
 
   /** Increments the value using the native step algorithm. */
   stepUp(count?: number): void {
-    const input = this.#nativeInput;
-    input.stepUp(count);
-    this.#readInput();
+    this.#stepProgrammatically(1, count);
   }
 
   /** Decrements the value using the native step algorithm. */
   stepDown(count?: number): void {
-    const input = this.#nativeInput;
-    input.stepDown(count);
-    this.#readInput();
+    this.#stepProgrammatically(-1, count);
   }
 
   /** Checks the field's validity and dispatches invalid when necessary. */
@@ -550,7 +605,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** Sets a custom validity message; pass an empty string to clear it. */
   setCustomValidity(error: string): void {
-    this.#nativeInput.setCustomValidity(error);
+    this._customValidity = error;
     this.#syncValidity();
   }
 
@@ -562,6 +617,8 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     }
 
     this.value = value;
+    if (this._input) this._input.value = "";
+    this.#writeInputValue();
     this.requestUpdate();
     this.#syncValidity();
     this.renderRoot.querySelector<M3eFormFieldElement>(".field")?.resetControlState();
@@ -570,12 +627,17 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
+
     this.#syncValidity();
+    if (this._input) this.requestUpdate();
   }
 
   /** @inheritdoc */
   override requestUpdate(name?: PropertyKey, oldValue?: unknown, options?: PropertyDeclaration): void {
+    if (this._validityReady) this.#normalizeFormattingOption(name);
+
     super.requestUpdate(name, oldValue, options);
+
     if (
       this._validityReady &&
       this.isConnected &&
@@ -585,7 +647,9 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
         name === "step" ||
         name === "required" ||
         name === "readonly" ||
-        name === "disabled")
+        name === "disabled" ||
+        name === "error" ||
+        name === "errorText")
     ) {
       this.#syncValidity();
     }
@@ -594,25 +658,35 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @inheritdoc */
   override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
     super.attributeChangedCallback(name, oldValue, newValue);
-    if (oldValue !== newValue && (name === "inputmode" || name === "enterkeyhint")) this.requestUpdate();
-  }
 
-  /** @inheritdoc */
-  protected override firstUpdated(changed: PropertyValues<this>): void {
-    super.firstUpdated(changed);
-    if (this._input) this._input.value = this.value === null ? "" : String(this.value);
-    this.#syncValidity();
+    if (oldValue !== newValue && (name === "inputmode" || name === "enterkeyhint")) {
+      this.requestUpdate();
+    }
   }
 
   /** @inheritdoc */
   protected override updated(changed: PropertyValues<this>): void {
     super.updated(changed);
+
+    if (this._input) {
+      this.#configureInput(this._input);
+    }
+
+    if (
+      changed.has("grouping") ||
+      changed.has("groupSeparator") ||
+      changed.has("decimalSeparator") ||
+      changed.has("precision") ||
+      changed.has("minFractionDigits")
+    ) {
+      this.#writeInputValue();
+    }
+
     this.#syncValidity();
   }
 
   /** @inheritdoc */
   protected override render(): unknown {
-    const hasEntry = this.value !== null || this._input?.validity.badInput;
     return html`<div class="base">
       <m3e-form-field
         class="field"
@@ -628,65 +702,30 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
         ${this.prefixText ? html`<span slot="prefix-text">${this.prefixText}</span>` : nothing}
         <input
           id="input"
-          type="number"
-          value="${ifDefined(this.#defaultInputValue)}"
+          type="${this.#usesFormattedInput ? "text" : "number"}"
+          role="${ifDefined(this.#usesFormattedInput ? "spinbutton" : undefined)}"
+          aria-label="${ifDefined(this.label || undefined)}"
+          value="${ifDefined(this.#defaultNumericValue)}"
           min="${ifDefined(this.min ?? undefined)}"
           max="${ifDefined(this.max ?? undefined)}"
           step="${this.step}"
-          inputmode="${ifDefined(this.getAttribute("inputmode") ?? undefined)}"
+          placeholder="${this.placeholder}"
+          autocomplete="${this.autocomplete}"
+          inputmode="${ifDefined(this.getAttribute("inputmode") ?? (this.#usesFormattedInput ? "decimal" : undefined))}"
           enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
-          autocomplete="${ifDefined(this.autocomplete || undefined)}"
-          placeholder="${ifDefined(this.placeholder || undefined)}"
-          ?required="${this.required}"
-          ?readonly="${this.readonly}"
-          ?disabled="${this.disabled}"
+          ?required=${this.required}
+          ?readonly=${this.readonly}
+          ?disabled=${this.disabled}
           @beforeinput=${this.#handleBeforeInput}
           @input=${this.#handleInput}
           @change=${this.#handleChange}
-          @invalid=${this.#handleInvalid}
           @keydown=${this.#handleKeyDown}
           @select=${this.#handleSelect}
+          @blur=${this.#handleBlur}
+          @compositionend=${this.#handleCompositionEnd}
         />
         ${this.suffixText ? html`<span slot="suffix-text">${this.suffixText}</span>` : nothing}
-        ${this.clearable && hasEntry && !this.disabled && !this.readonly
-          ? html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
-              <slot name="clear-icon">
-                <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
-                  <path
-                    d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"
-                  />
-                </svg>
-              </slot>
-            </m3e-icon-button>`
-          : nothing}
-        <span class="stepper" slot="suffix">
-          <m3e-icon-button
-            aria-label="${this.decrementLabel}"
-            ?disabled=${this.disabled ||
-            this.readonly ||
-            (this.value !== null && this.min !== null && Number.isFinite(this.min) && this.value <= this.min)}
-            @click=${this.#handleDecrement}
-          >
-            <slot name="decrement-icon">
-              <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
-                <path d="M200-440v-80h560v80H200Z" />
-              </svg>
-            </slot>
-          </m3e-icon-button>
-          <m3e-icon-button
-            aria-label="${this.incrementLabel}"
-            ?disabled=${this.disabled ||
-            this.readonly ||
-            (this.value !== null && this.max !== null && Number.isFinite(this.max) && this.value >= this.max)}
-            @click=${this.#handleIncrement}
-          >
-            <slot name="increment-icon">
-              <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
-                <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
-              </svg>
-            </slot>
-          </m3e-icon-button>
-        </span>
+        ${this.#renderClearButton()} ${this.#renderStepper()}
         <slot name="suffix" slot="suffix"></slot>
         ${this.hintText ? html`<span slot="hint">${this.hintText}</span>` : nothing}
         ${this.errorText ? html`<span slot="error">${this.errorText}</span>` : nothing}
@@ -696,27 +735,187 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   }
 
   /** @private */
-  #readInput(): void {
-    if (!this._input) return;
+  #renderClearButton(): unknown {
+    if (!this.clearable || (this.value === null && !this.#hasBadInput) || this.disabled || this.readonly) {
+      return nothing;
+    }
 
-    const oldValue = this.value;
-    const value = this._input.valueAsNumber;
-    this._value = Number.isNaN(value) ? null : value;
-    this.requestUpdate("value", oldValue);
+    return html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
+      <slot name="clear-icon">
+        <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
+          <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
+        </svg>
+      </slot>
+    </m3e-icon-button>`;
+  }
 
-    if (Object.is(oldValue, this.value)) this.requestUpdate();
+  /** @private */
+  #renderStepper(): unknown {
+    return html`<span class="stepper" slot="suffix">
+      <m3e-icon-button
+        aria-label="${this.decrementLabel}"
+        ?disabled=${this.disabled || this.readonly || this.#stepCandidate(-1) === null}
+        @click=${this.#handleDecrement}
+      >
+        <slot name="decrement-icon">
+          <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
+            <path d="M200-440v-80h560v80H200Z" />
+          </svg>
+        </slot>
+      </m3e-icon-button>
+      <m3e-icon-button
+        aria-label="${this.incrementLabel}"
+        ?disabled=${this.disabled || this.readonly || this.#stepCandidate(1) === null}
+        @click=${this.#handleIncrement}
+      >
+        <slot name="increment-icon">
+          <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
+            <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
+          </svg>
+        </slot>
+      </m3e-icon-button>
+    </span>`;
+  }
+
+  /** @private */
+  #normalizeFormattingOption(name?: PropertyKey): void {
+    if (name === "grouping" && !isNumberFieldGrouping(this.grouping)) {
+      this.grouping = "none";
+    }
+
+    if (
+      name === "precision" &&
+      this.precision !== null &&
+      (!Number.isInteger(this.precision) || this.precision < 0 || this.precision > 15)
+    ) {
+      this.precision = null;
+    }
+
+    if (
+      name === "minFractionDigits" &&
+      this.minFractionDigits !== null &&
+      (!Number.isInteger(this.minFractionDigits) || this.minFractionDigits < 0 || this.minFractionDigits > 15)
+    ) {
+      this.minFractionDigits = null;
+    }
+  }
+
+  /** @private */
+  #configureInput(input: HTMLInputElement): void {
+    const type = this.#usesFormattedInput ? "text" : "number";
+    if (input.type !== type) input.type = type;
+
+    const defaultValue = this.#defaultNumericValue;
+    if (input.getAttribute("value") !== (defaultValue ?? null)) {
+      if (defaultValue === undefined) input.removeAttribute("value");
+      else input.setAttribute("value", defaultValue);
+    }
+
+    input.min = this.min === null ? "" : String(this.min);
+    input.max = this.max === null ? "" : String(this.max);
+    input.step = String(this.step);
+    input.required = this.required;
+    input.readOnly = this.readonly;
+    input.disabled = this.disabled;
+
+    if (this._initializedInput !== input) {
+      this._initializedInput = input;
+      this.#writeInputValue();
+    }
+  }
+
+  /** @private */
+  #syncPendingValidity(): void {
+    if (this.isUpdatePending) this.performUpdate();
+
     this.#syncValidity();
   }
 
   /** @private */
-  #handleAutofill(e: Event): void {
-    e.stopPropagation();
-    this.#readInput();
+  #syncValidity(): void {
+    const nativeInput = this._input;
+    if (nativeInput) this.#configureInput(nativeInput);
+
+    const input = this.#createNumericInput();
+    input.required = this.required;
+    input.readOnly = this.readonly;
+    input.disabled = this.disabled;
+
+    const source = input.validity;
+    const flags: ValidityStateFlags = {};
+    for (const flag of [
+      "badInput",
+      "customError",
+      "patternMismatch",
+      "rangeOverflow",
+      "rangeUnderflow",
+      "stepMismatch",
+      "tooLong",
+      "tooShort",
+      "typeMismatch",
+      "valueMissing",
+    ] as const) {
+      if (source[flag]) flags[flag] = true;
+    }
+
+    let message = input.validationMessage;
+    const customValidity = this._customValidity || (this.error ? this.errorText : "");
+    if (customValidity) {
+      flags.customError = true;
+      message = customValidity;
+    }
+
+    if (this.#hasBadInput) {
+      flags.badInput = true;
+      message ||= "Enter a number.";
+    }
+
+    const parsedInput = this.#usesFormattedInput && nativeInput ? this.#parseInput(nativeInput.value) : null;
+    const fractionDigits = Math.max(
+      parsedInput?.fractionDigits ?? 0,
+      this.value === null ? 0 : this.#fractionDigits(this.value),
+    );
+
+    if (this.precision !== null && fractionDigits > this.precision) {
+      flags.customError = true;
+      if (!customValidity) {
+        message = `Enter a number with no more than ${this.precision} fractional digits.`;
+      }
+    }
+
+    nativeInput?.setCustomValidity(customValidity || (this.#usesFormattedInput ? message : ""));
+    this[internals].setValidity(
+      input.willValidate ? flags : {},
+      input.willValidate ? message : "",
+      nativeInput ?? undefined,
+    );
+
+    if (nativeInput) this.#syncInputAria(nativeInput);
+  }
+
+  /** @private */
+  #syncInputAria(input: HTMLInputElement): void {
+    if (this.#usesFormattedInput) {
+      for (const [name, value] of [
+        ["aria-valuemin", this.min],
+        ["aria-valuemax", this.max],
+        ["aria-valuenow", this.value],
+        ["aria-valuetext", this.value === null ? null : this.#formatValue(this.value)],
+      ] as const) {
+        if (value === null) input.removeAttribute(name);
+        else input.setAttribute(name, String(value));
+      }
+    } else {
+      for (const name of ["aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"]) {
+        input.removeAttribute(name);
+      }
+    }
   }
 
   /** @private */
   #handleBeforeInput(e: InputEvent): void {
     e.stopPropagation();
+
     if (
       !this.dispatchEvent(
         new InputEvent("beforeinput", {
@@ -733,12 +932,17 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     ) {
       e.preventDefault();
     }
+
+    if (!e.defaultPrevented) this.#prepareNumericEdit(e);
   }
 
   /** @private */
   #handleInput(e: InputEvent): void {
     e.stopPropagation();
     this.#readInput();
+
+    if (this.#usesFormattedInput && !e.isComposing) this.#formatEditedInput();
+
     this.dispatchEvent(
       new InputEvent("input", {
         bubbles: true,
@@ -755,15 +959,36 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @private */
   #handleChange(e: Event): void {
     e.stopPropagation();
-    this.#readInput();
+
+    if (this.#usesFormattedInput && !this.disabled && !this.readonly) {
+      if (this.#commitFormattedInput()) {
+        this.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+      }
+    } else {
+      this.#readInput();
+    }
+
     this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
   }
 
   /** @private */
-  #handleInvalid(e: Event): void {
+  #handleAutofill(e: Event): void {
     e.stopPropagation();
+    this.#readInput();
+    if (this.#usesFormattedInput) this.#formatEditedInput();
+  }
+
+  /** @private */
+  #readInput(): void {
+    if (!this._input) return;
+
+    const oldValue = this.value;
+    const value = this.#usesFormattedInput ? this.#parseInput(this._input.value).value : this._input.valueAsNumber;
+    this._value = value === null || Number.isNaN(value) ? null : value;
+
+    this.requestUpdate("value", oldValue);
+    if (Object.is(oldValue, this.value)) this.requestUpdate();
     this.#syncValidity();
-    this.dispatchEvent(new Event("invalid", { cancelable: true }));
   }
 
   /** @private */
@@ -773,39 +998,326 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   }
 
   /** @private */
-  #handleKeyDown(e: KeyboardEvent): void {
-    handleImplicitSubmission(e, this);
+  get #usesFormattedInput(): boolean {
+    return (
+      this.grouping !== "none" ||
+      this.groupSeparator !== "" ||
+      this.decimalSeparator !== "default" ||
+      this.precision !== null ||
+      this.minFractionDigits !== null
+    );
   }
 
   /** @private */
-  readonly #handleDecrement = () => this.#step(-1);
+  get #hasBadInput(): boolean {
+    if (!this._input) return false;
+    return this.#usesFormattedInput ? this.#parseInput(this._input.value).badInput : this._input.validity.badInput;
+  }
 
   /** @private */
-  readonly #handleIncrement = () => this.#step(1);
+  #formatValue(value: number): string {
+    const requestedMinimum = this.minFractionDigits ?? this.precision ?? 0;
+    const minimumFractionDigits =
+      this.precision === null ? requestedMinimum : Math.min(requestedMinimum, this.precision);
+    const maximumFractionDigits = Math.max(
+      minimumFractionDigits,
+      this.precision ?? Math.min(100, this.#fractionDigits(value)),
+    );
+    const options: Intl.NumberFormatOptions = {
+      useGrouping: this.grouping !== "none",
+      minimumFractionDigits,
+      maximumFractionDigits,
+    };
+    if (this.grouping !== "none") Reflect.set(options, "useGrouping", this.grouping);
+
+    return new Intl.NumberFormat(navigator.language, options)
+      .formatToParts(value)
+      .map((part) => {
+        if (part.type === "group" && this.groupSeparator) return this.groupSeparator;
+        if (part.type === "decimal" && this.decimalSeparator !== "default") return this.decimalSeparator;
+        return part.value;
+      })
+      .join("");
+  }
 
   /** @private */
-  #step(direction: -1 | 1): void {
-    if (this.disabled || this.readonly) return;
+  get #decimalCharacter(): string {
+    if (this.decimalSeparator !== "default") return this.decimalSeparator;
+    return (
+      new Intl.NumberFormat(navigator.language).formatToParts(1.1).find((part) => part.type === "decimal")?.value ?? "."
+    );
+  }
 
-    const input = this.#nativeInput;
-    const current = input.valueAsNumber;
+  /** @private */
+  get #groupCharacters(): Set<string> {
+    const localeGroup = new Intl.NumberFormat(navigator.language, { useGrouping: true })
+      .formatToParts(12345)
+      .find((part) => part.type === "group")?.value;
+
+    return new Set(
+      [localeGroup, this.groupSeparator].filter(
+        (separator): separator is string => !!separator && separator !== this.#decimalCharacter,
+      ),
+    );
+  }
+
+  /** @private */
+  #formatEditedInput(): void {
+    const input = this._input;
+    if (!input) return;
+
+    const parsed = this.#parseInput(input.value);
+    if (parsed.value === null || (this.precision !== null && parsed.fractionDigits > this.precision)) return;
+
+    const original = input.value;
+    const decimal = this.#decimalCharacter;
+    const decimalIndex = original.indexOf(decimal);
+    let formatted = this.#formatValue(parsed.value);
+
+    if (decimalIndex !== -1) {
+      const fraction = original.slice(decimalIndex + decimal.length);
+      const formattedDecimal = formatted.indexOf(decimal);
+      if (formattedDecimal === -1) formatted += decimal + fraction;
+      else if (fraction.length > formatted.slice(formattedDecimal + decimal.length).length) {
+        formatted += fraction.slice(formatted.slice(formattedDecimal + decimal.length).length);
+      }
+    }
+
+    if (formatted === original) return;
+
+    const groups = this.#groupCharacters;
+    const isDecoration = (character: string) => groups.has(character) || /[\u061c\u200e\u200f]/.test(character);
+    const mapPosition = (position: number): number => {
+      if (decimalIndex !== -1 && position > decimalIndex) {
+        const formattedDecimal = formatted.indexOf(decimal);
+        const fractionOffset = [...original.slice(decimalIndex + decimal.length, position)].length;
+        const fraction = [...formatted.slice(formattedDecimal + decimal.length)].slice(0, fractionOffset).join("");
+        return formattedDecimal + decimal.length + fraction.length;
+      }
+
+      const count = [...original.slice(0, position)].filter((character) => !isDecoration(character)).length;
+      if (!count) return 0;
+
+      let seen = 0;
+      let offset = 0;
+      for (const character of formatted) {
+        offset += character.length;
+        if (!isDecoration(character) && ++seen === count) return offset;
+      }
+      return formatted.length;
+    };
+
+    const start = mapPosition(input.selectionStart ?? original.length);
+    const end = mapPosition(input.selectionEnd ?? original.length);
+    const direction = input.selectionDirection ?? undefined;
+    input.value = formatted;
+    input.setSelectionRange(start, end, direction);
+  }
+
+  /** @private */
+  #parseInput(text: string): { value: number | null; badInput: boolean; fractionDigits: number; incomplete: boolean } {
+    if (!text.trim()) return { value: null, badInput: false, fractionDigits: 0, incomplete: false };
+
+    const parts = new Intl.NumberFormat(navigator.language, { useGrouping: true }).formatToParts(-12345.6);
+    const localeDecimal = parts.find((part) => part.type === "decimal")?.value ?? ".";
+    const localeMinus = new Intl.NumberFormat(navigator.language)
+      .formatToParts(-1)
+      .find((part) => part.type === "minusSign")?.value;
+    const digitFormatter = new Intl.NumberFormat(navigator.language, { useGrouping: false });
+    const localizedDigits = new Map<string, string>();
+
+    for (let digit = 0; digit <= 9; digit++) {
+      const localized = digitFormatter.formatToParts(digit).find((part) => part.type === "integer")?.value;
+      if (localized) localizedDigits.set(localized, String(digit));
+    }
+
+    let normalized = text.trim().replace(/[\u061c\u200e\u200f]/g, "");
+    for (const [localized, digit] of localizedDigits)
+      normalized = normalized.replace(new RegExp(this.#escapeRegExp(localized), "g"), digit);
+
+    if (localeMinus) normalized = normalized.replace(new RegExp(this.#escapeRegExp(localeMinus), "g"), "-");
+
+    const decimal = this.decimalSeparator === "default" ? localeDecimal : this.decimalSeparator;
+    for (const separator of this.#groupCharacters) {
+      normalized = normalized.replace(new RegExp(this.#escapeRegExp(separator), "g"), "");
+    }
+
+    if (decimal !== ".") normalized = normalized.replace(new RegExp(this.#escapeRegExp(decimal), "g"), ".");
+
+    const fractionDigits = normalized.match(/\.(\d*)$/)?.[1]?.length ?? 0;
+    const incomplete = /^[+-]?(?:\d*(?:\.\d*)?)$/.test(normalized) && !/\d/.test(normalized);
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) {
+      return { value: null, badInput: true, fractionDigits, incomplete };
+    }
+
+    const value = Number(normalized);
+    return Number.isFinite(value)
+      ? { value, badInput: false, fractionDigits, incomplete: false }
+      : { value: null, badInput: true, fractionDigits, incomplete: false };
+  }
+
+  /** @private */
+  #fractionDigits(value: number): number {
+    const [coefficient, exponentText] = String(Math.abs(value)).split("e");
+    const digits = coefficient.split(".")[1]?.length ?? 0;
+    return Math.max(0, digits - Number(exponentText ?? 0));
+  }
+
+  /** @private */
+  #escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  /** @private */
+  #writeInputValue(): void {
+    if (!this._input) return;
+    if (this.value === null) {
+      if (!this.#hasBadInput || !this._input.matches(":focus")) this._input.value = "";
+      return;
+    }
+
+    this._input.value = this.#usesFormattedInput ? this.#formatValue(this.value) : String(this.value);
+  }
+
+  /** @private */
+  #createNumericInput(): HTMLInputElement {
+    const input = this.ownerDocument.createElement("input");
+    input.type = "number";
+    if (this.min !== null) input.min = String(this.min);
+    if (this.max !== null) input.max = String(this.max);
+    input.step = String(this.step);
+    if (this.#defaultNumericValue !== undefined) input.setAttribute("value", this.#defaultNumericValue);
+    input.value = this.value === null ? "" : String(this.value);
+
+    return input;
+  }
+
+  /** @private */
+  #stepProgrammatically(direction: -1 | 1, count?: number): void {
+    const input = this.#usesFormattedInput ? this.#createNumericInput() : this.#input;
+    if (direction === 1) input.stepUp(count);
+    else input.stepDown(count);
+
+    this.value = Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber;
+  }
+
+  /** @private */
+  #prepareNumericEdit(e: InputEvent): void {
+    const input = this._input;
+    let start = input?.selectionStart ?? 0;
+    let end = input?.selectionEnd ?? start;
+    let movePastDecimal = false;
+
+    if (this.#usesFormattedInput && input && !e.isComposing && !this._stepping && start === end) {
+      const decimal = this.#decimalCharacter;
+      const decimalIndex = input.value.indexOf(decimal);
+      if (e.inputType === "insertText" && e.data === decimal && start === decimalIndex) {
+        movePastDecimal = true;
+      } else if (e.inputType === "insertText" && e.data && decimalIndex !== -1 && start > decimalIndex) {
+        const fraction = input.value.slice(decimalIndex + decimal.length);
+        const minimum = Math.min(this.minFractionDigits ?? this.precision ?? 0, this.precision ?? 15);
+        const zero = new Intl.NumberFormat(navigator.language, { useGrouping: false })
+          .formatToParts(0)
+          .find((part) => part.type === "integer")!.value;
+        const remainder = input.value.slice(start);
+        if (
+          start < input.value.length &&
+          ((this.precision !== null && fraction.length >= this.precision) ||
+            (fraction.length >= minimum && [...remainder].every((character) => character === zero)))
+        ) {
+          end += [...remainder][0].length;
+        }
+      } else if (e.inputType === "deleteContentBackward") {
+        const group = [...this.#groupCharacters].find((character) => input.value.slice(0, start).endsWith(character));
+        if (group) {
+          const previous = [...input.value.slice(0, start - group.length)].pop();
+          start -= group.length + (previous?.length ?? 0);
+        }
+      } else if (e.inputType === "deleteContentForward") {
+        const group = [...this.#groupCharacters].find((character) => input.value.slice(end).startsWith(character));
+        if (group) {
+          const next = [...input.value.slice(end + group.length)][0];
+          end += group.length + (next?.length ?? 0);
+        }
+      }
+    }
+
+    const rejected = !movePastDecimal && this.#shouldRejectInput(e, start, end);
+    if (rejected || movePastDecimal) e.preventDefault();
+
+    if (!rejected && this.#usesFormattedInput && input) {
+      if (movePastDecimal)
+        input.setSelectionRange(start + this.#decimalCharacter.length, start + this.#decimalCharacter.length);
+      else if (start !== input.selectionStart || end !== input.selectionEnd) input.setSelectionRange(start, end);
+    }
+  }
+
+  /** @private */
+  #shouldRejectInput(e: InputEvent, start: number, end: number): boolean {
+    if (this._stepping || e.isComposing || !e.inputType.startsWith("insert") || !this._input) return false;
+    const data = e.data ?? e.dataTransfer?.getData("text/plain");
+    if (data === null || data === undefined) return false;
+
+    const candidate = `${this._input.value.slice(0, start)}${data}${this._input.value.slice(end)}`;
+    const parsed = this.#parseInput(candidate);
+    if (this.#usesFormattedInput && parsed.badInput && !parsed.incomplete) return true;
+    if (this.precision === null) return false;
+
+    return /[eE]/.test(candidate) || parsed.fractionDigits > this.precision;
+  }
+
+  /** @private */
+  #handleCompositionEnd(): void {
+    if (this.#usesFormattedInput) {
+      this.#readInput();
+      this.#formatEditedInput();
+    }
+  }
+
+  /** @private */
+  #handleBlur(): void {
+    if (!this.#usesFormattedInput || !this._input || this.disabled || this.readonly) return;
+
+    if (this.#commitFormattedInput()) {
+      this.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+      this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    }
+  }
+
+  /** @private */
+  #commitFormattedInput(): boolean {
+    if (!this._input) return false;
+
+    const oldValue = this.value;
+    this.#readInput();
+
+    if (this.value !== null) {
+      this._input.value = this.#formatValue(this.value);
+      this.#readInput();
+    }
+
+    return !Object.is(oldValue, this.value);
+  }
+
+  /** @private */
+  #stepCandidate(direction: -1 | 1): number | null {
+    const current = this.value ?? Number.NaN;
     if (
       !Number.isNaN(current) &&
       ((direction === -1 && this.min !== null && Number.isFinite(this.min) && current <= this.min) ||
         (direction === 1 && this.max !== null && Number.isFinite(this.max) && current >= this.max))
     ) {
-      return;
+      return null;
     }
 
-    const candidate = input.cloneNode(false) as HTMLInputElement;
-    candidate.value = input.value;
+    const candidate = this.#createNumericInput();
     if (this.step === "any") {
       candidate.step = "1";
       if (!Number.isNaN(current)) {
         // Use the current value as the step base without snapping arbitrary decimals.
         candidate.removeAttribute("min");
         candidate.removeAttribute("max");
-        candidate.setAttribute("value", input.value);
+        candidate.setAttribute("value", String(current));
       } else {
         candidate.removeAttribute("value");
       }
@@ -820,59 +1332,90 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
       if (this.max !== null && Number.isFinite(this.max)) value = Math.min(value, this.max);
       candidate.valueAsNumber = value;
     }
-    if (candidate.value === input.value && !input.validity.badInput) return;
+
+    if (
+      Number.isNaN(value) ||
+      (this.precision !== null && this.#fractionDigits(value) > this.precision) ||
+      candidate.validity.rangeUnderflow ||
+      candidate.validity.rangeOverflow ||
+      (this.step !== "any" && candidate.validity.stepMismatch) ||
+      (value === this.value && !this.#hasBadInput)
+    ) {
+      return null;
+    }
+
+    return value;
+  }
+
+  /** @private */
+  #stepByUser(direction: -1 | 1): void {
+    if (this.disabled || this.readonly) return;
+
+    const input = this.#input;
+    const value = this.#stepCandidate(direction);
+    if (value === null) return;
 
     const beforeInput = new InputEvent("beforeinput", {
       bubbles: true,
       composed: true,
       cancelable: true,
       inputType: "insertText",
-      data: candidate.value,
+      data: String(value),
     });
-    if (!input.dispatchEvent(beforeInput)) return;
 
-    input.value = candidate.value;
+    this._stepping = true;
+    let allowed: boolean;
+    try {
+      allowed = input.dispatchEvent(beforeInput);
+    } finally {
+      this._stepping = false;
+    }
+    if (!allowed) return;
+
+    input.value = this.#usesFormattedInput ? this.#formatValue(value) : String(value);
     input.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
     input.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
   }
 
-  /** @private */
-  #syncPendingValidity(): void {
-    if (this.isUpdatePending) this.performUpdate();
-    this.#syncValidity();
-  }
+  /** @inheritdoc */
+  protected override willUpdate(changed: PropertyValues<this>): void {
+    super.willUpdate(changed);
 
-  /** @private */
-  #syncValidity(): void {
-    const nativeInput = this._input;
-    if (!nativeInput && !this.isConnected) return;
-
-    const input = nativeInput ?? this.ownerDocument.createElement("input");
-    if (!nativeInput) input.type = "number";
-
-    const defaultValue = this.#defaultInputValue ?? null;
-    if (input.getAttribute("value") !== defaultValue) {
-      if (defaultValue === null) input.removeAttribute("value");
-      else input.setAttribute("value", defaultValue);
+    if (this.groupSeparator && [...this.groupSeparator].length !== 1) {
+      throw new RangeError("The group separator must be a single character.");
     }
-    if (!nativeInput) input.value = this.value === null ? "" : String(this.value);
 
-    const min = this.min === null ? "" : String(this.min);
-    const max = this.max === null ? "" : String(this.max);
-    if (input.min !== min) input.min = min;
-    if (input.max !== max) input.max = max;
-    if (input.step !== String(this.step)) input.step = String(this.step);
-    if (input.required !== this.required) input.required = this.required;
-    if (input.readOnly !== this.readonly) input.readOnly = this.readonly;
-    if (input.disabled !== this.disabled) input.disabled = this.disabled;
+    if (this.decimalSeparator !== "default" && [...this.decimalSeparator].length !== 1) {
+      throw new RangeError("The decimal separator must be 'default' or a single character.");
+    }
 
-    const willValidate = input.willValidate;
-    this[internals].setValidity(
-      willValidate ? input.validity : {},
-      willValidate ? input.validationMessage : "",
-      nativeInput ?? undefined,
-    );
+    if (this.groupSeparator && this.groupSeparator === this.#decimalCharacter) {
+      throw new RangeError("The group and decimal separators must be different.");
+    }
   }
+
+  /** @private */
+  #handleKeyDown(e: KeyboardEvent): void {
+    if (
+      !e.defaultPrevented &&
+      this.#usesFormattedInput &&
+      !e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      (e.key === "ArrowUp" || e.key === "ArrowDown")
+    ) {
+      e.preventDefault();
+      this.#stepByUser(e.key === "ArrowUp" ? 1 : -1);
+    }
+
+    handleImplicitSubmission(e, this);
+  }
+
+  /** @private */
+  readonly #handleDecrement = () => this.#stepByUser(-1);
+
+  /** @private */
+  readonly #handleIncrement = () => this.#stepByUser(1);
 }
 
 interface M3eNumberFieldElementEventMap extends HTMLElementEventMap {

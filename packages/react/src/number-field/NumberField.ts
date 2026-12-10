@@ -3,7 +3,7 @@ import { createComponent, EventName } from "@lit/react";
 
 import { M3eNumberFieldElement } from "@m3e/web/number-field";
 
-export type { M3eNumberFieldElement } from "@m3e/web/number-field";
+export type { M3eNumberFieldElement, NumberFieldGrouping } from "@m3e/web/number-field";
 
 /**
  * React binding for the `m3e-number-field` Web Component from `@m3e/web/number-field`.

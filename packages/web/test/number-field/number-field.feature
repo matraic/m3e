@@ -1,10 +1,81 @@
 Feature: Number field
-  Number fields provide numeric values with native number input behavior.
+  Number fields provide numeric values with native input behavior by default and optional locale formatting.
 
   Scenario: Numeric values participate in forms and reset
     Given a number field with an initial value in a form
     When the number field renders
     Then numeric value changes and form reset synchronize immediately
+
+  Scenario: Locale formatting groups digits and preserves numeric form values
+    Given a number field with localized formatting
+    When the number field renders
+    Then localized values format for display and submit as numbers
+
+  Scenario: Number formatting uses the browser language instead of the document language
+    Given a number field with localized formatting
+    When the number field renders
+    Then the number field uses the browser language for formatting and parsing
+
+  Scenario: Grouping and fractional formatting remain usable during editing
+    Given a number field with localized formatting
+    When the number field renders
+    Then editing preserves formatting and the caret
+
+  Scenario: Formatted fields retain native accessibility and reset canonical form values
+    Given a number field with localized formatting
+    When the number field renders
+    Then the native editor remains labeled and formatted form values reset correctly
+
+  Scenario: Formatting can be toggled without replacing the native editor
+    Given a number field with localized formatting
+    When the number field renders
+    Then formatting changes preserve the value and custom validation
+
+  Scenario: Grouping modes follow or override the browser locale preference
+    Given a number field using a Spanish browser language
+    When the number field renders
+    Then grouping modes control the displayed separators
+
+  Scenario: Invalid grouping values default to none
+    Given a number field using a Spanish browser language
+    When the number field renders
+    Then invalid grouping attributes and properties default to none
+
+  Scenario: Custom separators override locale formatting and parsing
+    Given a number field with custom separators
+    When the number field renders
+    Then custom separators format and parse numeric values
+
+  Scenario: Precision limits typed decimals and minimum fraction digits format display
+    Given a number field with precision and minimum fraction digits
+    When the number field renders
+    Then precision blocks excess decimals and formatting respects its limit
+
+  Scenario: Blurring commits a rounded value without editing
+    Given a number field with an over-precision value
+    When the number field renders
+    Then focusing and blurring commits the displayed value
+
+  Scenario: Blurring a readonly field preserves its value
+    Given a number field with an over-precision value
+    When the number field renders
+    Then focusing and blurring the readonly field preserves its value
+
+  Scenario: Over-precision composed input is preserved until committed
+    Given a number field with an over-precision value
+    When the number field renders
+    Then composed input is preserved during editing and rounded once when committed
+
+  Scenario: Invalid fractional digit settings revert to their defaults
+    Given a number field with precision and minimum fraction digits
+    When the number field renders
+    Then invalid fractional digit attributes and properties default to null
+
+  Scenario: Formatted fields retain and clear incomplete numeric input
+    Given a required clearable number field with grouping
+    When the number field renders
+    And the user starts an incomplete negative number
+    Then formatted incomplete input remains invalid and can be cleared
 
   Scenario: Native constraints use numeric properties and the initial step base
     Given a number field with numeric constraints
@@ -35,6 +106,11 @@ Feature: Number field
     Given a number field with numeric constraints
     When the number field renders
     Then the step buttons update the form and respect constraints and canceled edits
+
+  Scenario: Stepping respects precision and fractional bounds
+    Given a number field with numeric constraints
+    When the number field renders
+    Then unavailable steps disable the buttons and ignore arrow keys
 
   Scenario: Step button icons can be customized
     Given a number field with custom step icons
@@ -142,6 +218,12 @@ Feature: Number field
       Then the number field value, form data, validity and label reflect the autofilled number
       When the browser clears the number field input's autofill state and value
       Then the number field value, form data, validity and label reflect the empty number
+
+    Scenario: Autofill formats a localized number field
+      Given a number field with grouping in a form
+      When the number field renders
+      And the browser autofills the grouped number field without an input event
+      Then the autofilled number is formatted and submitted
 
   Rule: Number field implicit submission validates forms
 

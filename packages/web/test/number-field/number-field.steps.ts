@@ -1,4 +1,4 @@
-import { mergeTests } from "@playwright/test";
+import { mergeTests, type Page } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
@@ -17,6 +17,10 @@ export const test = mergeTests(componentTest, bddTest).extend<{
 });
 const { Given, When, Then } = createBdd(test);
 
+async function setBrowserLanguage(page: Page, language: string): Promise<void> {
+  await page.evaluate((value) => Object.defineProperty(navigator, "language", { configurable: true, value }), language);
+}
+
 Given("a number field with an initial value in a form", ({ numberField }) => {
   numberField.markup = `<form><m3e-number-field name="quantity" label="Quantity" value="2.5"></m3e-number-field></form>`;
 });
@@ -33,7 +37,8 @@ Then("numeric value changes and form reset synchronize immediately", async ({ pa
     form.reset();
     const reset = [field.value, new FormData(form).get("quantity")];
     await field.updateComplete;
-    return { initial, zero, empty, reset, input: field.shadowRoot!.querySelector("input")!.value };
+    const input = field.shadowRoot!.querySelector("input")!.value;
+    return { initial, zero, empty, reset, input };
   });
   expect(result).toEqual({
     initial: [2.5, "2.5"],
@@ -42,6 +47,471 @@ Then("numeric value changes and form reset synchronize immediately", async ({ pa
     reset: [2.5, "2.5"],
     input: "2.5",
   });
+});
+
+Given("a number field with localized formatting", async ({ numberField, page }) => {
+  await setBrowserLanguage(page, "de-DE");
+  numberField.markup = `<form><m3e-number-field name="amount" label="Amount" value="1234.5"
+    grouping="auto" min-fraction-digits="2"></m3e-number-field></form>`;
+});
+Then("localized values format for display and submit as numbers", async ({ numberField, page }) => {
+  await expect(numberField.input).toHaveAttribute("type", "text");
+  await expect(numberField.input).toHaveValue("1.234,50");
+  expect(await numberField.field.evaluate((field) => (field as HTMLElementTagNameMap["m3e-number-field"]).value)).toBe(
+    1234.5,
+  );
+  expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("1234.5");
+
+  await numberField.input.focus();
+  await expect(numberField.input).toHaveValue("1.234,50");
+  await numberField.input.press("ArrowUp");
+  await expect(numberField.input).toHaveValue("1.235,50");
+  expect(await numberField.field.evaluate((field) => (field as HTMLElementTagNameMap["m3e-number-field"]).value)).toBe(
+    1235.5,
+  );
+  await numberField.input.fill("2.345,67");
+  await numberField.input.blur();
+  await expect(numberField.input).toHaveValue("2.345,67");
+  expect(await numberField.field.evaluate((field) => (field as HTMLElementTagNameMap["m3e-number-field"]).value)).toBe(
+    2345.67,
+  );
+  expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("2345.67");
+  const validity = await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.step = "any";
+    field.max = 2000;
+    const overflow = field.validity.rangeOverflow;
+    field.max = 3000;
+    return [overflow, field.validity.valid];
+  });
+  expect(validity).toEqual([true, true]);
+});
+
+Then("the number field uses the browser language for formatting and parsing", async ({ numberField, page }) => {
+  await page.evaluate(() => (document.documentElement.lang = "en-US"));
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.value = 2345.67;
+  });
+  await expect(numberField.input).toHaveValue("2.345,67");
+  await numberField.input.fill("3.456,78");
+  expect(await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => field.value)).toBe(
+    3456.78,
+  );
+  expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("3456.78");
+});
+
+Then("editing preserves formatting and the caret", async ({ numberField, page }) => {
+  const input = numberField.input;
+  await input.focus();
+  await input.fill("");
+  await input.pressSequentially("12345,67");
+  await expect(input).toHaveValue("12.345,67");
+  expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(9);
+  expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("12345.67");
+
+  await input.evaluate((element: HTMLInputElement) => element.setSelectionRange(3, 3));
+  await input.press("Backspace");
+  await expect(input).toHaveValue("1.345,67");
+  expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(1);
+  await input.press("Delete");
+  await expect(input).toHaveValue("145,67");
+  expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(1);
+
+  await input.fill("1234,");
+  await expect(input).toHaveValue("1.234,00");
+  await input.evaluate((element: HTMLInputElement) => element.setSelectionRange(6, 6));
+  await input.pressSequentially("25");
+  await expect(input).toHaveValue("1.234,25");
+  await input.blur();
+  await expect(input).toHaveValue("1.234,25");
+
+  await input.focus();
+  await input.evaluate((element: HTMLInputElement) => element.setSelectionRange(2, 4));
+  await input.pressSequentially("98");
+  await expect(input).toHaveValue("1.984,25");
+  expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(4);
+
+  await input.fill("");
+  await input.pressSequentially("-1234,5");
+  await expect(input).toHaveValue("-1.234,50");
+  await input.press("Backspace");
+  await expect(input).toHaveValue("-1.234,00");
+
+  await input.fill("");
+  await input.pressSequentially(",05");
+  await expect(input).toHaveValue("0,05");
+
+  await setBrowserLanguage(page, "ar-EG");
+  await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.precision = 2;
+    await field.updateComplete;
+  });
+  await input.fill("");
+  await input.pressSequentially("١٢٣٤٫٥٦");
+  await expect(input).toHaveValue("١٬٢٣٤٫٥٦");
+  expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("1234.56");
+
+  await input.evaluate((element: HTMLInputElement) => {
+    element.value = "١٢٣٤٥";
+    element.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+  });
+  await expect(input).toHaveValue("١٢٣٤٥");
+  await input.evaluate((element: HTMLInputElement) => element.dispatchEvent(new CompositionEvent("compositionend")));
+  await expect(input).toHaveValue("١٢٬٣٤٥٫٠٠");
+});
+
+Then("the native editor remains labeled and formatted form values reset correctly", async ({ numberField, page }) => {
+  const editor = numberField.field.getByRole("spinbutton", { name: "Amount", exact: true });
+  await expect(editor).toHaveValue("1.234,50");
+  await expect(editor).not.toHaveAttribute("name");
+  await expect(editor).toHaveAttribute("aria-valuenow", "1234.5");
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.hintText = "Enter an amount";
+    field.hideSubscript = "never";
+  });
+  await expect(editor).toHaveAccessibleDescription("Enter an amount");
+  await editor.fill("2.345,67");
+  expect(await page.locator("form").evaluate((form: HTMLFormElement) => new FormData(form).getAll("amount"))).toEqual([
+    "2345.67",
+  ]);
+  await page.locator("form").evaluate((form: HTMLFormElement) => form.reset());
+  await expect(editor).toHaveValue("1.234,50");
+  await expect(editor).toHaveAttribute("aria-valuenow", "1234.5");
+  expect(await page.locator("form").evaluate((form: HTMLFormElement) => new FormData(form).getAll("amount"))).toEqual([
+    "1234.5",
+  ]);
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.remove();
+    document.querySelector("form")!.append(field);
+  });
+  await expect(editor).toHaveValue("1.234,50");
+  await editor.fill("3.456,78");
+  expect(await page.locator("form").evaluate((form: HTMLFormElement) => new FormData(form).get("amount"))).toBe(
+    "3456.78",
+  );
+});
+
+Then("formatting changes preserve the value and custom validation", async ({ numberField }) => {
+  const result = await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    const editor = field.shadowRoot!.querySelector("input")!;
+    field.grouping = "none";
+    field.minFractionDigits = null;
+    await field.updateComplete;
+    const native = {
+      sameEditor: editor === field.shadowRoot!.querySelector("input"),
+      type: editor.type,
+      text: editor.value,
+      role: editor.getAttribute("role"),
+      ariaValue: editor.getAttribute("aria-valuenow"),
+    };
+    field.grouping = "auto";
+    field.minFractionDigits = 2;
+    field.errorText = "Amount unavailable";
+    field.error = true;
+    await field.updateComplete;
+    const error = [field.validity.customError, field.validationMessage, editor.validationMessage];
+    field.error = false;
+    field.step = "any";
+    await field.updateComplete;
+    return { native, formatted: editor.value, value: field.value, error, valid: field.validity.valid };
+  });
+  expect(result).toEqual({
+    native: { sameEditor: true, type: "number", text: "1234.5", role: null, ariaValue: null },
+    formatted: "1.234,50",
+    value: 1234.5,
+    error: [true, "Amount unavailable", "Amount unavailable"],
+    valid: true,
+  });
+});
+
+Given("a number field using a Spanish browser language", async ({ numberField, page }) => {
+  await setBrowserLanguage(page, "es-ES");
+  numberField.markup = `<m3e-number-field label="Amount" value="1234.5" step="any"
+    min-fraction-digits="2"></m3e-number-field>`;
+});
+Then("grouping modes control the displayed separators", async ({ numberField }) => {
+  await expect(numberField.input).toHaveValue("1234,50");
+  expect(await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => field.grouping)).toBe(
+    "none",
+  );
+  await numberField.field.evaluate((field) => field.setAttribute("grouping", "auto"));
+  await expect(numberField.input).toHaveValue("1234,50");
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.grouping = "always";
+  });
+  await expect(numberField.input).toHaveValue("1.234,50");
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.grouping = "none";
+  });
+  await expect(numberField.input).toHaveValue("1234,50");
+  await numberField.field.evaluate((field) => {
+    field.setAttribute("grouping", "always");
+    field.removeAttribute("grouping");
+  });
+  await expect(numberField.input).toHaveValue("1234,50");
+  expect(await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => field.grouping)).toBe(
+    "none",
+  );
+});
+
+Then("invalid grouping attributes and properties default to none", async ({ numberField, page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const result = await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    const input = field.shadowRoot!.querySelector("input")!;
+    field.grouping = "always";
+    await field.updateComplete;
+    field.setAttribute("grouping", "min2");
+    field.value = 1234.5;
+    await field.updateComplete;
+    const attribute = [field.grouping, input.value];
+    Reflect.set(field, "grouping", true);
+    field.value = 12345.5;
+    await field.updateComplete;
+    const property = [field.grouping, input.value];
+    const initial = document.createElement("m3e-number-field");
+    initial.setAttribute("grouping", "invalid");
+    initial.value = 1234.5;
+    document.body.append(initial);
+    await initial.updateComplete;
+    const beforeConnect = [initial.grouping, initial.shadowRoot!.querySelector("input")!.value];
+    initial.remove();
+    return { attribute, property, beforeConnect };
+  });
+  expect(result).toEqual({
+    attribute: ["none", "1234,50"],
+    property: ["none", "12345,50"],
+    beforeConnect: ["none", "1234.5"],
+  });
+  expect(errors).toEqual([]);
+});
+
+Given("a number field with custom separators", async ({ numberField, page }) => {
+  await setBrowserLanguage(page, "de-DE");
+  numberField.markup = `<form><m3e-number-field name="amount" label="Amount" value="1234.5"
+    grouping="always" group-separator="_" decimal-separator="."></m3e-number-field></form>`;
+});
+Then("custom separators format and parse numeric values", async ({ numberField, page }) => {
+  await expect(numberField.input).toHaveValue("1_234.5");
+  await numberField.input.focus();
+  await numberField.input.fill("9_876.25");
+  await expect(numberField.input).toHaveValue("9_876.25");
+  expect(await numberField.field.evaluate((field) => (field as HTMLElementTagNameMap["m3e-number-field"]).value)).toBe(
+    9876.25,
+  );
+  expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("9876.25");
+});
+
+Given("a number field with precision and minimum fraction digits", async ({ numberField, page }) => {
+  await setBrowserLanguage(page, "de-DE");
+  numberField.markup = `<m3e-number-field label="Amount" value="12.5" precision="2"
+    min-fraction-digits="3"></m3e-number-field>`;
+});
+Then("precision blocks excess decimals and formatting respects its limit", async ({ numberField }) => {
+  await expect(numberField.input).toHaveValue("12,50");
+  await numberField.input.focus();
+  await numberField.input.fill("");
+  await numberField.input.pressSequentially("12,345");
+  await expect(numberField.input).toHaveValue("12,34");
+  expect(await numberField.field.evaluate((field) => (field as HTMLElementTagNameMap["m3e-number-field"]).value)).toBe(
+    12.34,
+  );
+  await numberField.input.evaluate((element: HTMLInputElement) => element.setSelectionRange(3, 3));
+  await numberField.input.pressSequentially("5");
+  await expect(numberField.input).toHaveValue("12,54");
+  await numberField.input.blur();
+  await expect(numberField.input).toHaveValue("12,54");
+});
+
+Given("a number field with an over-precision value", async ({ numberField, page }) => {
+  await setBrowserLanguage(page, "de-DE");
+  numberField.markup = `<form><m3e-number-field name="amount" label="Amount" value="1.235"
+    precision="2" step="any"></m3e-number-field></form>`;
+});
+Then("focusing and blurring commits the displayed value", async ({ numberField, page }) => {
+  await expect(numberField.input).toHaveValue("1,24");
+  expect(await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => field.value)).toBe(
+    1.235,
+  );
+  expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("1.235");
+
+  await numberField.field.evaluate((field) => {
+    const events: string[] = [];
+    for (const type of ["input", "change"]) {
+      field.addEventListener(type, () => {
+        events.push(type);
+        field.dataset.events = events.join(",");
+      });
+    }
+  });
+  await numberField.input.focus();
+  await numberField.input.blur();
+
+  await expect(numberField.input).toHaveValue("1,24");
+  await expect(numberField.field).toHaveAttribute("data-events", "input,change");
+  const result = await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => ({
+    value: field.value,
+    valid: field.validity.valid,
+    formValue: new FormData(field.form!).get("amount"),
+  }));
+  expect(result).toEqual({ value: 1.24, valid: true, formValue: "1.24" });
+  await numberField.input.focus();
+  await numberField.input.blur();
+  await expect(numberField.field).toHaveAttribute("data-events", "input,change");
+});
+
+Then("focusing and blurring the readonly field preserves its value", async ({ numberField }) => {
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.readonly = true;
+    for (const type of ["input", "change"]) {
+      field.addEventListener(type, () => (field.dataset.event = type));
+    }
+  });
+  await expect(numberField.input).toHaveValue("1,24");
+  await numberField.input.focus();
+  await numberField.input.blur();
+
+  const result = await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => ({
+    value: field.value,
+    formValue: new FormData(field.form!).get("amount"),
+  }));
+  expect(result).toEqual({ value: 1.235, formValue: "1.235" });
+  await expect(numberField.field).not.toHaveAttribute("data-event");
+});
+
+Then("composed input is preserved during editing and rounded once when committed", async ({ numberField }) => {
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.value = null;
+    const events: string[] = [];
+    for (const type of ["input", "change"]) {
+      field.addEventListener(type, () => {
+        events.push(`${type}:${field.value}`);
+        field.dataset.events = events.join(",");
+      });
+    }
+  });
+  await numberField.input.focus();
+  await numberField.input.pressSequentially("1");
+  await numberField.input.evaluate((input: HTMLInputElement) => {
+    input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    input.value = "1,235";
+    input.dispatchEvent(
+      new InputEvent("input", { bubbles: true, inputType: "insertCompositionText", isComposing: true }),
+    );
+    input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+  });
+
+  await expect(numberField.input).toHaveValue("1,235");
+  const editing = await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => ({
+    value: field.value,
+    formValue: new FormData(field.form!).get("amount"),
+    valid: field.validity.valid,
+  }));
+  expect(editing).toEqual({ value: 1.235, formValue: "1.235", valid: false });
+
+  await numberField.input.blur();
+  await expect(numberField.input).toHaveValue("1,24");
+  await expect(numberField.field).toHaveAttribute("data-events", "input:1,input:1.235,input:1.24,change:1.24");
+  const committed = await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => ({
+    value: field.value,
+    formValue: new FormData(field.form!).get("amount"),
+    valid: field.validity.valid,
+  }));
+  expect(committed).toEqual({ value: 1.24, formValue: "1.24", valid: true });
+
+  await numberField.input.focus();
+  await numberField.input.evaluate((input: HTMLInputElement) => {
+    input.value = "1,999";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }));
+  });
+  await expect(numberField.input).toHaveValue("1,999");
+  await numberField.input.blur();
+  await expect(numberField.input).toHaveValue("2,00");
+  await expect(numberField.field).toHaveAttribute(
+    "data-events",
+    "input:1,input:1.235,input:1.24,change:1.24,input:1.999,input:2,change:2",
+  );
+});
+
+Then("invalid fractional digit attributes and properties default to null", async ({ numberField, page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const result = await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    const invalidAttributes: (number | null)[][] = [];
+    for (const value of ["invalid", "-1", "16", "1.5", "null"]) {
+      field.setAttribute("precision", value);
+      field.setAttribute("min-fraction-digits", value);
+      field.value = 12.5;
+      await field.updateComplete;
+      invalidAttributes.push([field.precision, field.minFractionDigits]);
+    }
+    const invalidProperties: (number | null)[][] = [];
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY, -1, 16, 1.5]) {
+      field.precision = value;
+      field.minFractionDigits = value;
+      field.value = 12.5;
+      await field.updateComplete;
+      invalidProperties.push([field.precision, field.minFractionDigits]);
+    }
+    field.setAttribute("precision", "");
+    field.minFractionDigits = 15;
+    await field.updateComplete;
+    const limits = [field.precision, field.minFractionDigits];
+    field.removeAttribute("precision");
+    field.removeAttribute("min-fraction-digits");
+    await field.updateComplete;
+    return { invalidAttributes, invalidProperties, limits, removed: [field.precision, field.minFractionDigits] };
+  });
+  expect(result).toEqual({
+    invalidAttributes: Array.from({ length: 5 }, () => [null, null]),
+    invalidProperties: Array.from({ length: 5 }, () => [null, null]),
+    limits: [0, 15],
+    removed: [null, null],
+  });
+  expect(errors).toEqual([]);
+});
+
+Given("a required clearable number field with grouping", ({ numberField }) => {
+  numberField.markup = `<form><m3e-number-field name="amount" label="Amount" required clearable
+    grouping="auto" step="any"></m3e-number-field></form>`;
+});
+When("the user starts an incomplete negative number", async ({ numberField }) => {
+  await numberField.input.focus();
+  await numberField.input.pressSequentially("-");
+});
+Then("formatted incomplete input remains invalid and can be cleared", async ({ page, numberField }) => {
+  await expect(numberField.input).toHaveValue("-");
+  await expect(numberField.field.locator('m3e-icon-button[aria-label="Clear"]')).toBeVisible();
+  const incomplete = await page.evaluate(() => {
+    const field = document.querySelector("m3e-number-field")!;
+    return {
+      value: field.value,
+      badInput: field.validity.badInput,
+      formValue: new FormData(field.form!).get("amount"),
+      valid: field.form!.checkValidity(),
+    };
+  });
+  expect(incomplete).toEqual({ value: null, badInput: true, formValue: "", valid: false });
+  await numberField.input.blur();
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => field.reportValidity());
+  await expect(numberField.input).toBeFocused();
+  await numberField.input.blur();
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.addEventListener("invalid", (e) => e.preventDefault(), { once: true });
+    field.reportValidity();
+  });
+  await expect(numberField.input).not.toBeFocused();
+
+  const cleared = await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    const events: string[] = [];
+    field.addEventListener("input", () => events.push("input"));
+    field.addEventListener("clear", () => events.push("clear"));
+    field.clear();
+    return { events, value: field.value, badInput: field.validity.badInput };
+  });
+  expect(cleared).toEqual({ events: ["input", "clear"], value: null, badInput: false });
+  await numberField.input.pressSequentially("-");
+  await page.evaluate(() => document.querySelector("form")!.reset());
+  await expect(numberField.input).toHaveValue("");
 });
 
 Given("a number field with numeric constraints", ({ numberField }) => {
@@ -180,13 +650,23 @@ Then("a new number field synchronizes validity and values before rendering", asy
     field.setCustomValidity("");
     field.value = 4;
     const valid = [field.value, field.validity.valid];
+    field.precision = 2;
+    field.value = 4.123;
+    const precision = field.validity.customError;
+    field.value = 4;
     document.body.append(field);
     await field.updateComplete;
     const input = field.shadowRoot!.querySelector("input")!.value;
     field.remove();
-    return { missing, custom, valid, input };
+    return { missing, custom, valid, precision, input };
   });
-  expect(result).toEqual({ missing: true, custom: [true, "Invalid amount"], valid: [4, true], input: "4" });
+  expect(result).toEqual({
+    missing: true,
+    custom: [true, "Invalid amount"],
+    valid: [4, true],
+    precision: true,
+    input: "4.00",
+  });
 });
 
 Then("stepping updates the numeric value and form without editing events", async ({ page }) => {
@@ -249,6 +729,77 @@ Then("the step buttons update the form and respect constraints and canceled edit
     "beforeinput,input,change,beforeinput,input,change,beforeinput,input,change,beforeinput",
   );
   await expect(numberField.field).not.toHaveAttribute("data-submitted");
+});
+
+Then("unavailable steps disable the buttons and ignore arrow keys", async ({ numberField }) => {
+  const decrement = numberField.field.getByRole("button", { name: "Decrease" });
+  const increment = numberField.field.getByRole("button", { name: "Increase" });
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.precision = 2;
+    field.step = 0.001;
+    field.value = 1.23;
+    for (const type of ["beforeinput", "input", "change"]) {
+      field.addEventListener(type, () => (field.dataset.event = type));
+    }
+  });
+  await expect(increment).toBeDisabled();
+  await expect(decrement).toBeDisabled();
+  await numberField.input.focus();
+  await numberField.input.press("ArrowUp");
+  await numberField.input.press("ArrowDown");
+  await expect(numberField.input).toHaveValue("1.23");
+  await expect(numberField.field).not.toHaveAttribute("data-event");
+
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.step = "any";
+    field.min = 1.225;
+    field.max = 1.235;
+  });
+  await expect(increment).toBeDisabled();
+  await expect(decrement).toBeDisabled();
+  await numberField.input.press("ArrowUp");
+  await numberField.input.press("ArrowDown");
+  await expect(numberField.input).toHaveValue("1.23");
+  await expect(numberField.field).not.toHaveAttribute("data-event");
+
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.step = 0.01;
+    field.min = null;
+    field.max = 1.235;
+  });
+  await expect(increment).toBeDisabled();
+  await expect(decrement).toBeEnabled();
+  await numberField.input.press("ArrowUp");
+  await expect(numberField.input).toHaveValue("1.23");
+  await expect(numberField.field).not.toHaveAttribute("data-event");
+
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.step = 0.01;
+    field.min = 1.22;
+    field.max = 1.24;
+  });
+  await expect(increment).toBeEnabled();
+  await expect(decrement).toBeEnabled();
+  await numberField.input.press("ArrowUp");
+  await expect(numberField.input).toHaveValue("1.24");
+  await expect(increment).toBeDisabled();
+  await decrement.click();
+  await expect(numberField.input).toHaveValue("1.23");
+  expect(
+    await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => field.validity.valid),
+  ).toBe(true);
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => (field.readonly = true));
+  await expect(increment).toBeDisabled();
+  await expect(decrement).toBeDisabled();
+  await numberField.input.focus();
+  await numberField.input.press("ArrowUp");
+  await expect(numberField.input).toHaveValue("1.23");
+  await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.readonly = false;
+    field.disabled = true;
+  });
+  await expect(increment).toBeDisabled();
+  await expect(decrement).toBeDisabled();
 });
 
 Given("a number field with custom step icons", ({ numberField }) => {
@@ -339,10 +890,6 @@ Then(
   },
 );
 
-When("the user starts an incomplete negative number", async ({ numberField }) => {
-  await numberField.input.focus();
-  await numberField.input.pressSequentially("-");
-});
 Then("the incomplete number remains invalid and can be completed after a rerender", async ({ page, numberField }) => {
   const result = await page.evaluate(async () => {
     const field = document.querySelector("m3e-number-field")!;
@@ -414,6 +961,12 @@ Then("the number field forwards editing events and supports canceling beforeinpu
   await numberField.input.pressSequentially("29");
   await expect(numberField.field).toHaveAttribute("data-input", "insertText:2:2");
   expect(await numberField.input.inputValue()).toBe("2");
+  await numberField.input.evaluate((input: HTMLInputElement) => {
+    input.value = "5";
+    input.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+  });
+  expect(await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => field.value)).toBe(5);
+  expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("5");
 });
 
 Then("readonly and disabled states control editing, validation, and submission", async ({ page }) => {
@@ -699,6 +1252,28 @@ Then("the number field value, form data, validity and label reflect the empty nu
   await expect
     .poll(() => field.locator("m3e-form-field").evaluate((element) => element.matches(":state(--float-label)")))
     .toBe(false);
+});
+
+Given("a number field with grouping in a form", ({ numberField }) => {
+  numberField.markup = `<form><m3e-number-field name="amount" grouping="always" group-separator="_"
+    decimal-separator="." step="any"></m3e-number-field></form>`;
+});
+When("the browser autofills the grouped number field without an input event", async ({ autofill }) =>
+  autofill.forceAutofill(
+    'document.querySelector("m3e-number-field").shadowRoot.querySelector("input")',
+    "1234.5",
+    true,
+  ),
+);
+Then("the autofilled number is formatted and submitted", async ({ page }) => {
+  const field = page.locator("m3e-number-field");
+  await expect(field.locator("input")).toHaveValue("1_234.5");
+  await expect
+    .poll(() => field.evaluate((element: HTMLElementTagNameMap["m3e-number-field"]) => element.value))
+    .toBe(1234.5);
+  await expect
+    .poll(() => page.locator("form").evaluate((form: HTMLFormElement) => new FormData(form).get("amount")))
+    .toBe("1234.5");
 });
 
 Given("a required number field with a {string} implicit submitter", ({ implicit }, submitter: string) => {
