@@ -255,13 +255,13 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 | Event         | Description                                                                  |
 | ------------- | ---------------------------------------------------------------------------- |
-| `beforeinput` | Dispatched before a segmented edit; canceling it prevents a cancelable edit. |
+| `beforeinput` | Before a segmented edit. Cancel the event to prevent a cancelable edit.      |
 | `input`       | Dispatched after an edit, including an incomplete entry or a clear.          |
 | `change`      | Dispatched when the user commits a change.                                   |
 | `clear`       | Dispatched when the field is cleared, following `input`.                     |
 | `invalid`     | Dispatched when constraint validation fails.                                 |
 
-Timepicker editing events do not bubble from the field; confirming a changed selection dispatches `change`.
+Timepicker editing events do not bubble from the field, but confirming a changed selection dispatches `change`.
 Capture listeners can still observe the timepicker's native composed editing events.
 
 ### 🎛️ CSS Custom Properties

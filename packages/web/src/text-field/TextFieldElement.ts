@@ -197,7 +197,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @property enterKeyHint - The native virtual keyboard enter key hint.
  * @property spellcheck - Whether spellchecking is enabled.
  *
- * @fires beforeinput - Dispatched before a user edit; canceling it prevents the edit when cancelable.
+ * @fires beforeinput - Dispatched before a user edit. Cancel the event to prevent a cancelable edit.
  * @fires input - Dispatched when the user edits the value or the field is cleared.
  * @fires change - Dispatched when the input commits a value change.
  * @fires clear - Dispatched when the value is cleared.
@@ -517,8 +517,7 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
   }
 
   /**
-   * Returns `true` if the element has no validity problems; otherwise,
-   * returns `false`, fires an invalid event.
+   * Returns `true` when the field is valid. Otherwise, dispatches `invalid` and returns `false`.
    * @returns {boolean} Whether the element is valid.
    */
   checkValidity(): boolean {
@@ -527,8 +526,8 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
   }
 
   /**
-   * Returns `true` if the element has no validity problems; otherwise, returns `false`, fires
-   * an invalid event, and (if the event isn't canceled) reports the problem to the user.
+   * Returns `true` when the field is valid. Otherwise, dispatches `invalid`, reports the problem unless
+   * the event is canceled, and returns `false`.
    * @returns {boolean} Whether the element is valid.
    */
   reportValidity(): boolean {

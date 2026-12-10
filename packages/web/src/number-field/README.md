@@ -1,7 +1,10 @@
 # @m3e/web/number-field
 
-The `m3e-number-field` component combines a native number input with `m3e-form-field`, provides step controls, and
-participates in form submission and constraint validation.
+The `m3e-number-field` component combines a native input with `m3e-form-field`, provides step controls, supports
+locale-aware formatting, and participates in form submission and constraint validation.
+
+The field owns numeric editing and formatting. Labels and descriptions are associated with its native input;
+the field submits one canonical numeric value, independently of the displayed formatting.
 
 ```ts
 import "@m3e/web/number-field";
@@ -39,6 +42,45 @@ As with a native number input, non-finite bounds are ignored and invalid step va
 
 ```html
 <m3e-number-field label="Amount" prefix-text="$" step="any" value="12.5"></m3e-number-field>
+```
+
+Use `grouping` to format a value while displaying and editing it. Formatting and parsing use the browser's locale.
+Use `none` (the default) for no grouping, `auto` to follow the locale's preference, or `always` to group whenever
+possible. The field submits the numeric value.
+
+```html
+<m3e-number-field
+  label="Amount"
+  grouping="auto"
+  min-fraction-digits="2"
+  name="amount"
+  value="1234.5"
+></m3e-number-field>
+```
+
+Use `precision` to limit fractional digits and `min-fraction-digits` to control displayed trailing zeros.
+The default precision is `null`, preserving unrestricted decimal entry. Set `precision="0"` for integers only.
+Both fraction-digit settings accept integers from `0` to `15`. Invalid values revert to `null`.
+Over-precision text that cannot be rejected during editing, such as IME composition, remains visible and invalid
+until committed.
+When an editable field with an over-precision value is blurred, the displayed rounded value is committed and
+`input` and `change` events are dispatched. Read-only fields retain their original value.
+Step buttons are disabled when the next step cannot satisfy precision and bounds. Arrow keys ignore those steps.
+
+```html
+<m3e-number-field label="Amount" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
+```
+
+Override the locale's grouping and decimal separators.
+
+```html
+<m3e-number-field
+  label="Amount"
+  grouping="always"
+  group-separator="_"
+  decimal-separator="."
+  value="1234.5"
+></m3e-number-field>
 ```
 
 Override the step button icons.
@@ -178,6 +220,11 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `min`                  | `number \| null`                    | `null`          | Minimum allowed number.                                                        |
 | `max`                  | `number \| null`                    | `null`          | Maximum allowed number.                                                        |
 | `step`                 | `number` \| `"any"`                 | `1`             | Positive step interval, or `"any"` to allow any decimal value.                 |
+| `grouping`             | `"none"` \| `"auto"` \| `"always"`  | `"none"`        | No grouping, locale-preferred grouping, or grouping whenever possible.         |
+| `group-separator`      | `string`                            | `""`            | Custom single-character grouping separator.                                    |
+| `decimal-separator`    | `string`                            | `"default"`     | Decimal separator, or `"default"` to use the locale separator.                 |
+| `precision`            | `number` \| `null`                  | `null`          | Maximum fractional digits accepted while editing; `null` is unrestricted.      |
+| `min-fraction-digits`  | `number` \| `null`                  | `null`          | Minimum fractional digits displayed; capped by `precision` when set.           |
 | `label`                | `string`                            | `""`            | Field label.                                                                   |
 | `name`                 | `string`                            | `""`            | Name used in form submission.                                                  |
 | `placeholder`          | `string`                            | `""`            | Text shown when the input is empty.                                            |

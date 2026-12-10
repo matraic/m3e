@@ -200,8 +200,8 @@ import "@m3e/web/textarea-autosize";
  * @attr rows - The native number of visible rows when autosizing is disabled.
  * @attr cols - The native visible width in average character widths.
  * @attr autosize - Whether the textarea automatically resizes to fit its content.
- * @attr min-rows - The minimum number of rows when autosizing; zero leaves it unset.
- * @attr max-rows - The maximum number of rows when autosizing; zero leaves it unset.
+ * @attr min-rows - The minimum number of rows when autosizing, or zero to leave it unset.
+ * @attr max-rows - The maximum number of rows when autosizing, or zero to leave it unset.
  * @attr placeholder - Text displayed when the textarea is empty.
  * @attr autocomplete - The native autocomplete hint.
  * @attr inputmode - The native virtual keyboard hint.
@@ -229,7 +229,7 @@ import "@m3e/web/textarea-autosize";
  * @property enterKeyHint - The native virtual keyboard enter key hint.
  * @property spellcheck - Whether spellchecking is enabled.
  *
- * @fires beforeinput - Dispatched before a user edit; canceling it prevents the edit when cancelable.
+ * @fires beforeinput - Dispatched before a user edit. Cancel the event to prevent a cancelable edit.
  * @fires input - Dispatched when the user edits or clears the value.
  * @fires change - Dispatched when the textarea commits a value change.
  * @fires clear - Dispatched when the value is cleared.

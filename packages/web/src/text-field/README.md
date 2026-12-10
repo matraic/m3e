@@ -87,9 +87,9 @@ Use `clearable` to provide a clear button. Override its icon with the `clear-ico
 </m3e-text-field>
 ```
 
-Use `password-toggle` to offer a show/hide button for a password field. The password starts masked;
-`show-password-label` and `hide-password-label` customize the accessible action labels. Use
-`show-password-icon` and `hide-password-icon` to replace the default icons.
+Use `password-toggle` to let users show or hide a password. The password starts masked. Use `show-password-label`
+and `hide-password-label` to customize the accessible action labels, and `show-password-icon` and `hide-password-icon`
+to replace the default icons.
 
 ```html
 <m3e-text-field label="Password" type="password" password-toggle>
@@ -152,14 +152,14 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `type`                 | `"text"` \| `"email"` \| `"password"` \| `"search"` \| `"tel"` \| `"url"` | `"text"`          | The native text input type.                                                     |
 | `variant`              | `"outlined"` \| `"filled"`                                                | `"outlined"`      | The appearance variant of the field.                                            |
 | `placeholder`          | `string`                                                                  | `""`              | Text displayed when the input is empty.                                         |
-| `autocomplete`         | `string`                                                                  | `""`              | The native autocomplete hint; empty leaves the input attribute unset.           |
+| `autocomplete`         | `string`                                                                  | `""`              | Native autocomplete hint, or empty to leave the input attribute unset.          |
 | `inputmode`            | `string`                                                                  | Browser default   | The virtual keyboard hint forwarded to the input.                               |
 | `enterkeyhint`         | `string`                                                                  | Browser default   | The virtual keyboard enter key hint forwarded to the input.                     |
 | `spellcheck`           | `"true"` \| `"false"`                                                     | Browser default   | The spellchecking setting forwarded to the input.                               |
 | `required`             | `boolean`                                                                 | `false`           | Whether a value is required.                                                    |
 | `readonly`             | `boolean`                                                                 | `false`           | Whether the input is read-only.                                                 |
 | `disabled`             | `boolean`                                                                 | `false`           | Whether the field is disabled.                                                  |
-| `minlength`            | `number`                                                                  | `-1`              | The minimum input length; negative leaves it unset.                             |
+| `minlength`            | `number`                                                                  | `-1`              | Minimum input length, or a negative value to leave it unset.                     |
 | `maxlength`            | `number`                                                                  | `-1`              | The maximum input length.                                                       |
 | `pattern`              | `string`                                                                  | `""`              | The regular expression used to validate the input value.                        |
 | `float-label`          | `"always"` \| `"auto"`                                                    | `"auto"`          | Whether the label floats always or only when needed.                            |
@@ -182,7 +182,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 | Event         | Description                                                                    |
 | ------------- | ------------------------------------------------------------------------------ |
-| `beforeinput` | Dispatched before a user edit; canceling it prevents the edit when cancelable. |
+| `beforeinput` | Dispatched before a user edit. Cancel the event to prevent a cancelable edit.  |
 | `input`       | Dispatched when the user edits the value or the field is cleared.              |
 | `change`      | Dispatched when the input commits a value change.                              |
 | `clear`       | Dispatched when the value is cleared.                                          |

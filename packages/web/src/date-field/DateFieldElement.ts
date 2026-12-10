@@ -271,7 +271,7 @@ import "@m3e/web/timepicker";
  * @attr timepicker-mode-toggle-label - The timepicker's mode toggle label.
  * @attr timepicker-period-toggle-label - The timepicker's AM/PM toggle label.
  *
- * @fires beforeinput - Dispatched before an edit; canceling it prevents the edit.
+ * @fires beforeinput - Dispatched before an edit. Cancel the event to prevent a cancelable edit.
  * @fires input - Dispatched after an edit, including when the value is incomplete.
  * @fires change - Dispatched when the user commits a change.
  * @fires clear - Dispatched after the field is cleared.
@@ -573,7 +573,7 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     return this[internals].reportValidity();
   }
 
-  /** Sets a custom validity message; pass an empty string to clear it. */
+  /** Sets a custom validity message. Pass an empty string to clear it. */
   setCustomValidity(error: string): void {
     this.#customValidity = error;
     this.#input.setCustomValidity(error);

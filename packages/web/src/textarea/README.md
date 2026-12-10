@@ -192,8 +192,8 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `rows`                 | `number`                            | `2`             | Native visible rows when autosizing is disabled.        |
 | `cols`                 | `number`                            | `20`            | Native visible width in average character widths.       |
 | `autosize`             | `boolean`                           | `false`         | Resize to fit the content.                              |
-| `min-rows`             | `number`                            | `0`             | Minimum autosize rows; zero leaves the limit unset.     |
-| `max-rows`             | `number`                            | `0`             | Maximum autosize rows; zero leaves the limit unset.     |
+| `min-rows`             | `number`                            | `0`             | Minimum autosize rows, or zero to leave it unset.       |
+| `max-rows`             | `number`                            | `0`             | Maximum autosize rows, or zero to leave it unset.       |
 | `placeholder`          | `string`                            | `""`            | Text displayed when the textarea is empty.              |
 | `autocomplete`         | `string`                            | `""`            | Native autocomplete hint.                               |
 | `inputmode`            | `string`                            | Browser default | Native virtual keyboard hint.                           |
@@ -202,7 +202,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `required`             | `boolean`                           | `false`         | Whether a value is required.                            |
 | `readonly`             | `boolean`                           | `false`         | Whether the textarea is read-only.                      |
 | `disabled`             | `boolean`                           | `false`         | Whether the field is disabled.                          |
-| `minlength`            | `number`                            | `-1`            | Minimum input length; negative leaves it unset.         |
+| `minlength`            | `number`                            | `-1`            | Minimum input length, or a negative value to unset it.  |
 | `maxlength`            | `number`                            | `-1`            | The maximum input length.                               |
 | `float-label`          | `"auto"` \| `"always"`              | `"auto"`        | Whether the label floats always or only when needed.    |
 | `hide-label`           | `boolean`                           | `false`         | Visually hide the label while keeping it accessible.    |
@@ -229,7 +229,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 | Event         | Description                                                                    |
 | ------------- | ------------------------------------------------------------------------------ |
-| `beforeinput` | Dispatched before a user edit; canceling it prevents the edit when cancelable. |
+| `beforeinput` | Dispatched before a user edit. Cancel the event to prevent a cancelable edit.  |
 | `input`       | Dispatched when the user edits or clears the value.                            |
 | `change`      | Dispatched when the textarea commits a value change.                           |
 | `clear`       | Dispatched when the value is cleared, following `input`.                       |
