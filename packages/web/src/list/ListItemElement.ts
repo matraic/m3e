@@ -247,6 +247,10 @@ export class M3eListItemElement extends ReconnectedCallback(AttachInternals(Role
       align-items: unset;
       justify-content: unset;
     }
+    :host(:is(:state(--one-line), :--one-line)) .content > slot:not([name]) {
+      display: block;
+      text-box: trim-both text;
+    }
     ::slotted([slot="overline"]) {
       font-size: var(--m3e-list-item-overline-font-size, ${DesignToken.typescale.standard.label.small.fontSize});
       font-weight: var(--m3e-list-item-overline-font-weight, ${DesignToken.typescale.standard.label.small.fontWeight});

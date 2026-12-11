@@ -243,6 +243,11 @@ export class M3eNavMenuItemElement extends SuppressInitialAnimation(
       position: relative;
       vertical-align: middle;
     }
+    .label > slot {
+      display: block;
+      min-width: 0;
+      text-box: trim-both text;
+    }
     ::slotted([slot="badge"]) {
       flex: none;
       position: relative;

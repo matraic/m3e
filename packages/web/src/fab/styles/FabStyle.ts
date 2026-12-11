@@ -63,6 +63,7 @@ export const FabStyle: CSSResultGroup = css`
   }
   .label {
     white-space: nowrap;
+    text-box: trim-both text;
     transition: ${unsafeCSS(`color ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard}`)};
   }
   .icon {

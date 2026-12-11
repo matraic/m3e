@@ -57,6 +57,9 @@ export abstract class CalendarViewElementBase extends LitElement {
     .item > span {
       position: relative;
     }
+    .item > span:not(.visually-hidden) {
+      text-box: trim-both text;
+    }
     .item {
       display: flex;
       align-items: center;

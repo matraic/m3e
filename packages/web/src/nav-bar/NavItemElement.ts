@@ -241,6 +241,7 @@ export class M3eNavItemElement extends SupportsDirectionality(
     }
     :host(:is(:state(--horizontal), :--horizontal)) .label {
       white-space: nowrap;
+      text-box: trim-both text;
     }
     ::slotted([slot="icon"]),
     ::slotted([slot="selected-icon"]) {

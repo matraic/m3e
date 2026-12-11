@@ -162,6 +162,7 @@ export abstract class MenuItemElementBase extends KeyboardClick(
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      text-box: trim-both text;
     }
     ::slotted([slot="icon"]),
     ::slotted([slot="trailing-icon"]),

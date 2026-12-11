@@ -127,6 +127,10 @@ export class M3eBadgeElement extends ReconnectedCallback(HtmlFor(SupportsDirecti
     :host([for]) {
       display: contents;
     }
+    slot {
+      display: block;
+      text-box: trim-both text;
+    }
     :host([for]) .outer {
       position: absolute;
       z-index: 1;

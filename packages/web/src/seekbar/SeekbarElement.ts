@@ -286,6 +286,9 @@ export class M3eSeekbarElement extends SupportsDirectionality(
           visibility ${DesignToken.motion.duration.short3} ${DesignToken.motion.easing.standard} allow-discrete`,
       )};
     }
+    .label-text {
+      text-box: trim-both text;
+    }
     :host(:is(:state(--rtl), :--rtl)) .label {
       translate: 50% 0;
     }
@@ -684,7 +687,7 @@ export class M3eSeekbarElement extends SupportsDirectionality(
           </svg>
         </div>
         <div class=${this.#pointerId !== undefined ? "thumb dragging" : "thumb"}>
-          <div class="label" aria-hidden="true">${this.#labelText}</div>
+          <div class="label" aria-hidden="true"><span class="label-text">${this.#labelText}</span></div>
           <div class="handle"></div>
           <m3e-focus-ring class="focus-ring" ?disabled=${this.#interactionDisabled}></m3e-focus-ring>
         </div>

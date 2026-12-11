@@ -205,6 +205,9 @@ export class M3eTabElement extends Selected(
       justify-content: center;
       column-gap: var(--m3e-tab-spacing, ${DesignToken.measurement.space100});
     }
+    .label {
+      text-box: trim-both text;
+    }
     ::slotted([slot="icon"]) {
       width: 1em;
       font-size: var(--m3e-tab-icon-size, 24px) !important;

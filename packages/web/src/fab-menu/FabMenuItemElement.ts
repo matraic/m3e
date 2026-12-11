@@ -220,6 +220,7 @@ export class M3eFabMenuItemElement extends KeyboardClick(
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-box: trim-both text;
       transition: ${unsafeCSS(`color ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard}`)};
     }
     .icon {

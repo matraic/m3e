@@ -176,6 +176,7 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-box: trim-both text;
     }
     a {
       all: unset;

@@ -146,9 +146,11 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
       --m3e-form-field-tracking: var(--m3e-paginator-tracking, ${DesignToken.typescale.standard.body.small.tracking});
     }
     .items-per-page-label {
-      display: flex;
-      align-items: center;
       margin-inline-end: ${DesignToken.measurement.space100};
+    }
+    .items-per-page-label,
+    .range-label {
+      text-box: trim-both text;
     }
     .form-field {
       min-width: auto;

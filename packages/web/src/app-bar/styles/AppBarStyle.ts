@@ -157,6 +157,10 @@ export const AppBarStyle: CSSResult = css`
   :host(:not(:is(:state(--small), :--small))) .wrapper {
     flex-direction: column;
   }
+  :host(:is(:state(--small), :--small)) .wrapper:not(.with-subtitle) .title,
+  .wrapper.compact:not(.with-subtitle) .title {
+    text-box: trim-both text;
+  }
   :host([centered]) .title,
   :host([centered]) .subtitle {
     text-align: center;

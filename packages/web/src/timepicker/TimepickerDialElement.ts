@@ -299,6 +299,9 @@ export class M3eTimepickerDialElement extends SuppressInitialAnimation(
       transition-delay: ${DesignToken.motion.duration.medium1};
       transition: ${unsafeCSS(`color ${DesignToken.motion.duration.short1} ${DesignToken.motion.easing.standard}`)};
     }
+    .numeral > span {
+      text-box: trim-both text;
+    }
     .numeral:not(.active):not(.disabled) {
       color: var(--m3e-timepicker-dial-numeral-color, ${DesignToken.color.onSurface});
     }
@@ -516,7 +519,7 @@ export class M3eTimepickerDialElement extends SuppressInitialAnimation(
       class="${classMap({ numeral: true, inner, active, disabled })}"
       style="${safeStyleMap({ "--_numeral-angle": `${angle}deg` })}"
     >
-      ${label}
+      <span>${label}</span>
     </div>`;
   }
 

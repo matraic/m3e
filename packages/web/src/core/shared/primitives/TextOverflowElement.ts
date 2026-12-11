@@ -47,6 +47,7 @@ export class M3eTextOverflowElement extends LitElement {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      text-box: trim-both text;
     }
   `;
 

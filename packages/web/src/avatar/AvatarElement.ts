@@ -54,6 +54,7 @@ export class M3eAvatarElement extends LitElement {
     }
     .base {
       contain: layout style paint;
+      position: relative;
       user-select: none;
       white-space: nowrap;
       width: 100%;
@@ -86,7 +87,13 @@ export class M3eAvatarElement extends LitElement {
       background-color: var(--m3e-avatar-color, ${DesignToken.color.primaryContainer});
       color: var(--m3e-avatar-label-color, ${DesignToken.color.onPrimaryContainer});
     }
+    slot {
+      display: block;
+      text-box: trim-both text;
+    }
     ::slotted(img) {
+      position: absolute;
+      inset: 0;
       display: block;
       margin: 0 auto;
       overflow: hidden;

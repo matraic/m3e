@@ -194,6 +194,11 @@ export class M3eTreeItemElement extends Selected(Disabled(AttachInternals(Role(L
       flex: none;
       margin-inline-end: var(--m3e-tree-item-checkbox-label-space, ${DesignToken.measurement.space100});
     }
+    .label > slot {
+      display: block;
+      min-width: 0;
+      text-box: trim-both text;
+    }
     .icon,
     .toggle {
       flex: none;

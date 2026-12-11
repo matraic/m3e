@@ -151,6 +151,9 @@ export class M3eSliderThumbElement extends Dirty(
       line-height: var(--m3e-slider-label-line-height, ${DesignToken.typescale.standard.label.medium.lineHeight});
       letter-spacing: var(--m3e-slider-label-tracking, ${DesignToken.typescale.standard.label.medium.tracking});
     }
+    .label-text {
+      text-box: trim-both text;
+    }
     :host(:hover) .label,
     :host(:is(:active, :focus-visible, :is(:state(--active), :--active)):not([aria-disabled="true"])) .label {
       visibility: var(--_slider-label-visibility, hidden);
@@ -316,7 +319,7 @@ export class M3eSliderThumbElement extends Dirty(
 
   /** @inheritdoc */
   protected override render(): unknown {
-    return html`<div class="label" aria-hidden="true">${this.#labelText}</div>
+    return html`<div class="label" aria-hidden="true"><span class="label-text">${this.#labelText}</span></div>
       <div class="base">
         <m3e-focus-ring class="focus-ring" ?disabled="${this.disabled}"></m3e-focus-ring>
         <div class="touch" aria-hidden="true"></div>
