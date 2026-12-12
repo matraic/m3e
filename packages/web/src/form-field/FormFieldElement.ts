@@ -30,6 +30,8 @@ import {
   setCustomEnumState,
   setCustomState,
   SlotContentController,
+  waitForUpdate,
+  waitForUpgrade,
 } from "@m3e/web/core";
 
 import { M3eAriaDescriber } from "@m3e/web/core/a11y";
@@ -1308,11 +1310,12 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
       this.#syncDescriptions();
 
-      const tagname = this.#control.tagName.toLowerCase();
+      const control = this.#control;
+      const tagname = control.tagName.toLowerCase();
       if (tagname.startsWith("m3e-") && !customElements.get(tagname)) {
-        customElements.whenDefined(tagname).then(() => this.#bindValueInterceptor());
+        waitForUpgrade(control).then(() => this.#bindValueInterceptor(control));
       } else {
-        this.#bindValueInterceptor();
+        this.#bindValueInterceptor(control);
       }
 
       if (this.#ownsValidity) {
@@ -1324,9 +1327,21 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   }
 
   /** @private */
-  #bindValueInterceptor(): void {
-    if (!this.#control) return;
-    this.#removeValueInterceptor = interceptProperty(this.#control, "value", {
+  #bindValueInterceptor(control: FormFieldControl): void {
+    if (this.#control !== control || this.#removeValueInterceptor) return;
+    if (control instanceof LitElement && !control.hasUpdated) {
+      const value = control.value;
+      waitForUpdate(control).then(() => {
+        if (this.#control !== control || this.#removeValueInterceptor) return;
+        this.#bindValueInterceptor(control);
+        if (!Object.is(control.value, value)) {
+          this.notifyControlStateChange(true);
+        }
+      });
+      return;
+    }
+
+    this.#removeValueInterceptor = interceptProperty(control, "value", {
       set: (value, setter) => {
         setter(value);
         this.notifyControlStateChange(true);
