@@ -289,6 +289,25 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
     if (changedProperties.has("_mode")) {
       this.#updateMode();
     }
+
+    // Resolve cancellation before rendering to avoid another update, only close an active popover.
+    const open = this.open;
+    if (
+      changedProperties.has("open") &&
+      (open || (this.hasUpdated && this._view.popover === "manual")) &&
+      !this.dispatchEvent(
+        new ToggleEvent("beforetoggle", {
+          oldState: open ? "closed" : "open",
+          newState: open ? "open" : "closed",
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+        }),
+      )
+    ) {
+      this.open = !open;
+      changedProperties.delete("open");
+    }
   }
 
   /** @inheritdoc */
@@ -551,21 +570,6 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
 
   /** @private */
   async #openDocked(): Promise<void> {
-    if (
-      !this.dispatchEvent(
-        new ToggleEvent("beforetoggle", {
-          oldState: "closed",
-          newState: "open",
-          bubbles: true,
-          composed: true,
-          cancelable: true,
-        }),
-      )
-    ) {
-      this.open = false;
-      return;
-    }
-
     this.#openMode = this.currentMode;
     const view = this._view;
 
@@ -633,21 +637,6 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
   #closeDocked(): void {
     const view = this._view;
     if (view.popover !== "manual") return;
-    if (
-      !this.dispatchEvent(
-        new ToggleEvent("beforetoggle", {
-          oldState: "open",
-          newState: "closed",
-          bubbles: true,
-          composed: true,
-          cancelable: true,
-        }),
-      )
-    ) {
-      this.open = true;
-      return;
-    }
-
     this.#openMode = undefined;
     this.#scrollLockController.unlock();
     this.#inertController.unlock();
@@ -689,21 +678,6 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
 
   /** @private */
   async #openFullscreen(): Promise<void> {
-    if (
-      !this.dispatchEvent(
-        new ToggleEvent("beforetoggle", {
-          oldState: "closed",
-          newState: "open",
-          bubbles: true,
-          composed: true,
-          cancelable: true,
-        }),
-      )
-    ) {
-      this.open = false;
-      return;
-    }
-
     this.#openMode = this.currentMode;
     this.#scrollLockController.lock();
     this.#inertController.lock();
@@ -765,21 +739,6 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
   async #closeFullscreen(): Promise<void> {
     const view = this._view;
     if (view.popover !== "manual") return;
-
-    if (
-      !this.dispatchEvent(
-        new ToggleEvent("beforetoggle", {
-          oldState: "open",
-          newState: "closed",
-          bubbles: true,
-          composed: true,
-          cancelable: true,
-        }),
-      )
-    ) {
-      this.open = true;
-      return;
-    }
 
     this.#openMode = undefined;
     this.#scrollLockController.unlock();
