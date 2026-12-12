@@ -96,6 +96,18 @@ Feature: Form field
       When the application changes the form field label to "Full legal name"
       Then the form field control is accessible as "Full legal name"
       And the outline notch matches the label "Full legal name" and is wider
+      When the application removes the form field label
+      Then the outline notch label is empty
+      And the outline notch is hidden
+
+    Scenario: Changing variants preserves the current label in the outline notch
+      Given a form field labelled "Name" with an always-floating label
+      When the form field renders
+      Then the outline notch matches the label "Name"
+      When the application changes the form field variant to "filled"
+      And the application changes the form field label to "Full legal name"
+      And the application changes the form field variant to "outlined"
+      Then the outline notch matches the label "Full legal name" and is wider
 
     Scenario: A disabled control cannot be focused by clicking the field
       Given a disabled form field control

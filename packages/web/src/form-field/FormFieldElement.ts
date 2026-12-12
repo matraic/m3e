@@ -886,7 +886,6 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   });
 
   /** @private */ #focused = false;
-  /** @private */ @state() private _pseudoLabel = "";
   /** @private */ @state() private _required = false;
   /** @private */ @state() private _invalid = false;
   /** @private */ @state() private _validationMessage = "";
@@ -1030,6 +1029,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
     if (changedProperties.has("variant")) {
       this.#alignTextareaAdornments();
+      this.#updateLabel(this.shadowRoot?.querySelector('slot[name="label"]') ?? null);
     }
   }
 
@@ -1056,7 +1056,9 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
               <div class="outline-start"></div>
               <div class="outline-notch">
                 <div class="pseudo-label">
-                  ${this._pseudoLabel} ${!this.hideRequiredMarker && this._required ? html`&nbsp;*` : nothing}
+                  <span class="pseudo-label-text"></span> ${!this.hideRequiredMarker && this._required
+                    ? html`&nbsp;*`
+                    : nothing}
                 </div>
               </div>
               <div class="outline-end"></div>
@@ -1128,7 +1130,11 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   #updateLabel(slot: HTMLSlotElement | null): void {
     if (!slot) return;
     setCustomState(this, "--with-label", !this.hideLabel && slot.assignedElements({ flatten: true }).length > 0);
-    this._pseudoLabel = getTextContent(slot);
+    // Slot callbacks run after rendering, so update the notch without scheduling another Lit update.
+    const pseudoLabel = this.shadowRoot?.querySelector(".pseudo-label-text");
+    if (pseudoLabel) {
+      pseudoLabel.textContent = getTextContent(slot);
+    }
   }
 
   /** @private */

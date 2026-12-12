@@ -161,6 +161,18 @@ Then("the outline notch matches the label {string} and is wider", async ({ formF
     .poll(() => formField.field.locator(".outline-notch").evaluate((element) => element.getBoundingClientRect().width))
     .toBeGreaterThan(formField.notchWidth);
 });
+When("the application removes the form field label", async ({ formField }) =>
+  formField.field.locator('[slot="label"]').evaluate((label) => label.remove()),
+);
+Then("the outline notch label is empty", async ({ formField }) =>
+  expect(formField.field.locator(".pseudo-label-text")).toHaveText(""),
+);
+Then("the outline notch is hidden", async ({ formField }) =>
+  expect(formField.field.locator(".outline-notch")).toBeHidden(),
+);
+When("the application changes the form field variant to {string}", async ({ formField }, variant: string) =>
+  formField.field.evaluate((element, value) => element.setAttribute("variant", value), variant),
+);
 
 Given("a disabled form field control", ({ formField }) => {
   formField.html = formField.markup("Disabled field", "", "disabled");
