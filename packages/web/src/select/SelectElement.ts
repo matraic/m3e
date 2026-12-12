@@ -485,7 +485,22 @@ export class M3eSelectElement
   }
 
   /** @inheritdoc */
+  protected override willUpdate(changedProperties: PropertyValues<this>): void {
+    super.willUpdate(changedProperties);
+
+    // Initialize options before rendering to avoid scheduling a second update.
+    if (!this.hasUpdated) {
+      this.#initMutation();
+    }
+  }
+
+  /** @inheritdoc */
   protected override update(changedProperties: PropertyValues): void {
+    // Clear the pending value before rendering to avoid scheduling a second update.
+    if (changedProperties.has("_pendingValue") && this.options.length > 0) {
+      this.#applyPendingValue();
+    }
+
     super.update(changedProperties);
 
     if (changedProperties.has("disabled") && this.disabled) {
@@ -494,10 +509,6 @@ export class M3eSelectElement
 
     if (changedProperties.has("hideSelectionIndicator")) {
       this.#options.forEach((x) => setCustomState(x, "--hide-selection-indicator", this.hideSelectionIndicator));
-    }
-
-    if (changedProperties.has("_pendingValue") && this.options.length > 0) {
-      this.#applyPendingValue();
     }
   }
 
@@ -510,8 +521,6 @@ export class M3eSelectElement
     if (this.#formField && this._focusRing) {
       this._focusRing.style.display = "none";
     }
-
-    this.#initMutation();
   }
 
   /** @inheritdoc */
