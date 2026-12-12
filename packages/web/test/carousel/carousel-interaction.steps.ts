@@ -47,6 +47,15 @@ Then("the interaction carousel reflects index three and emits change", async ({ 
   interactionCarousel.advance(),
 );
 
+Given(
+  "an interaction carousel {string} with {string} items and initial index {string}",
+  async ({ interactionCarousel }, tag: string, items: string, index: string) =>
+    interactionCarousel.start(interactionCarousel.initialSelectionNormalization(tag, items, index)),
+);
+Then("the interaction carousel normalizes its selected index to {int}", async ({ interactionCarousel }, expected: number) =>
+  interactionCarousel.expectInitialSelection(expected),
+);
+
 Given("an interaction carousel grid of five destinations between outside buttons", async ({ interactionCarousel }) =>
   interactionCarousel.start(interactionCarousel.responsiveGridNavigation()),
 );

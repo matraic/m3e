@@ -530,7 +530,6 @@ export class M3eCarouselElement extends CarouselElementBase {
     this.#observeSizeProbes();
     this.#layoutItems();
     this.#scrollToSelected();
-    this.requestUpdate();
     this.#slotTrackingReady = true;
   }
 
@@ -546,6 +545,23 @@ export class M3eCarouselElement extends CarouselElementBase {
       }
 
       this.#applyVariant();
+
+      if (this.#slotTrackingReady) {
+        // Synchronization can clamp selection, so run it before rendering rather than in updated().
+        this.#syncItems();
+      }
+    }
+
+    if (changedProperties.has("selectedIndex")) {
+      // The first render has no slot yet; count default-slot children, including forwarded assignments.
+      const itemCount = this.hasUpdated
+        ? this.#items.length
+        : [...this.children]
+            .filter((child) => !child.getAttribute("slot"))
+            .flatMap((child) => (child instanceof HTMLSlotElement ? child.assignedElements({ flatten: true }) : [child]))
+            .filter((child) => child instanceof M3eCarouselItemElement && !child.hasAttribute("hidden")).length;
+      const selectedIndex = this._clampIndex(this.selectedIndex, itemCount);
+      if (selectedIndex !== this.selectedIndex) this.selectedIndex = selectedIndex;
     }
   }
 
@@ -564,21 +580,11 @@ export class M3eCarouselElement extends CarouselElementBase {
 
       this.#renderedDirection = direction;
 
-      if (changedProperties.has("variant")) {
-        this.#syncItems();
-      }
-
       this.#layoutItems();
       this.#scrollToSelected(false);
     }
 
     if (changedProperties.has("selectedIndex")) {
-      const selectedIndex = this._clampIndex(this.selectedIndex);
-
-      if (selectedIndex !== this.selectedIndex) {
-        this.selectedIndex = selectedIndex;
-      }
-
       if (this.#indexChangedByScroll) {
         this.#indexChangedByScroll = false;
       } else {

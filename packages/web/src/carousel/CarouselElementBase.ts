@@ -71,10 +71,10 @@ export abstract class CarouselElementBase extends AttachInternals(Role(LitElemen
   protected abstract _moveTo(index: number, scroll: boolean, emit: boolean): void;
 
   /** @private */
-  protected _clampIndex(index: number): number {
-    if (!this.items.length || !Number.isFinite(index)) return 0;
+  protected _clampIndex(index: number, itemCount = this.items.length): number {
+    if (!itemCount || !Number.isFinite(index)) return 0;
 
-    return Math.max(0, Math.min(this.items.length - 1, Math.trunc(index)));
+    return Math.max(0, Math.min(itemCount - 1, Math.trunc(index)));
   }
 
   /** @private */

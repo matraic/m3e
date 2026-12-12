@@ -16,6 +16,25 @@ Feature: Carousel interaction
       | m3e-carousel |
       | m3e-carousel-grid |
 
+  Scenario Outline: An initial selected index is normalized against available items
+
+    Given an interaction carousel "<tag>" with "<items>" items and initial index "<index>"
+    Then the interaction carousel normalizes its selected index to <expected>
+
+    Examples:
+      | tag               | items     | index | expected |
+      | m3e-carousel      | two       | 9     | 1        |
+      | m3e-carousel      | two       | -1    | 0        |
+      | m3e-carousel      | two       | 1.5   | 1        |
+      | m3e-carousel      | empty     | 9     | 0        |
+      | m3e-carousel      | hidden    | 9     | 0        |
+      | m3e-carousel      | forwarded | 9     | 1        |
+      | m3e-carousel-grid | two       | 9     | 1        |
+      | m3e-carousel-grid | two       | -1    | 0        |
+      | m3e-carousel-grid | two       | 1.5   | 1        |
+      | m3e-carousel-grid | empty     | 9     | 0        |
+      | m3e-carousel-grid | hidden    | 9     | 0        |
+
   Scenario: A responsive grid exposes rows, dimensions, shared navigation and two-dimensional focus
 
     Given an interaction carousel grid of five destinations between outside buttons

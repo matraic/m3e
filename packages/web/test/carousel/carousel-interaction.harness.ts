@@ -68,6 +68,28 @@ export class InteractionCarouselHarness {
     yield;
   }
 
+  async *initialSelectionNormalization(tag: string, items: string, index: string): AsyncGenerator<void> {
+    if (tag !== "m3e-carousel" && tag !== "m3e-carousel-grid") throw new Error(`Unknown carousel: ${tag}`);
+    if (!["two", "empty", "hidden", "forwarded"].includes(items)) throw new Error(`Unknown items: ${items}`);
+    const first = items === "empty" ? "" : "<m3e-carousel-item>First</m3e-carousel-item>";
+    const second =
+      items === "two" || items === "forwarded"
+        ? "<m3e-carousel-item>Second</m3e-carousel-item>"
+        : items === "hidden"
+          ? "<m3e-carousel-item hidden>Second</m3e-carousel-item>"
+          : "";
+    const markup =
+      items === "forwarded"
+        ? `<div><template shadowrootmode="open"><${tag} selected-index="${index}" style="width: 520px"><slot></slot></${tag}></template>${first}${second}</div>`
+        : `<${tag} selected-index="${index}" style="width: 520px">${first}${second}</${tag}>`;
+    await this.render(markup);
+    yield;
+  }
+
+  async expectInitialSelection(expected: number): Promise<void> {
+    await expect(this.page.locator("m3e-carousel, m3e-carousel-grid")).toHaveJSProperty("selectedIndex", expected);
+  }
+
   async *responsiveGridNavigation(): AsyncGenerator<void> {
     const { page, render } = this;
     await render(`

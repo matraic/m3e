@@ -100,9 +100,9 @@ export class M3eCarouselGridElement extends CarouselElementBase {
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
+    this.#childrenMutationController.observe(this);
 
     if (this.hasUpdated) {
-      this.#childrenMutationController.observe(this);
       this.#syncItems();
       this.#observeColumnProbe();
     }
@@ -128,9 +128,21 @@ export class M3eCarouselGridElement extends CarouselElementBase {
   protected override firstUpdated(changedProperties: PropertyValues<this>): void {
     super.firstUpdated(changedProperties);
 
-    this.#childrenMutationController.observe(this);
-    this.#syncItems();
     this.#observeColumnProbe();
+  }
+
+  /** @inheritdoc */
+  protected override willUpdate(changedProperties: PropertyValues<this>): void {
+    super.willUpdate(changedProperties);
+
+    // Populate rows before the first render instead of requesting another update from firstUpdated().
+    if (!this.hasUpdated) this.#syncItems();
+
+    if (changedProperties.has("selectedIndex")) {
+      // Correct invalid selections before rendering to avoid scheduling a follow-up update.
+      const selectedIndex = this._clampIndex(this.selectedIndex);
+      if (selectedIndex !== this.selectedIndex) this.selectedIndex = selectedIndex;
+    }
   }
 
   /** @inheritdoc */
@@ -141,10 +153,7 @@ export class M3eCarouselGridElement extends CarouselElementBase {
     this.ariaColCount = `${this.#columns}`;
 
     if (changedProperties.has("selectedIndex")) {
-      const selectedIndex = this._clampIndex(this.selectedIndex);
-
-      if (selectedIndex !== this.selectedIndex) this.selectedIndex = selectedIndex;
-      else this.#scrollToItem(selectedIndex);
+      this.#scrollToItem(this.selectedIndex);
     }
   }
 
