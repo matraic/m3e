@@ -655,6 +655,21 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
   }
 
   /** @inheritdoc */
+  protected override willUpdate(changedProperties: PropertyValues<this>): void {
+    super.willUpdate(changedProperties);
+
+    // Restore canceled transitions before rendering and applying their side effects.
+    const open = this.open;
+    if (
+      changedProperties.has("open") &&
+      !this.dispatchEvent(new Event(open ? "opening" : "closing", { cancelable: true }))
+    ) {
+      this.open = !open;
+      changedProperties.delete("open");
+    }
+  }
+
+  /** @inheritdoc */
   protected override updated(_changedProperties: PropertyValues<this>): void {
     super.updated(_changedProperties);
 
@@ -667,11 +682,6 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
 
     if (_changedProperties.has("open")) {
       if (this.open) {
-        if (!this.dispatchEvent(new Event("opening", { cancelable: true }))) {
-          this.open = false;
-          return;
-        }
-
         // Only one sheet can be open at a time.
         if (M3eBottomSheetElement.__openSheet !== this) {
           M3eBottomSheetElement.__openSheet?.hide();
@@ -693,11 +703,6 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
         }
         this.#requestDetent = undefined;
       } else {
-        if (!this.dispatchEvent(new Event("closing", { cancelable: true }))) {
-          this.open = true;
-          return;
-        }
-
         // The following ensures layout is stable so that first tab isn't "skipped"
         requestAnimationFrame(() => (this.inert = true));
 
