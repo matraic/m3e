@@ -957,6 +957,17 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     if (_changedProperties.has("orientation")) {
       this.#applyOrientation();
     }
+    // Recompute ticks before rendering to avoid scheduling another update.
+    if (
+      _changedProperties.has("min") ||
+      _changedProperties.has("max") ||
+      _changedProperties.has("orientation") ||
+      _changedProperties.has("centered") ||
+      _changedProperties.has("discrete") ||
+      _changedProperties.has("step")
+    ) {
+      this.#updateDimensions();
+    }
   }
 
   /** @inheritdoc */
@@ -975,13 +986,6 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       // now describes the wrong one.
       this.#resizeController.unobserve(this);
       this.#resizeController.observe(this);
-    } else if (
-      boundsChanged ||
-      _changedProperties.has("centered") ||
-      _changedProperties.has("discrete") ||
-      _changedProperties.has("step")
-    ) {
-      this.#updateDimensions();
     }
     if (this.#iconController.hasTargets) {
       this.#updateInsetIcons();
@@ -1047,6 +1051,8 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
 
   /** @private */
   #syncInsetIcons(): void {
+    // The cached track query must not run before the first render.
+    if (!this.hasUpdated) return;
     this.#iconController.unobserveAll();
     const track = this._track;
     if (!track) return;
@@ -1246,7 +1252,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   #updateDimensions(): void {
     const lowerThumb = this.lowerThumb;
     if (!lowerThumb) {
-      this._ticks = [];
+      if (this._ticks.length) this._ticks = [];
       return;
     }
     const style = this._track?.style;
