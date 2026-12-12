@@ -1035,12 +1035,12 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
   /** @inheritdoc */
   protected override update(changedProperties: PropertyValues): void {
-    super.update(changedProperties);
-
     if (changedProperties.has("error")) {
       this.#ownsValidity = true;
       this.#updateCustomValidity();
     }
+
+    super.update(changedProperties);
 
     if (changedProperties.has("_invalid") && this.#control) {
       this.#control.ariaInvalid = this._invalid ? "true" : null;
