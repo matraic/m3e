@@ -131,6 +131,21 @@ Then("the form submission includes the button and its value", async ({ button })
       values: [["action", "save"]],
     }),
 );
+When("the application sets the submitter name to {string}", async ({ button }, value: string) =>
+  button.setSubmitterName(value),
+);
+When("the application sets the submitter value to {string}", async ({ button }, value: string) =>
+  button.setSubmitterValue(value),
+);
+Then("the submitter name attribute is {string}", async ({ button }, value: string) =>
+  expect(button.button).toHaveAttribute("name", value),
+);
+Then("the submitter value attribute is {string}", async ({ button }, value: string) =>
+  expect(button.button).toHaveAttribute("value", value),
+);
+Then("the submitter has no name attribute", async ({ button }) => expect(button.button).not.toHaveAttribute("name"));
+When("the application clears the submitter value", async ({ button }) => button.setSubmitterValue(null));
+Then("the submitter has no value attribute", async ({ button }) => expect(button.button).not.toHaveAttribute("value"));
 
 Given("a disabled submit button in a form", ({ button }) => {
   button.options = { disabled: true, formType: "submit", label: "Save" };

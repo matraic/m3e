@@ -46,7 +46,7 @@ const _clickHandler = Symbol("_clickHandler");
  * @returns {Constructor<FormSubmitterMixin>} A constructor that implements `FormSubmitterMixin`.
  */
 export function FormSubmitter<T extends Constructor<LitElement & AttachInternalsMixin>>(
-  base: T
+  base: T,
 ): Constructor<FormSubmitterMixin> & T {
   abstract class _FormSubmitterMixin extends base implements FormSubmitterMixin {
     /** Indicates that this custom element participates in form submission, validation, and form state restoration. */
@@ -61,7 +61,9 @@ export function FormSubmitter<T extends Constructor<LitElement & AttachInternals
     }
     set name(value: string) {
       if (value) {
-        this.setAttribute("name", value);
+        if (this.getAttribute("name") !== value) {
+          this.setAttribute("name", value);
+        }
       } else {
         this.removeAttribute("name");
       }
@@ -73,7 +75,9 @@ export function FormSubmitter<T extends Constructor<LitElement & AttachInternals
     }
     set value(value: string | null) {
       if (value !== null && value !== undefined) {
-        this.setAttribute("value", value);
+        if (this.getAttribute("value") !== value) {
+          this.setAttribute("value", value);
+        }
       } else {
         this.removeAttribute("value");
       }
@@ -132,7 +136,7 @@ export function FormSubmitter<T extends Constructor<LitElement & AttachInternals
                 enumerable: true,
                 get: () => this,
               }),
-            { capture: true, once: true }
+            { capture: true, once: true },
           );
 
           this[internals].setFormValue(this.value);

@@ -139,6 +139,20 @@ Feature: Button
       And the user clicks the button
       Then the form submission includes the button and its value
 
+    Scenario: A submit button reflects changes to its name and value
+      Given a form with a submit button named "action" and value "save"
+      When the form renders
+      And the application sets the submitter name to "operation"
+      And the application sets the submitter value to "update"
+      Then the submitter name attribute is "operation"
+      And the submitter value attribute is "update"
+      When the application sets the submitter name to ""
+      And the application sets the submitter value to ""
+      Then the submitter has no name attribute
+      And the submitter value attribute is ""
+      When the application clears the submitter value
+      Then the submitter has no value attribute
+
     Scenario: A disabled submit button does not submit its form
       Given a disabled submit button in a form
       When the form renders

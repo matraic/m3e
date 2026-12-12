@@ -75,6 +75,20 @@ export class ButtonHarness {
     }
   }
 
+  setSubmitterName(value: string) {
+    return this.button.evaluate(async (element: M3eButtonElement, name) => {
+      element.name = name;
+      await element.updateComplete;
+    }, value);
+  }
+
+  setSubmitterValue(value: string | null) {
+    return this.button.evaluate(async (element: M3eButtonElement, nextValue) => {
+      element.value = nextValue;
+      await element.updateComplete;
+    }, value);
+  }
+
   showDensity(size: string) {
     return this.renderFixture(
       [-3, -2, -1, 0]
