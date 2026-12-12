@@ -51,6 +51,10 @@ Feature: Table of contents
       Then the table of contents labels are "Intro, Install, API"
       When the application removes the table of contents target
       Then the table of contents labels are ""
+      When the application restores the table of contents target
+      Then the table of contents labels are "Intro, Install, API"
+      When the application adds the heading "Added"
+      Then the table of contents labels are "Intro, Install, API, Added"
 
     Scenario: Overline and title slots set their states
       Given a table of contents with overline and title

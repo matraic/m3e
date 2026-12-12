@@ -54,6 +54,10 @@ When("the application adds the heading {string}", async ({ page }, label: string
 When("the application removes the table of contents target", async ({ toc }) =>
   toc.toc.evaluate((element) => element.removeAttribute("for")),
 );
+When("the application restores the table of contents target", async ({ toc }) =>
+  toc.toc.evaluate((element) => element.setAttribute("for", "content")),
+);
+
 Given("a table of contents with overline and title", ({ toc }) => {
   toc.markup =
     '<m3e-toc for="content"><span slot="overline">Contents</span><span slot="title">Docs</span></m3e-toc><div id="content"><h2>A</h2></div>';

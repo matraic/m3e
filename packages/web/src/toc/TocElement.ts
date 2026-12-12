@@ -387,6 +387,11 @@ export class M3eTocElement extends HtmlFor(AttachInternals(Role(LitElement, "nav
   protected override willUpdate(changedProperties: PropertyValues<this>): void {
     super.willUpdate(changedProperties);
 
+    // Detaching clears the rendered items, so do it before the current update renders.
+    if (changedProperties.has("htmlFor") && !this.htmlFor && this.control && this.hasUpdated) {
+      this.detach();
+    }
+
     if (changedProperties.has("maxDepth")) {
       this.#generateToc();
     }
