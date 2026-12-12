@@ -224,8 +224,7 @@ export class M3eFilterChipSetElement extends Labelled(
 
   /** @inheritdoc */
   protected override update(changedProperties: PropertyValues<this>): void {
-    super.update(changedProperties);
-
+    // Selection changes can request an update, so synchronize the manager before rendering.
     if (changedProperties.has("vertical")) {
       this[selectionManager].vertical = this.vertical;
     }
@@ -249,6 +248,8 @@ export class M3eFilterChipSetElement extends Labelled(
     if (changedProperties.has("hideSelectionIndicator")) {
       this.chips.forEach((x) => setCustomState(x, "--hide-selection", this.hideSelectionIndicator));
     }
+
+    super.update(changedProperties);
   }
 
   /** @inheritdoc */
