@@ -425,6 +425,8 @@ export class M3eSeekbarElement extends SupportsDirectionality(
   /** @private */ readonly #offscreen = new OffscreenController(this, { callback: () => this.#syncAnimation() });
   /** @private */ readonly #resize = new ResizeController(this, {
     target: null,
+    // The initial measurement runs after the first update completes.
+    skipInitial: true,
     callback: () => this.#measure(),
   });
 
@@ -631,20 +633,21 @@ export class M3eSeekbarElement extends SupportsDirectionality(
 
     this.#updateMediaBinding(changed);
     this.#validateProperties(changed);
-  }
 
-  /** @inheritdoc */
-  protected override updated(changed: PropertyValues<this>): void {
-    super.updated(changed);
-
+    // Finish invalid interactions and sync animation before rendering to avoid an extra update.
     if (this.#interactionDisabled || this.max <= this.min) {
       this.#finishPointer(false);
       this.#keyboardChanged = false;
       this.#keyboardKeys.clear();
     }
 
-    this.#updateAccessibility();
     this.#syncAnimation();
+  }
+
+  /** @inheritdoc */
+  protected override updated(changed: PropertyValues<this>): void {
+    super.updated(changed);
+    this.#updateAccessibility();
   }
 
   /** @inheritdoc */
