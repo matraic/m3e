@@ -984,7 +984,10 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @inheritdoc */
   override reconnectedCallback(): void {
     super.reconnectedCallback();
-    if (this.hasUpdated) this.#initialize();
+    if (this.hasUpdated) {
+      this.#initialize();
+      this.#initializeControl();
+    }
     this.#disconnectedControl = null;
   }
 
@@ -1009,6 +1012,8 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @internal */
   ensureRendered(): void {
     if (!this.hasUpdated) this.performUpdate();
+    // Early focus and validation need the control before the initial slotchange.
+    this.#initializeControl();
   }
 
   /** @internal */
@@ -1121,7 +1126,10 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   #initialize(): void {
     this.#focusController.observe(this._base);
     this.#pressedController.observe(this._base);
+  }
 
+  /** @private */
+  #initializeControl(): void {
     const controlSlot = this.shadowRoot?.querySelector<HTMLSlotElement>("slot:not([name])");
     if (controlSlot) this.#changeControl(findFormFieldControl(controlSlot));
   }

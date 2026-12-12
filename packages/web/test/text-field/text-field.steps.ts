@@ -63,8 +63,9 @@ Then("a newly connected text field focuses its native control immediately", asyn
     const notFocusedOnConnect = document.activeElement !== field;
     field.focus();
     const focused = document.activeElement === field && field.shadowRoot?.activeElement?.localName === "input";
+    const floated = field.shadowRoot?.querySelector("m3e-form-field")?.matches(":state(--float-label)");
     field.remove();
-    return detached && notFocusedOnConnect && focused;
+    return detached && notFocusedOnConnect && focused && floated;
   });
   expect(focused).toBe(true);
 });
