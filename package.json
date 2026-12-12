@@ -10,6 +10,7 @@
     "cem": "npm run cem --workspaces",
     "lint": "npm run lint --workspaces",
     "test": "npm run test --workspaces --if-present",
+    "test:dev": "npm run test:dev -w @m3e/web --",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "all": "npm run build && npm run cem && npm run lint",
     "clean": "npm run clean --workspaces",

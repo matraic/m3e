@@ -412,6 +412,7 @@
     "cem": "cem analyze --config cem.config.mjs",
     "lint": "npx eslint ./src",
     "test": "bddgen && playwright test",
+    "test:dev": "rollup -c rollup.test.config.js && bddgen && playwright test --config playwright.dev.config.ts",
     "test:coverage": "bddgen && playwright test --config playwright.coverage.config.ts",
     "clean": "rimraf dist .features-gen test-results playwright-report",
     "clean:coverage": "rimraf coverage"

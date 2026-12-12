@@ -1,27 +1,57 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { test as base } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
 
 import { bundle, coverageAttachment, type CoverageOptions } from "./coverage-data";
 
 export { expect } from "@playwright/test";
 
 const coverageBundleUrl = "https://m3e.test/dist/all.js";
+const developmentBundle = new URL("../dist/all.dev.js", import.meta.url);
+
+export type ComponentTestOptions = { litDevelopment: boolean };
 
 /** Fixtures shared by component tests. */
 export const test = base.extend<
-  CoverageOptions & {
+  CoverageOptions & ComponentTestOptions & {
+    /** Fails tests on browser errors and, in development mode, unexpected Lit warnings. */
+    _browserDiagnostics: void;
     /** Renders `html`, loads the bundle, and runs optional setup code in the bundle scope. */
     render: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>;
   }
 >({
   collectCoverage: [false, { option: true }],
-  render: async ({ page, collectCoverage }, use, testInfo) => {
-    if (!existsSync(bundle)) {
-      throw new Error("The bundle is missing. Run `npm run build -w @m3e/web` before testing.");
+  litDevelopment: [false, { option: true }],
+  _browserDiagnostics: [
+    async ({ page, litDevelopment }, use) => {
+      const diagnostics: string[] = [];
+      page.on("pageerror", (e) => diagnostics.push(e.message));
+      page.on("console", (e) => {
+        const message = e.text();
+        if (
+          litDevelopment &&
+          e.type() === "warning" &&
+          message.includes("https://lit.dev/msg/") &&
+          !message.includes("https://lit.dev/msg/dev-mode")
+        ) {
+          diagnostics.push(message);
+        }
+      });
+
+      await use();
+      expect(diagnostics, "Unexpected browser errors or Lit warnings").toEqual([]);
+    },
+    { auto: true },
+  ],
+  render: async ({ page, collectCoverage, litDevelopment }, use, testInfo) => {
+    const testBundle = litDevelopment ? developmentBundle : bundle;
+    if (!existsSync(testBundle)) {
+      const command = litDevelopment ? "npm run test:dev -w @m3e/web" : "npm run build -w @m3e/web";
+      throw new Error(`The bundle is missing. Run \`${command}\` before testing.`);
     }
-    const path = fileURLToPath(bundle);
+    const path = fileURLToPath(testBundle);
+    let rendered = false;
     let setupScript: string | undefined;
     if (collectCoverage) {
       await page.route(coverageBundleUrl, (route) =>
@@ -39,6 +69,8 @@ export const test = base.extend<
     try {
       await use(async (html, direction, script) => {
         setupScript = script;
+        if (litDevelopment && rendered) await page.reload();
+        rendered = true;
         const directionAttribute = direction ? ` dir="${direction}"` : "";
         await page.setContent(
           `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body${directionAttribute}>${html}</body></html>`,

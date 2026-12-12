@@ -122,13 +122,13 @@ export const createInputsEntryPoint = ({ inputs = [], externals = [], config = {
 };
 
 export const createAllEntryPoint = ({ externals = [], config = {} }) => {
-  const { typescriptConfig = {}, terserConfig = {}, babelConfig = {} } = config;
+  const { typescriptConfig = {}, terserConfig = {}, babelConfig = {}, resolveConfig = {} } = config;
   return {
     input: "src/all.ts",
     output: createOutput({ dist: "all", config: config }),
     external: externals,
     plugins: [
-      resolve(),
+      resolve(resolveConfig),
       typescript(typescriptConfig),
       babel({
         ...defaultBabelConfig,

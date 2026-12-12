@@ -33,6 +33,11 @@ Thank you for your interest in contributing to the M3E monorepo! We welcome cont
      files, not the generated specs. Keep each component's feature, steps, and harness together in its own folder,
      as in [app-bar](./packages/web/test/app-bar). Scenarios tagged `@needs-review` are excluded from generation.
      To run a single feature, use `npm test -w @m3e/web -- autocomplete.feature` (or `app-bar.feature`).
+     Tests fail on uncaught browser errors.
+   - To run the web tests against Lit's development build, use `npm run test:dev` from the repository root.
+     This builds a separate `dist/all.dev.js` bundle and fails tests on browser errors and Lit warnings, except
+     Lit's standard development-mode notice. To run a subset or pass Playwright options, for example, use
+     `npm run test:dev -- --project=chromium select.feature --max-failures=10`.
    - To collect Chromium code coverage for the web package, build it as above and run
      `npm run test:coverage -w @m3e/web`. Add `-- app-bar.feature` to run a single feature.
      Open `packages/web/coverage/index.html` for the consolidated Monocart HTML report. Focused runs update

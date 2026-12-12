@@ -1,4 +1,10 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/**/*.ts", "test/**/*.ts", "playwright.config.ts", "playwright.coverage.config.ts"]
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "playwright.config.ts",
+    "playwright.coverage.config.ts",
+    "playwright.dev.config.ts"
+  ]
 }

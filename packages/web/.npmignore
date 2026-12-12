@@ -3,10 +3,14 @@ src/
 cem.config.mjs
 eslint.config.mjs
 rollup.config.js
+rollup.test.config.js
 tsconfig.json
 tsconfig.eslint.json
 playwright.config.ts
 playwright.coverage.config.ts
+playwright.dev.config.ts
+dist/all.dev.js
+dist/all.dev.js.map
 test/
 coverage/
 test-results/
