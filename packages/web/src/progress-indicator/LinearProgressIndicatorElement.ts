@@ -485,8 +485,6 @@ export class M3eLinearProgressIndicatorElement extends SupportsDirectionality(Pr
     if (amplitudeAndWavelength) {
       this.#resizeController.observe(amplitudeAndWavelength);
     }
-
-    this.requestUpdate();
   }
 
   /** @inheritdoc */

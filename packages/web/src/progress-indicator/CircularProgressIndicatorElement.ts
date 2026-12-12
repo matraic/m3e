@@ -362,7 +362,6 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
     if (_changedProperties.has("indeterminate") || _changedProperties.has("variant")) {
       this.#resizeController.unobserveAll();
       this.#initialize();
-      this.requestUpdate();
       this.#syncWavyAnimation();
     } else if (this.variant === "wavy") {
       this.#syncWavyAmplitude();

@@ -33,6 +33,34 @@ When("the application changes its value to {int}", async ({ progressIndicator },
   progressIndicator.indicator.evaluate((element, nextValue) => element.setAttribute("value", String(nextValue)), value),
 );
 
+When("the application changes its value while animation time advances", async ({ progressIndicator }) => {
+  const indicator = progressIndicator.indicator;
+  await expect.poll(() => indicator.evaluate((element) => element.matches(":state(--offscreen)"))).toBe(false);
+  await expect
+    .poll(() =>
+      indicator.evaluate((element) => element.shadowRoot!.querySelector(".amplitude-and-wavelength")!.clientHeight),
+    )
+    .toBeGreaterThan(0);
+  await indicator.evaluate(async (element) => {
+    const now = performance.now.bind(performance);
+    let offset = 0;
+    performance.now = () => now() + (offset += 5);
+    try {
+      element.setAttribute("value", "50");
+      await (element as HTMLElement & { updateComplete: Promise<boolean> }).updateComplete;
+    } finally {
+      performance.now = now;
+    }
+  });
+});
+Then("the progress indicator wave continues to animate", async ({ progressIndicator }) => {
+  const path = progressIndicator.indicator.locator(
+    progressIndicator.kind === "linear" ? ".wave-path" : ".active-track path",
+  );
+  const initial = await path.getAttribute("d");
+  await expect.poll(() => path.getAttribute("d")).not.toBe(initial);
+});
+
 Given(
   "a synchronized {string} progress indicator with attributes {string}",
   ({ progressIndicator }, kind: string, attributes: string) => {

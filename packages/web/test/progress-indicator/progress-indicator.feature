@@ -32,6 +32,17 @@ Feature: Progress indicators
         | linear   | variant='wavy' mode='query' style='width: 200px'                |
         | linear   | mode='buffer' value='25' buffer-value='50' style='width: 200px' |
 
+    Scenario Outline: Starting a wave morph does not schedule an update during an update
+      Given a "<kind>" progress indicator with attributes "variant='wavy' value='10' style='width: 200px'"
+      When the progress indicator renders
+      And the application changes its value while animation time advances
+      Then the progress indicator wave continues to animate
+
+      Examples:
+        | kind     |
+        | linear   |
+        | circular |
+
   Rule: Matching indeterminate indicators can share a document timeline
 
     Scenario Outline: Synchronization is opt-in and resumes after interruptions
