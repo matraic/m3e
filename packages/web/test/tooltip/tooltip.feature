@@ -137,6 +137,19 @@ Feature: Tooltips
       When the user clicks the tooltip control
       Then the tooltip is closed
 
+    Scenario Outline: A forwarded subhead initializes the dialog label
+      Given an interactive rich tooltip with a "<variant>" forwarded subhead
+      When the tooltip renders
+      And the user clicks the tooltip control
+      Then the tooltip is an accessible dialog named "<name>"
+      And the dialog subhead label is "<state>"
+
+      Examples:
+        | variant  | name     | state   |
+        | assigned | Assigned | present |
+        | fallback | Fallback | present |
+        | empty    |          | absent  |
+
     Scenario: Keyboard activation opens and closes an interactive tooltip
       Given an interactive rich tooltip
       When the tooltip renders

@@ -141,6 +141,32 @@ Then("the tooltip remains closed on hover", async ({ tooltip, page }) => {
 Then("the tooltip is an accessible dialog named {string}", async ({ page }, name: string) =>
   expect(page.getByRole("dialog", { name, exact: true })).toBeVisible(),
 );
+
+Given("an interactive rich tooltip with a {string} forwarded subhead", ({ tooltip }, variant: string) => {
+  if (!["assigned", "fallback", "empty"].includes(variant)) throw new Error(`Unknown subhead variant: ${variant}`);
+  tooltip.kind = "rich";
+  tooltip.html = `<div>
+    <template shadowrootmode="open">
+      <button id="btn">Target</button>
+      <m3e-rich-tooltip for="btn">
+        <slot name="heading" slot="subhead">${variant === "fallback" ? "Fallback" : ""}</slot>
+        <button slot="actions">Done</button>
+      </m3e-rich-tooltip>
+    </template>
+    ${variant === "assigned" ? '<span slot="heading">Assigned</span>' : ""}
+  </div>`;
+});
+Then("the dialog subhead label is {string}", async ({ tooltip }, state: string) => {
+  const dialog = tooltip.tooltip.locator(".base");
+  if (state === "present") {
+    await expect(dialog).toHaveAttribute("aria-labelledby", /.+/);
+  } else if (state === "absent") {
+    await expect(dialog).not.toHaveAttribute("aria-labelledby");
+  } else {
+    throw new Error(`Unknown subhead label state: ${state}`);
+  }
+});
+
 When("the user presses Enter", async ({ page }) => page.keyboard.press("Enter"));
 When("the user tabs to the tooltip action", async ({ page }) => page.keyboard.press("Tab"));
 Then("the tooltip action is focused", async ({ page }) =>

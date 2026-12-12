@@ -325,6 +325,16 @@ export class M3eRichTooltipElement extends TooltipElementBase {
   protected override willUpdate(_changedProperties: PropertyValues<this>): void {
     super.willUpdate(_changedProperties);
 
+    if (!this.hasUpdated) {
+      // The slot callbacks run after rendering, so initialize their reactive state first.
+      this._hasSubhead = [...this.children].some(
+        (child) =>
+          child.getAttribute("slot") === "subhead" &&
+          (!(child instanceof HTMLSlotElement) || child.assignedNodes({ flatten: true }).length > 0),
+      );
+      this._interactive = M3eInteractivityChecker.findInteractiveElements(this, true).length > 0;
+    }
+
     if (_changedProperties.has("position") && !isRichTooltipPosition(this.position)) {
       this.position = "below-after";
     }
