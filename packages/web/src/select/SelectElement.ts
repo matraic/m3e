@@ -608,6 +608,11 @@ export class M3eSelectElement
     const slot = this.querySelector<HTMLSlotElement>("slot:not([name])");
     if (slot) {
       this.#mutationController.observe(slot);
+      // Cloning a forwarded slot loses its assigned content, so copy that content into the panel clone.
+      const noDataSlot = this.querySelector<HTMLSlotElement>("slot[slot='no-data']");
+      if (noDataSlot) {
+        this.#mutationController.observe(noDataSlot);
+      }
     } else {
       this.#mutationController.observe(this);
     }
@@ -649,6 +654,15 @@ export class M3eSelectElement
       if (clonedSlot) {
         clonedSlot.replaceWith(...slotted.map((x) => x.cloneNode(true)));
       }
+    }
+
+    const noDataSlot = this.querySelector<HTMLSlotElement>("slot[slot='no-data']");
+    const clonedNoDataSlot = this.#clone.querySelector<HTMLSlotElement>("slot[slot='no-data']");
+    if (noDataSlot && clonedNoDataSlot) {
+      const noData = document.createElement("span");
+      noData.slot = "no-data";
+      noData.replaceChildren(...noDataSlot.assignedNodes({ flatten: true }).map((node) => node.cloneNode(true)));
+      clonedNoDataSlot.replaceWith(noData);
     }
 
     const { added } = this._listKeyManager.setItems([...this.#clone.querySelectorAll("m3e-option")]);
