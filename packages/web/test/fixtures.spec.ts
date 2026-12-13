@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, litWarningCode, test } from "./fixtures";
 
 test("the configured Lit build is loaded", async ({ page, render, litDevelopment }) => {
   const warnings: string[] = [];
@@ -8,7 +8,16 @@ test("the configured Lit build is loaded", async ({ page, render, litDevelopment
 
   await render("");
 
-  expect(warnings.some((warning) => warning.includes("https://lit.dev/msg/dev-mode"))).toBe(litDevelopment);
+  expect(warnings.some((warning) => litWarningCode(warning) === "dev-mode")).toBe(litDevelopment);
+});
+
+test("Lit warning codes are identified without accepting partial matches", () => {
+  expect(litWarningCode("Warning. See https://lit.dev/msg/change-in-update for more information.")).toBe(
+    "change-in-update",
+  );
+  expect(litWarningCode("Warning. See https://lit.dev/msg/ for more information.")).toBe("");
+  expect(litWarningCode("Warning. See https://lit.dev/msg/dev-mode-extra for more information.")).toBe("dev-mode-extra");
+  expect(litWarningCode("Warning. See https://lit.dev/msg/dev-mode.evil for more information.")).toBeUndefined();
 });
 
 test("repeated development renders load an isolated bundle and setup scope", async ({

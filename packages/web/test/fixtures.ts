@@ -10,6 +10,10 @@ export { expect } from "@playwright/test";
 const coverageBundleUrl = "https://m3e.test/dist/all.js";
 const developmentBundle = new URL("../dist/all.dev.js", import.meta.url);
 
+export function litWarningCode(message: string): string | undefined {
+  return message.match(/ See https:\/\/lit\.dev\/msg\/([a-z0-9-]*) for more information\.$/)?.[1];
+}
+
 export type ComponentTestOptions = { litDevelopment: boolean };
 
 /** Fixtures shared by component tests. */
@@ -29,12 +33,8 @@ export const test = base.extend<
       page.on("pageerror", (e) => diagnostics.push(e.message));
       page.on("console", (e) => {
         const message = e.text();
-        if (
-          litDevelopment &&
-          e.type() === "warning" &&
-          message.includes("https://lit.dev/msg/") &&
-          !message.includes("https://lit.dev/msg/dev-mode")
-        ) {
+        const code = litWarningCode(message);
+        if (litDevelopment && e.type() === "warning" && code !== undefined && code !== "dev-mode") {
           diagnostics.push(message);
         }
       });
