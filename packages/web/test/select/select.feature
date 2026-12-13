@@ -117,6 +117,72 @@ Feature: Select
       And the application clicks the select
       Then the select listbox is hidden
 
+    Scenario Outline: A readonly select remains focusable and blocks user changes
+      Given a <mode> labelled "<label>"
+      And the select starts with value "<value>"
+      And the select starts readonly
+      And the select is in a form
+      When the select renders
+      And the application observes select events
+      And the user tabs from the control before the select
+      Then the select is focused
+      And the select is exposed as readonly
+      When the user clicks and uses selection keys on the readonly select
+      Then the select listbox is hidden
+      And the readonly select retains its value and submitted entries
+      And the select events are ""
+
+      Examples:
+        | mode          | label    | value |
+        | single-select | Fruit    | apple |
+        | multi-select  | Language | js,py |
+
+    Scenario Outline: Making an open select readonly closes it and permits reopening
+      Given a <mode> labelled "<label>"
+      And the select starts with value "<value>"
+      When the select renders
+      And the application observes select events
+      And the user opens the select
+      And the application makes the select readonly
+      Then the select listbox is hidden
+      And the select is collapsed
+      And the select has no popup relationships
+      And the select is exposed as readonly
+      And the select events are ""
+      When the application makes the select editable
+      And the user opens the select
+      And the user chooses "<option>" in the select
+      Then the select events are "beforeinput,input,change"
+
+      Examples:
+        | mode          | label    | value | option     |
+        | single-select | Fruit    | apple | Bananas    |
+        | multi-select  | Language | js    | Python     |
+
+    Scenario: A required readonly select is barred from validation
+      Given a single-select labelled "Fruit"
+      And the select is required
+      And the select starts readonly
+      When the select renders
+      Then the select is barred from validation
+      When the application makes the select editable
+      Then the select is invalid
+
+    Scenario: An application can change and clear a readonly selection
+      Given a single-select labelled "Fruit"
+      And the select starts with value "apple"
+      And the select starts readonly
+      And the select is in a form
+      When the select renders
+      And the application observes select events
+      And the application sets the select value to "banana"
+      Then the select value is "banana"
+      And the select form submits "fruit" as "banana"
+      And the select events are ""
+      When the application clears the select twice
+      Then the select has no value
+      And the select events are "change"
+
     Scenario: A single selected value is submitted
       Given a single-select labelled "Fruit"
       And the select starts with value "apple"

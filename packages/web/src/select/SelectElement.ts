@@ -10,6 +10,7 @@ import {
   Disabled,
   FormAssociated,
   Required,
+  ReadOnly,
   RequiredConstraintValidation,
   Touched,
   DesignToken,
@@ -195,6 +196,7 @@ import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
  * @attr name - The name that identifies the element when submitting the associated form.
  * @attr panel-class - Class or list of classes to be applied to the select's overlay panel.
  * @attr required - Whether the element is required.
+ * @attr readonly - Whether the element is read-only.
  * @attr value - Selected value(s), single for single‑select or comma‑separated for multi‑select.
  *
  * @fires beforeinput - Dispatched before the selected state changes.
@@ -219,7 +221,9 @@ export class M3eSelectElement
         RequiredConstraintValidation(
           Dirty(
             Touched(
-              Required(ConstraintValidation(FormAssociated(Disabled(AttachInternals(Role(LitElement, "combobox")))))),
+              ReadOnly(
+                Required(ConstraintValidation(FormAssociated(Disabled(AttachInternals(Role(LitElement, "combobox")))))),
+              ),
             ),
           ),
         ),
@@ -503,7 +507,7 @@ export class M3eSelectElement
 
     super.update(changedProperties);
 
-    if (changedProperties.has("disabled") && this.disabled) {
+    if ((changedProperties.has("disabled") && this.disabled) || (changedProperties.has("readOnly") && this.readOnly)) {
       this.#hideMenu();
     }
 
@@ -608,7 +612,7 @@ export class M3eSelectElement
     });
 
     this._options = slotted
-      ? slotted.filter((x) => x instanceof M3eOptionElement)
+      ? slotted.flatMap((x) => (x instanceof M3eOptionElement ? [x] : [...x.querySelectorAll("m3e-option")]))
       : [...this.querySelectorAll("m3e-option")];
 
     this.#applyPendingValue();
@@ -625,13 +629,13 @@ export class M3eSelectElement
 
   /** @private */
   #handleClick(e: Event): void {
-    if (e.defaultPrevented || this.disabled) return;
+    if (e.defaultPrevented || this.disabled || this.readOnly) return;
     this.#toggleMenu();
   }
 
   /** @private */
   #handleKeyDown(e: KeyboardEvent): void {
-    if (e.defaultPrevented || this.disabled) return;
+    if (e.defaultPrevented || this.disabled || this.readOnly) return;
     this.#ignoreFocusVisible = false;
 
     switch (e.key) {
@@ -686,7 +690,7 @@ export class M3eSelectElement
 
   /** @private */
   #handleKeyUp(e: KeyboardEvent): void {
-    if (e.defaultPrevented || this.disabled) return;
+    if (e.defaultPrevented || this.disabled || this.readOnly) return;
 
     if (this.#ignoreKeyUp) {
       this.#ignoreKeyUp = false;
@@ -816,7 +820,7 @@ export class M3eSelectElement
 
   /** @private */
   #toggleMenu(): void {
-    if (this.disabled) return;
+    if (this.disabled || this.readOnly) return;
     if (this.#menu) {
       this.#hideMenu();
     } else {
@@ -826,7 +830,7 @@ export class M3eSelectElement
 
   /** @private */
   #showMenu(): void {
-    if (this.disabled || this.#menu || this._options.length == 0) return;
+    if (this.disabled || this.readOnly || this.#menu || this._options.length == 0) return;
 
     this.#menu = document.createElement("m3e-option-panel");
     if (this.multi) {
@@ -915,7 +919,7 @@ export class M3eSelectElement
 
   /** @private */
   #selectOption(option: M3eOptionElement): void {
-    if (this.disabled || option.disabled) return;
+    if (this.disabled || this.readOnly || option.disabled) return;
     const selected = this.multi ? !option.selected : true;
     if (option.selected === selected) return;
 

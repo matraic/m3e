@@ -86,6 +86,38 @@ Given("the select starts disabled", ({ selects }) => {
 });
 When("the application clicks the select", async ({ selects }) => selects.combobox.dispatchEvent("click"));
 
+Given("the select starts readonly", ({ selects }) => {
+  selects.attributes.set("readonly", "");
+});
+Then("the select is exposed as readonly", async ({ selects }) => {
+  await expect(selects.select).toHaveAttribute("readonly", "");
+  await expect(selects.select).toHaveAttribute("aria-readonly", "true");
+});
+When("the user clicks and uses selection keys on the readonly select", async ({ selects, page }) => {
+  await selects.combobox.click();
+  for (const key of ["ArrowDown", "ArrowUp", "Enter", "Space", "b"]) {
+    await page.keyboard.press(key);
+    await expect(selects.listbox).toBeHidden();
+  }
+});
+Then("the readonly select retains its value and submitted entries", async ({ selects }) => {
+  const values = selects.multi ? ["js", "py"] : ["apple"];
+  await expect.poll(() => selects.value()).toEqual(selects.multi ? values : values[0]);
+  expect(await selects.formValues(selects.multi ? "lang" : "fruit")).toEqual(values);
+});
+When("the application makes the select readonly", async ({ selects }) =>
+  selects.select.evaluate((select) => ((select as M3eSelectElement).readOnly = true)),
+);
+When("the application makes the select editable", async ({ selects }) => {
+  await selects.select.evaluate((select) => ((select as M3eSelectElement).readOnly = false));
+  await expect(selects.select).not.toHaveAttribute("readonly");
+  await expect(selects.select).not.toHaveAttribute("aria-readonly");
+});
+Then("the select is barred from validation", async ({ selects }) => {
+  await expect.poll(() => selects.select.evaluate((select) => (select as M3eSelectElement).willValidate)).toBe(false);
+  expect(await selects.validity()).toBe(true);
+});
+
 Given("the select is in a form", ({ selects }) => {
   selects.inForm = true;
 });

@@ -155,6 +155,7 @@ This section details the attributes, slots, events and CSS custom properties ava
 | `name`                     | `string`  |         | The name that identifies the element when submitting the associated form.        |
 | `panel-class`              | `string`  |         | Class or list of classes to be applied to the select's overlay panel.            |
 | `required`                 | `boolean` | `false` | Whether the element is required.                                                 |
+| `readonly`                 | `boolean` | `false` | Whether the element is read-only.                                                |
 | `value`                    | `string`  |         | Selected value(s), single for single‑select or comma‑separated for multi‑select. |
 
 #### 🔔 Events
