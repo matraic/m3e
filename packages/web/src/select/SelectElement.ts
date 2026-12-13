@@ -32,7 +32,7 @@ import {
   waitForUpgrade,
 } from "@m3e/web/core";
 
-import { ListKeyManager } from "@m3e/web/core/a11y";
+import { ListKeyManager, M3eLiveAnnouncer } from "@m3e/web/core/a11y";
 
 import type { M3eFormFieldElement, FormFieldControl } from "@m3e/web/form-field";
 import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
@@ -126,6 +126,16 @@ import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
  * ```
  *
  * @example
+ * Use `no-data-label` to set the empty-state text.
+ *
+ * ```html
+ * <m3e-form-field>
+ *   <label slot="label" for="select">City</label>
+ *   <m3e-select id="select" no-data-label="Choose a country first"></m3e-select>
+ * </m3e-form-field>
+ * ```
+ *
+ * @example
  * Use `disabled` on the select to disable the entire control.
  *
  * ```html
@@ -188,12 +198,15 @@ import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
  *
  * @slot - Renders the options of the select.
  * @slot arrow - Renders the dropdown arrow.
+ * @slot no-data - Renders content when there are no options to show.
  * @slot value - Renders the selected value(s).
  *
  * @attr disabled - Whether the element is disabled.
+ * @attr hide-no-data - Whether to hide the menu when there are no options to show.
  * @attr hide-selection-indicator - Whether to hide the selection indicator for single select options.
  * @attr multi - Whether multiple options can be selected.
  * @attr name - The name that identifies the element when submitting the associated form.
+ * @attr no-data-label - The text announced and presented when there are no options to show.
  * @attr panel-class - Class or list of classes to be applied to the select's overlay panel.
  * @attr required - Whether the element is required.
  * @attr readonly - Whether the element is read-only.
@@ -296,6 +309,8 @@ export class M3eSelectElement
   /** @private */ #clone?: HTMLElement;
 
   /** @private */ #menu?: M3eOptionPanelElement;
+  /** @private */ #noDataFallback?: HTMLElement;
+  /** @private */ #menuShowTimeout?: ReturnType<typeof setTimeout>;
   /** @private */ #ignoreKeyUp = false;
   /** @private */ #ignoreFocusVisible = false;
 
@@ -367,6 +382,18 @@ export class M3eSelectElement
   @property({ attribute: "hide-selection-indicator", type: Boolean }) hideSelectionIndicator = false;
 
   /**
+   * Whether to hide the menu when there are no options to show.
+   * @default false
+   */
+  @property({ attribute: "hide-no-data", type: Boolean }) hideNoData = false;
+
+  /**
+   * The text announced and presented when there are no options to show.
+   * @default "No options"
+   */
+  @property({ attribute: "no-data-label" }) noDataLabel = "No options";
+
+  /**
    * Whether multiple options can be selected.
    * @default false
    */
@@ -422,6 +449,11 @@ export class M3eSelectElement
   /** @private */
   get #formField(): M3eFormFieldElement | null {
     return this.closest("m3e-form-field");
+  }
+
+  /** @private */
+  get #shouldShowMenu(): boolean {
+    return this._options.length > 0 || (!this.hideNoData && this.noDataLabel.length > 0);
   }
 
   /** @inheritdoc */
@@ -514,6 +546,19 @@ export class M3eSelectElement
     if (changedProperties.has("hideSelectionIndicator")) {
       this.#options.forEach((x) => setCustomState(x, "--hide-selection-indicator", this.hideSelectionIndicator));
     }
+
+    if (changedProperties.has("noDataLabel") && this.#noDataFallback) {
+      const text = this.#noDataFallback.firstElementChild;
+
+      if (text) {
+        text.textContent = this.noDataLabel;
+      }
+    }
+
+    // Suppress the empty panel when its message is hidden or its label is empty.
+    if ((changedProperties.has("hideNoData") || changedProperties.has("noDataLabel")) && !this.#shouldShowMenu) {
+      this.#hideMenu();
+    }
   }
 
   /** @inheritdoc */
@@ -593,6 +638,7 @@ export class M3eSelectElement
 
   /** @private */
   #handleMutation(): void {
+    const previousCount = this._options.length;
     const slot = this.querySelector<HTMLSlotElement>("slot:not([name])");
     const slotted = slot?.assignedElements({ flatten: true });
 
@@ -619,9 +665,24 @@ export class M3eSelectElement
     this.requestUpdate();
 
     this.#formField?.notifyControlStateChange();
+
     if (this.#menu) {
-      this.#menu.replaceChildren(...this.#clone.childNodes);
-      if (this._options.length == 0) {
+      this.#projectClone();
+      setCustomState(this.#menu, "--no-data", this._options.length === 0);
+
+      if (this._options.length === 0) {
+        this.removeAttribute("aria-activedescendant");
+
+        if (previousCount > 0 && this.noDataLabel) {
+          M3eLiveAnnouncer.announce(this.noDataLabel, "polite");
+        }
+      } else if (previousCount === 0) {
+        this._listKeyManager.setActiveItem(
+          this.#selected.find((x) => !x.disabled) ?? this.#options.find((x) => !x.disabled),
+        );
+      }
+
+      if (!this.#shouldShowMenu) {
         this.#hideMenu();
       }
     }
@@ -786,8 +847,15 @@ export class M3eSelectElement
 
   /** @private */
   #removeMenu(): void {
+    clearTimeout(this.#menuShowTimeout);
+    this.#menuShowTimeout = undefined;
     if (!this.#menu) return;
+
+    // Keep the generated fallback out of the clone so it is not mistaken for custom content.
+    this.#noDataFallback?.remove();
+    this.#noDataFallback = undefined;
     this.#clone?.replaceChildren(...this.#menu.childNodes);
+
     this.#menu.remove();
     this.#menu.removeEventListener("toggle", this.#menuToggleHandler);
     this.#menu.removeEventListener("pointerdown", this.#menuPointerDownHandler);
@@ -830,7 +898,14 @@ export class M3eSelectElement
 
   /** @private */
   #showMenu(): void {
-    if (this.disabled || this.readOnly || this.#menu || this._options.length == 0) return;
+    if (this.disabled || this.readOnly || this.#menu) return;
+
+    // The panel's empty-state content is aria-hidden, even when it is visually displayed.
+    if (this._options.length === 0 && this.noDataLabel) {
+      M3eLiveAnnouncer.announce(this.noDataLabel, "polite");
+    }
+
+    if (!this.#shouldShowMenu) return;
 
     this.#menu = document.createElement("m3e-option-panel");
     if (this.multi) {
@@ -855,9 +930,8 @@ export class M3eSelectElement
     this.#menu.addEventListener("pointerdown", this.#menuPointerDownHandler);
     this.#menu.addEventListener("pointerup", this.#menuPointerUpHandler);
 
-    if (this.#clone) {
-      this.#menu.replaceChildren(...this.#clone.childNodes);
-    }
+    this.#projectClone();
+    setCustomState(this.#menu, "--no-data", this._options.length === 0);
 
     // Mount the panel into the nearest popover or dialog host so it remains inside
     // the active interaction subtree. Popover and dialog semantics require this.
@@ -874,15 +948,52 @@ export class M3eSelectElement
     this.setAttribute("aria-controls", this.#listId);
     this.#formField?.notifyControlStateChange();
 
-    setTimeout(() => {
-      this.#menu?.show(this, this.#formField?.menuAnchor);
-      addCustomState(this, "--open");
+    const menu = this.#menu;
+    // Skip the deferred show if the menu was removed or the empty state was suppressed.
+    this.#menuShowTimeout = setTimeout(() => {
+      this.#menuShowTimeout = undefined;
+
+      if (this.#menu === menu && this.#shouldShowMenu) {
+        menu.show(this, this.#formField?.menuAnchor);
+        addCustomState(this, "--open");
+      }
     });
+  }
+
+  /** @private */
+  #projectClone(): void {
+    if (!this.#clone || !this.#menu) return;
+
+    const children = [...this.#clone.childNodes];
+    this.#noDataFallback = undefined;
+
+    if (!this.#clone.querySelector(":scope > [slot='no-data']") && this.noDataLabel) {
+      const noData = document.createElement("span");
+      noData.slot = "no-data";
+      noData.translate = false;
+
+      const text = document.createElement("span");
+      text.translate = true;
+      text.textContent = this.noDataLabel;
+      noData.append(text);
+
+      this.#noDataFallback = noData;
+      children.push(noData);
+    }
+
+    this.#menu.replaceChildren(...children);
   }
 
   /** @private */
   #hideMenu(): void {
     if (!this.#menu) return;
+
+    // A panel that has not opened yet will not emit a close event to clean itself up.
+    if (this.#menuShowTimeout !== undefined) {
+      this.#removeMenu();
+      this.#formField?.notifyControlStateChange();
+      return;
+    }
 
     this.#menu.hide();
     deleteCustomState(this, "--open");

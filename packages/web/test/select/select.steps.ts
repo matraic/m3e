@@ -227,10 +227,50 @@ Then("the select tracks {int} options", async ({ selects }, count: number) =>
 When("the application removes every select option", async ({ selects }) =>
   selects.select.evaluate((select) => select.querySelectorAll("m3e-option").forEach((option) => option.remove())),
 );
+Then("the select displays the empty-state message {string}", async ({ page }, message: string) =>
+  expect(page.locator("m3e-option-panel").getByText(message, { exact: true })).toBeVisible(),
+);
+Then("the select announces {string}", async ({ page }, message: string) =>
+  expect(page.locator(".m3e-live-announcer")).toHaveText(message),
+);
+Then("the select has no active option", async ({ selects }) =>
+  expect(selects.select).not.toHaveAttribute("aria-activedescendant"),
+);
 
 Given("the select starts without options", ({ selects }) => {
   selects.empty = true;
 });
+Given("the select uses the empty-state label {string}", ({ selects }, label: string) => {
+  selects.attributes.set("no-data-label", label);
+});
+When("the application changes the select empty-state label to {string}", async ({ selects }, label: string) =>
+  selects.select.evaluate((select, label) => ((select as M3eSelectElement).noDataLabel = label), label),
+);
+
+Given("the select has custom empty-state content {string}", ({ selects }, text: string) => {
+  selects.noDataContent = `<span slot="no-data">${text}</span>`;
+});
+
+Given("the select hides its empty state", ({ selects }) => {
+  selects.attributes.set("hide-no-data", "");
+});
+
+When("the application hides the select empty state", async ({ selects }) =>
+  selects.select.evaluate((select) => ((select as M3eSelectElement).hideNoData = true)),
+);
+When("the application shows the select empty state", async ({ selects }) =>
+  selects.select.evaluate((select) => ((select as M3eSelectElement).hideNoData = false)),
+);
+
+When("the application opens and immediately suppresses the select empty state", async ({ selects }) =>
+  selects.select.evaluate(async (element) => {
+    const select = element as M3eSelectElement;
+    select.click();
+    select.hideNoData = true;
+    await select.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  }),
+);
 
 When("the select form is reset", async ({ page }) =>
   page.locator("form").evaluate((form) => (form as HTMLFormElement).reset()),

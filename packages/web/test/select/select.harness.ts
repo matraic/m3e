@@ -13,6 +13,7 @@ export class SelectHarness {
   modal = false;
   optionsHtml?: string;
   emptyChoice = false;
+  noDataContent = "";
 
   constructor(
     readonly page: Page,
@@ -48,6 +49,7 @@ export class SelectHarness {
     let markup = `<m3e-form-field>
       ${this.labelOnly ? "" : `<label slot="label" for="${id}">${this.label}</label>`}
       <m3e-select id="${id}" name="${id}" ${this.labelOnly ? "" : `aria-label="${this.label}"`} ${this.multi ? "multi" : ""} ${attributes}>
+        ${this.noDataContent}
         ${this.emptyChoice ? '<m3e-option value="">None</m3e-option>' : ""}
         ${this.empty ? "" : (this.optionsHtml ?? options)}
       </m3e-select>

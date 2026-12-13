@@ -423,14 +423,89 @@ Feature: Select
       When the user chooses "Pears" in the select
       Then the select value is "pear"
 
-    Scenario: Removing every option closes an open popup
+    Scenario: Removing every option displays the empty state until options arrive
       Given a single-select labelled "Fruit"
       When the select renders
       And the user opens the select
       And the application removes every select option
       Then the select tracks 0 options
-      And the select listbox is hidden
+      And the select displays the empty-state message "No options"
+      And the select announces "No options"
+      And the select has no active option
+      When the application adds select option "Pears" with value "pear"
+      Then select option "Pears" is visible
+      And the select active option is "Pears"
+      When the user chooses "Pears" in the select
+      Then the select value is "pear"
+
+    Scenario: An empty select shows its configured message
+      Given a single-select labelled "Fruit"
+      And the select starts without options
+      And the select uses the empty-state label "Choose a country first"
+      When the select renders
+      And the user opens the select
+      Then the select displays the empty-state message "Choose a country first"
+      And the select announces "Choose a country first"
+      When the application changes the select empty-state label to "No cities"
+      Then the select displays the empty-state message "No cities"
+      When the user presses "Escape" in the select
+      Then the select is collapsed
+      When the user opens the select
+      Then the select displays the empty-state message "No cities"
+
+    Scenario: Custom empty-state content replaces the visible label
+      Given a single-select labelled "Fruit"
+      And the select starts without options
+      And the select has custom empty-state content "Choose a country first"
+      When the select renders
+      And the user opens the select
+      Then the select displays the empty-state message "Choose a country first"
+      And the select announces "No options"
+
+    Scenario: Hiding the empty state prevents the popup from opening
+      Given a single-select labelled "Fruit"
+      And the select starts without options
+      And the select hides its empty state
+      When the select renders
+      And the application clicks the select
+      Then the select listbox is hidden
       And the select is collapsed
+      And the select announces "No options"
+      When the application adds select option "Pears" with value "pear"
+      And the user opens the select
+      And the application removes every select option
+      Then the select listbox is hidden
+      And the select is collapsed
+
+    Scenario: An empty empty-state label suppresses the popup
+      Given a single-select labelled "Fruit"
+      And the select starts without options
+      And the select uses the empty-state label ""
+      When the select renders
+      And the application clicks the select
+      Then the select listbox is hidden
+      And the select is collapsed
+
+    Scenario: Hiding an open empty state closes it and permits reopening
+      Given a single-select labelled "Fruit"
+      And the select starts without options
+      When the select renders
+      And the user opens the select
+      And the application hides the select empty state
+      Then the select listbox is hidden
+      And the select is collapsed
+      When the application shows the select empty state
+      And the user opens the select
+      Then the select displays the empty-state message "No options"
+
+    Scenario: Canceling a pending empty popup does not open it later
+      Given a single-select labelled "Fruit"
+      And the select starts without options
+      When the select renders
+      And the application opens and immediately suppresses the select empty state
+      Then no select popup remains in the document
+      And the select is collapsed
+      And the select has no popup relationships
 
     Scenario: A pending value applies when options arrive later
       Given a single-select labelled "Fruit"

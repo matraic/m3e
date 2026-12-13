@@ -84,6 +84,18 @@ Use `multi` and `value` to set multiple selected options; do not combine this wi
 </m3e-form-field>
 ```
 
+Use `no-data-label` to set the empty-state text.
+
+```html
+<m3e-form-field>
+  <label slot="label" for="select">City</label>
+  <m3e-select id="select" no-data-label="Choose a country first"></m3e-select>
+</m3e-form-field>
+```
+
+The `no-data` slot overrides the visible message; `no-data-label` is still announced. Set `hide-no-data` or an empty
+`no-data-label` to prevent the empty panel from opening.
+
 Use `disabled` on the select to disable the entire control.
 
 ```html
@@ -147,16 +159,18 @@ This section details the attributes, slots, events and CSS custom properties ava
 
 #### ⚙️ Attributes
 
-| Attribute                  | Type      | Default | Description                                                                      |
-| -------------------------- | --------- | ------- | -------------------------------------------------------------------------------- |
-| `disabled`                 | `boolean` | `false` | Whether the element is disabled.                                                 |
-| `hide-selection-indicator` | `boolean` | `false` | Whether to hide the selection indicator for single select options.               |
-| `multi`                    | `boolean` | `false` | Whether multiple options can be selected.                                        |
-| `name`                     | `string`  |         | The name that identifies the element when submitting the associated form.        |
-| `panel-class`              | `string`  |         | Class or list of classes to be applied to the select's overlay panel.            |
-| `required`                 | `boolean` | `false` | Whether the element is required.                                                 |
-| `readonly`                 | `boolean` | `false` | Whether the element is read-only.                                                |
-| `value`                    | `string`  |         | Selected value(s), single for single‑select or comma‑separated for multi‑select. |
+| Attribute                  | Type      | Default      | Description                                                                      |
+| -------------------------- | --------- | ------------ | -------------------------------------------------------------------------------- |
+| `disabled`                 | `boolean` | `false`      | Whether the element is disabled.                                                 |
+| `hide-no-data`             | `boolean` | `false`      | Whether to hide the menu when there are no options to show.                      |
+| `hide-selection-indicator` | `boolean` | `false`      | Whether to hide the selection indicator for single select options.               |
+| `multi`                    | `boolean` | `false`      | Whether multiple options can be selected.                                        |
+| `name`                     | `string`  |              | The name that identifies the element when submitting the associated form.        |
+| `no-data-label`            | `string`  | `No options` | The text announced and presented when there are no options to show.              |
+| `panel-class`              | `string`  |              | Class or list of classes to be applied to the select's overlay panel.            |
+| `required`                 | `boolean` | `false`      | Whether the element is required.                                                 |
+| `readonly`                 | `boolean` | `false`      | Whether the element is read-only.                                                |
+| `value`                    | `string`  |              | Selected value(s), single for single‑select or comma‑separated for multi‑select. |
 
 #### 🔔 Events
 
@@ -168,11 +182,12 @@ This section details the attributes, slots, events and CSS custom properties ava
 
 #### 🧩 Slots
 
-| Slot        | Description                        |
-| ----------- | ---------------------------------- |
-| _(default)_ | Renders the options of the select. |
-| `arrow`     | Renders the dropdown arrow.        |
-| `value`     | Renders the selected value(s).     |
+| Slot        | Description                                        |
+| ----------- | -------------------------------------------------- |
+| _(default)_ | Renders the options of the select.                 |
+| `arrow`     | Renders the dropdown arrow.                        |
+| `no-data`   | Renders content when there are no options to show. |
+| `value`     | Renders the selected value(s).                     |
 
 #### 🎛️ CSS Custom Properties
 
