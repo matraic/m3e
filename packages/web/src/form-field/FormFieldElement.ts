@@ -253,9 +253,6 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
         opacity: 0;
         transition: opacity 0s;
       }
-      m3e-form-field:is(:state(--outlined), :--outlined) m3e-input-chip-set {
-        margin-block: calc(calc(56px + ${DesignToken.density.calc(-3)}) / 4);
-      }
       m3e-form-field:is(:state(--outlined), :--outlined) textarea {
         margin-block: var(--_form-field-textarea-block-space);
       }
@@ -486,6 +483,9 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     ::slotted(m3e-date-input) {
       flex: 1 1 auto;
       min-width: 0;
+    }
+    :host(:is(:state(--outlined), :--outlined)) ::slotted(m3e-input-chip-set) {
+      margin-block: calc(calc(56px + ${DesignToken.density.calc(-3)}) / 4);
     }
     :host(:is(:state(--float-label-auto), :--float-label-auto):not(:is(:state(--float-label), :--float-label))) .label {
       font-size: inherit;
