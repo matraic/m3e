@@ -1,5 +1,6 @@
 import { mergeTests, type JSHandle } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
+import type { M3eAutocompleteElement } from "@m3e/web/autocomplete";
 
 import { expect, test as componentTest } from "../fixtures";
 import { AutocompleteHarness } from "./autocomplete.harness";
@@ -307,4 +308,64 @@ When("the application removes the forwarded {string} suggestion", async ({ page 
     .locator("test-forwarded-autocomplete > m3e-option")
     .filter({ hasText: label })
     .evaluate((option) => option.remove());
+});
+
+Given("an autocomplete with forwarded grouped suggestions", async ({ render }) => {
+  await render(
+    `<test-forwarded-grouped-autocomplete>
+      <m3e-optgroup><span slot="label">Orchard</span>
+        <m3e-option value="apple">Apples</m3e-option><m3e-option value="pear">Pears</m3e-option>
+      </m3e-optgroup>
+    </test-forwarded-grouped-autocomplete>`,
+    undefined,
+    `
+      customElements.define("test-forwarded-grouped-autocomplete", class extends HTMLElement {
+        connectedCallback() {
+          this.attachShadow({ mode: "open" }).innerHTML = \`
+            <label for="fruit">Fruit</label>
+            <input id="fruit">
+            <m3e-autocomplete for="fruit"><slot></slot></m3e-autocomplete>\`;
+        }
+      });
+    `,
+  );
+});
+Then(
+  "only the forwarded {string} option is selected with value {string}",
+  async ({ page, autocomplete }, label: string, value: string) => {
+    await expect(autocomplete.component).toHaveJSProperty("value", value);
+    await expect(page.locator("test-forwarded-grouped-autocomplete m3e-option[selected]")).toHaveText([label]);
+  },
+);
+
+When("the input becomes {string}", async ({ autocomplete }, state: string) => {
+  await autocomplete.input.evaluate((input: HTMLInputElement, state) => {
+    if (state === "readonly") input.readOnly = true;
+    else if (state === "disabled") input.disabled = true;
+    else throw new Error(`Unknown input state: ${state}`);
+  }, state);
+});
+When("the input becomes editable again", async ({ autocomplete }) => {
+  await autocomplete.input.evaluate((input: HTMLInputElement) => {
+    input.disabled = false;
+    input.readOnly = false;
+  });
+});
+When("the application focuses the input and immediately clears the autocomplete", async ({ autocomplete }) => {
+  await autocomplete.component.evaluate((element: M3eAutocompleteElement) => {
+    const input = document.querySelector<HTMLInputElement>("#fruit");
+    if (!input) throw new Error("Autocomplete input not found.");
+    input.focus();
+    element.clear();
+  });
+});
+When("the application immediately opens suggestions for {string}", async ({ autocomplete }, term: string) => {
+  await autocomplete.input.evaluate((input: HTMLInputElement, term) => {
+    input.blur();
+    input.value = term;
+    input.focus();
+  }, term);
+});
+Then("the input does not reference a hidden suggestion", async ({ autocomplete }) => {
+  expect(await autocomplete.activeSuggestion()).toBeNull();
 });

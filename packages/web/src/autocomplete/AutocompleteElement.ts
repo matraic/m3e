@@ -314,6 +314,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */ readonly #menuPointerDownHandler = (e: PointerEvent) => this.#handleMenuPointerDown(e);
   /** @private */ readonly #menuPointerUpHandler = (e: PointerEvent) => this.#handleMenuPointerUp(e);
   /** @private */ #menuPressedOption?: M3eOptionElement;
+  /** @private */ #menuShowTimeout?: ReturnType<typeof setTimeout>;
 
   /** @private */ private readonly _listKeyManager = new ListKeyManager<M3eOptionElement>()
     .withWrap()
@@ -335,6 +336,13 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
       characterData: true,
     },
     callback: () => this.#handleMutation(),
+  });
+  /** @private */ readonly #inputStateController = new MutationController(this, {
+    target: null,
+    config: { attributes: true, attributeFilter: ["disabled", "readonly"] },
+    callback: () => {
+      if (this.#input?.disabled || this.#input?.readOnly) this.#hideMenu();
+    },
   });
 
   /**
@@ -478,6 +486,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     if (!(control instanceof HTMLInputElement)) return;
 
     super.attach(control);
+    this.#inputStateController.observe(control);
 
     control.autocomplete = "off";
     control.role = "combobox";
@@ -497,6 +506,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @inheritdoc */
   override detach(): void {
     if (this.control) {
+      this.#inputStateController.unobserve(this.control);
       this.#formField?.removeEventListener("pointerdown", this.#formFieldPointerDownHandler);
 
       this.control.role = null;
@@ -658,7 +668,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     const slotted = slot?.assignedElements({ flatten: true });
 
     const options = slotted
-      ? slotted.filter((x) => x instanceof M3eOptionElement)
+      ? slotted.flatMap((x) => (x instanceof M3eOptionElement ? [x] : [...x.querySelectorAll("m3e-option")]))
       : [...this.querySelectorAll("m3e-option")];
 
     for (const option of options) {
@@ -900,7 +910,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
 
     if (e.newState !== "closed") {
       this.#reopenMenuOnClose = false;
-      const option = this.#options.find((x) => x.selected && !x.disabled);
+      const option = this.#options.find((x) => x.selected && !x.disabled && !x.hidden);
       if (option) {
         this._listKeyManager.setActiveItem(option);
         scrollIntoViewIfNeeded(option, this.#menu);
@@ -932,6 +942,8 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
 
   /** @private */
   #removeMenu(): void {
+    clearTimeout(this.#menuShowTimeout);
+    this.#menuShowTimeout = undefined;
     this.#reopenMenuOnClose = false;
     if (!this.#menu) return;
     this.#clone?.replaceChildren(...this.#menu.childNodes);
@@ -1026,7 +1038,8 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     const input = this.#input;
     const menu = this.#menu;
     // Skip the deferred show if the options were filtered away in the meantime.
-    setTimeout(() => {
+    this.#menuShowTimeout = setTimeout(() => {
+      this.#menuShowTimeout = undefined;
       if (this.#menu === menu && this.#shouldShowMenu) {
         menu.show(input, this.#formField?.menuAnchor);
       }
@@ -1073,6 +1086,12 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */
   #hideMenu(): void {
     this.#reopenMenuOnClose = false;
+    if (this.#menuShowTimeout !== undefined) {
+      this.#removeMenu();
+      this.requestUpdate();
+      this.#formField?.notifyControlStateChange();
+      return;
+    }
     this.#menu?.hide();
   }
 
@@ -1106,14 +1125,17 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   async #updateSelectionState(clone: M3eOptionElement): Promise<void> {
     const option = this._options[this._listKeyManager.items.indexOf(clone)];
     if (option) {
-      option.selected = clone.selected;
-      await waitForUpdate(option);
+      for (const candidate of this._options) {
+        candidate.selected = candidate === option && clone.selected;
+      }
+      await Promise.all(this._options.map((x) => waitForUpdate(x)));
     }
   }
 
   /** @private */
   async #selectOption(option: M3eOptionElement): Promise<void> {
-    if (option.selected) return;
+    if (!this.#input || this.#input.disabled || this.#input.readOnly || option.disabled) return;
+    if (option.selected && this.#input?.value === option.label) return;
 
     option.selected = true;
     await this.#updateSelectionState(option);

@@ -436,3 +436,61 @@ Feature: Autocomplete
       Then the visible suggestions are "Peaches"
       When the user clicks the "Peaches" suggestion
       Then the input shows "Peaches"
+
+    Scenario: Forwarded groups reconcile single selection across options
+      Given an autocomplete with forwarded grouped suggestions
+      When the user focuses the input
+      Then the "Orchard" group contains the "Apples" suggestion
+      And the "Orchard" group contains the "Pears" suggestion
+      When the user clicks the "Apples" suggestion
+      Then only the forwarded "Apples" option is selected with value "apple"
+      When the user types "Pe"
+      And the user clicks the "Pears" suggestion
+      Then only the forwarded "Pears" option is selected with value "pear"
+
+    Scenario: A previously selected forwarded option can be chosen after editing
+      Given an autocomplete with forwarded grouped suggestions
+      When the user focuses the input
+      And the user clicks the "Apples" suggestion
+      And the user types "Ap"
+      And the user clicks the "Apples" suggestion
+      Then the input shows "Apples"
+      And only the forwarded "Apples" option is selected with value "apple"
+
+  Rule: Input state changes safely dismiss suggestions
+
+    Scenario Outline: An open panel closes when the input becomes unavailable
+      Given an autocomplete with the fruit suggestions open and changes recorded
+      When the input becomes "<state>"
+      Then the combobox is collapsed
+      And the suggestion panel is removed
+      And no option is selected
+      And the autocomplete emits 0 change events
+      When the input becomes editable again
+      And the user focuses the input
+      And the user presses "ArrowDown"
+      Then the visible suggestions are "Apples, Oranges, Bananas"
+
+      Examples:
+        | state    |
+        | disabled |
+        | readonly |
+
+    Scenario: Clearing immediately after focus cancels deferred opening
+      Given an autocomplete with fruit suggestions
+      When the application focuses the input and immediately clears the autocomplete
+      Then the combobox is collapsed
+      And the suggestion panel is removed
+      And the input no longer references an active suggestion
+      And focus stays on the input
+      When the user presses "ArrowDown"
+      Then the visible suggestions are "Apples, Oranges, Bananas"
+
+    Scenario: A filtered-out selection is not activated while the panel opens
+      Given a required autocomplete with "Apples" already selected
+      When the application immediately opens suggestions for "Ban"
+      Then the visible suggestions are "Bananas"
+      And the input does not reference a hidden suggestion
+      When the user presses "ArrowDown" and then "Enter"
+      Then the input shows "Bananas"
+      And the "Bananas" option is selected with a component value of "Bananas"
