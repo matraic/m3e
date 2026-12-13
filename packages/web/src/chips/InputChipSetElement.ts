@@ -15,7 +15,6 @@ import {
   RequiredConstraintValidation,
   Role,
   Touched,
-  registerStyleSheet,
   waitForUpdate,
 } from "@m3e/web/core";
 
@@ -23,6 +22,7 @@ import { ListKeyManager, ListManager } from "@m3e/web/core/a11y";
 import { M3eDirectionality } from "@m3e/web/core/bidi";
 import { FormFieldControl } from "@m3e/web/form-field";
 import type { M3eOptionElement } from "@m3e/web/option";
+import type { M3eAutocompleteElement } from "@m3e/web/autocomplete";
 
 import { M3eChipSetElement } from "./ChipSetElement";
 import { M3eInputChipElement } from "./InputChipElement";
@@ -126,28 +126,6 @@ export class M3eInputChipSetElement
   )
   implements FormFieldControl
 {
-  static {
-    registerStyleSheet(css`
-      m3e-input-chip-set [slot="input"]::placeholder {
-        user-select: none;
-        color: currentColor;
-        transition: opacity ${DesignToken.motion.duration.extraLong1};
-      }
-      m3e-input-chip-set:not(:focus-within) [slot="input"]::placeholder {
-        opacity: 0;
-        transition: 0s;
-      }
-      m3e-input-chip-set:hover [slot="input"]::placeholder {
-        transition: 0s;
-      }
-      @media (prefers-reduced-motion) {
-        m3e-input-chip-set [slot="input"]::placeholder {
-          transition: none !important;
-        }
-      }
-    `);
-  }
-
   /** The styles of the element. */
   static override styles: CSSResultGroup = [
     M3eChipSetElement.styles,
@@ -166,8 +144,28 @@ export class M3eInputChipSetElement
         min-width: 0;
         padding: unset;
       }
+      ::slotted([slot="input"])::placeholder {
+        user-select: none;
+        color: currentColor;
+        transition: opacity ${DesignToken.motion.duration.extraLong1};
+      }
+      :host(:not(:focus-within)) ::slotted([slot="input"])::placeholder {
+        opacity: 0;
+        transition: 0s;
+      }
+      :host(:hover) ::slotted([slot="input"])::placeholder {
+        transition: 0s;
+      }
+      @media (prefers-reduced-motion) {
+        ::slotted([slot="input"])::placeholder {
+          transition: none !important;
+        }
+      }
       ::slotted(m3e-input-chip) {
         min-width: 0;
+      }
+      ::slotted(m3e-input-chip[hidden]) {
+        display: none;
       }
       span[role="row"],
       span[role="gridcell"] {
@@ -364,7 +362,7 @@ export class M3eInputChipSetElement
   /** @inheritdoc */
   protected override render(): unknown {
     return html`<slot @keydown=${this.#handleKeyDown} @slotchange=${this.#handleSlotChange}></slot>
-      ${!this._focused && this.maxChips && this.chips.length > this.maxChips
+      ${!this._focused && this.maxChips != null && this.chips.length > this.maxChips
         ? html`<div class="overflow">+${this.chips.length - this.maxChips}</div>`
         : nothing}
       <span role="row">
@@ -491,18 +489,23 @@ export class M3eInputChipSetElement
 
   /** @private */
   async #handleInputChange(): Promise<void> {
-    if (!this.#input) return;
+    if (!this.#input || this.disabled || this.#input.readOnly) return;
     const value = this.#input.value;
     if (!value) return;
+    if (this.#input.validity.tooShort || this.#input.validity.tooLong) {
+      this.#input.reportValidity();
+      return;
+    }
 
     // Determine the value that corresponds to the new chip based on options provided
     // by a corresponding autocomplete.
 
     let matchedOption: M3eOptionElement | null = null;
 
-    const options = (this.getRootNode() as ParentNode)
-      .querySelector(`m3e-autocomplete[for="${this.#input.id}"]`)
-      ?.querySelectorAll("m3e-option");
+    const autocomplete = (this.getRootNode() as ParentNode).querySelector<M3eAutocompleteElement>(
+      `m3e-autocomplete[for="${this.#input.id}"]`,
+    );
+    const options = autocomplete?.options;
 
     if (options) {
       for (const option of options) {
@@ -514,8 +517,9 @@ export class M3eInputChipSetElement
       }
     }
 
-    // Prevent duplicate chips from being added.
+    if (autocomplete?.required && (!matchedOption || matchedOption.disabled)) return;
 
+    // Prevent duplicate chips from being added.
     let newChip: M3eInputChipElement | null = null;
     if (!this.chips.some((x) => x.value === (matchedOption?.value ?? value))) {
       newChip = document.createElement("m3e-input-chip");
@@ -550,6 +554,7 @@ export class M3eInputChipSetElement
 
   /** @private */
   #handleInputKeyDown(e: KeyboardEvent): void {
+    if (e.defaultPrevented || this.disabled || this.#input?.readOnly) return;
     if (e.key === "Backspace" && !this.#input?.value) {
       const item = [...this.#listManager.items]
         .reverse()

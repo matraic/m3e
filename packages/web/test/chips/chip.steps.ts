@@ -43,6 +43,29 @@ Then("the base chip set has two chips and vertical orientation", async ({ page }
   await expect(page.locator("m3e-chip-set m3e-chip")).toHaveCount(2);
   await expect(page.locator("m3e-chip-set")).toHaveCSS("flex-direction", "column");
 });
+
+Given("base chips with explicit, derived, and empty values", ({ chips }) => {
+  chips.markup = `<m3e-chip value="explicit">Label</m3e-chip>
+    <m3e-chip><span>Derived</span></m3e-chip><m3e-chip></m3e-chip>`;
+});
+Then("each chip value is available after its value is ready", async ({ page }) => {
+  const chips = await page.locator("m3e-chip").evaluateAll(async (elements) =>
+    Promise.all(
+      elements.map(async (element) => {
+        const chip = element as HTMLElementTagNameMap["m3e-chip"];
+        const readyIsPromise = chip.valueReady instanceof Promise;
+        await chip.valueReady;
+        return { readyIsPromise, value: chip.value };
+      }),
+    ),
+  );
+  expect(chips).toEqual([
+    { readyIsPromise: true, value: "explicit" },
+    { readyIsPromise: true, value: "Derived" },
+    { readyIsPromise: true, value: "" },
+  ]);
+});
+
 When("the application replaces the base chip label with {string}", async ({ chips }, label: string) =>
   chips.chip.locator("> span:not([slot])").evaluate((element, text) => {
     const replacement = document.createElement("span");

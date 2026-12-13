@@ -17,6 +17,11 @@ Feature: Chips and chip sets
     When the base chips render
     Then the base chip set has two chips and vertical orientation
 
+  Scenario: Chip values are ready for explicit, derived, and empty values
+    Given base chips with explicit, derived, and empty values
+    When the base chips render
+    Then each chip value is available after its value is ready
+
   Scenario: Changing the label updates the implicit chip value
     Given a chip labeled Design with leading and trailing icons
     When the base chips render

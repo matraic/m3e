@@ -4,6 +4,7 @@ import { property, query } from "lit/decorators.js";
 import {
   AttachInternals,
   customElement,
+  DeferredPromise,
   DesignToken,
   getTextContent,
   hasAssignedNodes,
@@ -306,13 +307,17 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
 
   /** @private */ #value?: string;
   /** @private */ #textContent = "";
+  /** @private */ readonly #valueReady = new DeferredPromise();
 
   constructor() {
     super();
     new SlotContentController(this, {
       slot: () => this.shadowRoot?.querySelector(".label > slot:not([name])"),
       config: { childList: true, subtree: true, characterData: true },
-      callback: (slot) => (this.#textContent = slot ? getTextContent(slot) : ""),
+      callback: (slot) => {
+        this.#textContent = slot ? getTextContent(slot) : "";
+        this.#valueReady.resolve();
+      },
     });
   }
 
@@ -333,6 +338,11 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
   /** The textual label of the chip. */
   get label() {
     return this.#textContent;
+  }
+
+  /** Returns a `Promise` that resolves when the value is ready. */
+  get valueReady(): Promise<void> {
+    return this.#valueReady.ready;
   }
 
   /** @inheritdoc */
@@ -359,6 +369,10 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
   /** @inheritdoc */
   protected override willUpdate(_changedProperties: PropertyValues<this>): void {
     super.willUpdate(_changedProperties);
+
+    if (_changedProperties.has("value")) {
+      this.#valueReady.resolve();
+    }
 
     if (_changedProperties.has("variant")) {
       this.#applyVariant();
