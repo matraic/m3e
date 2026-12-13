@@ -295,6 +295,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */ #clone?: HTMLElement;
   /** @private */ #ignoreFocusVisible = false;
   /** @private */ #menu?: M3eOptionPanelElement;
+  /** @private */ #noDataFallback?: HTMLElement;
   /** @private */ #reopenMenuOnClose = false;
   /** @private */ #ignoreHideMenuOnBlur = false;
   /** @private */ #inputChanged = false;
@@ -567,6 +568,17 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
 
     if (changedProperties.has("hideNoData") && this.hideNoData && this.#menu) {
       setCustomState(this.#menu, "--no-data", false);
+    }
+
+    if (changedProperties.has("noDataLabel")) {
+      const text = this.#noDataFallback?.firstElementChild;
+      if (text) {
+        text.textContent = this.noDataLabel;
+      }
+      // An empty label suppresses the panel only when no other content can be shown.
+      if (this.#menu && !this.#shouldShowMenu) {
+        this.#hideMenu();
+      }
     }
 
     if (changedProperties.has("loading")) {
@@ -946,6 +958,10 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     this.#menuShowTimeout = undefined;
     this.#reopenMenuOnClose = false;
     if (!this.#menu) return;
+
+    // Keep the generated fallback out of the clone so it is not mistaken for custom content.
+    this.#noDataFallback?.remove();
+    this.#noDataFallback = undefined;
     this.#clone?.replaceChildren(...this.#menu.childNodes);
 
     this.#menu.remove();
@@ -1050,7 +1066,9 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   #projectClone(): void {
     if (!this.#clone || !this.#menu) return;
     const children = [...this.#clone.childNodes];
-    if (!this.#hasNoDataSlot && this.noDataLabel) {
+    this.#noDataFallback = undefined;
+    // Create the fallback even for an empty label so a later label change is reflected.
+    if (!this.#hasNoDataSlot) {
       const noDataSpan = document.createElement("span");
       noDataSpan.slot = "no-data";
       noDataSpan.translate = false;
@@ -1060,6 +1078,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
       text.textContent = this.noDataLabel;
       noDataSpan.append(text);
 
+      this.#noDataFallback = noDataSpan;
       children.push(noDataSpan);
     }
     if (!this.#hasLoadingSlot && this.loadingLabel) {
@@ -1088,7 +1107,6 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     this.#reopenMenuOnClose = false;
     if (this.#menuShowTimeout !== undefined) {
       this.#removeMenu();
-      this.requestUpdate();
       this.#formField?.notifyControlStateChange();
       return;
     }

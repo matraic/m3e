@@ -241,6 +241,12 @@ Given("an autocomplete with an empty-state label of {string}", async ({ autocomp
   autocomplete.show({ attributes: `no-data-label="${label}"` }),
 );
 
+When("the application changes the autocomplete empty-state label to {string}", async ({ autocomplete }, label: string) =>
+  autocomplete.component.evaluate((element, value) => {
+    (element as M3eAutocompleteElement).noDataLabel = value;
+  }, label),
+);
+
 Given("an autocomplete that is loading with the default loading label", async ({ autocomplete }) =>
   autocomplete.show({ attributes: "loading" }),
 );

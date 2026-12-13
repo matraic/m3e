@@ -369,6 +369,42 @@ Feature: Autocomplete
         | the default empty-state label | No options   |
         | an empty-state label of "Nothing here" | Nothing here |
 
+    Scenario: Changing the empty-state label updates the message and persists across reopening
+      Given an autocomplete with the default empty-state label
+      When the user types "zzz"
+      Then the suggestion panel displays "No options"
+      When the application changes the autocomplete empty-state label to "Nothing here"
+      Then the suggestion panel displays "Nothing here"
+      When the user leaves the input
+      Then the suggestion panel is removed
+      When the application changes the autocomplete empty-state label to "No matches"
+      And the user focuses the input
+      Then the suggestion panel displays "No matches"
+
+    Scenario: Changing the label does not replace custom empty-state content
+      Given an autocomplete with custom loading and empty-state content
+      When the user types "zzz"
+      Then the suggestion panel displays "Try another fruit"
+      When the application changes the autocomplete empty-state label to "No matches"
+      Then the suggestion panel displays "Try another fruit"
+      And the suggestion panel does not display "No matches"
+
+    Scenario: A label added while suggestions are open appears when none match
+      Given an autocomplete with an empty-state label of ""
+      When the user focuses the input
+      Then the visible suggestions are "Apples, Oranges, Bananas"
+      When the application changes the autocomplete empty-state label to "No matches"
+      And the user types "zzz"
+      Then the suggestion panel displays "No matches"
+
+    Scenario: Clearing the label closes an open empty-state panel
+      Given an autocomplete with the default empty-state label
+      When the user types "zzz"
+      Then the suggestion panel displays "No options"
+      When the application changes the autocomplete empty-state label to ""
+      Then the combobox is collapsed
+      And the suggestion panel is removed
+
     Scenario: The empty-state message can be suppressed
       Given an autocomplete that hides its empty-state message
       When the user types "zzz"
