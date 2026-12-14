@@ -277,6 +277,44 @@ Given("a required autocomplete with {string} already selected", async ({ autocom
   await expect(autocomplete.input).toHaveAttribute("aria-expanded", "false");
 });
 
+Given("an autocomplete with forwarded feedback", async ({ render }) => {
+  await render(
+    `<test-forwarded-feedback>
+      <m3e-option>Apples</m3e-option>
+      <span slot="no-data">Try another fruit</span>
+      <span slot="loading">Searching for fruit</span>
+    </test-forwarded-feedback>`,
+    undefined,
+    `
+      customElements.define("test-forwarded-feedback", class extends HTMLElement {
+        connectedCallback() {
+          this.attachShadow({ mode: "open" }).innerHTML = \`
+            <label for="fruit">Fruit</label>
+            <input id="fruit">
+            <m3e-autocomplete for="fruit">
+              <slot name="no-data" slot="no-data"></slot>
+              <slot name="loading" slot="loading"></slot>
+              <slot></slot>
+            </m3e-autocomplete>\`;
+        }
+      });
+    `,
+  );
+});
+When("the application updates forwarded feedback and starts loading", async ({ page, autocomplete }) => {
+  await page
+    .locator('test-forwarded-feedback > [slot="no-data"]')
+    .evaluate((node) => (node.textContent = "No matching fruit"));
+
+  await autocomplete.component.evaluate((element: M3eAutocompleteElement) => (element.loading = true));
+});
+When("the application finishes loading", async ({ autocomplete }) =>
+  autocomplete.component.evaluate((element: M3eAutocompleteElement) => (element.loading = false)),
+);
+When("the application removes the forwarded empty-state content", async ({ page }) =>
+  page.locator('test-forwarded-feedback > [slot="no-data"]').evaluate((node) => node.remove()),
+);
+
 Given("an autocomplete with forwarded fruit suggestions", async ({ render }) => {
   await render(
     "<test-forwarded-autocomplete><m3e-option>Apples</m3e-option></test-forwarded-autocomplete>",

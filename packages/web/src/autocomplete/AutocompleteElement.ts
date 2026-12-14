@@ -591,6 +591,9 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
         }
         if (this.#menu && !this.#shouldShowMenu) {
           this.#hideMenu();
+        } else if (this.#menu) {
+          // Loading can begin while the suggestions panel is already open.
+          setCustomState(this.#menu, "--loading", true);
         } else if (this.#hasFocus && !this.#menu && this.#shouldShowMenu) {
           this.#showMenu();
         }
@@ -654,12 +657,22 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */
   #initMutation(): void {
     this.#mutationController.hostDisconnected();
+
     const slot = this.querySelector<HTMLSlotElement>("slot:not([name])");
     if (slot) {
       this.#mutationController.observe(slot);
+
+      // Feedback slots can change independently of the forwarded options.
+      for (const name of ["no-data", "loading"]) {
+        const forwarded = this.querySelector<HTMLSlotElement>(`slot[slot="${name}"]`);
+        if (forwarded) {
+          this.#mutationController.observe(forwarded);
+        }
+      }
     } else {
       this.#mutationController.observe(this);
     }
+
     this.#handleMutation();
   }
 
@@ -702,6 +715,25 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
       if (clonedSlot) {
         clonedSlot.replaceWith(...slotted.map((x) => x.cloneNode(true)));
       }
+    }
+
+    // Cloned slots lose their assignments, so copy the forwarded feedback into the panel clone.
+    for (const name of ["no-data", "loading"]) {
+      const forwardedSlot = this.querySelector<HTMLSlotElement>(`slot[slot="${name}"]`);
+      const clonedSlot = this.#clone.querySelector<HTMLSlotElement>(`slot[slot="${name}"]`);
+      if (!forwardedSlot || !clonedSlot) continue;
+
+      const nodes = forwardedSlot.assignedNodes({ flatten: true });
+      if (!nodes.length) {
+        // Removing the empty slot allows the panel's label fallback to be used.
+        clonedSlot.remove();
+        continue;
+      }
+
+      const content = document.createElement("span");
+      content.slot = name;
+      content.replaceChildren(...nodes.map((node) => node.cloneNode(true)));
+      clonedSlot.replaceWith(content);
     }
 
     const { added } = this._listKeyManager.setItems([...this.#clone.querySelectorAll("m3e-option")]);

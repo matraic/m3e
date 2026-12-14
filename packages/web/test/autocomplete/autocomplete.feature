@@ -460,6 +460,17 @@ Feature: Autocomplete
 
   Rule: Forwarded suggestions stay synchronized
 
+    Scenario: Forwarded feedback remains synchronized while the panel is open
+      Given an autocomplete with forwarded feedback
+      When the user types "zzz"
+      Then the suggestion panel displays "Try another fruit"
+      When the application updates forwarded feedback and starts loading
+      Then the suggestion panel displays "Searching for fruit"
+      When the application finishes loading
+      Then the suggestion panel displays "No matching fruit"
+      When the application removes the forwarded empty-state content
+      Then the suggestion panel displays "No options"
+
     Scenario: Adding and removing forwarded suggestions updates an open panel
       Given an autocomplete with forwarded fruit suggestions
       When the user focuses the input
