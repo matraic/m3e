@@ -12,11 +12,11 @@ export default class BrowserCoverageReporter implements Reporter {
 
   onTestEnd(test: TestCase, result: TestResult) {
     const component = this.#componentForTest(test);
+    if (!component) return;
 
     for (const attachment of result.attachments) {
       if (attachment.name === coverageAttachment && attachment.body) {
         const functions: CoverageFunctions = JSON.parse(attachment.body.toString("utf8"));
-        if (!component) continue;
 
         const componentData = this.data.get(component) ?? [];
         componentData.push(functions);
@@ -87,7 +87,9 @@ export default class BrowserCoverageReporter implements Reporter {
     if (testDirectory === -1) return undefined;
 
     const relativePath = file.slice(testDirectory + "/test/".length);
-    const component = relativePath.split("/")[0].replace(/\.spec\.[^.]+$/, "");
+    if (!relativePath.includes("/")) return undefined;
+
+    const component = relativePath.split("/")[0];
     return /^[a-z0-9][a-z0-9-]*$/i.test(component) ? component : undefined;
   }
 }
