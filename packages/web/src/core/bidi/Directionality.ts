@@ -73,7 +73,10 @@ export class M3eDirectionality {
 
   /** @private */
   static #handleChange(): void {
+    const previous = this.#current;
     this.#updateDirection();
+    // Attribute and language changes can resolve to the same direction.
+    if (this.#current === previous) return;
     this.#observers.forEach((x) => x());
   }
 }
