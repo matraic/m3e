@@ -311,6 +311,7 @@ export class M3eSelectElement
   /** @private */ #menu?: M3eOptionPanelElement;
   /** @private */ #noDataFallback?: HTMLElement;
   /** @private */ #menuShowTimeout?: ReturnType<typeof setTimeout>;
+  /** @private */ #reopenMenuOnClose = false;
   /** @private */ #ignoreKeyUp = false;
   /** @private */ #ignoreFocusVisible = false;
 
@@ -863,6 +864,7 @@ export class M3eSelectElement
   #removeMenu(): void {
     clearTimeout(this.#menuShowTimeout);
     this.#menuShowTimeout = undefined;
+    this.#reopenMenuOnClose = false;
     if (!this.#menu) return;
 
     // Keep the generated fallback out of the clone so it is not mistaken for custom content.
@@ -887,6 +889,7 @@ export class M3eSelectElement
   #destroyMenu(e: ToggleEvent): void {
     if (!this.#menu) return;
 
+    const reopen = this.#reopenMenuOnClose;
     this.#removeMenu();
     this.requestUpdate();
 
@@ -898,12 +901,16 @@ export class M3eSelectElement
         newState: e.newState,
       }),
     );
+
+    if (reopen && this.isConnected) {
+      this.#showMenu();
+    }
   }
 
   /** @private */
   #toggleMenu(): void {
     if (this.disabled || this.readOnly) return;
-    if (this.#menu) {
+    if (this.#menu && this.ariaExpanded !== "false") {
       this.#hideMenu();
     } else {
       this.#showMenu();
@@ -912,7 +919,12 @@ export class M3eSelectElement
 
   /** @private */
   #showMenu(): void {
-    if (this.disabled || this.readOnly || this.#menu) return;
+    if (this.disabled || this.readOnly) return;
+    if (this.#menu) {
+      // A collapsed panel can remain mounted until its closing animation finishes.
+      this.#reopenMenuOnClose = this.ariaExpanded === "false";
+      return;
+    }
 
     // The panel's empty-state content is aria-hidden, even when it is visually displayed.
     if (this._options.length === 0 && this.noDataLabel) {
@@ -998,6 +1010,7 @@ export class M3eSelectElement
 
   /** @private */
   #hideMenu(): void {
+    this.#reopenMenuOnClose = false;
     if (!this.#menu) return;
 
     // A panel that has not opened yet will not emit a close event to clean itself up.

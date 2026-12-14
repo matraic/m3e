@@ -246,6 +246,12 @@ Given("the select uses the empty-state label {string}", ({ selects }, label: str
 When("the application changes the select empty-state label to {string}", async ({ selects }, label: string) =>
   selects.select.evaluate((select, label) => ((select as M3eSelectElement).noDataLabel = label), label),
 );
+When("the user immediately reopens the select after pressing Escape", async ({ selects }) =>
+  selects.select.evaluate((select) => {
+    select.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    (select as M3eSelectElement).click();
+  }),
+);
 
 Given("the select has custom empty-state content {string}", ({ selects }, text: string) => {
   selects.noDataContent = `<span slot="no-data">${text}</span>`;

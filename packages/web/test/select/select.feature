@@ -453,6 +453,16 @@ Feature: Select
       When the user opens the select
       Then the select displays the empty-state message "No cities"
 
+    Scenario: An empty select can reopen before its closing popup is removed
+      Given a single-select labelled "Fruit"
+      And the select starts without options
+      When the select renders
+      And the user opens the select
+      And the user immediately reopens the select after pressing Escape
+      Then the select displays the empty-state message "No options"
+      And the select is expanded
+      And exactly one select popup exists
+
     Scenario: Custom empty-state content replaces the visible label
       Given a single-select labelled "Fruit"
       And the select starts without options
