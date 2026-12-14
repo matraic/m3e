@@ -537,9 +537,6 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     :host(:is(:state(--with-suffix), :--with-suffix):is(:state(--with-select), :--with-select)) .suffix {
       margin-inline-start: unset;
     }
-    :host(:is(:state(--with-select), :--with-select)) .suffix-text {
-      display: none;
-    }
     :host(:is(:state(--outlined), :--outlined)) .label {
       margin-top: calc(0px - var(--_form-field-label-line-height) / 2);
     }
