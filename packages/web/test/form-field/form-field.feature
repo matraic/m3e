@@ -3,6 +3,24 @@ Feature: Form field
 
   Rule: Form fields label and focus their controls
 
+    Scenario Outline: Text adornment spacing is optional and follows writing direction
+      Given an "<direction>" form field with text adornments and a "<control>"
+      When the form field renders
+      Then its text adornments have no spacing by default
+      When the application sets the text adornment spacing
+      Then the configured spacing appears on the control side of each adornment
+      When the application removes the text adornments
+      Then its text adornments have no spacing
+      When the application restores the text adornments
+      Then the configured spacing appears on the control side of each adornment
+
+      Examples:
+        | direction | control  |
+        | ltr       | input    |
+        | rtl       | input    |
+        | ltr       | textarea |
+        | rtl       | textarea |
+
     Scenario: Clicking the field focuses its labelled control
       Given a form field labelled "Email address"
       When the form field renders

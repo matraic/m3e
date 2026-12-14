@@ -326,6 +326,18 @@ Given("an autosizing {string} textarea with adornments", ({ textarea }, variant:
     <span slot="suffix" style="display:block;width:24px;height:24px">S</span>
   </m3e-textarea>`;
 });
+When("the application sets the textarea text adornment spacing", async ({ textarea }) => {
+  await textarea.field.evaluate((field) => {
+   field.style.setProperty("--m3e-form-field-prefix-text-trailing-space", "8px");
+   field.style.setProperty("--m3e-form-field-suffix-text-leading-space", "12px");
+  });
+});
+Then("the textarea text adornments have the configured spacing", async ({ textarea }) => {
+  const formField = textarea.field.locator("m3e-form-field");
+
+  await expect(formField.locator(".prefix-text")).toHaveCSS("margin-inline-end", "8px");
+  await expect(formField.locator(".suffix-text")).toHaveCSS("margin-inline-start", "12px");
+});
 Then("the textarea adornments align with its first line", async ({ textarea }) => {
   await expect
     .poll(() =>

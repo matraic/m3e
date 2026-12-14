@@ -296,6 +296,8 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `--m3e-form-field-hover-container-color`      | Hover background color in the filled variant.     |
 | `--m3e-form-field-width`                      | Width of the form field container.                |
 | `--m3e-form-field-icon-size`                  | Size of prefix, suffix, and action icons.         |
+| `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control.        |
+| `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text.        |
 | `--m3e-outlined-form-field-container-shape`   | Corner radius for the outlined container.         |
 | `--m3e-form-field-container-shape`            | Corner radius for the filled container.           |
 | `--m3e-form-field-hover-container-opacity`    | Hover background opacity in the filled variant.   |

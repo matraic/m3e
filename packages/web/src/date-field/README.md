@@ -253,13 +253,13 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 ### 🔔 Events
 
-| Event         | Description                                                                  |
-| ------------- | ---------------------------------------------------------------------------- |
-| `beforeinput` | Before a segmented edit. Cancel the event to prevent a cancelable edit.      |
-| `input`       | Dispatched after an edit, including an incomplete entry or a clear.          |
-| `change`      | Dispatched when the user commits a change.                                   |
-| `clear`       | Dispatched when the field is cleared, following `input`.                     |
-| `invalid`     | Dispatched when constraint validation fails.                                 |
+| Event         | Description                                                             |
+| ------------- | ----------------------------------------------------------------------- |
+| `beforeinput` | Before a segmented edit. Cancel the event to prevent a cancelable edit. |
+| `input`       | Dispatched after an edit, including an incomplete entry or a clear.     |
+| `change`      | Dispatched when the user commits a change.                              |
+| `clear`       | Dispatched when the field is cleared, following `input`.                |
+| `invalid`     | Dispatched when constraint validation fails.                            |
 
 Timepicker editing events do not bubble from the field, but confirming a changed selection dispatches `change`.
 Capture listeners can still observe the timepicker's native composed editing events.
@@ -268,48 +268,50 @@ Capture listeners can still observe the timepicker's native composed editing eve
 
 Set these properties on the field to style its form field, input, and action buttons.
 
-| Property                                      | Description                              |
-| --------------------------------------------- | ---------------------------------------- |
-| `--m3e-form-field-font-size`                  | Form field text size.                    |
-| `--m3e-form-field-font-weight`                | Form field text weight.                  |
-| `--m3e-form-field-line-height`                | Form field text line height.             |
-| `--m3e-form-field-tracking`                   | Form field text letter spacing.          |
-| `--m3e-form-field-label-font-size`            | Floating label size.                     |
-| `--m3e-form-field-label-font-weight`          | Floating label weight.                   |
-| `--m3e-form-field-label-line-height`          | Floating label line height.              |
-| `--m3e-form-field-label-tracking`             | Floating label letter spacing.           |
-| `--m3e-form-field-subscript-font-size`        | Hint and error text size.                |
-| `--m3e-form-field-subscript-font-weight`      | Hint and error text weight.              |
-| `--m3e-form-field-subscript-line-height`      | Hint and error text line height.         |
-| `--m3e-form-field-subscript-tracking`         | Hint and error text letter spacing.      |
-| `--m3e-form-field-color`                      | Form field text color.                   |
-| `--m3e-form-field-subscript-color`            | Hint and error text color.               |
-| `--m3e-form-field-invalid-color`              | Invalid control color.                   |
-| `--m3e-form-field-focused-outline-color`      | Focused outline color.                   |
-| `--m3e-form-field-focused-color`              | Focused label color.                     |
-| `--m3e-form-field-outline-color`              | Outlined variant outline color.          |
-| `--m3e-form-field-container-color`            | Filled variant background color.         |
-| `--m3e-form-field-hover-container-color`      | Filled variant hover background color.   |
-| `--m3e-form-field-width`                      | Form field width.                        |
-| `--m3e-form-field-icon-size`                  | Prefix, suffix, and action icon size.    |
-| `--m3e-outlined-form-field-container-shape`   | Outlined container corner radius.        |
-| `--m3e-form-field-container-shape`            | Filled container corner radius.          |
-| `--m3e-form-field-hover-container-opacity`    | Filled variant hover background opacity. |
-| `--m3e-form-field-disabled-color`             | Disabled text color.                     |
-| `--m3e-form-field-disabled-opacity`           | Disabled text opacity.                   |
-| `--m3e-form-field-disabled-container-color`   | Disabled container background color.     |
-| `--m3e-form-field-disabled-container-opacity` | Disabled container background opacity.   |
-| `--m3e-date-input-color`                      | Date input text color.                   |
-| `--m3e-date-input-disabled-color`             | Disabled date input text color.          |
-| `--m3e-date-input-disabled-opacity`           | Disabled date input text opacity.        |
-| `--m3e-date-input-focused-container-color`    | Focused segment background color.        |
-| `--m3e-date-input-focused-color`              | Focused segment text color.              |
-| `--m3e-calendar-item-special-container-color` | Highlighted date background color.       |
-| `--m3e-calendar-item-special-color`           | Highlighted date text color.             |
-| `--m3e-calendar-item-special-ripple-color`    | Highlighted date ripple color.           |
-| `--m3e-calendar-item-special-hover-color`     | Highlighted date hover state layer.      |
-| `--m3e-calendar-item-special-focus-color`     | Highlighted date focus state layer.      |
-| `--m3e-icon-button-icon-color`                | Action icon color.                       |
-| `--m3e-icon-button-hover-icon-color`          | Action icon color on hover.              |
-| `--m3e-icon-button-focus-icon-color`          | Action icon color on focus.              |
-| `--m3e-icon-button-pressed-icon-color`        | Action icon color when pressed.          |
+| Property                                      | Description                                |
+| --------------------------------------------- | ------------------------------------------ |
+| `--m3e-form-field-font-size`                  | Form field text size.                      |
+| `--m3e-form-field-font-weight`                | Form field text weight.                    |
+| `--m3e-form-field-line-height`                | Form field text line height.               |
+| `--m3e-form-field-tracking`                   | Form field text letter spacing.            |
+| `--m3e-form-field-label-font-size`            | Floating label size.                       |
+| `--m3e-form-field-label-font-weight`          | Floating label weight.                     |
+| `--m3e-form-field-label-line-height`          | Floating label line height.                |
+| `--m3e-form-field-label-tracking`             | Floating label letter spacing.             |
+| `--m3e-form-field-subscript-font-size`        | Hint and error text size.                  |
+| `--m3e-form-field-subscript-font-weight`      | Hint and error text weight.                |
+| `--m3e-form-field-subscript-line-height`      | Hint and error text line height.           |
+| `--m3e-form-field-subscript-tracking`         | Hint and error text letter spacing.        |
+| `--m3e-form-field-color`                      | Form field text color.                     |
+| `--m3e-form-field-subscript-color`            | Hint and error text color.                 |
+| `--m3e-form-field-invalid-color`              | Invalid control color.                     |
+| `--m3e-form-field-focused-outline-color`      | Focused outline color.                     |
+| `--m3e-form-field-focused-color`              | Focused label color.                       |
+| `--m3e-form-field-outline-color`              | Outlined variant outline color.            |
+| `--m3e-form-field-container-color`            | Filled variant background color.           |
+| `--m3e-form-field-hover-container-color`      | Filled variant hover background color.     |
+| `--m3e-form-field-width`                      | Form field width.                          |
+| `--m3e-form-field-icon-size`                  | Prefix, suffix, and action icon size.      |
+| `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control. |
+| `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text. |
+| `--m3e-outlined-form-field-container-shape`   | Outlined container corner radius.          |
+| `--m3e-form-field-container-shape`            | Filled container corner radius.            |
+| `--m3e-form-field-hover-container-opacity`    | Filled variant hover background opacity.   |
+| `--m3e-form-field-disabled-color`             | Disabled text color.                       |
+| `--m3e-form-field-disabled-opacity`           | Disabled text opacity.                     |
+| `--m3e-form-field-disabled-container-color`   | Disabled container background color.       |
+| `--m3e-form-field-disabled-container-opacity` | Disabled container background opacity.     |
+| `--m3e-date-input-color`                      | Date input text color.                     |
+| `--m3e-date-input-disabled-color`             | Disabled date input text color.            |
+| `--m3e-date-input-disabled-opacity`           | Disabled date input text opacity.          |
+| `--m3e-date-input-focused-container-color`    | Focused segment background color.          |
+| `--m3e-date-input-focused-color`              | Focused segment text color.                |
+| `--m3e-calendar-item-special-container-color` | Highlighted date background color.         |
+| `--m3e-calendar-item-special-color`           | Highlighted date text color.               |
+| `--m3e-calendar-item-special-ripple-color`    | Highlighted date ripple color.             |
+| `--m3e-calendar-item-special-hover-color`     | Highlighted date hover state layer.        |
+| `--m3e-calendar-item-special-focus-color`     | Highlighted date focus state layer.        |
+| `--m3e-icon-button-icon-color`                | Action icon color.                         |
+| `--m3e-icon-button-hover-icon-color`          | Action icon color on hover.                |
+| `--m3e-icon-button-focus-icon-color`          | Action icon color on focus.                |
+| `--m3e-icon-button-pressed-icon-color`        | Action icon color when pressed.            |

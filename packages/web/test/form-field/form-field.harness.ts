@@ -55,6 +55,26 @@ export class FormFieldHarness {
     return this.control.evaluate((control) => getComputedStyle(control, "::placeholder").opacity);
   }
 
+  textAdornmentSpacing() {
+    return this.field.evaluate((field) => {
+      const root = field.shadowRoot;
+      const prefix = root?.querySelector(".prefix-text");
+      const control = root?.querySelector(".input");
+      const suffix = root?.querySelector(".suffix-text");
+      if (!prefix || !control || !suffix) throw new Error("Form field layout is missing.");
+
+      const prefixRect = prefix.getBoundingClientRect();
+      const controlRect = control.getBoundingClientRect();
+      const suffixRect = suffix.getBoundingClientRect();
+      const rtl = getComputedStyle(field).direction === "rtl";
+
+      return {
+        prefix: Math.round(rtl ? prefixRect.left - controlRect.right : controlRect.left - prefixRect.right),
+        suffix: Math.round(rtl ? controlRect.left - suffixRect.right : suffixRect.left - controlRect.right),
+      };
+    });
+  }
+
   async subscriptStyle() {
     return this.field.locator(".subscript").evaluate((element) => {
       const style = getComputedStyle(element);

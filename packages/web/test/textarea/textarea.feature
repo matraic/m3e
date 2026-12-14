@@ -118,6 +118,15 @@ Feature: Textarea
         | outlined |
         | filled   |
 
+    Scenario: Text adornment spacing works across the textarea shadow boundary
+      Given an autosizing "outlined" textarea with adornments
+      When the textarea renders
+      And the application sets the textarea text adornment spacing
+      Then the textarea text adornments have the configured spacing
+      And the textarea adornments align with its first line
+      When the user enters six lines
+      Then the textarea adornments align with its first line
+
     Scenario Outline: Outlined textarea spacing accommodates first-line actions at each density
       Given an outlined <mode> textarea with actions in <direction> at density <density>
       When the textarea renders

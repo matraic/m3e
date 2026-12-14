@@ -224,6 +224,8 @@ import { isFloatLabelType } from "./FloatLabelType";
  * @cssprop --m3e-form-field-hover-container-color - Hover background color in filled variant.
  * @cssprop --m3e-form-field-width - Width of the form field container.
  * @cssprop --m3e-form-field-icon-size - Size of prefix and suffix icons.
+ * @cssprop --m3e-form-field-prefix-text-trailing-space - Space between prefix text and the control.
+ * @cssprop --m3e-form-field-suffix-text-leading-space - Space between the control and suffix text.
  * @cssprop --m3e-outlined-form-field-container-shape - Corner radius for outlined container.
  * @cssprop --m3e-form-field-container-shape - Corner radius for filled container.
  * @cssprop --m3e-form-field-hover-container-opacity - Opacity for hover background in filled variant.
@@ -357,6 +359,12 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       transition: opacity ${DesignToken.motion.duration.extraLong1};
       user-select: none;
       flex: none;
+    }
+    :host(:is(:state(--with-prefix-text), :--with-prefix-text)) .prefix-text {
+      margin-inline-end: var(--m3e-form-field-prefix-text-trailing-space, 0);
+    }
+    :host(:is(:state(--with-suffix-text), :--with-suffix-text)) .suffix-text {
+      margin-inline-start: var(--m3e-form-field-suffix-text-leading-space, 0);
     }
     :host(:is(:state(--with-textarea), :--with-textarea)) :is(.prefix, .suffix) {
       align-self: flex-start;
@@ -912,6 +920,15 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       config,
       callback: () => this.#handleErrorChange(),
     });
+
+    for (const name of ["prefix-text", "suffix-text"]) {
+      new SlotContentController(this, {
+        slot: () => this.shadowRoot?.querySelector(`slot[name="${name}"]`),
+        config,
+        callback: (slot) => setCustomState(this, `--with-${name}`, !!slot && !!getTextContent(slot, true)),
+      });
+    }
+
     new HoverController(this, { callback: () => setCustomState(this, "--no-animate", false) });
   }
 

@@ -11,10 +11,65 @@ export const test = mergeTests(componentTest, bddTest).extend<{ formField: FormF
 });
 const { Given, When, Then } = createBdd(test);
 
+Given(
+  "an {string} form field with text adornments and a {string}",
+  ({ formField }, direction: string, control: string) => {
+    const editor =
+      control === "textarea"
+        ? '<textarea id="field-control" rows="3"></textarea>'
+        : '<input id="field-control">';
+
+    formField.html = `
+      <m3e-form-field dir="${direction}" float-label="always">
+        <label slot="label" for="field-control">Name</label>
+        <span slot="prefix-text">Prefix</span>
+        ${editor}
+        <span slot="suffix-text">Suffix</span>
+      </m3e-form-field>`;
+  },
+);
+When("the form field renders", async ({ formField }) => formField.render());
+Then("its text adornments have no spacing by default", async ({ formField }) => {
+  await expect.poll(() => formField.textAdornmentSpacing()).toEqual({ prefix: 0, suffix: 0 });
+});
+When("the application sets the text adornment spacing", async ({ formField }) => {
+  await formField.field.evaluate((field) => {
+    field.style.setProperty("--m3e-form-field-prefix-text-trailing-space", "8px");
+    field.style.setProperty("--m3e-form-field-suffix-text-leading-space", "12px");
+  });
+});
+Then("the configured spacing appears on the control side of each adornment", async ({ formField }) => {
+  await expect.poll(() => formField.textAdornmentSpacing()).toEqual({ prefix: 8, suffix: 12 });
+});
+When("the application removes the text adornments", async ({ formField }) => {
+  await formField.field.evaluate((field) => {
+    const prefix = field.querySelector('[slot="prefix-text"]');
+    const suffix = field.querySelector('[slot="suffix-text"]');
+    if (!prefix || !suffix) throw new Error("Text adornments are missing.");
+
+    prefix.textContent = "";
+    suffix.remove();
+  });
+});
+Then("its text adornments have no spacing", async ({ formField }) => {
+  await expect.poll(() => formField.textAdornmentSpacing()).toEqual({ prefix: 0, suffix: 0 });
+});
+When("the application restores the text adornments", async ({ formField }) => {
+  await formField.field.evaluate((field) => {
+    const prefix = field.querySelector('[slot="prefix-text"]');
+    if (!prefix) throw new Error("Prefix text slot is missing.");
+
+    prefix.textContent = "Prefix";
+    const suffix = document.createElement("span");
+    suffix.slot = "suffix-text";
+    suffix.textContent = "Suffix";
+    field.append(suffix);
+  });
+});
+
 Given("a form field labelled {string}", ({ formField }, label: string) => {
   formField.html = formField.markup(label);
 });
-When("the form field renders", async ({ formField }) => formField.render());
 Then("the form field control is accessible as {string}", async ({ formField }, name: string) => {
   await expect(formField.control).toHaveRole("textbox");
   await expect(formField.control).toBeVisible();

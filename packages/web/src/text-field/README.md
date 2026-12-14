@@ -144,50 +144,50 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 ### ⚙️ Attributes
 
-| Attribute              | Type                                                                      | Default           | Description                                                                     |
-| ---------------------- | ------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------- |
-| `label`                | `string`                                                                  | `""`              | The label of the field.                                                         |
-| `name`                 | `string`                                                                  | `""`              | The name used when submitting the associated form.                              |
-| `value`                | `string`                                                                  | `""`              | The value of the field.                                                         |
-| `type`                 | `"text"` \| `"email"` \| `"password"` \| `"search"` \| `"tel"` \| `"url"` | `"text"`          | The native text input type.                                                     |
-| `variant`              | `"outlined"` \| `"filled"`                                                | `"outlined"`      | The appearance variant of the field.                                            |
-| `placeholder`          | `string`                                                                  | `""`              | Text displayed when the input is empty.                                         |
-| `autocomplete`         | `string`                                                                  | `""`              | Native autocomplete hint, or empty to leave the input attribute unset.          |
-| `inputmode`            | `string`                                                                  | Browser default   | The virtual keyboard hint forwarded to the input.                               |
-| `enterkeyhint`         | `string`                                                                  | Browser default   | The virtual keyboard enter key hint forwarded to the input.                     |
-| `spellcheck`           | `"true"` \| `"false"`                                                     | Browser default   | The spellchecking setting forwarded to the input.                               |
-| `required`             | `boolean`                                                                 | `false`           | Whether a value is required.                                                    |
-| `readonly`             | `boolean`                                                                 | `false`           | Whether the input is read-only.                                                 |
-| `disabled`             | `boolean`                                                                 | `false`           | Whether the field is disabled.                                                  |
-| `minlength`            | `number`                                                                  | `-1`              | Minimum input length, or a negative value to leave it unset.                     |
-| `maxlength`            | `number`                                                                  | `-1`              | The maximum input length.                                                       |
-| `pattern`              | `string`                                                                  | `""`              | The regular expression used to validate the input value.                        |
-| `float-label`          | `"always"` \| `"auto"`                                                    | `"auto"`          | Whether the label floats always or only when needed.                            |
-| `hide-label`           | `boolean`                                                                 | `false`           | Visually hide the label while keeping it accessible.                            |
-| `hide-required-marker` | `boolean`                                                                 | `false`           | Whether the required marker is hidden.                                          |
-| `hide-counter`         | `boolean`                                                                 | `false`           | Whether the character counter is hidden.                                        |
-| `hide-subscript`       | `"always"` \| `"auto"` \| `"never"`                                       | `"auto"`          | Whether hint and error content is hidden.                                       |
-| `hint-text`            | `string`                                                                  | `""`              | The hint displayed when the input is valid.                                     |
-| `error-text`           | `string`                                                                  | `""`              | The message displayed when the input is invalid.                                |
-| `error`                | `boolean`                                                                 | `false`           | Whether to apply `error-text` as a custom validity error.                       |
-| `prefix-text`          | `string`                                                                  | `""`              | Text displayed before the input.                                                |
-| `suffix-text`          | `string`                                                                  | `""`              | Text displayed after the input.                                                 |
-| `clearable`            | `boolean`                                                                 | `false`           | Whether the field presents a button to clear its value.                         |
-| `clear-label`          | `string`                                                                  | `"Clear"`         | The accessible label of the clear button.                                       |
-| `password-toggle`      | `boolean`                                                                 | `false`           | Whether a password field provides a visibility button.                          |
-| `show-password-label`  | `string`                                                                  | `"Show password"` | The accessible label for showing the password.                                  |
-| `hide-password-label`  | `string`                                                                  | `"Hide password"` | The accessible label for hiding the password.                                   |
+| Attribute              | Type                                                                      | Default           | Description                                                            |
+| ---------------------- | ------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------- |
+| `label`                | `string`                                                                  | `""`              | The label of the field.                                                |
+| `name`                 | `string`                                                                  | `""`              | The name used when submitting the associated form.                     |
+| `value`                | `string`                                                                  | `""`              | The value of the field.                                                |
+| `type`                 | `"text"` \| `"email"` \| `"password"` \| `"search"` \| `"tel"` \| `"url"` | `"text"`          | The native text input type.                                            |
+| `variant`              | `"outlined"` \| `"filled"`                                                | `"outlined"`      | The appearance variant of the field.                                   |
+| `placeholder`          | `string`                                                                  | `""`              | Text displayed when the input is empty.                                |
+| `autocomplete`         | `string`                                                                  | `""`              | Native autocomplete hint, or empty to leave the input attribute unset. |
+| `inputmode`            | `string`                                                                  | Browser default   | The virtual keyboard hint forwarded to the input.                      |
+| `enterkeyhint`         | `string`                                                                  | Browser default   | The virtual keyboard enter key hint forwarded to the input.            |
+| `spellcheck`           | `"true"` \| `"false"`                                                     | Browser default   | The spellchecking setting forwarded to the input.                      |
+| `required`             | `boolean`                                                                 | `false`           | Whether a value is required.                                           |
+| `readonly`             | `boolean`                                                                 | `false`           | Whether the input is read-only.                                        |
+| `disabled`             | `boolean`                                                                 | `false`           | Whether the field is disabled.                                         |
+| `minlength`            | `number`                                                                  | `-1`              | Minimum input length, or a negative value to leave it unset.           |
+| `maxlength`            | `number`                                                                  | `-1`              | The maximum input length.                                              |
+| `pattern`              | `string`                                                                  | `""`              | The regular expression used to validate the input value.               |
+| `float-label`          | `"always"` \| `"auto"`                                                    | `"auto"`          | Whether the label floats always or only when needed.                   |
+| `hide-label`           | `boolean`                                                                 | `false`           | Visually hide the label while keeping it accessible.                   |
+| `hide-required-marker` | `boolean`                                                                 | `false`           | Whether the required marker is hidden.                                 |
+| `hide-counter`         | `boolean`                                                                 | `false`           | Whether the character counter is hidden.                               |
+| `hide-subscript`       | `"always"` \| `"auto"` \| `"never"`                                       | `"auto"`          | Whether hint and error content is hidden.                              |
+| `hint-text`            | `string`                                                                  | `""`              | The hint displayed when the input is valid.                            |
+| `error-text`           | `string`                                                                  | `""`              | The message displayed when the input is invalid.                       |
+| `error`                | `boolean`                                                                 | `false`           | Whether to apply `error-text` as a custom validity error.              |
+| `prefix-text`          | `string`                                                                  | `""`              | Text displayed before the input.                                       |
+| `suffix-text`          | `string`                                                                  | `""`              | Text displayed after the input.                                        |
+| `clearable`            | `boolean`                                                                 | `false`           | Whether the field presents a button to clear its value.                |
+| `clear-label`          | `string`                                                                  | `"Clear"`         | The accessible label of the clear button.                              |
+| `password-toggle`      | `boolean`                                                                 | `false`           | Whether a password field provides a visibility button.                 |
+| `show-password-label`  | `string`                                                                  | `"Show password"` | The accessible label for showing the password.                         |
+| `hide-password-label`  | `string`                                                                  | `"Hide password"` | The accessible label for hiding the password.                          |
 
 ### 🔔 Events
 
-| Event         | Description                                                                    |
-| ------------- | ------------------------------------------------------------------------------ |
-| `beforeinput` | Dispatched before a user edit. Cancel the event to prevent a cancelable edit.  |
-| `input`       | Dispatched when the user edits the value or the field is cleared.              |
-| `change`      | Dispatched when the input commits a value change.                              |
-| `clear`       | Dispatched when the value is cleared.                                          |
-| `invalid`     | Dispatched when constraint validation fails.                                   |
-| `select`      | Dispatched when text is selected.                                              |
+| Event         | Description                                                                   |
+| ------------- | ----------------------------------------------------------------------------- |
+| `beforeinput` | Dispatched before a user edit. Cancel the event to prevent a cancelable edit. |
+| `input`       | Dispatched when the user edits the value or the field is cleared.             |
+| `change`      | Dispatched when the input commits a value change.                             |
+| `clear`       | Dispatched when the value is cleared.                                         |
+| `invalid`     | Dispatched when constraint validation fails.                                  |
+| `select`      | Dispatched when text is selected.                                             |
 
 ### 🧩 Slots
 
@@ -227,6 +227,8 @@ Set the form-field properties on the text field to style its internal form field
 | `--m3e-form-field-hover-container-color`      | Hover background color in the filled variant.     |
 | `--m3e-form-field-width`                      | Width of the form field container.                |
 | `--m3e-form-field-icon-size`                  | Size of prefix, suffix, and clear icons.          |
+| `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control.        |
+| `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text.        |
 | `--m3e-outlined-form-field-container-shape`   | Corner radius for the outlined container.         |
 | `--m3e-form-field-container-shape`            | Corner radius for the filled container.           |
 | `--m3e-form-field-hover-container-opacity`    | Hover background opacity in the filled variant.   |
