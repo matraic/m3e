@@ -377,6 +377,17 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       top: var(--_textarea-content-line-center);
       transform: translateY(-50%);
     }
+    :host(:is(:state(--with-chip-set), :--with-chip-set)) :is(.prefix, .suffix) {
+      align-self: flex-start;
+      top: var(--_chip-set-base-row-center, 50%);
+      transform: translateY(-50%);
+    }
+    :host(:is(:state(--with-chip-set), :--with-chip-set)) :is(.prefix-text, .suffix-text) {
+      position: relative;
+      align-self: flex-start;
+      top: var(--_chip-set-content-row-center, 50%);
+      transform: translateY(-50%);
+    }
     .input {
       display: inline-flex;
       flex-wrap: wrap;
@@ -833,6 +844,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */ #disconnectedControl: FormFieldControl | null = null;
   /** @private */ #controlRoot?: Document | ShadowRoot;
   /** @private */ #controlForm?: HTMLFormElement | null;
+  /** @private */ #chipRow?: HTMLElement;
   /** @private */ #removeValueInterceptor?: () => void;
   /** @private */ #directionalityUnsubscribe?: () => void;
   /** @private */ readonly #formResetHandler = () => this.resetControlState();
@@ -851,6 +863,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     callback: () => {
       this.#handlePrefixResize();
       this.#alignTextareaAdornments();
+      this.#alignChipSetAdornments();
     },
   });
 
@@ -956,6 +969,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
    * @param {boolean} [checkValidity=false] Whether to check validity.
    */
   notifyControlStateChange(checkValidity: boolean = false): void {
+    this.#alignChipSetAdornments();
     this._required = this.#control?.required === true;
     setCustomState(this, "--required", this._required);
     setCustomState(this, "--disabled", this.#control?.disabled === true);
@@ -1048,6 +1062,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
     if (changedProperties.has("variant")) {
       this.#alignTextareaAdornments();
+      this.#alignChipSetAdornments();
       this.#updateLabel(this.shadowRoot?.querySelector('slot[name="label"]') ?? null);
     }
   }
@@ -1228,6 +1243,42 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   }
 
   /** @private */
+  #alignChipSetAdornments(): void {
+    if (this.#control?.tagName !== "M3E-INPUT-CHIP-SET") return;
+
+    const control = this.#control;
+    const row =
+      [...control.querySelectorAll<HTMLElement>("m3e-input-chip")].find((chip) => chip.getClientRects().length > 0) ??
+      control.shadowRoot?.querySelector<HTMLElement>(".overflow") ??
+      control.querySelector<HTMLElement>('[slot="input"]');
+
+    if (row !== this.#chipRow) {
+      if (this.#chipRow) this.#resizeController.unobserve(this.#chipRow);
+      this.#chipRow = row ?? undefined;
+      if (this.#chipRow) this.#resizeController.observe(this.#chipRow);
+    }
+
+    if (!row) return;
+
+    const baseRect = this._base.getBoundingClientRect();
+    const baseHeight = parseFloat(getComputedStyle(this._base).height);
+    const rowRect = row.getBoundingClientRect();
+    if (!baseRect.height || !baseHeight || !rowRect.height) return;
+
+    // Measure the first visible row rather than the set, whose height grows as chips wrap.
+    const scale = baseRect.height / baseHeight;
+    const rowCenter = rowRect.top + rowRect.height / 2;
+    const contentRect = this._content.getBoundingClientRect();
+    const contentPadding = parseFloat(getComputedStyle(this._content).paddingTop);
+
+    this._base.style.setProperty("--_chip-set-base-row-center", `${(rowCenter - baseRect.top) / scale}px`);
+    this._content.style.setProperty(
+      "--_chip-set-content-row-center",
+      `${(rowCenter - contentRect.top) / scale - contentPadding}px`,
+    );
+  }
+
+  /** @private */
   #handleSlotChange(e: Event): void {
     this.#changeControl(findFormFieldControl(<HTMLSlotElement>e.target));
   }
@@ -1282,6 +1333,8 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       this.#descriptions.clear();
 
       this.#controlMutationController.unobserve(this.#control);
+      if (this.#chipRow) this.#resizeController.unobserve(this.#chipRow);
+      this.#chipRow = undefined;
       this.#directionalityUnsubscribe?.();
       this.#directionalityUnsubscribe = undefined;
       this.#resizeController.unobserve(this.#control);
@@ -1307,6 +1360,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
     setCustomState(this, "--with-select", this.#control?.tagName === "M3E-SELECT");
     setCustomState(this, "--with-textarea", this.#control instanceof HTMLTextAreaElement);
+    setCustomState(this, "--with-chip-set", this.#control?.tagName === "M3E-INPUT-CHIP-SET");
 
     if (this.#control instanceof HTMLTextAreaElement) {
       this.#directionalityUnsubscribe = M3eDirectionality.observe(() => this.#alignTextareaAdornments());
@@ -1318,6 +1372,16 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       this._base.style.removeProperty("--_textarea-base-line-center");
       this._base.style.removeProperty("--_form-field-textarea-trailing-space");
       this._content.style.removeProperty("--_textarea-content-line-center");
+    }
+
+    if (this.#control?.tagName === "M3E-INPUT-CHIP-SET") {
+      this.#resizeController.observe(this.#control);
+      this.#resizeController.observe(this._base);
+      this.#resizeController.observe(this._content);
+      this.#alignChipSetAdornments();
+    } else {
+      this._base.style.removeProperty("--_chip-set-base-row-center");
+      this._content.style.removeProperty("--_chip-set-content-row-center");
     }
 
     if (hasCustomState(this, "--with-select")) {

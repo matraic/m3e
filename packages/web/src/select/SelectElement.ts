@@ -947,14 +947,12 @@ export class M3eSelectElement
     this.#projectClone();
     setCustomState(this.#menu, "--no-data", this._options.length === 0);
 
-    // Mount the panel into the nearest popover or dialog host so it remains inside
-    // the active interaction subtree. Popover and dialog semantics require this.
-    // If no such host exists, fall back to <body> to avoid framework diffing.
-    // NOTE: Frameworks may still interfere when mounted inside their managed DOM,
-    // but there is no solution that satisfies all constraints.
-
+    // Keep the panel in the select's shadow root so ARIA references resolve.
+    const root = this.getRootNode();
     const host =
-      this.closest("[popover]") ?? this.closest("dialog[open]") ?? this.closest("m3e-dialog") ?? document.body;
+      root instanceof ShadowRoot
+        ? root
+        : (this.closest("[popover]") ?? this.closest("dialog[open]") ?? this.closest("m3e-dialog") ?? document.body);
 
     host.appendChild(this.#menu);
 

@@ -568,6 +568,7 @@ export class M3eInputChipSetElement
   /** @private */
   #updateChipVisibility(): void {
     this.chips.forEach((chip, i) => (chip.hidden = !this._focused && this.maxChips != null && i >= this.maxChips));
+    this.closest("m3e-form-field")?.notifyControlStateChange();
   }
 }
 

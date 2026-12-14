@@ -20,6 +20,18 @@ Feature: Form field
         | rtl       | input    |
         | ltr       | textarea |
         | rtl       | textarea |
+        | ltr       | select   |
+        | rtl       | select   |
+
+    Scenario Outline: Select text adornments surround the control
+      Given an "<direction>" form field with text adornments and a "select"
+      When the form field renders
+      Then the select text adornments are visible in reading order
+
+      Examples:
+        | direction |
+        | ltr       |
+        | rtl       |
 
     Scenario: Clicking the field focuses its labelled control
       Given a form field labelled "Email address"

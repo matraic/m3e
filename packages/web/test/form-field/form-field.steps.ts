@@ -14,10 +14,12 @@ const { Given, When, Then } = createBdd(test);
 Given(
   "an {string} form field with text adornments and a {string}",
   ({ formField }, direction: string, control: string) => {
-    const editor =
-      control === "textarea"
-        ? '<textarea id="field-control" rows="3"></textarea>'
-        : '<input id="field-control">';
+    let editor = '<input id="field-control">';
+    if (control === "textarea") {
+      editor = '<textarea id="field-control" rows="3"></textarea>';
+    } else if (control === "select") {
+      editor = '<m3e-select id="field-control"><m3e-option selected>One</m3e-option></m3e-select>';
+    }
 
     formField.html = `
       <m3e-form-field dir="${direction}" float-label="always">
@@ -65,6 +67,26 @@ When("the application restores the text adornments", async ({ formField }) => {
     suffix.textContent = "Suffix";
     field.append(suffix);
   });
+});
+
+Then("the select text adornments are visible in reading order", async ({ formField }) => {
+  const prefix = formField.field.locator(".prefix-text");
+  const arrow = formField.field.locator("m3e-select .arrow-wrapper");
+  const suffix = formField.field.locator(".suffix-text");
+
+  await expect(prefix).toBeVisible();
+  await expect(suffix).toBeVisible();
+  await expect(prefix).toHaveCSS("opacity", "1");
+  await expect(suffix).toHaveCSS("opacity", "1");
+
+  const prefixBox = await prefix.boundingBox();
+  const arrowBox = await arrow.boundingBox();
+  const suffixBox = await suffix.boundingBox();
+  if (!prefixBox || !arrowBox || !suffixBox) throw new Error("Select adornment layout is missing.");
+
+  const rtl = (await formField.field.getAttribute("dir")) === "rtl";
+  expect(rtl ? prefixBox.x > arrowBox.x : prefixBox.x < arrowBox.x).toBe(true);
+  expect(rtl ? arrowBox.x > suffixBox.x : arrowBox.x < suffixBox.x).toBe(true);
 });
 
 Given("a form field labelled {string}", ({ formField }, label: string) => {

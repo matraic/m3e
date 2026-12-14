@@ -30,6 +30,7 @@
     "carousel",
     "checkbox",
     "chips",
+    "combobox",
     "content-pane",
     "date-field",
     "datepicker",
@@ -37,6 +38,7 @@
     "dialog",
     "divider",
     "drawer-container",
+    "dropdown",
     "expansion-panel",
     "fab",
     "fab-menu",
@@ -170,6 +172,10 @@
       "types": "./dist/src/chips/index.d.ts",
       "default": "./dist/chips.js"
     },
+    "./combobox": {
+      "types": "./dist/src/combobox/index.d.ts",
+      "default": "./dist/combobox.js"
+    },
     "./content-pane": {
       "types": "./dist/src/content-pane/index.d.ts",
       "default": "./dist/content-pane.js"
@@ -197,6 +203,10 @@
     "./drawer-container": {
       "types": "./dist/src/drawer-container/index.d.ts",
       "default": "./dist/drawer-container.js"
+    },
+    "./dropdown": {
+      "types": "./dist/src/dropdown/index.d.ts",
+      "default": "./dist/dropdown.js"
     },
     "./expansion-panel": {
       "types": "./dist/src/expansion-panel/index.d.ts",
