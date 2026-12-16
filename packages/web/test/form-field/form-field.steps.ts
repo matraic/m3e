@@ -1,6 +1,7 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
+import type { M3eAutofillElement } from "@m3e/web/autofill";
 import type { M3eFormFieldElement } from "@m3e/web/form-field";
 
 import { expect, test as componentTest } from "../fixtures";
@@ -190,6 +191,32 @@ Then("the form field does not expose its internal autofill event", async ({ form
 );
 When("the browser clears the form field control's autofill state and value", async ({ formField }) =>
   formField.autofill.forceAutofill('document.querySelector("#field-control")', "", false),
+);
+
+Given("an external autofill monitor for the form field control", ({ formField }) => {
+  formField.html += '<m3e-autofill id="external-monitor" for="field-control"></m3e-autofill>';
+});
+When("the application observes the external autofill monitor", async ({ formField, page }) => {
+  const monitor = page.locator("#external-monitor");
+  await expect
+    .poll(() =>
+      formField.field.locator("m3e-autofill").evaluate((internal: M3eAutofillElement) => internal.control?.id),
+    )
+    .toBe("field-control");
+  await expect
+    .poll(() => monitor.evaluate((external: M3eAutofillElement) => external.control?.id))
+    .toBe("field-control");
+  await monitor.evaluate((external) => {
+    external.addEventListener("autofill", (e) => {
+      if (!(e instanceof CustomEvent)) throw new Error("Expected an autofill event.");
+      const events = JSON.parse(external.getAttribute("data-events") ?? "[]") as boolean[];
+      events.push(e.detail.isAutofilled);
+      external.setAttribute("data-events", JSON.stringify(events));
+    });
+  });
+});
+Then("the external autofill monitor reports {string}", async ({ page }, events: string) =>
+  expect(page.locator("#external-monitor")).toHaveAttribute("data-events", `[${events}]`),
 );
 
 Given(

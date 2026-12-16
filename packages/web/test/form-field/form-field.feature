@@ -96,6 +96,26 @@ Feature: Form field
         | input    |
         | textarea |
 
+    Scenario Outline: An external autofill monitor observes a form field control
+      Given a form field with a labelled "<control>" for autofill
+      And an external autofill monitor for the form field control
+      When the form field renders
+      And the application observes form field autofill events
+      And the application observes the external autofill monitor
+      When the browser autofills the form field control without an input event
+      Then the external autofill monitor reports "true"
+      And the form field label is floating
+      And the form field does not expose its internal autofill event
+      When the browser clears the form field control's autofill state and value
+      Then the external autofill monitor reports "true,false"
+      And the form field label is not floating
+      And the form field does not expose its internal autofill event
+
+      Examples:
+        | control  |
+        | input    |
+        | textarea |
+
     Scenario Outline: A placeholder is hidden until its label floats
       Given a form field with a labelled "<control>" placeholder in "<placement>"
       When the form field renders
