@@ -31,13 +31,12 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * constraint validation.
  *
  * @example
- * Set a label and name to use a text field in a form.
+ * Use `m3e-text-field` for single-line text input. Provide a `label` to identify the field and a `name` to include its
+ * value in form data. The field dispatches `beforeinput` before edits. Cancel the event to prevent an edit when it is
+ * cancelable. Listen for `input` as the user edits and `change` when the input commits a value.
  *
  * ```html
- * <form>
- *   <m3e-text-field label="Name" name="name" autocomplete="name"></m3e-text-field>
- *   <button type="submit">Submit</button>
- * </form>
+ * <m3e-text-field label="Name" name="name" value="Ada"></m3e-text-field>
  * ```
  *
  * @example
@@ -68,6 +67,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * ```html
  * <m3e-text-field label="Email" name="email" type="email" required
  *   error-text="Enter a valid email address"></m3e-text-field>
+ * <m3e-text-field label="Required without marker" required hide-required-marker></m3e-text-field>
  * ```
  *
  * @example
@@ -94,7 +94,10 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * ```
  *
  * @example
- * Use `password-toggle` to let users show or hide a password.
+ * Use `password-toggle` to let users show or hide a password. The button only changes how the value is displayed.
+ * Customize its accessible action labels and icons with the `show-password-label`, `hide-password-label`,
+ * `show-password-icon`, and `hide-password-icon` APIs. The toggle remains available while read-only and is removed
+ * while disabled. The password is masked again when the toggle is removed, the type changes, or the field is disabled.
  *
  * ```html
  * <m3e-text-field label="Password" type="password" password-toggle>
@@ -259,22 +262,17 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
-      display: inline-flex;
+      display: inline-block;
       min-width: 0;
+      vertical-align: middle;
       width: var(--m3e-form-field-width, 270px);
     }
     :host([hidden]) {
       display: none;
     }
-    .base {
-      display: flex;
-      flex: 1 1 auto;
+    .field {
       min-width: 0;
       width: 100%;
-    }
-    .field {
-      flex: 1 1 auto;
-      min-width: 0;
     }
     .subscript {
       display: flex;
@@ -587,47 +585,45 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
 
   /** @inheritdoc */
   protected override render(): unknown {
-    return html`<div class="base">
-      <m3e-form-field
-        class="field"
-        variant="${this.variant}"
-        float-label="${this.floatLabel}"
-        ?hide-label="${this.hideLabel}"
-        ?hide-required-marker="${this.hideRequiredMarker}"
-        hide-subscript="${this.hideSubscript}"
-        ?error="${this.error}"
-      >
-        ${this.#renderLabel()}
-        <slot name="prefix" slot="prefix"></slot>
-        ${this.#renderPrefixText()}
-        <input
-          id="input"
-          type="${this.type === "password" && this._passwordVisible ? "text" : this.type}"
-          inputmode="${ifDefined(this.getAttribute("inputmode") ?? undefined)}"
-          enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
-          spellcheck="${ifDefined(this.getAttribute("spellcheck") ?? undefined)}"
-          autocomplete="${ifDefined(this.autocomplete || undefined)}"
-          placeholder="${ifDefined(this.placeholder || undefined)}"
-          pattern="${ifDefined(this.pattern || undefined)}"
-          ?required="${this.required}"
-          ?readonly="${this.readonly}"
-          ?disabled="${this.disabled}"
-          minlength="${ifDefined(this.minLength > -1 ? this.minLength : undefined)}"
-          maxlength="${ifDefined(this.maxLength > -1 ? this.maxLength : undefined)}"
-          .value="${live(this.value)}"
-          @beforeinput=${this.#handleBeforeInput}
-          @input=${this.#handleInput}
-          @change=${this.#handleChange}
-          @invalid=${this.#handleInvalid}
-          @keydown=${this.#handleKeyDown}
-          @select=${this.#handleSelect}
-        />
-        ${this.#renderSuffixText()} ${this.#renderClearButton()} ${this.#renderPasswordToggle()}
-        <slot name="suffix" slot="suffix"></slot>
-        ${this.#renderSubscript()} ${this.#renderError()}
-      </m3e-form-field>
-      <m3e-autofill for="input" @autofill=${this.#handleAutofill}></m3e-autofill>
-    </div>`;
+    return html`<m3e-form-field
+      class="field"
+      variant="${this.variant}"
+      float-label="${this.floatLabel}"
+      ?hide-label="${this.hideLabel}"
+      ?hide-required-marker="${this.hideRequiredMarker}"
+      hide-subscript="${this.hideSubscript}"
+      ?error="${this.error}"
+    >
+      ${this.#renderLabel()}
+      <slot name="prefix" slot="prefix"></slot>
+      ${this.#renderPrefixText()}
+      <input
+        id="input"
+        type="${this.type === "password" && this._passwordVisible ? "text" : this.type}"
+        inputmode="${ifDefined(this.getAttribute("inputmode") ?? undefined)}"
+        enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
+        spellcheck="${ifDefined(this.getAttribute("spellcheck") ?? undefined)}"
+        autocomplete="${ifDefined(this.autocomplete || undefined)}"
+        placeholder="${ifDefined(this.placeholder || undefined)}"
+        pattern="${ifDefined(this.pattern || undefined)}"
+        ?required="${this.required}"
+        ?readonly="${this.readonly}"
+        ?disabled="${this.disabled}"
+        minlength="${ifDefined(this.minLength > -1 ? this.minLength : undefined)}"
+        maxlength="${ifDefined(this.maxLength > -1 ? this.maxLength : undefined)}"
+        .value="${live(this.value)}"
+        @beforeinput=${this.#handleBeforeInput}
+        @input=${this.#handleInput}
+        @change=${this.#handleChange}
+        @invalid=${this.#handleInvalid}
+        @keydown=${this.#handleKeyDown}
+        @select=${this.#handleSelect}
+      />
+      ${this.#renderSuffixText()} ${this.#renderClearButton()} ${this.#renderPasswordToggle()}
+      <slot name="suffix" slot="suffix"></slot>
+      ${this.#renderSubscript()} ${this.#renderError()}
+    </m3e-form-field>
+    <m3e-autofill for="input" @autofill=${this.#handleAutofill}></m3e-autofill>`;
   }
 
   /** @private */

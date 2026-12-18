@@ -21,6 +21,15 @@ import "@m3e/web/textarea-autosize";
  * resize to fit its content.
  *
  * @example
+ * Use `m3e-textarea` for multiline text input. Provide a `label` to identify the field and a `name` to include its
+ * value in form data. The field dispatches `beforeinput` before edits. Cancel the event to prevent an edit when it is
+ * cancelable. Listen for `input` as the user edits and `change` when the textarea commits a value.
+ *
+ * ```html
+ * <m3e-textarea label="Message" name="message" value="Hello, world!"></m3e-textarea>
+ * ```
+ *
+ * @example
  * Set `variant` to `outlined` or `filled`.
  *
  * ```html
@@ -64,7 +73,7 @@ import "@m3e/web/textarea-autosize";
  * ```html
  * <m3e-textarea label="Message" required hint-text="Enter a message"
  *   error-text="A message is required"></m3e-textarea>
- * <!-- Additional fields omitted for brevity -->
+ * <m3e-textarea label="Required without marker" required hide-required-marker></m3e-textarea>
  * ```
  *
  * @example
@@ -288,22 +297,17 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
-      display: inline-flex;
+      display: inline-block;
       min-width: 0;
+      vertical-align: middle;
       width: var(--m3e-form-field-width, 270px);
     }
     :host([hidden]) {
       display: none;
     }
-    .base {
-      display: flex;
-      flex: 1 1 auto;
+    .field {
       min-width: 0;
       width: 100%;
-    }
-    .field {
-      flex: 1 1 auto;
-      min-width: 0;
     }
     textarea {
       resize: vertical;
@@ -610,47 +614,45 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
 
   /** @inheritdoc */
   protected override render(): unknown {
-    return html`<div class="base">
-      <m3e-form-field
-        class="field"
-        variant="${this.variant}"
-        float-label="${this.floatLabel}"
-        ?hide-label="${this.hideLabel}"
-        ?hide-required-marker="${this.hideRequiredMarker}"
-        hide-subscript="${this.hideSubscript}"
-        ?error="${this.error}"
-      >
-        ${this.#renderLabel()}
-        <slot name="prefix" slot="prefix"></slot>
-        ${this.#renderPrefixText()}
-        <textarea
-          id="textarea"
-          rows="${this.autosize ? 1 : this.rows}"
-          cols="${this.cols}"
-          inputmode="${ifDefined(this.getAttribute("inputmode") ?? undefined)}"
-          enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
-          spellcheck="${ifDefined(this.getAttribute("spellcheck") ?? undefined)}"
-          autocomplete="${ifDefined(this.autocomplete || undefined)}"
-          placeholder="${ifDefined(this.placeholder || undefined)}"
-          ?required="${this.required}"
-          ?readonly="${this.readonly}"
-          ?disabled="${this.disabled}"
-          minlength="${ifDefined(this.minLength > -1 ? this.minLength : undefined)}"
-          maxlength="${ifDefined(this.maxLength > -1 ? this.maxLength : undefined)}"
-          .value="${live(this.value)}"
-          @beforeinput=${this.#handleBeforeInput}
-          @input=${this.#handleInput}
-          @change=${this.#handleChange}
-          @invalid=${this.#handleInvalid}
-          @select=${this.#handleSelect}
-        ></textarea>
-        ${this.#renderSuffixText()} ${this.#renderClearButton()}
-        <slot name="suffix" slot="suffix"></slot>
-        ${this.#renderSubscript()} ${this.#renderError()}
-      </m3e-form-field>
-      <m3e-autofill for="textarea" @autofill=${this.#handleAutofill}></m3e-autofill>
-      ${this.#renderAutosize()}
-    </div>`;
+    return html`<m3e-form-field
+      class="field"
+      variant="${this.variant}"
+      float-label="${this.floatLabel}"
+      ?hide-label="${this.hideLabel}"
+      ?hide-required-marker="${this.hideRequiredMarker}"
+      hide-subscript="${this.hideSubscript}"
+      ?error="${this.error}"
+    >
+      ${this.#renderLabel()}
+      <slot name="prefix" slot="prefix"></slot>
+      ${this.#renderPrefixText()}
+      <textarea
+        id="textarea"
+        rows="${this.autosize ? 1 : this.rows}"
+        cols="${this.cols}"
+        inputmode="${ifDefined(this.getAttribute("inputmode") ?? undefined)}"
+        enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
+        spellcheck="${ifDefined(this.getAttribute("spellcheck") ?? undefined)}"
+        autocomplete="${ifDefined(this.autocomplete || undefined)}"
+        placeholder="${ifDefined(this.placeholder || undefined)}"
+        ?required="${this.required}"
+        ?readonly="${this.readonly}"
+        ?disabled="${this.disabled}"
+        minlength="${ifDefined(this.minLength > -1 ? this.minLength : undefined)}"
+        maxlength="${ifDefined(this.maxLength > -1 ? this.maxLength : undefined)}"
+        .value="${live(this.value)}"
+        @beforeinput=${this.#handleBeforeInput}
+        @input=${this.#handleInput}
+        @change=${this.#handleChange}
+        @invalid=${this.#handleInvalid}
+        @select=${this.#handleSelect}
+      ></textarea>
+      ${this.#renderSuffixText()} ${this.#renderClearButton()}
+      <slot name="suffix" slot="suffix"></slot>
+      ${this.#renderSubscript()} ${this.#renderError()}
+    </m3e-form-field>
+    <m3e-autofill for="textarea" @autofill=${this.#handleAutofill}></m3e-autofill>
+    ${this.#renderAutosize()}`;
   }
 
   /** @private */

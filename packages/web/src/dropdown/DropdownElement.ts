@@ -351,12 +351,15 @@ export class M3eDropdownElement extends FormFieldPresentation(
   static override styles: CSSResultGroup = css`
     :host {
       display: inline-block;
+      min-width: 0;
+      vertical-align: middle;
       width: var(--m3e-form-field-width, 270px);
     }
     :host([hidden]) {
       display: none;
     }
-    m3e-form-field {
+    .field {
+      min-width: 0;
       width: 100%;
     }
     .action-icon,
@@ -546,6 +549,7 @@ export class M3eDropdownElement extends FormFieldPresentation(
   /** @inheritdoc */
   protected override render(): unknown {
     return html`<m3e-form-field
+      class="field"
       variant="${this.variant}"
       ?hide-required-marker="${this.hideRequiredMarker}"
       hide-subscript="${this.hideSubscript}"

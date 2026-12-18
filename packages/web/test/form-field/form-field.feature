@@ -605,3 +605,26 @@ Feature: Form field
       Then the form field control is invalid
       When the application resets the second form
       Then the form field control is valid
+
+  Rule: Ready-made fields have consistent inline layout
+
+    Scenario Outline: A ready-made field aligns with adjacent content and follows its host width
+      Given an inline "<element>" with an adjacent button
+      Then the ready-made field has an inline-block host
+      And the ready-made field is vertically aligned with the button
+      And the ready-made field and its form field are 270 pixels wide
+      When the ready-made field width is limited to 150 pixels
+      Then the ready-made field and its form field are 150 pixels wide
+      When the ready-made field is displayed as a grid
+      Then the ready-made field and its form field are 150 pixels wide
+      When the ready-made field is placed in a 120 pixel wide flex container
+      Then the ready-made field and its form field are 120 pixels wide
+
+      Examples:
+        | element          |
+        | m3e-text-field   |
+        | m3e-textarea     |
+        | m3e-number-field |
+        | m3e-date-field   |
+        | m3e-combobox     |
+        | m3e-dropdown     |

@@ -428,9 +428,12 @@ export class M3eComboboxElement extends FormFieldPresentation(
     css`
       :host {
         display: inline-block;
+        min-width: 0;
+        vertical-align: middle;
         width: var(--m3e-form-field-width, 270px);
       }
-      m3e-form-field {
+      .field {
+        min-width: 0;
         width: 100%;
       }
       .action-icon,
@@ -753,6 +756,7 @@ export class M3eComboboxElement extends FormFieldPresentation(
   /** @inheritdoc */
   protected override render(): unknown {
     return html`<m3e-form-field
+        class="field"
         variant="${this.variant}"
         ?hide-required-marker="${this.hideRequiredMarker}"
         hide-subscript="${this.hideSubscript}"

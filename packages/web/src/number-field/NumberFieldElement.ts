@@ -46,10 +46,12 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * ```
  *
  * @example
- * Use `min`, `max`, and `step` to constrain the value.
+ * Use `min` and `max` to set the value bounds. `step` sets the interval between valid values and how much the step
+ * buttons and Up and Down Arrow keys change the value. For example, with `min="0"` and `step="2"`, valid values
+ * include 0, 2, 4, and so on. If omitted, `step` defaults to `1`.
  *
  * ```html
- * <m3e-number-field label="Quantity" value="2" min="0" max="10" step="1"></m3e-number-field>
+ * <m3e-number-field label="Quantity" value="2" min="0" max="10" step="2"></m3e-number-field>
  * ```
  *
  * @example
@@ -61,20 +63,20 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * ```
  *
  * @example
- * Use `grouping` to format a value while displaying and editing it. The field submits the numeric value.
- *
- * ```html
- * <m3e-number-field label="Amount" grouping="auto" min-fraction-digits="2"
- *   name="amount" value="1234.5"></m3e-number-field>
- * ```
- *
- * @example
  * Use `precision` to limit fractional digits and `min-fraction-digits` to control displayed trailing zeros.
  * An editable field commits a rounded value on blur. Step controls are disabled when the next step cannot satisfy
  * precision and bounds.
  *
  * ```html
  * <m3e-number-field label="Amount" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
+ * ```
+ *
+ * @example
+ * Use `grouping` to format a value while displaying and editing it. The field submits the numeric value.
+ *
+ * ```html
+ * <m3e-number-field label="Amount" grouping="auto" min-fraction-digits="2"
+ *   name="amount" value="1234.5"></m3e-number-field>
  * ```
  *
  * @example
@@ -116,7 +118,7 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * ```html
  * <m3e-number-field label="Quantity" required min="1" max="10"
  *   hint-text="Choose between 1 and 10" error-text="Enter a quantity between 1 and 10"></m3e-number-field>
- * <!-- Additional fields omitted for brevity -->
+ * <m3e-number-field label="Required without marker" required hide-required-marker></m3e-number-field>
  * ```
  *
  * @example
@@ -301,22 +303,17 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
-      display: inline-flex;
+      display: inline-block;
       min-width: 0;
+      vertical-align: middle;
       width: var(--m3e-form-field-width, 270px);
     }
     :host([hidden]) {
       display: none;
     }
-    .base {
-      display: flex;
-      flex: 1 1 auto;
+    .field {
       min-width: 0;
       width: 100%;
-    }
-    .field {
-      flex: 1 1 auto;
-      min-width: 0;
     }
     input {
       appearance: textfield;
@@ -684,51 +681,49 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @inheritdoc */
   protected override render(): unknown {
-    return html`<div class="base">
-      <m3e-form-field
-        class="field"
-        variant="${this.variant}"
-        float-label="${this.floatLabel}"
-        ?hide-label="${this.hideLabel}"
-        ?hide-required-marker="${this.hideRequiredMarker}"
-        hide-subscript="${this.hideSubscript}"
-        ?error="${this.error}"
-      >
-        ${this.label ? html`<label slot="label" for="input">${this.label}</label>` : nothing}
-        <slot name="prefix" slot="prefix"></slot>
-        ${this.prefixText ? html`<span slot="prefix-text">${this.prefixText}</span>` : nothing}
-        <input
-          id="input"
-          type="${this.#usesFormattedInput ? "text" : "number"}"
-          role="${ifDefined(this.#usesFormattedInput ? "spinbutton" : undefined)}"
-          aria-label="${ifDefined(this.label || undefined)}"
-          value="${ifDefined(this.#defaultNumericValue)}"
-          min="${ifDefined(this.min ?? undefined)}"
-          max="${ifDefined(this.max ?? undefined)}"
-          step="${this.step}"
-          placeholder="${this.placeholder}"
-          autocomplete="${this.autocomplete}"
-          inputmode="${ifDefined(this.getAttribute("inputmode") ?? (this.#usesFormattedInput ? "decimal" : undefined))}"
-          enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
-          ?required=${this.required}
-          ?readonly=${this.readonly}
-          ?disabled=${this.disabled}
-          @beforeinput=${this.#handleBeforeInput}
-          @input=${this.#handleInput}
-          @change=${this.#handleChange}
-          @keydown=${this.#handleKeyDown}
-          @select=${this.#handleSelect}
-          @blur=${this.#handleBlur}
-          @compositionend=${this.#handleCompositionEnd}
-        />
-        ${this.suffixText ? html`<span slot="suffix-text">${this.suffixText}</span>` : nothing}
-        ${this.#renderClearButton()} ${this.#renderStepper()}
-        <slot name="suffix" slot="suffix"></slot>
-        ${this.hintText ? html`<span slot="hint">${this.hintText}</span>` : nothing}
-        ${this.errorText ? html`<span slot="error">${this.errorText}</span>` : nothing}
-      </m3e-form-field>
-      <m3e-autofill for="input" @autofill=${this.#handleAutofill}></m3e-autofill>
-    </div>`;
+    return html`<m3e-form-field
+      class="field"
+      variant="${this.variant}"
+      float-label="${this.floatLabel}"
+      ?hide-label="${this.hideLabel}"
+      ?hide-required-marker="${this.hideRequiredMarker}"
+      hide-subscript="${this.hideSubscript}"
+      ?error="${this.error}"
+    >
+      ${this.label ? html`<label slot="label" for="input">${this.label}</label>` : nothing}
+      <slot name="prefix" slot="prefix"></slot>
+      ${this.prefixText ? html`<span slot="prefix-text">${this.prefixText}</span>` : nothing}
+      <input
+        id="input"
+        type="${this.#usesFormattedInput ? "text" : "number"}"
+        role="${ifDefined(this.#usesFormattedInput ? "spinbutton" : undefined)}"
+        aria-label="${ifDefined(this.label || undefined)}"
+        value="${ifDefined(this.#defaultNumericValue)}"
+        min="${ifDefined(this.min ?? undefined)}"
+        max="${ifDefined(this.max ?? undefined)}"
+        step="${this.step}"
+        placeholder="${this.placeholder}"
+        autocomplete="${this.autocomplete}"
+        inputmode="${ifDefined(this.getAttribute("inputmode") ?? (this.#usesFormattedInput ? "decimal" : undefined))}"
+        enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
+        ?required=${this.required}
+        ?readonly=${this.readonly}
+        ?disabled=${this.disabled}
+        @beforeinput=${this.#handleBeforeInput}
+        @input=${this.#handleInput}
+        @change=${this.#handleChange}
+        @keydown=${this.#handleKeyDown}
+        @select=${this.#handleSelect}
+        @blur=${this.#handleBlur}
+        @compositionend=${this.#handleCompositionEnd}
+      />
+      ${this.suffixText ? html`<span slot="suffix-text">${this.suffixText}</span>` : nothing}
+      ${this.#renderClearButton()} ${this.#renderStepper()}
+      <slot name="suffix" slot="suffix"></slot>
+      ${this.hintText ? html`<span slot="hint">${this.hintText}</span>` : nothing}
+      ${this.errorText ? html`<span slot="error">${this.errorText}</span>` : nothing}
+    </m3e-form-field>
+    <m3e-autofill for="input" @autofill=${this.#handleAutofill}></m3e-autofill>`;
   }
 
   /** @private */

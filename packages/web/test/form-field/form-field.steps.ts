@@ -839,3 +839,49 @@ When("the application resets the first form", async ({ page }) =>
 When("the application resets the second form", async ({ page }) =>
   page.locator("#second-form").evaluate((form: HTMLFormElement) => form.reset()),
 );
+
+Given("an inline {string} with an adjacent button", async ({ render }, element: string) => {
+  await render(`<div style="width: 600px"><${element} id="ready-field" label="Example"></${element}>
+    <m3e-button id="ready-button">Action</m3e-button></div>`);
+});
+Then("the ready-made field has an inline-block host", async ({ page }) => {
+  await expect(page.locator("#ready-field")).toHaveCSS("display", "inline-block");
+});
+Then("the ready-made field is vertically aligned with the button", async ({ page }) => {
+  await expect
+    .poll(async () => {
+      const field = await page.locator("#ready-field").boundingBox();
+      const button = await page.locator("#ready-button").boundingBox();
+      if (!field || !button) throw new Error("Ready-made field or button is not visible.");
+      return Math.abs(field.y + field.height / 2 - (button.y + button.height / 2));
+    })
+    .toBeLessThan(2);
+});
+Then("the ready-made field and its form field are {int} pixels wide", async ({ page }, width: number) => {
+  const field = page.locator("#ready-field");
+  await expect(field).toHaveCSS("width", `${width}px`);
+  await expect(field.locator("m3e-form-field")).toHaveCSS("width", `${width}px`);
+});
+When("the ready-made field width is limited to {int} pixels", async ({ page }, width: number) => {
+  await page.locator("#ready-field").evaluate((field: HTMLElement, value) => {
+    field.style.maxWidth = `${value}px`;
+  }, width);
+});
+When("the ready-made field is displayed as a grid", async ({ page }) => {
+  await page.locator("#ready-field").evaluate((field: HTMLElement) => {
+    field.style.display = "grid";
+  });
+});
+When("the ready-made field is placed in a {int} pixel wide flex container", async ({ page }, width: number) => {
+  await page.locator("#ready-field").evaluate((field: HTMLElement, value) => {
+    const container = field.parentElement;
+    if (!container) throw new Error("Ready-made field has no container.");
+    container.style.display = "flex";
+    container.style.width = `${value}px`;
+    field.style.display = "";
+    field.style.maxWidth = "";
+  }, width);
+  await page.locator("#ready-button").evaluate((button: HTMLElement) => {
+    button.style.display = "none";
+  });
+});

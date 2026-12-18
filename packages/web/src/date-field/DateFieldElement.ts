@@ -330,16 +330,17 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
-      display: inline-flex;
+      display: inline-block;
       min-width: 0;
+      vertical-align: middle;
       width: var(--m3e-form-field-width, 270px);
     }
     :host([hidden]) {
       display: none;
     }
     .field {
-      flex: 1 1 auto;
       min-width: 0;
+      width: 100%;
     }
     .action-icon,
     ::slotted([slot="clear-icon"]),
