@@ -99,16 +99,24 @@ jobs:
           ')
           url="https://cdn.jsdelivr.net/npm/@m3e/web@${version}/dist/all.min.js"
 
-          for attempt in {1..30}; do
-            if curl --fail --silent --show-error --location --max-time 30 --output /dev/null "$url"; then
+          SECONDS=0
+          deadline=1800
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            remaining=$((deadline - SECONDS))
+            request_timeout=$((remaining < 30 ? remaining : 30))
+            if curl --fail --silent --show-error --location --max-time "$request_timeout" --output /dev/null "$url"; then
               echo "Showcase bundle is available: $url"
               exit 0
             fi
-            echo "Attempt $attempt of 30 failed; waiting for $url"
-            if [ "$attempt" -lt 30 ]; then sleep 15; fi
+
+            remaining=$((deadline - SECONDS))
+            if [ "$remaining" -gt 0 ]; then
+              echo "Showcase bundle unavailable; retrying ($remaining seconds remaining)"
+              sleep "$((remaining < 60 ? remaining : 60))"
+            fi
           done
 
-          echo "::error::The showcase bundle is not available on jsDelivr: $url"
+          echo "::error::The showcase bundle was not available on jsDelivr within 30 minutes: $url"
           exit 1
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
