@@ -199,11 +199,28 @@ Feature: Dropdown
   Scenario: Manual validation follows the error text
     Given a dropdown with manual error text "Fruit is unavailable"
     When the dropdown renders
+    Then the dropdown presents its manual error
     Then the dropdown validation message is "Fruit is unavailable"
     When the application changes the dropdown error text to "Choose another fruit"
     Then the dropdown validation message is "Choose another fruit"
     When the application clears the dropdown manual error
     Then the dropdown is valid
+    And the dropdown clears its manual error presentation
+    When the application enables the dropdown manual error
+    Then the dropdown presents its manual error
+    When the application changes the dropdown error text to ""
+    Then the dropdown validation message is "Invalid value."
+    And the dropdown displays error text "Invalid value."
+
+  Scenario: Manual validation without error text uses the fallback message
+    Given a dropdown with manual error text ""
+    When the dropdown renders
+    Then the dropdown presents its manual error
+    And the dropdown validation message is "Invalid value."
+    When the application clears the dropdown manual error
+    Then the dropdown clears its manual error presentation
+    When the application enables the dropdown manual error
+    Then the dropdown presents its manual error
 
   Scenario: Slotted error content does not override the error text
     Given a dropdown with manual error text "Fruit is unavailable" and slotted error content

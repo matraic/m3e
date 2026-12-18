@@ -496,6 +496,7 @@ export class M3eDropdownElement extends FormFieldPresentation(
       hide-subscript="${this.hideSubscript}"
       float-label="${this.floatLabel}"
       ?hide-label=${this.hideLabel}
+      ?error=${this.error}
     >
       <label id="field-label" slot="label" for="field"><slot name="label">${this.label}</slot></label>
       <slot name="prefix" slot="prefix"></slot>
@@ -522,7 +523,9 @@ export class M3eDropdownElement extends FormFieldPresentation(
       ${this.#renderClearButton()}
       <slot name="suffix" slot="suffix"></slot>
       <slot name="hint" slot="hint">${this.hintText}</slot>
-      <span slot="error">${this.errorText || this.validationMessage}</span>
+      <span slot="error"
+        >${this.error ? this.errorText || "Invalid value." : this.errorText || this.validationMessage}</span
+      >
     </m3e-form-field>`;
   }
 

@@ -298,6 +298,12 @@ Then("the dropdown validation message is {string}", async ({ dropdown }, message
 Given("a dropdown with manual error text {string}", ({ dropdown }, message: string) => {
   dropdown.attributes = `error error-text="${message}"`;
 });
+Then("the dropdown presents its manual error", async ({ dropdown }) => {
+  await expect
+    .poll(() => dropdown.field.locator("m3e-form-field").evaluate((field) => field.matches(":state(--invalid)")))
+    .toBe(true);
+  await expect(dropdown.field.locator("m3e-form-field .error")).toBeVisible();
+});
 When("the application changes the dropdown error text to {string}", async ({ dropdown }, message: string) =>
   dropdown.field.evaluate((field: M3eDropdownElement, message) => {
     field.errorText = message;
@@ -307,6 +313,19 @@ When("the application clears the dropdown manual error", async ({ dropdown }) =>
   dropdown.field.evaluate((field: M3eDropdownElement) => {
     field.error = false;
   }),
+);
+Then("the dropdown clears its manual error presentation", async ({ dropdown }) =>
+  expect
+    .poll(() => dropdown.field.locator("m3e-form-field").evaluate((field) => field.matches(":state(--invalid)")))
+    .toBe(false),
+);
+When("the application enables the dropdown manual error", async ({ dropdown }) =>
+  dropdown.field.evaluate((field: M3eDropdownElement) => {
+    field.error = true;
+  }),
+);
+Then("the dropdown displays error text {string}", async ({ dropdown }, message: string) =>
+  expect(dropdown.field.locator("m3e-form-field .error")).toContainText(message),
 );
 
 Given("a dropdown with manual error text {string} and slotted error content", ({ dropdown }, message: string) => {
@@ -340,4 +359,3 @@ When("the application hides the dropdown empty state", async ({ dropdown }) =>
   }),
 );
 Then("the dropdown listbox is hidden", async ({ page }) => expect(page.getByRole("listbox")).toBeHidden());
-
