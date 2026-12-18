@@ -19,6 +19,13 @@ Provide a label to create a date field with segmented entry and a calendar picke
 <m3e-date-field label="Date"></m3e-date-field>
 ```
 
+Set `variant` to `outlined` or `filled`.
+
+```html
+<m3e-date-field label="Outlined"></m3e-date-field>
+<m3e-date-field label="Filled" variant="filled"></m3e-date-field>
+```
+
 Set an initial value using the `value` attribute.
 
 ```html
@@ -51,6 +58,12 @@ Set the variant, supporting text, and floating label.
 ```html
 <m3e-date-field label="Outlined" hint-text="Choose a date" hide-subscript="never"></m3e-date-field>
 <m3e-date-field label="Filled" variant="filled" float-label="always"></m3e-date-field>
+```
+
+Use `hide-label` to visually hide a label while keeping it accessible.
+
+```html
+<m3e-date-field label="Appointment date" hide-label></m3e-date-field>
 ```
 
 Set `time-format` to `12`, `24`, or `auto`.
@@ -116,17 +129,37 @@ Set `blackoutTimes` to identify unavailable times.
 document.querySelector("#blackout-times").blackoutTimes = (time) => time.hour === 12;
 ```
 
-Use `clearable` to offer a clear action, `readonly` to prevent editing, or `disabled` to disable the field.
+Use `required` for a required value or `error` to apply a custom validity error.
 
 ```html
-<m3e-date-field label="Clearable date" value="2026-01-15" clearable></m3e-date-field>
-<!-- Additional fields omitted for brevity -->
+<m3e-date-field label="Date" required error-text="Choose a date"></m3e-date-field>
+<m3e-date-field label="Appointment" type="datetime" value="2026-01-15T14:30:00"
+  error error-text="This appointment is unavailable"></m3e-date-field>
+```
+
+Use `clearable` to provide a clear button.
+
+```html
+<m3e-date-field label="Date" value="2026-01-15" clearable clear-label="Clear date"></m3e-date-field>
+```
+
+Use `prefix-text` and `suffix-text` for text adornments.
+
+```html
+<m3e-date-field label="Date" value="2026-01-15" prefix-text="From"></m3e-date-field>
+```
+
+Use `readonly` to prevent editing or `disabled` to disable the field.
+
+```html
+<m3e-date-field label="Read-only date" value="2026-01-15" readonly></m3e-date-field>
+<m3e-date-field label="Disabled date" value="2026-01-15" disabled></m3e-date-field>
 ```
 
 Use a date field in a form.
 
 ```html
-<form id="date-field-form" class="date-field-form">
+<form>
   <m3e-date-field
     label="Appointment"
     name="appointment"
@@ -137,33 +170,20 @@ Use a date field in a form.
   ></m3e-date-field>
   <m3e-button variant="filled" type="submit">Submit</m3e-button>
   <m3e-button type="reset">Reset</m3e-button>
-  <output id="date-field-result" aria-live="polite"></output>
 </form>
 ```
 
-```css
-.date-field-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-}
+Set `--md-sys-density-scale` to adjust the field's density.
 
-.date-field-form output {
-  flex-basis: 100%;
-}
+```html
+<m3e-date-field label="Density -3" class="density-3"></m3e-date-field>
+<!-- Additional fields omitted for brevity -->
 ```
 
-```js
-const form = document.querySelector("#date-field-form");
-const result = document.querySelector("#date-field-result");
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  result.textContent = `Appointment: ${new FormData(form).get("appointment")}`;
-});
-form.addEventListener("reset", () => {
-  result.textContent = "";
-});
+```css
+.density-3 {
+  --md-sys-density-scale: -3;
+}
 ```
 
 Customize picker labels for localization.

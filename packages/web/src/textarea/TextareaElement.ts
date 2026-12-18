@@ -21,9 +21,7 @@ import "@m3e/web/textarea-autosize";
  * resize to fit its content.
  *
  * @example
- * Use `m3e-textarea` for multiline text input. Provide a `label` to identify the field and a `name` to include its
- * value in form data. The field dispatches `beforeinput` before edits. Cancel the event to prevent an edit when it is
- * cancelable. Listen for `input` as the user edits and `change` when the textarea commits a value.
+ * Use `m3e-textarea` for multiline text input.
  *
  * ```html
  * <m3e-textarea label="Message" name="message" value="Hello, world!"></m3e-textarea>
@@ -35,13 +33,6 @@ import "@m3e/web/textarea-autosize";
  * ```html
  * <m3e-textarea label="Outlined" placeholder="Enter a note"></m3e-textarea>
  * <!-- Additional variants omitted for brevity -->
- * ```
- *
- * @example
- * Use `hide-label` to visually hide a label while keeping it accessible.
- *
- * ```html
- * <m3e-textarea label="Notes" placeholder="Enter a note" hide-label></m3e-textarea>
  * ```
  *
  * @example
@@ -65,6 +56,13 @@ import "@m3e/web/textarea-autosize";
  * ```html
  * <m3e-textarea label="Notes" placeholder="Enter a note" float-label="always"
  *   hint-text="Add any useful details" hide-subscript="never"></m3e-textarea>
+ * ```
+ *
+ * @example
+ * Use `hide-label` to visually hide a label while keeping it accessible.
+ *
+ * ```html
+ * <m3e-textarea label="Notes" placeholder="Enter a note" hide-label></m3e-textarea>
  * ```
  *
  * @example
@@ -145,41 +143,12 @@ import "@m3e/web/textarea-autosize";
  * Use a textarea in a form.
  *
  * ```html
- * <form id="textarea-form" class="textarea-form">
+ * <form>
  *   <m3e-textarea label="Feedback" name="feedback" value="Hello!" required
  *     clearable clear-label="Clear feedback"></m3e-textarea>
  *   <m3e-button variant="filled" type="submit">Submit</m3e-button>
  *   <m3e-button type="reset">Reset</m3e-button>
- *   <output id="textarea-result" aria-live="polite"></output>
  * </form>
- * ```
- *
- * ```css
- * .textarea-form {
- *   display: flex;
- *   flex-wrap: wrap;
- *   align-items: flex-start;
- *   gap: 16px;
- * }
- *
- * .textarea-form output {
- *   flex-basis: 100%;
- * }
- * ```
- *
- * ```js
- * const form = document.querySelector("#textarea-form");
- * const result = document.querySelector("#textarea-result");
- *
- * form.addEventListener("submit", (e) => {
- *   e.preventDefault();
- *   const feedback = new FormData(form).get("feedback");
- *   result.textContent = `Submitted feedback: ${feedback}`;
- * });
- *
- * form.addEventListener("reset", () => {
- *   result.textContent = "";
- * });
  * ```
  *
  * @example

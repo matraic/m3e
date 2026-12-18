@@ -167,42 +167,14 @@ Customize no-data feedback with `no-data-label` and the `no-data` slot.
 Use a dropdown in a form.
 
 ```html
-<form id="dropdown-form" class="dropdown-form">
+<form>
   <m3e-dropdown label="Toppings" name="topping" multi required>
     <m3e-option value="cheese" selected>Extra cheese</m3e-option>
     <!-- Additional items omitted for brevity -->
   </m3e-dropdown>
   <m3e-button variant="filled" type="submit">Submit</m3e-button>
   <m3e-button type="reset">Reset</m3e-button>
-  <output id="dropdown-result" aria-live="polite"></output>
 </form>
-```
-
-```css
-.dropdown-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.dropdown-form output {
-  flex-basis: 100%;
-}
-```
-
-```js
-const form = document.querySelector("#dropdown-form");
-const result = document.querySelector("#dropdown-result");
-
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  result.textContent = `Toppings: ${new FormData(form).getAll("topping").join(", ")}`;
-});
-
-form.addEventListener("reset", () => {
-  result.textContent = "";
-});
 ```
 
 The dropdown panel inherits CSS custom properties from the field.

@@ -16,6 +16,12 @@ import "@m3e/web/number-field";
 
 ## 🧪 Examples
 
+Set a label and an initial value.
+
+```html
+<m3e-number-field label="Quantity" value="2"></m3e-number-field>
+```
+
 Set `variant` to `outlined` or `filled`.
 
 ```html
@@ -23,30 +29,30 @@ Set `variant` to `outlined` or `filled`.
 <!-- Additional variants omitted for brevity -->
 ```
 
-Set a label and an initial value.
+Use `min` and `max` to set the value bounds. `step` sets the interval between valid values and how much the step
+buttons and Up and Down Arrow keys change the value. For example, with `min="0"` and `step="2"`, valid values include
+0, 2, 4, and so on. If omitted, `step` defaults to `1`.
 
 ```html
-<m3e-number-field label="Quantity" value="2"></m3e-number-field>
-```
-
-Use `min`, `max`, and `step` to constrain the value.
-
-```html
-<m3e-number-field label="Quantity" value="2" min="0" max="10" step="1"></m3e-number-field>
+<m3e-number-field label="Quantity" value="2" min="0" max="10" step="2"></m3e-number-field>
 ```
 
 Use `step="any"` to allow decimal values without a step constraint. The step buttons use the configured step, or `1`
 when `step` is `any`.
 
-As with a native number input, non-finite bounds are ignored and invalid step values use a step of `1`.
-
 ```html
 <m3e-number-field label="Amount" prefix-text="$" step="any" value="12.5"></m3e-number-field>
 ```
 
-Use `grouping` to format a value while displaying and editing it. Formatting and parsing use the browser's locale.
-Use `none` (the default) for no grouping, `auto` to follow the locale's preference, or `always` to group whenever
-possible. The field submits the numeric value.
+Use `precision` to limit fractional digits and `min-fraction-digits` to control displayed trailing zeros.
+An editable field commits a rounded value on blur. Step controls are disabled when the next step cannot satisfy
+precision and bounds.
+
+```html
+<m3e-number-field label="Amount" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
+```
+
+Use `grouping` to format a value while displaying and editing it. The field submits the numeric value.
 
 ```html
 <m3e-number-field
@@ -56,19 +62,6 @@ possible. The field submits the numeric value.
   name="amount"
   value="1234.5"
 ></m3e-number-field>
-```
-
-Use `precision` to limit fractional digits and `min-fraction-digits` to control displayed trailing zeros.
-The default precision is `null`, preserving unrestricted decimal entry. Set `precision="0"` for integers only.
-Both fraction-digit settings accept integers from `0` to `15`. Invalid values revert to `null`.
-Over-precision text that cannot be rejected during editing, such as IME composition, remains visible and invalid
-until committed.
-When an editable field with an over-precision value is blurred, the displayed rounded value is committed and
-`input` and `change` events are dispatched. Read-only fields retain their original value.
-Step buttons are disabled when the next step cannot satisfy precision and bounds. Arrow keys ignore those steps.
-
-```html
-<m3e-number-field label="Amount" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
 ```
 
 Override the locale's grouping and decimal separators.
@@ -123,7 +116,7 @@ Use `required` and `error-text` to display a validation message.
   hint-text="Choose between 1 and 10"
   error-text="Enter a quantity between 1 and 10"
 ></m3e-number-field>
-<!-- Additional fields omitted for brevity -->
+<m3e-number-field label="Required without marker" required hide-required-marker></m3e-number-field>
 ```
 
 Use `error` and `error-text` to apply a custom validity error.
@@ -154,7 +147,7 @@ Use `readonly` or `disabled` to control interaction.
 Use `required`, `error-text`, and `clearable` in a form.
 
 ```html
-<form id="number-field-form" class="number-field-form">
+<form>
   <m3e-number-field
     label="Quantity"
     name="quantity"
@@ -166,33 +159,7 @@ Use `required`, `error-text`, and `clearable` in a form.
   ></m3e-number-field>
   <m3e-button variant="filled" type="submit">Submit</m3e-button>
   <m3e-button type="reset">Reset</m3e-button>
-  <output id="number-field-result" aria-live="polite"></output>
 </form>
-```
-
-```css
-.number-field-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.number-field-form output {
-  flex-basis: 100%;
-}
-```
-
-```js
-const form = document.querySelector("#number-field-form");
-const result = document.querySelector("#number-field-result");
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  result.textContent = `Quantity: ${new FormData(form).get("quantity")}`;
-});
-form.addEventListener("reset", () => {
-  result.textContent = "";
-});
 ```
 
 Use `--md-sys-density-scale` to adjust the field's height.

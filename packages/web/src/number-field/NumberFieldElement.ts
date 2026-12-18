@@ -31,18 +31,18 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * supports locale-aware formatting, and participates in form submission and constraint validation.
  *
  * @example
+ * Set a label and an initial value.
+ *
+ * ```html
+ * <m3e-number-field label="Quantity" value="2"></m3e-number-field>
+ * ```
+ *
+ * @example
  * Set `variant` to `outlined` or `filled`.
  *
  * ```html
  * <m3e-number-field label="Outlined" placeholder="Enter a quantity"></m3e-number-field>
  * <!-- Additional variants omitted for brevity -->
- * ```
- *
- * @example
- * Set a label and an initial value.
- *
- * ```html
- * <m3e-number-field label="Quantity" value="2"></m3e-number-field>
  * ```
  *
  * @example
@@ -154,38 +154,12 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * Use `required`, `error-text`, and `clearable` in a form.
  *
  * ```html
- * <form id="number-field-form" class="number-field-form">
+ * <form>
  *   <m3e-number-field label="Quantity" name="quantity" value="2" required clearable clear-label="Clear quantity"
  *     error-text="Enter a quantity"></m3e-number-field>
  *   <m3e-button variant="filled" type="submit">Submit</m3e-button>
  *   <m3e-button type="reset">Reset</m3e-button>
- *   <output id="number-field-result" aria-live="polite"></output>
  * </form>
- * ```
- *
- * ```css
- * .number-field-form {
- *   display: flex;
- *   flex-wrap: wrap;
- *   align-items: flex-start;
- *   gap: 16px;
- * }
- *
- * .number-field-form output {
- *   flex-basis: 100%;
- * }
- * ```
- *
- * ```js
- * const form = document.querySelector("#number-field-form");
- * const result = document.querySelector("#number-field-result");
- * form.addEventListener("submit", (e) => {
- *   e.preventDefault();
- *   result.textContent = `Quantity: ${new FormData(form).get("quantity")}`;
- * });
- * form.addEventListener("reset", () => {
- *   result.textContent = "";
- * });
  * ```
  *
  * @example

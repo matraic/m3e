@@ -31,19 +31,42 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * constraint validation.
  *
  * @example
- * Use `m3e-text-field` for single-line text input. Provide a `label` to identify the field and a `name` to include its
- * value in form data. The field dispatches `beforeinput` before edits. Cancel the event to prevent an edit when it is
- * cancelable. Listen for `input` as the user edits and `change` when the input commits a value.
+ * Use `m3e-text-field` for single-line text input.
  *
  * ```html
  * <m3e-text-field label="Name" name="name" value="Ada"></m3e-text-field>
  * ```
  *
  * @example
- * Set `variant` to `outlined` (the default) or `filled`, and use `float-label` to keep the label floated.
+ * Set `variant` to `outlined` or `filled`.
  *
  * ```html
- * <m3e-text-field label="Email" type="email" variant="filled" float-label="always"></m3e-text-field>
+ * <m3e-text-field label="Outlined" placeholder="Enter a name"></m3e-text-field>
+ * <!-- Additional variants omitted for brevity -->
+ * ```
+ *
+ * @example
+ * Set `type` to choose a native input type.
+ *
+ * ```html
+ * <m3e-text-field label="Email" type="email" autocomplete="email"></m3e-text-field>
+ * <!-- Additional types omitted for brevity -->
+ * ```
+ *
+ * @example
+ * Use `password-toggle` to let users show or hide a password.
+ *
+ * ```html
+ * <m3e-text-field label="Password" type="password" autocomplete="current-password" password-toggle></m3e-text-field>
+ * ```
+ *
+ * @example
+ * Set `placeholder` and `hint-text` to provide guidance. Use `hide-subscript="never"` to keep the hint visible.
+ *
+ * ```html
+ * <m3e-text-field label="Username" placeholder="Choose a username"
+ *   float-label="always" hint-text="Use at least 3 characters"
+ *   minlength="3" hide-subscript="never"></m3e-text-field>
  * ```
  *
  * @example
@@ -54,19 +77,11 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * ```
  *
  * @example
- * Set `placeholder` and `hint-text` to provide guidance. Use `hide-subscript="never"` to keep the hint visible.
- *
- * ```html
- * <m3e-text-field label="Username" placeholder="Choose a username" hint-text="Use at least 3 characters"
- *   minlength="3" hide-subscript="never"></m3e-text-field>
- * ```
- *
- * @example
  * Use `required` and `error-text` to display a custom message when the field is invalid.
  *
  * ```html
- * <m3e-text-field label="Email" name="email" type="email" required
- *   error-text="Enter a valid email address"></m3e-text-field>
+ * <m3e-text-field label="Email" type="email" required
+ *   hint-text="Enter your email address" error-text="Enter a valid email address"></m3e-text-field>
  * <m3e-text-field label="Required without marker" required hide-required-marker></m3e-text-field>
  * ```
  *
@@ -81,7 +96,18 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * Set `maxlength` to limit entry and display a character counter in the hint area. Use `hide-counter` to hide it.
  *
  * ```html
- * <m3e-text-field label="Display name" maxlength="30" hint-text="Shown on your profile" hide-counter></m3e-text-field>
+ * <m3e-text-field label="Display name" maxlength="30"
+ *   hint-text="Shown on your profile" hide-subscript="never"></m3e-text-field>
+ * <m3e-text-field label="Short name" maxlength="30" hide-counter
+ *   hint-text="Counter hidden" hide-subscript="never"></m3e-text-field>
+ * ```
+ *
+ * @example
+ * Use `clearable` to provide a clear button.
+ *
+ * ```html
+ * <m3e-text-field label="Name" value="Ada" clearable clear-label="Clear name"></m3e-text-field>
+ * <!-- Additional fields omitted for brevity -->
  * ```
  *
  * @example
@@ -94,25 +120,11 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * ```
  *
  * @example
- * Use `password-toggle` to let users show or hide a password. The button only changes how the value is displayed.
- * Customize its accessible action labels and icons with the `show-password-label`, `hide-password-label`,
- * `show-password-icon`, and `hide-password-icon` APIs. The toggle remains available while read-only and is removed
- * while disabled. The password is masked again when the toggle is removed, the type changes, or the field is disabled.
+ * Use `readonly` to prevent editing while retaining focus, or `disabled` to disable the field.
  *
  * ```html
- * <m3e-text-field label="Password" type="password" password-toggle>
- *   <m3e-icon slot="show-password-icon" name="visibility"></m3e-icon>
- *   <m3e-icon slot="hide-password-icon" name="visibility_off"></m3e-icon>
- * </m3e-text-field>
- * ```
- *
- * @example
- * Use `clearable` to provide a clear button. Override its icon with the `clear-icon` slot.
- *
- * ```html
- * <m3e-text-field label="Name" name="name" clearable clear-label="Clear name">
- *   <m3e-icon slot="clear-icon" name="close"></m3e-icon>
- * </m3e-text-field>
+ * <m3e-text-field label="Read-only" value="Example" readonly></m3e-text-field>
+ * <m3e-text-field label="Disabled" value="Example" disabled></m3e-text-field>
  * ```
  *
  * @example
@@ -123,31 +135,39 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * ```
  *
  * @example
- * Select part of the text and replace it programmatically.
+ * Select text programmatically.
  *
  * ```html
- * <m3e-text-field id="name" label="Name" value="Ada Lovelace"></m3e-text-field>
+ * <m3e-text-field id="selection-field" label="Name" value="Ada Lovelace"></m3e-text-field>
+ * <m3e-button id="select-first-name" variant="tonal">Select first name</m3e-button>
  * ```
  *
  * ```js
- * const field = document.querySelector("#name");
- * field.setSelectionRange(0, 3);
- * field.setRangeText("Augusta");
+ * const selectionField = document.querySelector("#selection-field");
+ * document.querySelector("#select-first-name").addEventListener("click", () => {
+ *   selectionField.focus();
+ *   selectionField.setSelectionRange(0, 3);
+ * });
  * ```
  *
  * @example
- * Use `readonly` to prevent editing while retaining focus, or `disabled` to disable the field.
+ * Use a text field in a form.
  *
  * ```html
- * <m3e-text-field label="Account" value="Example" readonly></m3e-text-field>
- * <m3e-text-field label="Unavailable" value="Example" disabled></m3e-text-field>
+ * <form>
+ *   <m3e-text-field label="Name" name="name" value="Ada" required
+ *     clearable clear-label="Clear name"></m3e-text-field>
+ *   <m3e-button variant="filled" type="submit">Submit</m3e-button>
+ *   <m3e-button type="reset">Reset</m3e-button>
+ * </form>
  * ```
  *
  * @example
  * Set `--md-sys-density-scale` to adjust the field's density.
  *
  * ```html
- * <m3e-text-field class="density-3" label="Name"></m3e-text-field>
+ * <m3e-text-field label="Density -3" class="density-3"></m3e-text-field>
+ * <!-- Additional fields omitted for brevity -->
  * ```
  *
  * ```css

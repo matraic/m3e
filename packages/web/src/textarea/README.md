@@ -13,17 +13,17 @@ import "@m3e/web/textarea";
 
 ## 🧪 Examples
 
+Use `m3e-textarea` for multiline text input.
+
+```html
+<m3e-textarea label="Message" name="message" value="Hello, world!"></m3e-textarea>
+```
+
 Set `variant` to `outlined` or `filled`.
 
 ```html
 <m3e-textarea label="Outlined" placeholder="Enter a note"></m3e-textarea>
 <!-- Additional variants omitted for brevity -->
-```
-
-Use `hide-label` to visually hide a label while keeping it accessible.
-
-```html
-<m3e-textarea label="Notes" placeholder="Enter a note" hide-label></m3e-textarea>
 ```
 
 Use `rows` to set the initial height.
@@ -50,11 +50,17 @@ Use `float-label` and `hint-text` to configure the label and supporting text.
 ></m3e-textarea>
 ```
 
+Use `hide-label` to visually hide a label while keeping it accessible.
+
+```html
+<m3e-textarea label="Notes" placeholder="Enter a note" hide-label></m3e-textarea>
+```
+
 Use `required` and `error-text` to display a validation message.
 
 ```html
 <m3e-textarea label="Message" required hint-text="Enter a message" error-text="A message is required"></m3e-textarea>
-<!-- Additional fields omitted for brevity -->
+<m3e-textarea label="Required without marker" required hide-required-marker></m3e-textarea>
 ```
 
 Use `error` with `error-text` to apply a custom validity error.
@@ -121,7 +127,7 @@ document.querySelector("#select-greeting").addEventListener("click", () => {
 Use a textarea in a form.
 
 ```html
-<form id="textarea-form" class="textarea-form">
+<form>
   <m3e-textarea
     label="Feedback"
     name="feedback"
@@ -132,36 +138,7 @@ Use a textarea in a form.
   ></m3e-textarea>
   <m3e-button variant="filled" type="submit">Submit</m3e-button>
   <m3e-button type="reset">Reset</m3e-button>
-  <output id="textarea-result" aria-live="polite"></output>
 </form>
-```
-
-```css
-.textarea-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.textarea-form output {
-  flex-basis: 100%;
-}
-```
-
-```js
-const form = document.querySelector("#textarea-form");
-const result = document.querySelector("#textarea-result");
-
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const feedback = new FormData(form).get("feedback");
-  result.textContent = `Submitted feedback: ${feedback}`;
-});
-
-form.addEventListener("reset", () => {
-  result.textContent = "";
-});
 ```
 
 Set `--md-sys-density-scale` to adjust the field's density.

@@ -169,14 +169,15 @@ Use `hide-label` to visually hide a label while keeping it accessible.
 </m3e-combobox>
 ```
 
-Use `required` and `error-text` to display a validation message.
+Use `required` for a required value or `error` to apply a custom validity error.
 
 ```html
 <m3e-combobox label="Fruit" required error-text="Choose a fruit">
   <m3e-option value="apple">Apple</m3e-option>
-  <!-- Additional items omitted for brevity -->
+  <m3e-option value="pear">Pear</m3e-option>
 </m3e-combobox>
-<!-- Additional fields omitted for brevity -->
+<m3e-combobox label="Tag" value="unavailable" error error-text="This tag is unavailable">
+</m3e-combobox>
 ```
 
 Use `clearable` to provide a clear button.
@@ -236,7 +237,7 @@ Combine text adornments with wrapping chips and chip overflow.
 }
 ```
 
-Use `readonly` to prevent editing or `disabled` to disable the field.
+Use `readonly` or `disabled` on the field, or disable individual options.
 
 ```html
 <m3e-combobox label="Read-only" multi readonly value="design">
@@ -244,6 +245,10 @@ Use `readonly` to prevent editing or `disabled` to disable the field.
 </m3e-combobox>
 <m3e-combobox label="Disabled" disabled value="apple">
   <m3e-option value="apple">Apple</m3e-option>
+</m3e-combobox>
+<m3e-combobox label="Unavailable fruit" require-selection>
+  <m3e-option value="apple" disabled>Apple</m3e-option>
+  <!-- Additional items omitted for brevity -->
 </m3e-combobox>
 ```
 
@@ -264,42 +269,14 @@ Configure text entry hints and length constraints.
 Use a combobox in a form.
 
 ```html
-<form id="combobox-form" class="combobox-form">
+<form>
   <m3e-combobox label="Tags" name="tags" multi required value="design" error-text="Choose at least one tag">
     <m3e-option value="design">Design</m3e-option>
     <!-- Additional items omitted for brevity -->
   </m3e-combobox>
   <m3e-button variant="filled" type="submit">Submit</m3e-button>
   <m3e-button type="reset">Reset</m3e-button>
-  <output id="combobox-result" aria-live="polite"></output>
 </form>
-```
-
-```css
-.combobox-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.combobox-form output {
-  flex-basis: 100%;
-}
-```
-
-```js
-const form = document.querySelector("#combobox-form");
-const result = document.querySelector("#combobox-result");
-
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  result.textContent = `Tags: ${new FormData(form).getAll("tags").join(", ")}`;
-});
-
-form.addEventListener("reset", () => {
-  result.textContent = "";
-});
 ```
 
 Use `--md-sys-density-scale` to adjust the field and dropdown density.
