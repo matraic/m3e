@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Dropdown for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A select with integrated form-field presentation." />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <link href="api-viewer.css" rel="stylesheet" />
+    <link href="dropdown.css" rel="stylesheet" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
+    <script type="module" src="../showcase.js"></script>
+    <script src="../main.js"></script>
+    <script src="dropdown.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Dropdown</m3e-heading>
+        <p>
+          The <code>m3e-dropdown</code> component combines <code>m3e-select</code> with
+          <code>m3e-form-field</code>, supports single and multiple selection, and participates in form submission
+          and validation. Use <a href="select.html">Select</a> and <a href="form-field.html">Form Field</a> when
+          composing your own field.
+        </p>
+        <m3e-card variant="outlined" class="install"><pre slot="content">import "@m3e/web/dropdown";</pre></m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Usage</m3e-heading>
+        <p>This section outlines usage examples and configuration guidance for the component.</p>
+
+        <m3e-heading variant="headline" size="small" level="3">Basic usage</m3e-heading>
+        <p>
+          Use <code>m3e-dropdown</code> to let users choose from a list of options. Provide a <code>label</code> to
+          identify the field, and add <code>m3e-option</code> elements in its default slot. Each option displays its
+          label in the list and uses its <code>value</code> for selection and form submission, falling back to the
+          label when no value is specified.
+        </p>
+        <p>
+          By default, the field allows one selection. When the selection changes, it dispatches a cancelable
+          <code>beforeinput</code> event followed by <code>input</code> and <code>change</code>. Cancel
+          <code>beforeinput</code> to prevent the change.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Fruit" name="fruit" value="apple">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label="Fruit" name="fruit" value="apple"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
+        <p>
+          There are two dropdown appearance variants: <code>outlined</code> (default) and <code>filled</code>. Use the
+          <code>variant</code> attribute to change the appearance.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Outlined" variant="outlined">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-dropdown>
+            <m3e-dropdown label="Filled" variant="filled">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Outlined&quot; variant=&quot;outlined&quot;&gt;
+  &lt;m3e-option value=&quot;apple&quot;&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;
+&lt;!-- Additional variants omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Empty options</m3e-heading>
+        <p>
+          An option with an empty value represents no meaningful selection. Give it a label such as <code>None</code>
+          to let users clear their selection from the list. An empty option does not satisfy the
+          <code>required</code> constraint.
+        </p>
+        <p>In the following example, users can choose a fruit or select None to return to an empty state.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Favorite fruit">
+              <m3e-option value="">None</m3e-option>
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Favorite fruit&quot;&gt;
+  &lt;m3e-option value=&quot;&quot;&gt;None&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Option groups</m3e-heading>
+        <p>
+          Use <code>m3e-optgroup</code> to organize related options under a shared label in the options list. Place
+          the label in the group's <code>label</code> slot and its <code>m3e-option</code> elements in the default
+          slot. Nested groups are not supported.
+        </p>
+        <p>
+          Grouping makes a longer list easier to browse without changing how an option's value is selected or
+          submitted. In the following example, produce options are grouped as fruit and vegetables.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Produce">
+              <m3e-optgroup>
+                <span slot="label">Fruit</span>
+                <m3e-option value="apple">Apple</m3e-option>
+                <m3e-option value="pear">Pear</m3e-option>
+              </m3e-optgroup>
+              <m3e-optgroup>
+                <span slot="label">Vegetables</span>
+                <m3e-option value="carrot">Carrot</m3e-option>
+                <m3e-option value="pepper">Pepper</m3e-option>
+              </m3e-optgroup>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Produce&quot;&gt;
+  &lt;m3e-optgroup&gt;
+    &lt;span slot=&quot;label&quot;&gt;Fruit&lt;/span&gt;
+    &lt;m3e-option value=&quot;apple&quot;&gt;Apple&lt;/m3e-option&gt;
+    &lt;!-- Additional items omitted for brevity --&gt;
+  &lt;/m3e-optgroup&gt;
+  &lt;!-- Additional groups omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Multiple values</m3e-heading>
+        <p>
+          Set <code>multi</code> to allow users to select more than one option. Users can select or deselect options
+          independently, and the selected labels are displayed as comma-separated text in the field.
+        </p>
+        <p>
+          In multiple mode, the <code>value</code> property contains an array of selected values, and each value is
+          submitted separately with the field's name. In the following example, two toppings are initially selected
+          using the <code>selected</code> attribute on their options.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Toppings" multi>
+              <m3e-option value="cheese" selected>Extra cheese</m3e-option>
+              <m3e-option value="mushroom" selected>Mushroom</m3e-option>
+              <m3e-option value="onion">Onion</m3e-option>
+              <m3e-option value="pepper">Pepper</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Toppings&quot; multi&gt;
+  &lt;m3e-option value=&quot;cheese&quot; selected&gt;Extra cheese&lt;/m3e-option&gt;
+  &lt;m3e-option value=&quot;mushroom&quot; selected&gt;Mushroom&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+        <m3e-heading variant="title" size="medium" level="4">Initial values</m3e-heading>
+        <p>
+          Alternatively, set the field's <code>value</code> attribute to a comma-separated list of option values. In
+          JavaScript, assign an array to the <code>value</code> property. Use either the field's <code>value</code> or
+          option-level <code>selected</code> attributes to set the initial selection, rather than both.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Toppings by value" multi value="cheese,mushroom">
+              <m3e-option value="cheese">Extra cheese</m3e-option>
+              <m3e-option value="mushroom">Mushroom</m3e-option>
+              <m3e-option value="onion">Onion</m3e-option>
+              <m3e-option value="pepper">Pepper</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Toppings by value&quot; multi value=&quot;cheese,mushroom&quot;&gt;
+  &lt;m3e-option value=&quot;cheese&quot;&gt;Extra cheese&lt;/m3e-option&gt;
+  &lt;m3e-option value=&quot;mushroom&quot;&gt;Mushroom&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+        <m3e-heading variant="title" size="medium" level="4">Selection indicator</m3e-heading>
+        <p>
+          In single-selection mode, the selected option is marked in the list. Use
+          <code>hide-selection-indicator</code> to hide that indicator without changing the selected value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Fruit without indicator" value="apple" hide-selection-indicator>
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Fruit without indicator&quot; value=&quot;apple&quot; hide-selection-indicator&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Labels and hints</m3e-heading>
+        <p>
+          Use <code>float-label="always"</code> to keep the label floated and <code>hint-text</code> for supporting
+          text. Set <code>hide-subscript</code> to <code>never</code> to keep the hint visible or
+          <code>always</code> to hide it. The <code>label</code> and <code>hint</code> slots can provide custom content.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Fruit" float-label="always" hint-text="Choose a favorite" hide-subscript="never">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Fruit&quot; float-label=&quot;always&quot;
+  hint-text=&quot;Choose a favorite&quot; hide-subscript=&quot;never&quot;&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Hidden label</m3e-heading>
+        <p>Use <code>hide-label</code> to visually hide a label while keeping it accessible.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Favorite fruit" hide-label>
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label="Favorite fruit" hide-label&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Validation</m3e-heading>
+        <p>
+          The dropdown participates in form validation. Set <code>required</code> to require a nonempty selection, or
+          at least one selected value when <code>multi</code> is enabled. An option with an empty value does not satisfy
+          this requirement.
+        </p>
+        <p>
+          Use <code>error-text</code> to provide a message displayed when the field is invalid. The
+          <code>hide-required-marker</code> attribute hides the visual required marker without removing the validation
+          requirement. To apply a custom validity error manually, set <code>error</code> with <code>error-text</code>.
+          Removing <code>error</code> clears that custom error.
+        </p>
+        <p>
+          In the following example, the first field requires a selection and the second displays a custom error for
+          an unavailable delivery option.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Favorite fruit" required hint-text="Choose one" error-text="Choose a fruit">
+              <m3e-option value="">None</m3e-option>
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-dropdown>
+            <m3e-dropdown label="Delivery" value="express" error error-text="Express delivery is unavailable">
+              <m3e-option value="standard">Standard</m3e-option>
+              <m3e-option value="express">Express</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Favorite fruit&quot; required
+  hint-text=&quot;Choose one&quot; error-text=&quot;Choose a fruit&quot;&gt;
+  &lt;m3e-option value=&quot;&quot;&gt;None&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;
+&lt;m3e-dropdown label=&quot;Delivery&quot; value=&quot;express&quot; error error-text=&quot;Express delivery is unavailable&quot;&gt;
+  &lt;m3e-option value=&quot;express&quot;&gt;Express&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Clearable</m3e-heading>
+        <p>
+          Use <code>clearable</code> to show a clear button when a value is selected. Customize its accessible
+          label with <code>clear-label</code> and its icon with the <code>clear-icon</code> slot. Clearing the selection
+          dispatches <code>input</code>, <code>change</code>, and then <code>clear</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Fruit" value="apple" clearable clear-label="Clear fruit">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Fruit&quot; value=&quot;apple&quot; clearable clear-label=&quot;Clear fruit&quot;&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Prefix and suffix</m3e-heading>
+        <p>
+          Use <code>prefix-text</code> and <code>suffix-text</code> for text, and the <code>prefix</code> and
+          <code>suffix</code> slots for other content. Adornments provide context without changing the submitted value.
+          Suffix text appears after the select arrow. Use <code>--m3e-form-field-prefix-text-trailing-space</code> and
+          <code>--m3e-form-field-suffix-text-leading-space</code> to adjust the spacing around the control.
+        </p>
+        <p>In the following example, text describes a serving and an icon identifies the meal field.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown class="serving-dropdown" label="Serving" value="one" prefix-text="Per" suffix-text="/ day" clearable>
+              <m3e-option value="one">One</m3e-option>
+              <m3e-option value="two">Two</m3e-option>
+            </m3e-dropdown>
+            <m3e-dropdown label="Meal">
+              <m3e-icon slot="prefix" name="restaurant" aria-hidden="true"></m3e-icon>
+              <m3e-option value="breakfast">Breakfast</m3e-option>
+              <m3e-option value="lunch">Lunch</m3e-option>
+              <m3e-option value="dinner">Dinner</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown class=&quot;serving-dropdown&quot; label=&quot;Serving&quot; value=&quot;one&quot; prefix-text=&quot;Per&quot; suffix-text=&quot;/ day&quot; clearable&gt;
+  &lt;m3e-option value=&quot;one&quot;&gt;One&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;
+&lt;m3e-dropdown label=&quot;Meal&quot;&gt;
+  &lt;m3e-icon slot=&quot;prefix&quot; name=&quot;restaurant&quot; aria-hidden=&quot;true&quot;&gt;&lt;/m3e-icon&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.serving-dropdown {
+  --m3e-form-field-prefix-text-trailing-space: 4px;
+}</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Read-only and disabled</m3e-heading>
+        <p>
+          A <code>readonly</code> field remains focusable and is submitted with its form, but cannot be changed or
+          opened. A <code>disabled</code> field cannot be changed and is excluded from submission. Individual options
+          can also be disabled to prevent their selection while leaving the field available.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Read-only fruit" value="apple" readonly>
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-dropdown>
+            <m3e-dropdown label="Disabled fruit" value="apple" disabled>
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-dropdown>
+            <m3e-dropdown label="Unavailable fruit">
+              <m3e-option value="apple" disabled>Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Read-only fruit&quot; value=&quot;apple&quot; readonly&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;
+&lt;m3e-dropdown label=&quot;Disabled fruit&quot; value=&quot;apple&quot; disabled&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;
+&lt;m3e-dropdown label=&quot;Unavailable fruit&quot;&gt;
+  &lt;m3e-option value=&quot;apple&quot; disabled&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">No data</m3e-heading>
+        <p>
+          When there are no options, the field displays and announces <code>No options</code>. This can help explain
+          why a list is empty, such as when a choice depends on another field. Use <code>no-data-label</code> to
+          change the displayed and announced message, or the <code>no-data</code> slot to replace its visible content.
+          When using the slot, also set an appropriate <code>no-data-label</code> for announcements.
+        </p>
+        <p>
+          Use <code>hide-no-data</code> to prevent the empty panel from opening. Options can be added later, and a
+          pending <code>value</code> can be selected when a matching option becomes available.
+        </p>
+        <p>In the following example, each empty field provides a message explaining what is unavailable.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="City" no-data-label="Choose a country first"></m3e-dropdown>
+            <m3e-dropdown label="Office" no-data-label="No offices available">
+              <span slot="no-data">No offices are currently available.</span>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;City&quot; no-data-label=&quot;Choose a country first&quot;&gt;&lt;/m3e-dropdown&gt;
+&lt;m3e-dropdown label=&quot;Office&quot; no-data-label=&quot;No offices available&quot;&gt;
+  &lt;span slot=&quot;no-data&quot;&gt;No offices are currently available.&lt;/span&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Forms</m3e-heading>
+        <p>
+          Use <code>name</code> to identify the field when its form is submitted. A multiple-selection field submits
+          one entry per selected value. Resetting the form restores the initial selection. Disabled fields are not
+          submitted. Read-only fields retain their submitted values.
+        </p>
+        <p>
+          In the following example, submit the form to see the selected values, or reset it to restore the initial
+          selection.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="dropdown-form" class="dropdown-form">
+              <m3e-dropdown label="Toppings" name="topping" multi required>
+                <m3e-option value="cheese" selected>Extra cheese</m3e-option>
+                <m3e-option value="mushroom">Mushroom</m3e-option>
+                <m3e-option value="onion">Onion</m3e-option>
+              </m3e-dropdown>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="dropdown-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form&gt;
+  &lt;m3e-dropdown label=&quot;Toppings&quot; name=&quot;topping&quot; multi required&gt;
+    &lt;m3e-option value=&quot;cheese&quot; selected&gt;Extra cheese&lt;/m3e-option&gt;
+    &lt;!-- Additional items omitted for brevity --&gt;
+  &lt;/m3e-dropdown&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Density</m3e-heading>
+        <p>
+          Set <code>--md-sys-density-scale</code> from <code>0</code> to <code>-3</code> to adjust the density of the
+          field and its dropdown panel. Lower values make the field and its options more compact.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Density -3" class="density-3">
+              <m3e-option>Apple</m3e-option><m3e-option>Banana</m3e-option>
+            </m3e-dropdown>
+            <m3e-dropdown label="Density -2" class="density-2">
+              <m3e-option>Apple</m3e-option><m3e-option>Banana</m3e-option>
+            </m3e-dropdown>
+            <m3e-dropdown label="Density -1" class="density-1">
+              <m3e-option>Apple</m3e-option><m3e-option>Banana</m3e-option>
+            </m3e-dropdown>
+            <m3e-dropdown label="Density 0" class="density-0">
+              <m3e-option>Apple</m3e-option><m3e-option>Banana</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label=&quot;Density -3&quot; class=&quot;density-3&quot;&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;
+&lt;!-- Additional fields omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.density-3 {
+  --md-sys-density-scale: -3;
+}
+/* Additional classes omitted for brevity */</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
+        <p>
+          <code>m3e-dropdown</code> is a composite of <code>m3e-select</code> and <code>m3e-form-field</code>.
+          It uses these components' accessibility behavior rather than introducing a separate interaction pattern.
+          See <a href="select.html">Select</a> for option roles, selection, and focus management, and
+          <a href="form-field.html">Form Field</a> for hint and error descriptions.
+        </p>
+        <p>
+          Provide a descriptive <code>label</code> or use the <code>label</code> slot. The field applies that label
+          to the select. Use <code>hide-label</code> to hide the label visually without removing the accessible name.
+          When the field is <code>clearable</code>, use <code>clear-label</code> to give its clear button an
+          appropriate accessible name.
+        </p>
+        <p>
+          Use <code>hint-text</code> or the <code>hint</code> slot for instructions and <code>error-text</code> for
+          validation feedback. The composed form field associates these descriptions with the select, and the select
+          exposes its invalid state through <code>aria-invalid</code>.
+        </p>
+        <p>
+          Use <code>no-data-label</code> to provide meaningful feedback when there are no options. If you customize
+          the <code>no-data</code> slot, also provide an appropriate announcement label. Replacing the visible content
+          does not change the announcement text.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
+        <p>
+          To use <code>@m3e/web</code> directly in a browser without a bundler, use a module script and an
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap"
+            target="_blank"
+            >import map</a
+          >
+          for its dependencies.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type=&quot;importmap&quot;&gt;
+  {
+    &quot;imports&quot;: {
+      &quot;tslib&quot;: &quot;https://cdn.jsdelivr.net/npm/tslib@2.8.1/+esm&quot;,
+      &quot;lit&quot;: &quot;https://cdn.jsdelivr.net/npm/lit@3.3.0/+esm&quot;,
+      &quot;lit/&quot;: &quot;https://cdn.jsdelivr.net/npm/lit@3.3.0/&quot;,
+      &quot;lit-html&quot;: &quot;https://cdn.jsdelivr.net/npm/lit-html@3.3.0/+esm&quot;,
+      &quot;lit-html/&quot;: &quot;https://cdn.jsdelivr.net/npm/lit-html@3.3.0/&quot;,
+      &quot;@lit/reactive-element&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/+esm&quot;,
+      &quot;@lit/reactive-element/&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/&quot;,
+      &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
+      &quot;@m3e/web/core/a11y&quot;: &quot;/node_modules/@m3e/web/dist/core-a11y.js&quot;,
+      &quot;@m3e/web/core/anchoring&quot;: &quot;/node_modules/@m3e/web/dist/core-anchoring.js&quot;,
+      &quot;@m3e/web/core/bidi&quot;: &quot;/node_modules/@m3e/web/dist/core-bidi.js&quot;,
+      &quot;@m3e/web/autofill&quot;: &quot;/node_modules/@m3e/web/dist/autofill.js&quot;,
+      &quot;@m3e/web/form-field&quot;: &quot;/node_modules/@m3e/web/dist/form-field.js&quot;,
+      &quot;@m3e/web/icon-button&quot;: &quot;/node_modules/@m3e/web/dist/icon-button.js&quot;,
+      &quot;@m3e/web/option&quot;: &quot;/node_modules/@m3e/web/dist/option.js&quot;,
+      &quot;@m3e/web/select&quot;: &quot;/node_modules/@m3e/web/dist/select.js&quot;
+    }
+  }
+&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type=&quot;module&quot; src=&quot;/node_modules/@m3e/web/dist/dropdown.js&quot;&gt;&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <p>For production builds, use the minified files to ensure optimal load performance.</p>
+
+        <m3e-heading variant="headline" size="medium" level="2">API</m3e-heading>
+        <p>
+          The <code>@m3e/web</code> package includes a
+          <a href="https://github.com/webcomponents/custom-elements-manifest" target="_blank"
+            >Custom Elements Manifest</a
+          >
+          documenting the component's properties, attributes, slots, events, and CSS custom properties.
+        </p>
+        <m3e-heading variant="headline" size="small" level="3">m3e-dropdown</m3e-heading>
+        <api-viewer only="m3e-dropdown"></api-viewer>
+      </m3e-content-pane>
+      <m3e-toc class="toc" for="body" max-depth="3">
+        <span slot="overline">On this page</span>
+        <span slot="title">Dropdown</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>

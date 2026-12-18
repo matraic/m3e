@@ -30,8 +30,14 @@
         <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Form Field</m3e-heading>
         <p>
           The <code>m3e-form-field</code> is a container for form controls that applies Material Design styling and
-          behavior. Supported controls include: <code>input</code>, <code>select</code>, <code>textarea</code>, and
-          <code>m3e-input-chip-set</code>.
+          behavior. Supported controls include <code>input</code>, <code>select</code>, <code>textarea</code>,
+          <code>m3e-date-input</code>, <code>m3e-input-chip-set</code>, and <code>m3e-select</code>.
+        </p>
+        <p>
+          For ready-made fields that combine <code>m3e-form-field</code> with a control, see
+          <a href="combobox.html">Combobox</a>, <a href="date-field.html">Date Field</a>,
+          <a href="dropdown.html">Dropdown</a>, <a href="number-field.html">Number Field</a>,
+          <a href="text-field.html">Text Field</a>, and <a href="textarea.html">Textarea</a>.
         </p>
 
         <m3e-card variant="outlined" class="install"><pre slot="content">import "@m3e/web/form-field";</pre></m3e-card>
@@ -126,6 +132,10 @@
           Errors are hidden by default and only become visible after the user has interacted with the field—such as
           focusing and then blurring—or after the parent form has been submitted. This behavior ensures that validation
           feedback is contextually relevant and non-intrusive, appearing only when the user is likely to expect it.
+        </p>
+        <p>
+          Once validation has been triggered, changes to the control's value update the feedback. Resetting the form
+          hides automatic validation feedback until validation is triggered again. Manually applied errors remain visible.
         </p>
         <p>
           When an error message is shown, it occupies the same subscript region beneath the field that is normally used
@@ -233,7 +243,9 @@
         </p>
         <p>
           Use the <code>prefix</code> and <code>suffix</code> slots for icons and buttons. For textual content, use the
-          <code>prefix-text</code> and <code>suffix-text</code> slots.
+          <code>prefix-text</code> and <code>suffix-text</code> slots. Set
+          <code>--m3e-form-field-prefix-text-trailing-space</code> and <code>--m3e-form-field-suffix-text-leading-space</code> to
+          add space between the text and control.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -379,7 +391,8 @@
       &quot;lit-html/directives/class-map.js&quot;: &quot;https://cdn.jsdelivr.net/npm/lit-html@3.3.0/directives/class-map.js&quot;,
       &quot;@lit/reactive-element&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/+esm&quot;,
       &quot;@lit/reactive-element/&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/&quot;,
-      &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;
+      &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
+      &quot;@m3e/web/autofill&quot;: &quot;/node_modules/@m3e/web/dist/autofill.js&quot;
     }
   }
 &lt;/script&gt;</pre

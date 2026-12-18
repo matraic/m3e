@@ -1,6 +1,6 @@
 {
   "name": "@m3e/icons",
-  "version": "2.14.1",
+  "version": "2.15.0",
   "description": "Icons for M3E Web Components",
   "author": "matraic <matraic@yahoo.com>",
   "license": "MIT",
@@ -36,9 +36,9 @@
     "clean:coverage": "rimraf coverage"
   },
   "peerDependencies": {
-    "@m3e/web": "^2.14.1"
+    "@m3e/web": "^2.15.0"
   },
   "devDependencies": {
-    "@material-symbols/svg-400": "^0.50.0"
+    "@material-symbols/svg-400": "^0.51.0"
   }
 }

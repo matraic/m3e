@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Text Field for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Text Field for M3E" />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <link href="api-viewer.css" rel="stylesheet" />
+    <link href="text-field.css" rel="stylesheet" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
+    <script type="module" src="../showcase.js"></script>
+    <script src="../main.js"></script>
+    <script src="text-field.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Text Field</m3e-heading>
+        <p>
+          The <code>m3e-text-field</code> is a ready-made text field with integrated labeling, validation, and
+          supporting text. It combines a native input with <code>m3e-form-field</code> and participates in form
+          submission. For a container that accepts your own control, see <a href="form-field.html">Form Field</a>.
+        </p>
+        <m3e-card variant="outlined" class="install"><pre slot="content">import "@m3e/web/text-field";</pre></m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Usage</m3e-heading>
+        <m3e-heading variant="headline" size="small" level="3">Basic usage</m3e-heading>
+        <p>
+          Use <code>m3e-text-field</code> for single-line text input. Provide a <code>label</code> to identify the
+          field and <code>name</code> if it should be submitted with a form. The <code>value</code> attribute sets the
+          initial value. Read or update the current value through the <code>value</code> property. The field dispatches
+          <code>beforeinput</code> before edits. Cancel the event to prevent an edit when it is cancelable. Listen for
+          <code>input</code> as the user edits and <code>change</code> when the input commits a value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field label="Name" name="name" value="Ada"></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">&lt;m3e-text-field label="Name" name="name" value="Ada"&gt;&lt;/m3e-text-field&gt;</pre>
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
+        <p>
+          Set <code>variant</code> to <code>outlined</code> (default) or <code>filled</code>. Use <code>label</code> to
+          identify the field and <code>placeholder</code> to provide an example value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field label="Outlined" placeholder="Enter a name"></m3e-text-field>
+            <m3e-text-field label="Filled" variant="filled" placeholder="Enter a name"></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Outlined&quot; placeholder=&quot;Enter a name&quot;&gt;&lt;/m3e-text-field&gt;
+&lt;!-- Additional variants omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Input types</m3e-heading>
+        <p>
+          Use <code>type</code> to choose a native input type: <code>text</code> (default), <code>email</code>,
+          <code>password</code>, <code>search</code>, <code>tel</code>, or <code>url</code>. The type influences native
+          validation and the keyboard offered by the browser.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field label="Email" type="email" autocomplete="email"></m3e-text-field>
+            <m3e-text-field label="Password" type="password" autocomplete="current-password"></m3e-text-field>
+            <m3e-text-field label="Phone" type="tel" autocomplete="tel"></m3e-text-field>
+            <m3e-text-field label="Website" type="url" autocomplete="url"></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot;&gt;&lt;/m3e-text-field&gt;
+&lt;!-- Additional types omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Password visibility</m3e-heading>
+        <p>
+          Add <code>password-toggle</code> to a field with <code>type="password"</code> to show a button that switches
+          between masked and visible text. The password starts masked. Clicking the button only changes how the value is
+          displayed. It does not change the stored value or dispatch an edit event.
+        </p>
+        <p>
+          The button's accessible name describes its current action. Customize those names with
+          <code>show-password-label</code> and <code>hide-password-label</code>. Replace the default eye icons with the
+          <code>show-password-icon</code> and <code>hide-password-icon</code> slots.
+        </p>
+        <p>
+          The toggle remains available when the field is read-only, allowing the saved password to be viewed without
+          editing it. It is not rendered for a disabled field. The value is masked again if the toggle is removed, the
+          type changes, or the field becomes disabled.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field
+              label="Password"
+              type="password"
+              autocomplete="current-password"
+              password-toggle
+            ></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Password&quot; type=&quot;password&quot; autocomplete=&quot;current-password&quot; password-toggle&gt;&lt;/m3e-text-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Labels and hints</m3e-heading>
+        <p>
+          Set <code>float-label="always"</code> to keep the label floated. Use <code>hint-text</code> for supporting
+          text. By default, the subscript appears when the field is focused or invalid. Set
+          <code>hide-subscript</code> to <code>never</code> to keep it visible or <code>always</code> to hide it.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field
+              label="Username"
+              placeholder="Choose a username"
+              float-label="always"
+              hint-text="Use at least 3 characters"
+              minlength="3"
+              hide-subscript="never"
+            ></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Username&quot; placeholder=&quot;Choose a username&quot;
+  float-label=&quot;always&quot; hint-text=&quot;Use at least 3 characters&quot;
+  minlength=&quot;3&quot; hide-subscript=&quot;never&quot;&gt;&lt;/m3e-text-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Hidden label</m3e-heading>
+        <p>Use <code>hide-label</code> to visually hide a label while keeping it accessible.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field label="Search" placeholder="Search" hide-label></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Search&quot; placeholder=&quot;Search&quot; hide-label&gt;&lt;/m3e-text-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Validation</m3e-heading>
+        <p>
+          Use native constraints such as <code>required</code>, <code>minlength</code>, <code>maxlength</code>, and
+          <code>pattern</code>. An invalid field shows its validation message after interaction or form validation. Set
+          <code>error-text</code> to provide a custom message, and use <code>hide-required-marker</code> to hide the
+          marker without removing the requirement.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field
+              label="Email"
+              type="email"
+              required
+              hint-text="Enter your email address"
+              error-text="Enter a valid email address"
+            ></m3e-text-field>
+            <m3e-text-field label="Required without marker" required hide-required-marker></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Email&quot; type=&quot;email&quot; required
+  hint-text=&quot;Enter your email address&quot; error-text=&quot;Enter a valid email address&quot;&gt;&lt;/m3e-text-field&gt;
+&lt;m3e-text-field label=&quot;Required without marker&quot; required hide-required-marker&gt;&lt;/m3e-text-field&gt;</pre
+          >
+        </m3e-card>
+        <p>
+          Use <code>error</code> with <code>error-text</code> to apply a custom validity error manually. Removing
+          <code>error</code> clears that error.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field
+              label="Username"
+              value="taken"
+              error
+              error-text="This username is unavailable"
+            ></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Username&quot; value=&quot;taken&quot; error
+  error-text=&quot;This username is unavailable&quot;&gt;&lt;/m3e-text-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Character counter</m3e-heading>
+        <p>
+          A nonnegative <code>maxlength</code> limits input and displays a character counter in the subscript. Use
+          <code>hide-counter</code> to hide the counter while retaining the length limit and hint.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field
+              label="Display name"
+              maxlength="30"
+              hint-text="Shown on your profile"
+              hide-subscript="never"
+            ></m3e-text-field>
+            <m3e-text-field
+              label="Short name"
+              maxlength="30"
+              hide-counter
+              hint-text="Counter hidden"
+              hide-subscript="never"
+            ></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Display name&quot; maxlength=&quot;30&quot;
+  hint-text=&quot;Shown on your profile&quot; hide-subscript=&quot;never&quot;&gt;&lt;/m3e-text-field&gt;
+&lt;m3e-text-field label=&quot;Short name&quot; maxlength=&quot;30&quot; hide-counter
+  hint-text=&quot;Counter hidden&quot; hide-subscript=&quot;never&quot;&gt;&lt;/m3e-text-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Clearable</m3e-heading>
+        <p>
+          Use <code>clearable</code> to show a clear button when the field has a value and is editable. Set
+          <code>clear-label</code> to provide its accessible label and use the <code>clear-icon</code> slot to replace
+          the default icon. Clearing emits <code>input</code> followed by <code>clear</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field
+              label="Search"
+              type="search"
+              value="Material"
+              clearable
+              clear-label="Clear search"
+            ></m3e-text-field>
+            <m3e-text-field label="Name" value="Ada" clearable clear-label="Clear name"></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Name&quot; value=&quot;Ada&quot; clearable clear-label=&quot;Clear name&quot;&gt;&lt;/m3e-text-field&gt;
+&lt;!-- Additional fields omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Prefix and suffix</m3e-heading>
+        <p>
+          Use <code>prefix-text</code> and <code>suffix-text</code> for text, and the <code>prefix</code> and
+          <code>suffix</code> slots for other content. A suffix can be used alongside the clear button.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field label="Website" prefix-text="https://" suffix-text=".com">
+              <m3e-icon slot="prefix" name="language" aria-hidden="true"></m3e-icon>
+            </m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Website&quot; prefix-text=&quot;https://&quot; suffix-text=&quot;.com&quot;&gt;
+  &lt;m3e-icon slot=&quot;prefix&quot; name=&quot;language&quot; aria-hidden=&quot;true&quot;&gt;&lt;/m3e-icon&gt;
+&lt;/m3e-text-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Read-only and disabled</m3e-heading>
+        <p>
+          A <code>readonly</code> field remains focusable and is submitted with its form. A <code>disabled</code> field
+          cannot be edited and is excluded from submission.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field label="Read-only" value="Example" readonly></m3e-text-field>
+            <m3e-text-field label="Disabled" value="Example" disabled></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Read-only&quot; value=&quot;Example&quot; readonly&gt;&lt;/m3e-text-field&gt;
+&lt;m3e-text-field label=&quot;Disabled&quot; value=&quot;Example&quot; disabled&gt;&lt;/m3e-text-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Text entry options</m3e-heading>
+        <p>
+          Use <code>autocomplete</code> for browser autofill hints. <code>inputmode</code>, <code>enterkeyhint</code>,
+          and <code>spellcheck</code> configure text-entry behavior without changing the field's type or validation.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field label="Code" inputmode="numeric" enterkeyhint="done" spellcheck="false"></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Code&quot; inputmode=&quot;numeric&quot;
+  enterkeyhint=&quot;done&quot; spellcheck=&quot;false&quot;&gt;&lt;/m3e-text-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Text selection</m3e-heading>
+        <p>
+          Use <code>select()</code> or <code>setSelectionRange()</code> to select text, and
+          <code>setRangeText()</code> to replace a selection or range. Range methods are unavailable for the
+          <code>email</code> input type.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field id="selection-field" label="Name" value="Ada Lovelace"></m3e-text-field>
+            <m3e-button id="select-first-name" variant="tonal">Select first name</m3e-button>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field id=&quot;selection-field&quot; label=&quot;Name&quot; value=&quot;Ada Lovelace&quot;&gt;&lt;/m3e-text-field&gt;
+&lt;m3e-button id=&quot;select-first-name&quot; variant=&quot;tonal&quot;&gt;Select first name&lt;/m3e-button&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const selectionField = document.querySelector("#selection-field");
+document.querySelector("#select-first-name").addEventListener("click", () =&gt; {
+  selectionField.focus();
+  selectionField.setSelectionRange(0, 3);
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Forms</m3e-heading>
+        <p>
+          A text field participates in its enclosing form or the form identified by its <code>form</code> attribute.
+          Its <code>name</code> identifies the submitted value, and resetting the form restores the initial value.
+          Disabled fields are not submitted or validated. Read-only fields are submitted but not validated.
+        </p>
+        <p>
+          Constraint validation prevents submission when the field is invalid and can focus its input. Canceling the
+          <code>invalid</code> event prevents that focus. Form <code>novalidate</code> and native submit-button
+          <code>formnovalidate</code> overrides apply.
+        </p>
+        <p>
+          Pressing Enter activates the first associated submit button, including an external button. If that button is
+          disabled, no later button is substituted. Without a submit button, Enter submits only when the form has at
+          most one native text-like input or blocking custom control, including text, number, and date fields and date
+          inputs. Canceling Enter or the button's click prevents submission. Enter during composition or with Alt,
+          Control, or Meta does not submit.
+        </p>
+        <p>
+          Implicit submission is deferred, and the submit button's click event is synthetic
+          (<code>isTrusted</code> is <code>false</code>). Try pressing Enter, clearing the required field, and resetting
+          the form below.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="text-field-form" class="text-field-form">
+              <m3e-text-field
+                label="Name"
+                name="name"
+                value="Ada"
+                required
+                clearable
+                clear-label="Clear name"
+              ></m3e-text-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="text-field-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form&gt;
+  &lt;m3e-text-field label=&quot;Name&quot; name=&quot;name&quot; value=&quot;Ada&quot; required
+    clearable clear-label=&quot;Clear name&quot;&gt;&lt;/m3e-text-field&gt;
+  &lt;m3e-button variant=&quot;filled&quot; type=&quot;submit&quot;&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type=&quot;reset&quot;&gt;Reset&lt;/m3e-button&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Density</m3e-heading>
+        <p>
+          Text fields use the form field's density settings. Set <code>--md-sys-density-scale</code> to a value from
+          <code>0</code> to <code>-3</code> to adjust the field's height.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field label="Density -3" class="density-3"></m3e-text-field>
+            <m3e-text-field label="Density -2" class="density-2"></m3e-text-field>
+            <m3e-text-field label="Density -1" class="density-1"></m3e-text-field>
+            <m3e-text-field label="Density 0" class="density-0"></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-text-field label=&quot;Density -3&quot; class=&quot;density-3&quot;&gt;&lt;/m3e-text-field&gt;
+&lt;!-- Additional fields omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.density-3 {
+  --md-sys-density-scale: -3;
+}
+/* Additional classes omitted for brevity */</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
+        <p>
+          <code>m3e-text-field</code> combines a native <code>input</code> with <code>m3e-form-field</code>.
+          The input retains the browser's editing behavior and semantics for its <code>type</code>. See
+          <a href="form-field.html">Form Field</a> for hint and error descriptions.
+        </p>
+        <p>
+          Provide a descriptive <code>label</code>. The field associates that label with the input. Use
+          <code>hide-label</code> to hide the label visually without removing the accessible name. A placeholder
+          does not replace a label.
+        </p>
+        <p>
+          Use <code>hint-text</code> for instructions and <code>error-text</code> for validation feedback. The
+          composed form field associates these descriptions with the input.
+        </p>
+        <p>
+          When the field is <code>clearable</code>, use <code>clear-label</code> to give its clear button an
+          appropriate accessible name. For a password field with <code>password-toggle</code>, customize
+          <code>show-password-label</code> and <code>hide-password-label</code> when localization or additional
+          context is needed. The toggle's accessible name changes to describe the available action.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
+        <p>
+          To use <code>@m3e/web</code> directly in a browser without a bundler, use a module script and an
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap"
+            target="_blank"
+            >import map</a
+          >
+          for its dependencies.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type=&quot;importmap&quot;&gt;
+  {
+    &quot;imports&quot;: {
+      &quot;tslib&quot;: &quot;https://cdn.jsdelivr.net/npm/tslib@2.8.1/+esm&quot;,
+      &quot;lit&quot;: &quot;https://cdn.jsdelivr.net/npm/lit@3.3.0/+esm&quot;,
+      &quot;lit/&quot;: &quot;https://cdn.jsdelivr.net/npm/lit@3.3.0/&quot;,
+      &quot;lit-html&quot;: &quot;https://cdn.jsdelivr.net/npm/lit-html@3.3.0/+esm&quot;,
+      &quot;lit-html/&quot;: &quot;https://cdn.jsdelivr.net/npm/lit-html@3.3.0/&quot;,
+      &quot;@lit/reactive-element&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/+esm&quot;,
+      &quot;@lit/reactive-element/&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/&quot;,
+      &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
+      &quot;@m3e/web/core/a11y&quot;: &quot;/node_modules/@m3e/web/dist/core-a11y.js&quot;,
+      &quot;@m3e/web/core/bidi&quot;: &quot;/node_modules/@m3e/web/dist/core-bidi.js&quot;,
+      &quot;@m3e/web/autofill&quot;: &quot;/node_modules/@m3e/web/dist/autofill.js&quot;,
+      &quot;@m3e/web/form-field&quot;: &quot;/node_modules/@m3e/web/dist/form-field.js&quot;,
+      &quot;@m3e/web/icon-button&quot;: &quot;/node_modules/@m3e/web/dist/icon-button.js&quot;
+    }
+  }
+&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type=&quot;module&quot; src=&quot;/node_modules/@m3e/web/dist/text-field.js&quot;&gt;&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <p>For production builds, use the minified files to ensure optimal load performance.</p>
+
+        <m3e-heading variant="headline" size="medium" level="2">API</m3e-heading>
+        <p>
+          The <code>@m3e/web</code> package includes a
+          <a href="https://github.com/webcomponents/custom-elements-manifest" target="_blank"
+            >Custom Elements Manifest</a
+          >
+          documenting the component's properties, attributes, slots, events, and CSS custom properties.
+        </p>
+        <m3e-heading variant="headline" size="small" level="3">m3e-text-field</m3e-heading>
+        <api-viewer only="m3e-text-field"></api-viewer>
+      </m3e-content-pane>
+      <m3e-toc class="toc" for="body" max-depth="4">
+        <span slot="overline">On this page</span>
+        <span slot="title">Text Field</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>

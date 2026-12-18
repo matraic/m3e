@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Combobox for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Combobox for M3E" />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <link href="api-viewer.css" rel="stylesheet" />
+    <link href="combobox.css" rel="stylesheet" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
+    <script type="module" src="../showcase.js"></script>
+    <script src="../main.js"></script>
+    <script src="combobox.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Combobox</m3e-heading>
+        <p>
+          The <code>m3e-combobox</code> component combines <code>m3e-form-field</code> with
+          <code>m3e-autocomplete</code> and an optional <code>m3e-input-chip-set</code>. It supports free text or
+          required option selection and participates in form submission and validation. Use
+          <a href="autocomplete.html">Autocomplete</a>, <a href="form-field.html">Form Field</a>, and
+          <a href="chips.html">Chips</a> when composing your own field.
+        </p>
+        <m3e-card variant="outlined" class="install"><pre slot="content">import "@m3e/web/combobox";</pre></m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Usage</m3e-heading>
+        <p>This section outlines usage examples and configuration guidance for the components in this module.</p>
+
+        <m3e-heading variant="headline" size="small" level="3">Basic usage</m3e-heading>
+        <p>
+          The <code>combobox</code> combines text input with a dropdown of selectable options. By default, users can
+          enter a custom value or choose from matching suggestions. Define the available choices using
+          <code>m3e-option</code> elements in the default slot, and provide a <code>label</code> to identify the field.
+          Each option displays its label in the dropdown and uses its <code>value</code> for selection and form
+          submission, falling back to the label when no value is specified.
+        </p>
+        <p>
+          Changes to the text or selected option trigger an <code>input</code> event. A <code>change</code> event is
+          dispatched when a new value is committed. Text modifications can be intercepted through the cancelable
+          <code>beforeinput</code> event.
+        </p>
+
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Fruit" name="fruit" value="apple">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+              <m3e-option value="orange">Orange</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" name="fruit" value="apple"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
+        <p>
+          There are two combobox appearance variants: <code>outlined</code> (default) and <code>filled</code>. Use the
+          <code>variant</code> attribute to change the appearance.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Outlined">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+            <m3e-combobox label="Filled" variant="filled">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Outlined"&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;
+&lt;m3e-combobox label="Filled" variant="filled"&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Required selection</m3e-heading>
+        <p>
+          By default, users can enter a value that does not match an option. The value updates as they type and can be
+          committed by pressing Enter or leaving the field.
+        </p>
+        <p>
+          Set <code>require-selection</code> to restrict the value to the available options. Users can still type to
+          find an option, but unmatched text is discarded when the value is committed. This attribute does not make
+          the field mandatory. To require a nonempty value, also set <code>required</code>.
+        </p>
+        <p>
+          In the following example, users must select a fruit from the suggestions if they want to enter a value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Fruit" require-selection>
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+              <m3e-option value="orange">Orange</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" require-selection&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Multiple values</m3e-heading>
+        <p>
+          Set <code>multi</code> to allow users to enter or select more than one value. Each selected option or
+          committed text value is displayed as a chip, which can be removed individually. Duplicate values are not
+          added.
+        </p>
+        <p>
+          By default, users can add custom values as well as select options from the suggestions. Add
+          <code>require-selection</code> to restrict chips to the available options. In multiple mode, the
+          <code>value</code> property contains an array of values, and each value is submitted separately with the
+          field's name.
+        </p>
+        <p>
+          In the following example, users can select suggested tags or enter their own.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Tags" name="tags" multi>
+              <m3e-option value="design">Design</m3e-option>
+              <m3e-option value="motion">Motion</m3e-option>
+              <m3e-option value="accessibility">Accessibility</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Tags" name="tags" multi&gt;
+  &lt;m3e-option value="design"&gt;Design&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Max chips</m3e-heading>
+        <p>
+          In multiple mode, <code>max-chips</code> limits the chips displayed while unfocused and shows an overflow
+          count. Focusing the field shows all chips. The limit does not affect selection or submission.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Tags" multi max-chips="1" value="design,motion">
+              <m3e-option value="design">Design</m3e-option>
+              <m3e-option value="motion">Motion</m3e-option>
+              <m3e-option value="accessibility">Accessibility</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Tags" multi max-chips="1" value="design,motion"&gt;
+  &lt;m3e-option value="design"&gt;Design&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Option groups</m3e-heading>
+        <p>
+          Use <code>m3e-optgroup</code> to organize related options under a shared label in the suggestions list.
+          Place the label in the group's <code>label</code> slot and its <code>m3e-option</code> elements in the
+          default slot.
+        </p>
+        <p>
+          When filtering is enabled, groups with no matching options are hidden and appear again when they contain a
+          match. Grouping does not change how an option's value is selected or submitted.
+        </p>
+        <p>In the following example, produce options are grouped as fruit and vegetables.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Produce" require-selection>
+              <m3e-optgroup>
+                <span slot="label">Fruit</span>
+                <m3e-option value="apple">Apple</m3e-option>
+                <m3e-option value="pear">Pear</m3e-option>
+              </m3e-optgroup>
+              <m3e-optgroup>
+                <span slot="label">Vegetables</span>
+                <m3e-option value="carrot">Carrot</m3e-option>
+                <m3e-option value="pepper">Pepper</m3e-option>
+              </m3e-optgroup>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Produce" require-selection&gt;
+  &lt;m3e-optgroup&gt;
+    &lt;span slot="label"&gt;Fruit&lt;/span&gt;
+    &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+    &lt;!-- Additional items omitted for brevity --&gt;
+  &lt;/m3e-optgroup&gt;
+  &lt;!-- Additional groups omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Filter modes</m3e-heading>
+        <p>
+          By default, the combobox filters options using a case-insensitive substring match against each option's
+          value. Use the <code>filter</code> attribute to change how the entered text is matched. Supported values
+          include <code>contains</code> (default), <code>starts-with</code>, <code>ends-with</code>, and
+          <code>none</code>. Set <code>case-sensitive</code> to make matching case-sensitive.
+        </p>
+        <p>In the following example, suggestions are filtered by a case-insensitive prefix match.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Fruit" filter="starts-with">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+              <m3e-option value="orange">Orange</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" filter="starts-with"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Custom filtering</m3e-heading>
+        <p>
+          For custom matching, assign a function to the <code>filter</code> property. The function receives an option
+          and the entered text, and returns whether the option should be shown. Custom filters do not automatically
+          highlight matching text because the component cannot determine which parts matched.
+        </p>
+        <p>In the following example, a custom filter matches option values by a case-insensitive prefix.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox id="custom-filter" label="Fruit by value">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+              <m3e-option value="orange">Orange</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox id="custom-filter" label="Fruit by value"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const customFilter = document.querySelector("#custom-filter");
+customFilter.filter = (option, term) =&gt;
+  option.value.toLocaleLowerCase().startsWith(term.toLocaleLowerCase());</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Automatic activation</m3e-heading>
+        <p>
+          Use <code>auto-activate</code> to automatically activate the first enabled matching option when suggestions
+          are shown. If an option is already selected, it is activated instead. This lets keyboard users select the
+          first suggestion with Enter without navigating to it first.
+        </p>
+        <p>
+          Activating an option does not select it or change the value. Users can navigate to another option with the
+          arrow keys and press Enter to select the active option.
+        </p>
+        <p>In the following example, the first available fruit is activated when the suggestions open.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Fruit" auto-activate>
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+              <m3e-option value="orange">Orange</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" auto-activate&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Lazy loading</m3e-heading>
+        <p>
+          The <code>m3e-combobox</code> emits a <code>query</code> event that can be used to load options on demand.
+          The event fires when the control is enabled and not read-only, under the following conditions:
+        </p>
+        <ul>
+          <li>The input receives focus while no options are available, allowing you to load initial options.</li>
+          <li>
+            The input value changes, allowing you to search using the current text from the event's
+            <code>detail.term</code> property.
+          </li>
+        </ul>
+        <p>
+          Set <code>loading</code> while options are being retrieved. Use <code>loading-label</code> to configure the
+          displayed and announced text, or provide content in the <code>loading</code> slot to replace the visible
+          message. The <code>hide-loading</code> attribute suppresses the loading UI while the label is still
+          announced.
+        </p>
+        <p>
+          When no options match, <code>no-data-label</code> controls the displayed and announced text, and the
+          <code>no-data</code> slot can replace the visible message. Use <code>hide-no-data</code> to suppress the
+          empty-state UI.
+        </p>
+        <p>
+          In the following example, a simulated search replaces the options after a short delay. The
+          <code>filter="none"</code> attribute disables built-in filtering because the search supplies matching
+          options.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox
+              id="lazy-fruit"
+              label="Search fruit"
+              filter="none"
+              loading-label="Searching fruit"
+              no-data-label="No fruit found"
+            >
+              <span slot="loading">Searching for fruit...</span>
+              <span slot="no-data">Try another fruit.</span>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox id="lazy-fruit" label="Search fruit" filter="none"
+  loading-label="Searching fruit" no-data-label="No fruit found"&gt;
+  &lt;span slot="loading"&gt;Searching for fruit...&lt;/span&gt;
+  &lt;span slot="no-data"&gt;Try another fruit.&lt;/span&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const lazy = document.querySelector("#lazy-fruit");
+const fruit = ["Apple", "Pear", "Orange"];
+let timer;
+
+lazy.addEventListener("query", (e) =&gt; {
+  clearTimeout(timer);
+  lazy.querySelectorAll("m3e-option").forEach((option) =&gt; option.remove());
+  lazy.loading = true;
+  const term = e.detail.term.trim().toLocaleLowerCase();
+  timer = setTimeout(() =&gt; {
+    fruit.filter((name) =&gt; name.toLocaleLowerCase().includes(term)).forEach((name) =&gt; {
+      const option = document.createElement("m3e-option");
+      option.textContent = name;
+      lazy.append(option);
+    });
+    lazy.loading = false;
+  }, 600);
+});</pre
+          >
+        </m3e-card>
+        <m3e-heading variant="headline" size="small" level="3">Labels and hints</m3e-heading>
+        <p>
+          Use <code>label</code> and <code>hint-text</code> for text, or the <code>label</code> and
+          <code>hint</code> slots for custom content. Set <code>float-label="always"</code> to keep the label floated
+          and <code>hide-subscript="never"</code> to keep supporting text visible.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox
+              label="Fruit"
+              placeholder="Choose a fruit"
+              hint-text="Choose your favorite"
+              float-label="always"
+              hide-subscript="never"
+            >
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" placeholder="Choose a fruit" hint-text="Choose your favorite"
+  float-label="always" hide-subscript="never"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Hidden label</m3e-heading>
+        <p>Use <code>hide-label</code> to visually hide a label while keeping it accessible.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Fruit" placeholder="Choose a fruit" hide-label>
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" placeholder="Choose a fruit" hide-label&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Validation</m3e-heading>
+        <p>
+          The combobox participates in form validation. Set <code>required</code> to require a nonempty value, or at
+          least one value when <code>multi</code> is enabled. To require a selection from the available options as
+          well, combine it with <code>require-selection</code>.
+        </p>
+        <p>
+          Use <code>error-text</code> to provide a message displayed when the field is invalid. The
+          <code>hide-required-marker</code> attribute hides the visual required marker without removing the validation
+          requirement. To apply a custom validity error manually, set <code>error</code> with <code>error-text</code>.
+          Removing <code>error</code> clears that custom error.
+        </p>
+        <p>
+          In the following example, the first field requires a value and the second displays a custom error for an
+          unavailable tag.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Fruit" required error-text="Choose a fruit">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+            <m3e-combobox label="Tag" value="unavailable" error error-text="This tag is unavailable"> </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" required error-text="Choose a fruit"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;m3e-option value="pear"&gt;Pear&lt;/m3e-option&gt;
+&lt;/m3e-combobox&gt;
+&lt;m3e-combobox label="Tag" value="unavailable" error error-text="This tag is unavailable"&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Clearable</m3e-heading>
+        <p>
+          Use <code>clearable</code> to show a clear button when the field has a value or pending text. Set
+          <code>clear-label</code> for its accessible label and use the <code>clear-icon</code> slot to replace the
+          default icon. Clearing a committed value emits <code>input</code>, <code>change</code>, then
+          <code>clear</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Fruit" value="apple" clearable clear-label="Clear fruit">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+              <m3e-icon slot="clear-icon" name="close"></m3e-icon>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" value="apple" clearable clear-label="Clear fruit"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+  &lt;m3e-icon slot="clear-icon" name="close"&gt;&lt;/m3e-icon&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Prefix and suffix</m3e-heading>
+        <p>
+          Use <code>prefix-text</code> and <code>suffix-text</code> for text, or the <code>prefix</code> and
+          <code>suffix</code> slots for other content. In this example, the suffix text appears before the clear button.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Serving unit" value="cup" prefix-text="Per" suffix-text="/ day" clearable>
+              <m3e-option value="cup">Cup</m3e-option>
+              <m3e-option value="portion">Portion</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Serving unit" value="cup" prefix-text="Per" suffix-text="/ day" clearable&gt;
+  &lt;m3e-option value="cup"&gt;Cup&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Adornments with chips</m3e-heading>
+        <p>
+          With multiple values, chips wrap within the space between the text adornments. Adornments and the clear button
+          stay aligned with the first chip row. Use
+          <code>max-chips</code> to limit the chips shown while the field is unfocused. Focus the second field to reveal
+          all of its chips.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox
+              class="chip-adornments"
+              label="Tags"
+              multi
+              clearable
+              prefix-text="Tags:"
+              suffix-text="selected"
+              value="design,motion,accessibility,typography,color,layout,icons,interaction"
+            >
+              <m3e-option value="design">Design</m3e-option>
+              <m3e-option value="motion">Motion</m3e-option>
+              <m3e-option value="accessibility">Accessibility</m3e-option>
+              <m3e-option value="typography">Typography</m3e-option>
+              <m3e-option value="color">Color</m3e-option>
+              <m3e-option value="layout">Layout</m3e-option>
+              <m3e-option value="icons">Icons</m3e-option>
+              <m3e-option value="interaction">Interaction</m3e-option>
+            </m3e-combobox>
+            <m3e-combobox
+              class="chip-adornments"
+              label="Tags with overflow"
+              multi
+              clearable
+              max-chips="3"
+              prefix-text="Tags:"
+              suffix-text="selected"
+              value="design,motion,accessibility,typography,color,layout,icons,interaction"
+            >
+              <m3e-option value="design">Design</m3e-option>
+              <m3e-option value="motion">Motion</m3e-option>
+              <m3e-option value="accessibility">Accessibility</m3e-option>
+              <m3e-option value="typography">Typography</m3e-option>
+              <m3e-option value="color">Color</m3e-option>
+              <m3e-option value="layout">Layout</m3e-option>
+              <m3e-option value="icons">Icons</m3e-option>
+              <m3e-option value="interaction">Interaction</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox class="chip-adornments" label="Tags" multi clearable prefix-text="Tags:" suffix-text="selected"
+  value="design,motion,accessibility,typography,color,layout,icons,interaction"&gt;
+  &lt;m3e-option value="design"&gt;Design&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;
+
+&lt;m3e-combobox class="chip-adornments" label="Tags with overflow" multi clearable max-chips="3"
+  prefix-text="Tags:" suffix-text="selected"
+  value="design,motion,accessibility,typography,color,layout,icons,interaction"&gt;
+  &lt;!-- Items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.chip-adornments {
+  --m3e-form-field-width: 100%;
+  --m3e-form-field-prefix-text-trailing-space: 4px;
+  --m3e-form-field-suffix-text-leading-space: 4px;
+}</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Read-only and disabled</m3e-heading>
+        <p>
+          A <code>readonly</code> field remains focusable and is submitted with its form, but cannot be edited or
+          opened. A <code>disabled</code> field cannot be edited and is excluded from submission. Individual options can
+          also be disabled to prevent their selection while leaving the field available.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Read-only" multi readonly value="design">
+              <m3e-option value="design">Design</m3e-option>
+            </m3e-combobox>
+            <m3e-combobox label="Disabled" disabled value="apple">
+              <m3e-option value="apple">Apple</m3e-option>
+            </m3e-combobox>
+            <m3e-combobox label="Unavailable fruit" require-selection>
+              <m3e-option value="apple" disabled>Apple</m3e-option>
+              <m3e-option value="banana">Banana</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Read-only" multi readonly value="design"&gt;
+  &lt;m3e-option value="design"&gt;Design&lt;/m3e-option&gt;
+&lt;/m3e-combobox&gt;
+&lt;m3e-combobox label="Disabled" disabled value="apple"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+&lt;/m3e-combobox&gt;
+&lt;m3e-combobox label="Unavailable fruit" require-selection&gt;
+  &lt;m3e-option value="apple" disabled&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Text entry options</m3e-heading>
+        <p>
+          Use <code>inputmode</code>, <code>enterkeyhint</code>, <code>spellcheck</code>, and
+          <code>autocapitalize</code> to configure the input. <code>minlength</code> and
+          <code>maxlength</code> constrain typed entries. In multiple mode they apply to each pending entry, not the
+          chip count.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox
+              label="Code"
+              inputmode="text"
+              enterkeyhint="done"
+              spellcheck="false"
+              autocapitalize="characters"
+              minlength="3"
+              maxlength="12"
+            ></m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Code" inputmode="text" enterkeyhint="done"
+  spellcheck="false" autocapitalize="characters" minlength="3" maxlength="12"&gt;&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Forms</m3e-heading>
+        <p>
+          The <code>name</code> identifies the submitted value. Multiple fields submit repeated entries under the same
+          name. Reset restores the initial value or initially selected options. Disabled fields are not submitted.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="combobox-form" class="combobox-form">
+              <m3e-combobox label="Tags" name="tags" multi required value="design" error-text="Choose at least one tag">
+                <m3e-option value="design">Design</m3e-option>
+                <m3e-option value="motion">Motion</m3e-option>
+              </m3e-combobox>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="combobox-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form&gt;
+  &lt;m3e-combobox label="Tags" name="tags" multi required value="design"
+    error-text="Choose at least one tag"&gt;
+    &lt;m3e-option value="design"&gt;Design&lt;/m3e-option&gt;
+    &lt;!-- Additional items omitted for brevity --&gt;
+  &lt;/m3e-combobox&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Density</m3e-heading>
+        <p>
+          Set <code>--md-sys-density-scale</code> from <code>0</code> to <code>-3</code> to adjust the density of the
+          field and its dropdown.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Fruit" class="density-3">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+            <m3e-combobox label="Density -2" class="density-2">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+            <m3e-combobox label="Density -1" class="density-1">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+            <m3e-combobox label="Density 0" class="density-0">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" class="density-3"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;
+&lt;!-- Additional fields omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.density-3 {
+  --md-sys-density-scale: -3;
+}
+/* Additional classes omitted for brevity */</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
+        <p>
+          <code>m3e-combobox</code> is a composite of <code>m3e-autocomplete</code>, <code>m3e-form-field</code>, and,
+          in multiple mode, <code>m3e-input-chip-set</code>. It uses these components' accessibility behavior rather
+          than introducing a separate interaction pattern. See <a href="autocomplete.html">Autocomplete</a> for
+          suggestion roles, keyboard navigation, and announcements, <a href="form-field.html">Form Field</a> for hint
+          and error descriptions, and <a href="chips.html">Chips</a> for input chip navigation and removal.
+        </p>
+        <p>
+          Provide a descriptive <code>label</code> or use the <code>label</code> slot. The field applies that label to
+          the editor and, in multiple mode, the input chip set. Use <code>hide-label</code> to hide the label visually
+          without removing the accessible name. A placeholder does not replace a label. When the field is
+          <code>clearable</code>, use <code>clear-label</code> to give its clear button an appropriate accessible name.
+        </p>
+        <p>
+          Use the <code>hint</code> and <code>error</code> slots for instructions and validation feedback. The composed
+          form field associates these descriptions with the editor, and the editor exposes its invalid state through
+          <code>aria-invalid</code>.
+        </p>
+        <p>
+          In multiple mode, the editor and selected chips share the same field. Backspace in an empty editable editor
+          removes the last removable chip. When <code>max-chips</code> limits the visible selections, focusing the field
+          reveals all chips so they remain available for keyboard navigation and removal.
+        </p>
+        <p>
+          Autocomplete's announcement labels are available through <code>loading-label</code>,
+          <code>no-data-label</code>, and <code>results-label</code>. If you customize the <code>loading</code> or
+          <code>no-data</code> slot, also provide meaningful announcement labels. Replacing the visible content does not
+          change the announcement text.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
+        <p>
+          To use <code>@m3e/web</code> directly in a browser without a bundler, use a module script and an
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap"
+            target="_blank"
+            >import map</a
+          >
+          for its dependencies.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type="importmap"&gt;
+{
+  "imports": {
+    "tslib": "https://cdn.jsdelivr.net/npm/tslib@2.8.1/+esm",
+    "lit": "https://cdn.jsdelivr.net/npm/lit@3.3.0/+esm",
+    "lit/": "https://cdn.jsdelivr.net/npm/lit@3.3.0/",
+    "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3.3.0/+esm",
+    "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3.3.0/",
+    "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/+esm",
+    "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/",
+    "@m3e/web/core": "/node_modules/@m3e/web/dist/core.js",
+    "@m3e/web/core/a11y": "/node_modules/@m3e/web/dist/core-a11y.js",
+    "@m3e/web/core/anchoring": "/node_modules/@m3e/web/dist/core-anchoring.js",
+    "@m3e/web/core/bidi": "/node_modules/@m3e/web/dist/core-bidi.js",
+    "@m3e/web/autocomplete": "/node_modules/@m3e/web/dist/autocomplete.js",
+    "@m3e/web/autofill": "/node_modules/@m3e/web/dist/autofill.js",
+    "@m3e/web/chips": "/node_modules/@m3e/web/dist/chips.js",
+    "@m3e/web/form-field": "/node_modules/@m3e/web/dist/form-field.js",
+    "@m3e/web/icon-button": "/node_modules/@m3e/web/dist/icon-button.js",
+    "@m3e/web/option": "/node_modules/@m3e/web/dist/option.js"
+  }
+}
+&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type="module" src="/node_modules/@m3e/web/dist/combobox.js"&gt;&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <p>Load the icon module separately when using <code>m3e-icon</code>, such as for a custom clear icon.</p>
+
+        <m3e-heading variant="headline" size="medium" level="2">API</m3e-heading>
+        <p>
+          The <code>@m3e/web</code> Custom Elements Manifest documents the properties, attributes, slots, events, and
+          CSS custom properties of each component.
+        </p>
+        <m3e-heading variant="headline" size="small" level="3">m3e-combobox</m3e-heading>
+        <api-viewer only="m3e-combobox"></api-viewer>
+      </m3e-content-pane>
+      <m3e-toc class="toc" for="body" max-depth="3">
+        <span slot="overline">On this page</span>
+        <span slot="title">Combobox</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>

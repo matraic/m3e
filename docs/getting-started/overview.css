@@ -430,6 +430,12 @@
 }
 
 .gallery-demo > m3e-form-field,
+.gallery-demo > m3e-combobox,
+.gallery-demo > m3e-date-field,
+.gallery-demo > m3e-dropdown,
+.gallery-demo > m3e-number-field,
+.gallery-demo > m3e-text-field,
+.gallery-demo > m3e-textarea,
 .gallery-demo > m3e-search-bar,
 .gallery-demo > m3e-seekbar,
 .gallery-demo > m3e-slider,
@@ -448,6 +454,18 @@
 .gallery-demo > m3e-slide-group {
   width: 100%;
   min-width: 0;
+}
+
+.gallery-autofill {
+  width: 100%;
+}
+
+.gallery-autofill m3e-form-field {
+  --m3e-form-field-width: 100%;
+}
+
+.gallery-autofill output {
+  display: block;
 }
 
 .gallery-carousel {

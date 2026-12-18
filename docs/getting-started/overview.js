@@ -5,6 +5,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     M3eSnackbar.open("Hello from M3E!", true);
   });
 
+  const autofill = document.querySelector("#gallery-autofill");
+  const autofillStatus = document.querySelector("#gallery-autofill-status");
+  if (autofill.isAutofilled) autofillStatus.textContent = "Autofilled";
+  autofill.addEventListener("autofill", (e) => {
+    autofillStatus.textContent = e.detail.isAutofilled ? "Autofilled" : "Not autofilled";
+  });
+  document.querySelector(".gallery-autofill").addEventListener("submit", (e) => e.preventDefault());
+
   const swipeDismiss = document.querySelector("#gallery-swipe-dismiss");
   document.querySelector("#gallery-swipe-delete").addEventListener("click", () => swipeDismiss.dismiss("trailing"));
   document.querySelector("#gallery-swipe-reset").addEventListener("click", () => swipeDismiss.restore());

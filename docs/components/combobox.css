@@ -1,0 +1,22 @@
+.showcase [slot="content"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.combobox-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.combobox-form output {
+  flex-basis: 100%;
+}
+
+.chip-adornments {
+  --m3e-form-field-width: 100%;
+  --m3e-form-field-prefix-text-trailing-space: 4px;
+  --m3e-form-field-suffix-text-leading-space: 4px;
+}

@@ -1,0 +1,14 @@
+.serving-dropdown {
+  --m3e-form-field-prefix-text-trailing-space: 4px;
+}
+
+.dropdown-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.dropdown-form output {
+  flex-basis: 100%;
+}

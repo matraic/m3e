@@ -30,7 +30,9 @@
         <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Autocomplete</m3e-heading>
         <p>
           The <code>m3e-autocomplete</code> component enhances an <code>input</code> field with a panel of suggested
-          options.
+          options. For a ready-made field that combines <code>m3e-autocomplete</code> with
+          <code>m3e-form-field</code>, see
+          <a href="combobox.html">Combobox</a>.
         </p>
         <m3e-card variant="outlined" class="install">
           <pre slot="content">import "@m3e/web/autocomplete";</pre>
@@ -601,12 +603,7 @@ search.addEventListener(&quot;query&quot;, (e) =&gt; {
           When suggestions are grouped with <code>m3e-optgroup</code>, each visible group is exposed with its label.
         </p>
         <p>
-          The <code>aria-owns</code> and <code>aria-controls</code> attributes are applied to the
-          <code>input</code> element to establish an explicit relationship with the listbox popup. Both attributes
-          reference the <code>id</code> of the listbox container, ensuring assistive technologies recognize the
-          connection between the trigger and the controlled content. While <code>aria-controls</code> indicates that the
-          select governs the visibility and behavior of the listbox, <code>aria-owns</code> asserts DOM ownership when
-          the listbox is rendered outside the input's subtree.
+          The <code>aria-controls</code> attribute on the <code>input</code> references the listbox while it is open.
         </p>
         <p>
           The <code>aria-expanded</code> attribute reflects the current state of the listbox popup. When the listbox is

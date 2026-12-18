@@ -1,0 +1,10 @@
+.textarea-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.textarea-form output {
+  flex-basis: 100%;
+}

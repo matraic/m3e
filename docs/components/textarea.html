@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Textarea for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A multiline text field with integrated form-field presentation and optional autosizing."
+    />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <link href="api-viewer.css" rel="stylesheet" />
+    <link href="textarea.css" rel="stylesheet" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
+    <script type="module" src="../showcase.js"></script>
+    <script src="../main.js"></script>
+    <script src="textarea.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Textarea</m3e-heading>
+        <p>
+          The <code>m3e-textarea</code> component combines a native textarea with <code>m3e-form-field</code>,
+          participates in form submission and constraint validation, and can automatically resize to fit its content.
+          For a container that accepts your own control, see <a href="form-field.html">Form Field</a>.
+        </p>
+        <m3e-card variant="outlined" class="install"><pre slot="content">import "@m3e/web/textarea";</pre></m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Usage</m3e-heading>
+        <m3e-heading variant="headline" size="small" level="3">Basic usage</m3e-heading>
+        <p>
+          Use <code>m3e-textarea</code> for multiline text input. Provide a <code>label</code> to identify the field
+          and <code>name</code> if it should be submitted with a form. The <code>value</code> attribute sets the
+          initial content. Read or update the current value through the <code>value</code> property. The field
+          dispatches <code>beforeinput</code> before edits. Cancel the event to prevent an edit when it is cancelable.
+          Listen for <code>input</code> as the user edits and <code>change</code> when the textarea commits a value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Message" name="message" value="Hello, world!"></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">&lt;m3e-textarea label="Message" name="message" value="Hello, world!"&gt;&lt;/m3e-textarea&gt;</pre>
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
+        <p>
+          Set <code>variant</code> to <code>outlined</code> (default) or <code>filled</code>. Use <code>label</code> to
+          identify the field and <code>placeholder</code> to provide an example value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Outlined" placeholder="Enter a note"></m3e-textarea>
+            <m3e-textarea label="Filled" variant="filled" placeholder="Enter a note"></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Outlined&quot; placeholder=&quot;Enter a note&quot;&gt;&lt;/m3e-textarea&gt;
+&lt;!-- Additional variants omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Rows and resizing</m3e-heading>
+        <p>
+          Use <code>rows</code> to set the initial number of visible rows when autosizing is off. The default is
+          <code>2</code>, and the textarea can be resized vertically by the user using the handle at the field's corner.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Notes" rows="3" placeholder="Enter a note"></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Notes&quot; rows=&quot;3&quot; placeholder=&quot;Enter a note&quot;&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Autosizing</m3e-heading>
+        <p>
+          Set <code>autosize</code> to grow and shrink with the content. Use <code>min-rows</code> and
+          <code>max-rows</code> to constrain the height. The <code>rows</code> setting applies only when autosizing is
+          off, and manual resizing is disabled while autosizing is on. Without a minimum, the textarea starts at one
+          row. Use <code>resizeToFitContent(true)</code> to force a recalculation after an external layout change.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea
+              label="Description"
+              autosize
+              min-rows="2"
+              max-rows="5"
+              placeholder="Type several lines"
+            ></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Description&quot; autosize min-rows=&quot;2&quot; max-rows=&quot;5&quot;
+  placeholder=&quot;Type several lines&quot;&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Labels and hints</m3e-heading>
+        <p>
+          Set <code>float-label="always"</code> to keep the label floated. Use <code>hint-text</code> for supporting
+          text. By default, the subscript appears when the field is focused or invalid. Set
+          <code>hide-subscript</code> to <code>never</code> to keep it visible or <code>always</code> to hide it.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea
+              label="Notes"
+              placeholder="Enter a note"
+              float-label="always"
+              hint-text="Add any useful details"
+              hide-subscript="never"
+            ></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Notes&quot; placeholder=&quot;Enter a note&quot; float-label=&quot;always&quot;
+  hint-text=&quot;Add any useful details&quot; hide-subscript=&quot;never&quot;&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Hidden label</m3e-heading>
+        <p>Use <code>hide-label</code> to visually hide a label while keeping it accessible.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Notes" placeholder="Enter a note" hide-label></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Notes&quot; placeholder=&quot;Enter a note&quot; hide-label&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Validation</m3e-heading>
+        <p>
+          Use native constraints such as <code>required</code>, <code>minlength</code>, and <code>maxlength</code>. An
+          invalid field shows its validation message after interaction or form validation. Set
+          <code>error-text</code> to provide a custom message, and use <code>hide-required-marker</code> to hide the
+          marker without removing the requirement.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea
+              label="Message"
+              required
+              hint-text="Enter a message"
+              error-text="A message is required"
+            ></m3e-textarea>
+            <m3e-textarea label="Required without marker" required hide-required-marker></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Message&quot; required hint-text=&quot;Enter a message&quot;
+  error-text=&quot;A message is required&quot;&gt;&lt;/m3e-textarea&gt;
+&lt;m3e-textarea label=&quot;Required without marker&quot; required hide-required-marker&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+        <p>
+          Use <code>error</code> with <code>error-text</code> to apply a custom validity error manually. Removing
+          <code>error</code> clears that error.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Message" value="Example" error error-text="This message cannot be used"></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Message&quot; value=&quot;Example&quot; error
+  error-text=&quot;This message cannot be used&quot;&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Character counter</m3e-heading>
+        <p>
+          A nonnegative <code>maxlength</code> limits input and displays a character counter in the subscript. Use
+          <code>hide-counter</code> to hide the counter while retaining the length limit and hint.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea
+              label="Message"
+              maxlength="200"
+              hint-text="Up to 200 characters"
+              hide-subscript="never"
+            ></m3e-textarea>
+            <m3e-textarea
+              label="Note"
+              maxlength="200"
+              hide-counter
+              hint-text="Counter hidden"
+              hide-subscript="never"
+            ></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Message&quot; maxlength=&quot;200&quot;
+  hint-text=&quot;Up to 200 characters&quot; hide-subscript=&quot;never&quot;&gt;&lt;/m3e-textarea&gt;
+&lt;m3e-textarea label=&quot;Note&quot; maxlength=&quot;200&quot; hide-counter
+  hint-text=&quot;Counter hidden&quot; hide-subscript=&quot;never&quot;&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Clearable</m3e-heading>
+        <p>
+          Use <code>clearable</code> to show a clear button when the field has a value and is editable. Set
+          <code>clear-label</code> to provide its accessible label and use the <code>clear-icon</code> slot to replace
+          the default icon. Clearing emits <code>input</code> followed by <code>clear</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Message" value="Hello!" clearable clear-label="Clear message"></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Message&quot; value=&quot;Hello!&quot; clearable clear-label=&quot;Clear message&quot;&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Prefix and suffix</m3e-heading>
+        <p>
+          Use <code>prefix-text</code> and <code>suffix-text</code> for text, or the <code>prefix</code> and
+          <code>suffix</code> slots for other content. A suffix can be used alongside the clear button. Prefix and
+          suffix content stays aligned with the first line as the textarea grows or is resized.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Comment" prefix-text="Note:">
+              <m3e-icon slot="prefix" name="edit" aria-hidden="true"></m3e-icon>
+            </m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Comment&quot; prefix-text=&quot;Note:&quot;&gt;
+  &lt;m3e-icon slot=&quot;prefix&quot; name=&quot;edit&quot; aria-hidden=&quot;true&quot;&gt;&lt;/m3e-icon&gt;
+&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Read-only and disabled</m3e-heading>
+        <p>
+          Use <code>readonly</code> to prevent editing while retaining focus and form submission, or
+          <code>disabled</code> to exclude the field from interaction and form data.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Read-only" value="Saved note" readonly></m3e-textarea>
+            <m3e-textarea label="Disabled" value="Unavailable" disabled></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Read-only&quot; value=&quot;Saved note&quot; readonly&gt;&lt;/m3e-textarea&gt;
+&lt;m3e-textarea label=&quot;Disabled&quot; value=&quot;Unavailable&quot; disabled&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Text entry options</m3e-heading>
+        <p>
+          Use <code>autocomplete</code> for browser autofill hints. <code>inputmode</code>, <code>enterkeyhint</code>,
+          and <code>spellcheck</code> configure text-entry behavior.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Address" autocomplete="street-address" spellcheck="false"></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Address&quot; autocomplete=&quot;street-address&quot; spellcheck=&quot;false&quot;&gt;&lt;/m3e-textarea&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Text selection</m3e-heading>
+        <p>
+          Use <code>select()</code> or <code>setSelectionRange()</code> to select text, and
+          <code>setRangeText()</code> to replace a selection or range.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea id="selection-field" label="Message" value="Hello, world!"></m3e-textarea>
+            <m3e-button id="select-greeting" variant="tonal">Select greeting</m3e-button>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea id=&quot;selection-field&quot; label=&quot;Message&quot; value=&quot;Hello, world!&quot;&gt;&lt;/m3e-textarea&gt;
+&lt;m3e-button id=&quot;select-greeting&quot; variant=&quot;tonal&quot;&gt;Select greeting&lt;/m3e-button&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const selectionField = document.querySelector("#selection-field");
+document.querySelector("#select-greeting").addEventListener("click", () =&gt; {
+  selectionField.focus();
+  selectionField.setSelectionRange(0, 5);
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Forms</m3e-heading>
+        <p>
+          A textarea participates in its enclosing form or the form identified by its <code>form</code> attribute. Its
+          <code>name</code> identifies the submitted value, and resetting the form restores the initial value. Disabled
+          fields are not submitted or validated. Read-only fields are submitted but not validated. Pressing
+          Enter inserts a newline rather than submitting the form.
+        </p>
+        <p>Try submitting, clearing the required field, and resetting the form below.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="textarea-form" class="textarea-form">
+              <m3e-textarea
+                label="Feedback"
+                name="feedback"
+                value="Hello!"
+                required
+                clearable
+                clear-label="Clear feedback"
+              ></m3e-textarea>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="textarea-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form&gt;
+  &lt;m3e-textarea label=&quot;Feedback&quot; name=&quot;feedback&quot; value=&quot;Hello!&quot; required
+    clearable clear-label=&quot;Clear feedback&quot;&gt;&lt;/m3e-textarea&gt;
+  &lt;m3e-button variant=&quot;filled&quot; type=&quot;submit&quot;&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type=&quot;reset&quot;&gt;Reset&lt;/m3e-button&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Density</m3e-heading>
+        <p>
+          Textareas use the form field's density settings. Set <code>--md-sys-density-scale</code> to a value from
+          <code>0</code> to <code>-3</code> to adjust the field's spacing.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-textarea label="Density -3" class="density-3"></m3e-textarea>
+            <m3e-textarea label="Density -2" class="density-2"></m3e-textarea>
+            <m3e-textarea label="Density -1" class="density-1"></m3e-textarea>
+            <m3e-textarea label="Density 0" class="density-0"></m3e-textarea>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-textarea label=&quot;Density -3&quot; class=&quot;density-3&quot;&gt;&lt;/m3e-textarea&gt;
+&lt;!-- Additional fields omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.density-3 {
+  --md-sys-density-scale: -3;
+}
+/* Additional classes omitted for brevity */</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
+        <p>
+          <code>m3e-textarea</code> combines a native <code>textarea</code> with <code>m3e-form-field</code>.
+          It retains the browser's multiline editing behavior and semantics. See
+          <a href="form-field.html">Form Field</a> for hint and error descriptions.
+        </p>
+        <p>
+          Provide a descriptive <code>label</code>. The field associates that label with the textarea. Use
+          <code>hide-label</code> to hide the label visually without removing the accessible name. A placeholder
+          does not replace a label.
+        </p>
+        <p>
+          Use <code>hint-text</code> for instructions and <code>error-text</code> for validation feedback. The
+          composed form field associates these descriptions with the textarea.
+        </p>
+        <p>
+          When the field is <code>clearable</code>, use <code>clear-label</code> to give its clear button an
+          appropriate accessible name.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
+        <p>
+          To use <code>@m3e/web</code> directly in a browser without a bundler, use a module script and an
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap"
+            target="_blank"
+            >import map</a
+          >
+          for its dependencies.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type=&quot;importmap&quot;&gt;
+  {
+    &quot;imports&quot;: {
+      &quot;tslib&quot;: &quot;https://cdn.jsdelivr.net/npm/tslib@2.8.1/+esm&quot;,
+      &quot;lit&quot;: &quot;https://cdn.jsdelivr.net/npm/lit@3.3.0/+esm&quot;,
+      &quot;lit/&quot;: &quot;https://cdn.jsdelivr.net/npm/lit@3.3.0/&quot;,
+      &quot;lit-html&quot;: &quot;https://cdn.jsdelivr.net/npm/lit-html@3.3.0/+esm&quot;,
+      &quot;lit-html/&quot;: &quot;https://cdn.jsdelivr.net/npm/lit-html@3.3.0/&quot;,
+      &quot;@lit/reactive-element&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/+esm&quot;,
+      &quot;@lit/reactive-element/&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/&quot;,
+      &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
+      &quot;@m3e/web/core/a11y&quot;: &quot;/node_modules/@m3e/web/dist/core-a11y.js&quot;,
+      &quot;@m3e/web/core/bidi&quot;: &quot;/node_modules/@m3e/web/dist/core-bidi.js&quot;,
+      &quot;@m3e/web/autofill&quot;: &quot;/node_modules/@m3e/web/dist/autofill.js&quot;,
+      &quot;@m3e/web/form-field&quot;: &quot;/node_modules/@m3e/web/dist/form-field.js&quot;,
+      &quot;@m3e/web/icon-button&quot;: &quot;/node_modules/@m3e/web/dist/icon-button.js&quot;,
+      &quot;@m3e/web/textarea-autosize&quot;: &quot;/node_modules/@m3e/web/dist/textarea-autosize.js&quot;
+    }
+  }
+&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type=&quot;module&quot; src=&quot;/node_modules/@m3e/web/dist/textarea.js&quot;&gt;&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <p>For production builds, use the minified files to ensure optimal load performance.</p>
+
+        <m3e-heading variant="headline" size="medium" level="2">API</m3e-heading>
+        <p>
+          The <code>@m3e/web</code> package includes a
+          <a href="https://github.com/webcomponents/custom-elements-manifest" target="_blank"
+            >Custom Elements Manifest</a
+          >
+          documenting the component's properties, attributes, slots, events, and CSS custom properties.
+        </p>
+        <m3e-heading variant="headline" size="small" level="3">m3e-textarea</m3e-heading>
+        <api-viewer only="m3e-textarea"></api-viewer>
+      </m3e-content-pane>
+      <m3e-toc class="toc" for="body" max-depth="4">
+        <span slot="overline">On this page</span>
+        <span slot="title">Textarea</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>

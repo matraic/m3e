@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Date Field for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Date Field for M3E" />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <link href="api-viewer.css" rel="stylesheet" />
+    <link href="date-field.css" rel="stylesheet" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
+    <script type="module" src="../showcase.js"></script>
+    <script src="../main.js"></script>
+    <script src="date-field.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Date Field</m3e-heading>
+        <p>
+          The <code>m3e-date-field</code> component combines <code>m3e-date-input</code> with
+          <code>m3e-form-field</code> for segmented date and time entry, and integrates <code>m3e-datepicker</code>
+          for date selection and <code>m3e-timepicker</code> for time selection according to its <code>type</code>.
+          It participates in form submission and constraint validation. Use <a href="date-input.html">Date Input</a>,
+          <a href="form-field.html">Form Field</a>, <a href="datepicker.html">Datepicker</a>, and
+          <a href="timepicker.html">Timepicker</a> when composing your own field.
+        </p>
+        <m3e-card variant="outlined" class="install"><pre slot="content">import "@m3e/web/date-field";</pre></m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Usage</m3e-heading>
+        <p>This section outlines usage examples and configuration guidance for the components in this module.</p>
+
+        <m3e-heading variant="headline" size="small" level="3">Basic usage</m3e-heading>
+        <p>
+          Use <code>m3e-date-field</code> to let users enter a date using individual month, day, and year segments or
+          choose one from a calendar. Provide a <code>label</code> to identify the field. The default field accepts a
+          date, but you can use <code>type</code> to enable time or combined date and time entry.
+        </p>
+        <p>
+          The field dispatches an <code>input</code> event as the user edits, including while an entry is incomplete,
+          and a <code>change</code> event when a change is committed. A cancelable <code>beforeinput</code> event allows
+          an application to prevent an edit.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Date"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">&lt;m3e-date-field label="Date"&gt;&lt;/m3e-date-field&gt;</pre>
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
+        <p>
+          There are two date field appearance variants: <code>outlined</code> (default) and <code>filled</code>. Use
+          the <code>variant</code> attribute to change the appearance.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Outlined"></m3e-date-field>
+            <m3e-date-field label="Filled" variant="filled"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Outlined"&gt;&lt;/m3e-date-field&gt;
+&lt;m3e-date-field label="Filled" variant="filled"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Value binding</m3e-heading>
+        <p>
+          Set the <code>value</code> attribute to provide an initial date and time. In JavaScript, the
+          <code>value</code> property is a <code>Date</code> or <code>null</code> and can be read or set as the field
+          changes. A partially entered value is not a complete date and time.
+        </p>
+        <p>In the following example, the field starts with January 15, 2026 selected.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Date" value="2026-01-15"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">&lt;m3e-date-field label="Date" value="2026-01-15"&gt;&lt;/m3e-date-field&gt;</pre>
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Date string handling</m3e-heading>
+        <p>
+          The <code>value</code>, <code>min-date</code>, and <code>max-date</code> attributes accept ISO-style date
+          strings. Date-only and date-time strings without an offset use local time. Strings with <code>Z</code> or an
+          explicit offset identify an instant, which is displayed in local time.
+        </p>
+        <ul>
+          <li><code>2026-01-15</code> — local date</li>
+          <li><code>2026-01-15T14:30:00</code> — local date and time</li>
+          <li><code>2026-01-15T14:30:00Z</code> — UTC date and time</li>
+          <li><code>2026-01-15T14:30:00+02:00</code> — date and time with an offset</li>
+        </ul>
+
+        <m3e-heading variant="headline" size="small" level="3">Editing modes</m3e-heading>
+        <p>
+          Use <code>type</code> to choose which segments and picker buttons the field provides:
+        </p>
+        <ul>
+          <li><code>date</code> (default) displays date segments and a calendar.</li>
+          <li><code>time</code> displays time segments and a timepicker.</li>
+          <li><code>datetime</code> displays both sets of segments and both picker buttons.</li>
+        </ul>
+        <p>In the following example, each field demonstrates one of the available modes.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Date"></m3e-date-field>
+            <m3e-date-field label="Time" type="time"></m3e-date-field>
+            <m3e-date-field label="Appointment" type="datetime"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Date"&gt;&lt;/m3e-date-field&gt;
+&lt;m3e-date-field label="Time" type="time"&gt;&lt;/m3e-date-field&gt;
+&lt;m3e-date-field label="Appointment" type="datetime"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Date and time pickers</m3e-heading>
+        <p>
+          In addition to editing the segments, users can open the calendar or timepicker with the field's picker
+          buttons. This can make it easier to choose a date in context or select a time from the available controls.
+          The buttons shown depend on the field's <code>type</code>.
+        </p>
+        <p>
+          In <code>datetime</code> mode, choosing a date preserves the time, and choosing a time preserves the date.
+          The following field starts with both a date and a time so either picker can be used to adjust it.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Appointment" type="datetime" value="2026-01-15T14:30:00"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Appointment" type="datetime" value="2026-01-15T14:30:00"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Picker configuration</m3e-heading>
+        <p>
+          Set <code>picker-variant</code> to <code>auto</code>, <code>docked</code>, or <code>modal</code> to configure
+          the presentation of both pickers. Use <code>datepicker-start-view</code> and
+          <code>datepicker-start-at</code> to choose the calendar's initial view and period. For the timepicker, use
+          <code>timepicker-orientation</code> and <code>timepicker-mode</code> to configure its layout and initial mode.
+        </p>
+        <p>
+          In the following example, the calendar opens to the year view and the timepicker opens in input mode with its
+          mode toggle hidden.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Date" datepicker-start-view="year" datepicker-start-at="2026-01-15"></m3e-date-field>
+            <m3e-date-field label="Time" type="time" timepicker-mode="input" timepicker-hide-mode-toggle>
+            </m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Date" datepicker-start-view="year" datepicker-start-at="2026-01-15"&gt;&lt;/m3e-date-field&gt;
+&lt;m3e-date-field label="Time" type="time" timepicker-mode="input" timepicker-hide-mode-toggle&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Labels and hints</m3e-heading>
+        <p>
+          Use <code>label</code> to identify the field and <code>hint-text</code> to provide supporting instructions.
+          Set <code>float-label="always"</code> to keep the label floated, and <code>hide-subscript="never"</code> to
+          keep the hint visible when the field is not focused.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Outlined" hint-text="Choose a date" hide-subscript="never"></m3e-date-field>
+            <m3e-date-field label="Filled" variant="filled" float-label="always"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Outlined" hint-text="Choose a date" hide-subscript="never"&gt;&lt;/m3e-date-field&gt;
+&lt;m3e-date-field label="Filled" variant="filled" float-label="always"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Hidden label</m3e-heading>
+        <p>Use <code>hide-label</code> to visually hide a label while keeping it accessible.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Appointment date" hide-label></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Appointment date" hide-label&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Time entry</m3e-heading>
+        <p>
+          Fields with <code>type="time"</code> or <code>type="datetime"</code> can be configured to use a particular
+          hour cycle and to include seconds. These settings apply to both the segments and the timepicker.
+        </p>
+        <m3e-heading variant="title" size="medium" level="4">Hour format</m3e-heading>
+        <p>
+          Set <code>time-format</code> to <code>12</code> (the default), <code>24</code>, or <code>auto</code> to choose
+          the hour cycle for the input and timepicker. The <code>auto</code> setting follows the user's locale.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Time" type="time" time-format="24" value="2026-01-15T14:30:00"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Time" type="time" time-format="24" value="2026-01-15T14:30:00"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Seconds</m3e-heading>
+        <p>
+          Set <code>show-seconds</code> when users need to enter a more precise time. This adds a seconds segment to the
+          field and makes seconds available in the timepicker.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Time" type="time" show-seconds value="2026-01-15T14:30:45"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Time" type="time" show-seconds value="2026-01-15T14:30:45"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Date availability</m3e-heading>
+        <p>
+          Date and datetime fields can restrict the dates users enter or select, and can highlight dates in the
+          calendar. Use a range for consecutive dates or a predicate for dates selected by application-specific rules.
+        </p>
+
+        <m3e-heading variant="title" size="medium" level="4">Min and max dates</m3e-heading>
+        <p>
+          Set <code>min-date</code> and <code>max-date</code> to constrain the permitted range. Values outside the
+          range are invalid, and dates outside the range are disabled in the calendar. Either bound can be used on its
+          own.
+        </p>
+        <p>In the following example, the date must be in January 2026.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field
+              label="Date"
+              value="2026-01-15"
+              min-date="2026-01-01"
+              max-date="2026-01-31"
+            ></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Date" value="2026-01-15" min-date="2026-01-01" max-date="2026-01-31"&gt;
+&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Blackout dates</m3e-heading>
+        <p>
+          Set the <code>blackoutDates</code> property to a function that receives a <code>Date</code> and returns
+          <code>true</code> for an unavailable date. Matching values are invalid when entered and disabled in the
+          calendar. Use this for rules that cannot be expressed as a single range, such as weekends or holidays. Set
+          the property after the element has been defined and is available in the document.
+        </p>
+        <p>In the following example, Saturdays and Sundays are unavailable.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field id="blackout-dates" label="Weekday" value="2026-01-15"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field id="blackout-dates" label="Weekday" value="2026-01-15"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+document.querySelector("#blackout-dates").blackoutDates = (date) =&gt; date.getDay() === 0 || date.getDay() === 6;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Special dates</m3e-heading>
+        <p>
+          Set the <code>specialDates</code> property to a function that returns <code>true</code> for dates to highlight
+          in the calendar. Highlighting is visual and does not by itself make a date unavailable. Use it to draw
+          attention to dates of interest, such as an event or an appointment. Set the property after the element has
+          been defined and is available in the document.
+        </p>
+        <p>In the following example, January 20, 2026 is highlighted.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field id="special-dates" label="Date" datepicker-start-at="2026-01-15"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field id="special-dates" label="Date" datepicker-start-at="2026-01-15"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+document.querySelector("#special-dates").specialDates = (date) =&gt;
+  date.getFullYear() === 2026 &amp;&amp; date.getMonth() === 0 &amp;&amp; date.getDate() === 20;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Time availability</m3e-heading>
+        <p>
+          Time and datetime fields can also restrict the times users enter or choose. Use a range for a continuous
+          window, or a predicate for individual times that are unavailable.
+        </p>
+
+        <m3e-heading variant="title" size="medium" level="4">Min and max times</m3e-heading>
+        <p>
+          Set <code>min-time</code> and <code>max-time</code> to constrain the permitted time. Values outside the range
+          are invalid, and unavailable times are marked on the timepicker dial. Either bound can be used on its own.
+        </p>
+        <p>In the following example, the permitted time is between 9:00 and 17:00.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field
+              label="Time"
+              type="time"
+              time-format="24"
+              value="2026-01-15T10:30:00"
+              min-time="09:00"
+              max-time="17:00"
+            ></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Time" type="time" time-format="24" value="2026-01-15T10:30:00"
+  min-time="09:00" max-time="17:00"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Blackout times</m3e-heading>
+        <p>
+          Set the <code>blackoutTimes</code> property to a function that receives an object containing a time's
+          <code>hour</code>, <code>minute</code>, and <code>second</code>, and returns <code>true</code> when that time
+          is unavailable. Matching values are invalid when entered and marked unavailable on the timepicker dial. Set
+          the property after the element has been defined and is available in the document.
+        </p>
+        <p>In the following example, the entire 12:00 hour is unavailable.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field
+              id="blackout-times"
+              label="Time"
+              type="time"
+              time-format="24"
+              value="2026-01-15T10:30:00"
+            ></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field id="blackout-times" label="Time" type="time" time-format="24" value="2026-01-15T10:30:00"&gt;
+&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour === 12;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Validation</m3e-heading>
+        <p>
+          Date fields participate in form validation. Set <code>required</code> to require a value. Incomplete entries
+          and values outside the configured date or time constraints are also invalid.
+        </p>
+        <p>
+          Use <code>error-text</code> to provide a message displayed when the field is invalid. The
+          <code>hide-required-marker</code> attribute hides the visual required marker without removing the validation
+          requirement. To apply a custom validity error manually, set <code>error</code> with <code>error-text</code>.
+          Removing <code>error</code> clears that custom error.
+        </p>
+        <p>
+          In the following example, the first field requires a date and the second displays a custom error for an
+          unavailable appointment.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Date" required error-text="Choose a date"></m3e-date-field>
+            <m3e-date-field
+              label="Appointment"
+              type="datetime"
+              value="2026-01-15T14:30:00"
+              error
+              error-text="This appointment is unavailable"
+            ></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Date" required error-text="Choose a date"&gt;&lt;/m3e-date-field&gt;
+&lt;m3e-date-field label="Appointment" type="datetime" value="2026-01-15T14:30:00"
+  error error-text="This appointment is unavailable"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Clearable</m3e-heading>
+        <p>
+          Use <code>clearable</code> to show a clear button when the field has a value or a partially entered value.
+          Set <code>clear-label</code> for its accessible label and use the <code>clear-icon</code> slot to replace
+          the default icon. Clearing the field dispatches <code>input</code> followed by <code>clear</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Date" value="2026-01-15" clearable clear-label="Clear date"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Date" value="2026-01-15" clearable clear-label="Clear date"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Prefix and suffix</m3e-heading>
+        <p>
+          Use <code>prefix-text</code> and <code>suffix-text</code> for text, or the <code>prefix</code> and
+          <code>suffix</code> slots for other content. The text appears alongside the segmented input without becoming
+          part of the submitted value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Date" value="2026-01-15" prefix-text="From"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Date" value="2026-01-15" prefix-text="From"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Read-only and disabled</m3e-heading>
+        <p>
+          A <code>readonly</code> field remains focusable and is submitted with its form, but cannot be edited or open
+          its pickers. A <code>disabled</code> field cannot be edited or open its pickers and is excluded from
+          submission.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Read-only date" value="2026-01-15" readonly></m3e-date-field>
+            <m3e-date-field label="Disabled date" value="2026-01-15" disabled></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Read-only date" value="2026-01-15" readonly&gt;&lt;/m3e-date-field&gt;
+&lt;m3e-date-field label="Disabled date" value="2026-01-15" disabled&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Forms</m3e-heading>
+        <p>
+          The <code>name</code> identifies the submitted value. Form submission serializes a selected
+          <code>Date</code> as an ISO timestamp in UTC, so the submitted string can have a different date or time from
+          the local value. Reset restores the initial value, and disabled fields are excluded from submission.
+        </p>
+        <p>In the following example, submit an appointment to see its serialized value, or reset the form to clear it.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="date-field-form" class="date-field-form">
+              <m3e-date-field
+                label="Appointment"
+                name="appointment"
+                type="datetime"
+                required
+                clearable
+                error-text="Choose an appointment"
+              ></m3e-date-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="date-field-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form&gt;
+  &lt;m3e-date-field label="Appointment" name="appointment" type="datetime" required clearable
+    error-text="Choose an appointment"&gt;&lt;/m3e-date-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Implicit submission</m3e-heading>
+        <p>
+          Press Enter in a segment to activate the first associated submit button. If that button is disabled, the form
+          does not submit. Without a submit button, Enter submits only if the form has at most one native text-like
+          input or blocking custom control, including text, number, and date fields and date inputs. Canceling Enter or
+          the button's click prevents submission. Enter during composition or with Alt, Control, or Meta does not
+          submit. Submission is deferred, and the submit button's click is synthetic (<code>isTrusted</code> is
+          <code>false</code>). Enter within a picker is handled by the picker.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Density</m3e-heading>
+        <p>
+          Date fields use the form field's density settings. Set <code>--md-sys-density-scale</code> from
+          <code>0</code> to <code>-3</code> to adjust the field's height.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Density -3" class="density-3"></m3e-date-field>
+            <m3e-date-field label="Density -2" class="density-2"></m3e-date-field>
+            <m3e-date-field label="Density -1" class="density-1"></m3e-date-field>
+            <m3e-date-field label="Density 0" class="density-0"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Density -3" class="density-3"&gt;&lt;/m3e-date-field&gt;
+&lt;!-- Additional fields omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.density-3 {
+  --md-sys-density-scale: -3;
+}
+/* Additional classes omitted for brevity */</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Segment order follows the user's locale. Set <code>time-format="auto"</code> to follow the locale's hour
+          cycle. Customize segment labels, picker headers, navigation, and actions when localizing the field. The hour,
+          minute, and second labels also apply to the timepicker.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field
+              label="Appointment"
+              type="datetime"
+              calendar-label="Choose a date"
+              timepicker-dial-label="Choose a time"
+              confirm-label="Apply"
+              dismiss-label="Back"
+            ></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Appointment" type="datetime" calendar-label="Choose a date"
+  timepicker-dial-label="Choose a time" confirm-label="Apply" dismiss-label="Back"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
+        <p>
+          <code>m3e-date-field</code> is a composite of <code>m3e-date-input</code> and
+          <code>m3e-form-field</code>, with integrated <code>m3e-datepicker</code> and
+          <code>m3e-timepicker</code> support according to its <code>type</code>. It uses these components'
+          accessibility behavior rather than introducing a separate interaction pattern. See
+          <a href="date-input.html">Date Input</a> for segment roles, keyboard editing, and validation,
+          <a href="form-field.html">Form Field</a> for hint and error descriptions, and
+          <a href="datepicker.html">Datepicker</a> and <a href="timepicker.html">Timepicker</a> for picker interaction.
+        </p>
+        <p>
+          Provide a descriptive <code>label</code>. The field applies that label to the segmented input. Use
+          <code>hide-label</code> to hide the label visually without removing the accessible name. When the field is
+          <code>clearable</code>, use <code>clear-label</code> to give its clear button an appropriate accessible name.
+        </p>
+        <p>
+          Use <code>hint-text</code> for instructions and <code>error-text</code> for validation feedback. The
+          composed form field associates these descriptions with the date input.
+        </p>
+        <p>
+          Customize segment labels such as <code>month-label</code>, <code>day-label</code>, and
+          <code>hour-label</code> when localization or additional context is needed. Use
+          <code>datepicker-label</code> and <code>timepicker-label</code> to name the picker buttons. The field also
+          exposes labels for picker confirmation, dismissal, calendar navigation, and timepicker controls.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
+        <p>
+          To use <code>@m3e/web</code> directly in a browser without a bundler, use a module script and an
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap"
+            target="_blank"
+            >import map</a
+          >
+          for its dependencies.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type="importmap"&gt;
+{
+  "imports": {
+    "tslib": "https://cdn.jsdelivr.net/npm/tslib@2.8.1/+esm",
+    "lit": "https://cdn.jsdelivr.net/npm/lit@3.3.0/+esm",
+    "lit/": "https://cdn.jsdelivr.net/npm/lit@3.3.0/",
+    "lit-html": "https://cdn.jsdelivr.net/npm/lit-html@3.3.0/+esm",
+    "lit-html/": "https://cdn.jsdelivr.net/npm/lit-html@3.3.0/",
+    "@lit/reactive-element": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/+esm",
+    "@lit/reactive-element/": "https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/",
+    "@m3e/web/core": "/node_modules/@m3e/web/dist/core.js",
+    "@m3e/web/core/a11y": "/node_modules/@m3e/web/dist/core-a11y.js",
+    "@m3e/web/core/anchoring": "/node_modules/@m3e/web/dist/core-anchoring.js",
+    "@m3e/web/core/bidi": "/node_modules/@m3e/web/dist/core-bidi.js",
+    "@m3e/web/core/layout": "/node_modules/@m3e/web/dist/core-layout.js",
+    "@m3e/web/core/platform": "/node_modules/@m3e/web/dist/core-platform.js",
+    "@m3e/web/autofill": "/node_modules/@m3e/web/dist/autofill.js",
+    "@m3e/web/button": "/node_modules/@m3e/web/dist/button.js",
+    "@m3e/web/calendar": "/node_modules/@m3e/web/dist/calendar.js",
+    "@m3e/web/date-input": "/node_modules/@m3e/web/dist/date-input.js",
+    "@m3e/web/datepicker": "/node_modules/@m3e/web/dist/datepicker.js",
+    "@m3e/web/form-field": "/node_modules/@m3e/web/dist/form-field.js",
+    "@m3e/web/gestures": "/node_modules/@m3e/web/dist/gestures.js",
+    "@m3e/web/gestures/long-press": "/node_modules/@m3e/web/dist/gestures-long-press.js",
+    "@m3e/web/icon-button": "/node_modules/@m3e/web/dist/icon-button.js",
+    "@m3e/web/timepicker": "/node_modules/@m3e/web/dist/timepicker.js",
+    "@m3e/web/tooltip": "/node_modules/@m3e/web/dist/tooltip.js"
+  }
+}
+&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type="module" src="/node_modules/@m3e/web/dist/date-field.js"&gt;&lt;/script&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">API</m3e-heading>
+        <p>
+          The custom elements manifest describes the field's attributes, properties, events, slots, and CSS properties.
+        </p>
+        <m3e-heading variant="headline" size="small" level="3">m3e-date-field</m3e-heading>
+        <api-viewer only="m3e-date-field"></api-viewer>
+      </m3e-content-pane>
+      <m3e-toc class="toc" for="body" max-depth="3">
+        <span slot="overline">On this page</span>
+        <span slot="title">Date Field</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>

@@ -29,7 +29,8 @@
         <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Select</m3e-heading>
         <p>
           The <code>m3e-select</code> component provides a form control for selecting a value from a set of predefined
-          options.
+          options. For a ready-made field that combines <code>m3e-select</code> with <code>m3e-form-field</code>, see
+          <a href="dropdown.html">Dropdown</a>.
         </p>
         <m3e-card variant="outlined" class="install"><pre slot="content">import "@m3e/web/select";</pre></m3e-card>
 
@@ -234,6 +235,29 @@
     &lt;m3e-option value=&quot;mushroom&quot;&gt;Mushroom&lt;/m3e-option&gt;
     &lt;!-- Additional option groups omitted for brevity --&gt;
   &lt;/m3e-select&gt;
+&lt;/m3e-form-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">No data</m3e-heading>
+        <p>
+          When there are no options, the select displays and announces <code>No options</code>. Use
+          <code>no-data-label</code> to change the message, or the <code>no-data</code> slot to replace its visible
+          content. Use <code>hide-no-data</code> to prevent the empty panel from opening.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-form-field>
+              <label slot="label" for="select-no-data">City</label>
+              <m3e-select id="select-no-data" no-data-label="Choose a country first"></m3e-select>
+            </m3e-form-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-form-field&gt;
+  &lt;label slot=&quot;label&quot; for=&quot;select&quot;&gt;City&lt;/label&gt;
+  &lt;m3e-select id=&quot;select&quot; no-data-label=&quot;Choose a country first&quot;&gt;&lt;/m3e-select&gt;
 &lt;/m3e-form-field&gt;</pre
           >
         </m3e-card>

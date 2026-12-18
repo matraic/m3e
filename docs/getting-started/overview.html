@@ -113,7 +113,10 @@
               <h2 id="coverage-title" aria-label="100% official Material 3 component coverage.">
                 All of Material 3. Plus more.
               </h2>
-              <p>Every official Material 3 component, and more, in one expressive, accessible Web Component library.</p>
+              <p>
+                80+ components, including every official Material 3 component, in one expressive, accessible Web
+                Component library.
+              </p>
             </div>
           </section>
 
@@ -202,7 +205,7 @@
                   </li>
                   <li>
                     <strong>Tested for reliability</strong>
-                    <span>2.5k+ behavior-driven tests and 93%+ line coverage across the component suite.</span>
+                    <span>3.3k+ behavior-driven tests and 94%+ line coverage across the component suite.</span>
                   </li>
                 </ul>
                 <a href="installation.html" target="content-frame" class="feature-link">
@@ -405,7 +408,7 @@
 
             <m3e-expansion-panel class="gallery-category">
               <span slot="header" class="gallery-category-header"
-                ><span>Inputs &amp; selection</span><span>Forms, choices &amp; controls</span></span
+                ><span>Inputs</span><span>Text, dates &amp; forms</span></span
               >
               <div class="gallery-grid">
                 <article class="gallery-item">
@@ -424,23 +427,37 @@
                 </article>
                 <article class="gallery-item">
                   <div class="gallery-demo">
-                    <label class="gallery-label"
-                      ><m3e-checkbox aria-label="Keep me updated" checked></m3e-checkbox> Keep me updated</label
-                    >
+                    <form class="gallery-autofill">
+                      <m3e-form-field variant="outlined">
+                        <label slot="label" for="gallery-autofill-address">Street address</label>
+                        <input id="gallery-autofill-address" name="address" autocomplete="street-address" />
+                      </m3e-form-field>
+                      <m3e-autofill id="gallery-autofill" for="gallery-autofill-address"></m3e-autofill>
+                      <output id="gallery-autofill-status" aria-live="polite"></output>
+                    </form>
                   </div>
-                  <a href="../components/checkbox.html" target="content-frame"
-                    >Checkbox <m3e-icon name="arrow_forward"></m3e-icon
+                  <a href="../components/autofill.html" target="content-frame"
+                    >Autofill <m3e-icon name="arrow_forward"></m3e-icon
                   ></a>
                 </article>
                 <article class="gallery-item">
                   <div class="gallery-demo">
-                    <m3e-filter-chip-set aria-label="Interests"
-                      ><m3e-filter-chip selected>Design</m3e-filter-chip
-                      ><m3e-filter-chip>Code</m3e-filter-chip></m3e-filter-chip-set
-                    >
+                    <m3e-combobox label="Favorite fruit">
+                      <m3e-option value="apple">Apple</m3e-option>
+                      <m3e-option value="orange">Orange</m3e-option>
+                      <m3e-option value="banana">Banana</m3e-option>
+                    </m3e-combobox>
                   </div>
-                  <a href="../components/chips.html" target="content-frame"
-                    >Chips <m3e-icon name="arrow_forward"></m3e-icon
+                  <a href="../components/combobox.html" target="content-frame"
+                    >Combobox <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <m3e-date-field label="Choose a date"></m3e-date-field>
+                  </div>
+                  <a href="../components/date-field.html" target="content-frame"
+                    >Date Field <m3e-icon name="arrow_forward"></m3e-icon
                   ></a>
                 </article>
                 <article class="gallery-item">
@@ -487,16 +504,10 @@
                 </article>
                 <article class="gallery-item">
                   <div class="gallery-demo">
-                    <m3e-radio-group aria-label="Pick a view"
-                      ><label class="gallery-label"
-                        ><m3e-radio value="list" aria-label="List" checked></m3e-radio> List</label
-                      ><label class="gallery-label"
-                        ><m3e-radio value="grid" aria-label="Grid"></m3e-radio> Grid</label
-                      ></m3e-radio-group
-                    >
+                    <m3e-number-field label="Quantity" value="2" min="0"></m3e-number-field>
                   </div>
-                  <a href="../components/radio-group.html" target="content-frame"
-                    >Radio Group <m3e-icon name="arrow_forward"></m3e-icon
+                  <a href="../components/number-field.html" target="content-frame"
+                    >Number Field <m3e-icon name="arrow_forward"></m3e-icon
                   ></a>
                 </article>
                 <article class="gallery-item">
@@ -508,6 +519,108 @@
                   </div>
                   <a href="../components/search.html" target="content-frame"
                     >Search <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <m3e-text-field label="Your name" placeholder="Type here"></m3e-text-field>
+                  </div>
+                  <a href="../components/text-field.html" target="content-frame"
+                    >Text Field <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <m3e-textarea label="Notes" placeholder="Write something"></m3e-textarea>
+                  </div>
+                  <a href="../components/textarea.html" target="content-frame"
+                    >Textarea <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <m3e-form-field variant="outlined"
+                      ><label slot="label" for="gallery-textarea">Notes</label
+                      ><textarea
+                        id="gallery-textarea"
+                        rows="2"
+                        placeholder="Write something"
+                      ></textarea></m3e-form-field
+                    ><m3e-textarea-autosize for="gallery-textarea"></m3e-textarea-autosize>
+                  </div>
+                  <a href="../components/textarea-autosize.html" target="content-frame"
+                    >Textarea Autosize <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <m3e-form-field variant="outlined">
+                      <label slot="label" for="gallery-time">Choose a time</label>
+                      <m3e-date-input id="gallery-time" type="time"></m3e-date-input>
+                      <m3e-icon-button slot="suffix" aria-label="Open time picker"
+                        ><m3e-icon name="schedule"></m3e-icon
+                        ><m3e-timepicker-toggle for="gallery-timepicker"></m3e-timepicker-toggle
+                      ></m3e-icon-button>
+                    </m3e-form-field>
+                    <m3e-timepicker id="gallery-timepicker" for="gallery-time" variant="auto"></m3e-timepicker>
+                  </div>
+                  <a href="../components/timepicker.html" target="content-frame"
+                    >Timepicker <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+              </div>
+            </m3e-expansion-panel>
+
+            <m3e-expansion-panel class="gallery-category">
+              <span slot="header" class="gallery-category-header"
+                ><span>Selection</span><span>Choices &amp; controls</span></span
+              >
+              <div class="gallery-grid">
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <label class="gallery-label"
+                      ><m3e-checkbox aria-label="Keep me updated" checked></m3e-checkbox> Keep me updated</label
+                    >
+                  </div>
+                  <a href="../components/checkbox.html" target="content-frame"
+                    >Checkbox <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <m3e-filter-chip-set aria-label="Interests"
+                      ><m3e-filter-chip selected>Design</m3e-filter-chip
+                      ><m3e-filter-chip>Code</m3e-filter-chip></m3e-filter-chip-set
+                    >
+                  </div>
+                  <a href="../components/chips.html" target="content-frame"
+                    >Chips <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <m3e-dropdown label="Favorite fruit">
+                      <m3e-option value="apple">Apple</m3e-option>
+                      <m3e-option value="orange">Orange</m3e-option>
+                      <m3e-option value="banana">Banana</m3e-option>
+                    </m3e-dropdown>
+                  </div>
+                  <a href="../components/dropdown.html" target="content-frame"
+                    >Dropdown <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <m3e-radio-group aria-label="Pick a view"
+                      ><label class="gallery-label"
+                        ><m3e-radio value="list" aria-label="List" checked></m3e-radio> List</label
+                      ><label class="gallery-label"
+                        ><m3e-radio value="grid" aria-label="Grid"></m3e-radio> Grid</label
+                      ></m3e-radio-group
+                    >
+                  </div>
+                  <a href="../components/radio-group.html" target="content-frame"
+                    >Radio Group <m3e-icon name="arrow_forward"></m3e-icon
                   ></a>
                 </article>
                 <article class="gallery-item">
@@ -565,37 +678,6 @@
                   </div>
                   <a href="../components/switch.html" target="content-frame"
                     >Switch <m3e-icon name="arrow_forward"></m3e-icon
-                  ></a>
-                </article>
-                <article class="gallery-item">
-                  <div class="gallery-demo">
-                    <m3e-form-field variant="outlined"
-                      ><label slot="label" for="gallery-textarea">Notes</label
-                      ><textarea
-                        id="gallery-textarea"
-                        rows="2"
-                        placeholder="Write something"
-                      ></textarea></m3e-form-field
-                    ><m3e-textarea-autosize for="gallery-textarea"></m3e-textarea-autosize>
-                  </div>
-                  <a href="../components/textarea-autosize.html" target="content-frame"
-                    >Textarea Autosize <m3e-icon name="arrow_forward"></m3e-icon
-                  ></a>
-                </article>
-                <article class="gallery-item">
-                  <div class="gallery-demo">
-                    <m3e-form-field variant="outlined">
-                      <label slot="label" for="gallery-time">Choose a time</label>
-                      <m3e-date-input id="gallery-time" type="time"></m3e-date-input>
-                      <m3e-icon-button slot="suffix" aria-label="Open time picker"
-                        ><m3e-icon name="schedule"></m3e-icon
-                        ><m3e-timepicker-toggle for="gallery-timepicker"></m3e-timepicker-toggle
-                      ></m3e-icon-button>
-                    </m3e-form-field>
-                    <m3e-timepicker id="gallery-timepicker" for="gallery-time" variant="auto"></m3e-timepicker>
-                  </div>
-                  <a href="../components/timepicker.html" target="content-frame"
-                    >Timepicker <m3e-icon name="arrow_forward"></m3e-icon
                   ></a>
                 </article>
               </div>
