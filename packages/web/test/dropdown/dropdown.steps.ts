@@ -103,7 +103,17 @@ Given("a dropdown with an initially selected option in a form", ({ dropdown }) =
   dropdown.options = `<m3e-option value="apple" selected>Apple</m3e-option>
     <m3e-option value="banana">Banana</m3e-option>`;
 });
-When("the dropdown form is reset", async ({ page }) => page.getByRole("button", { name: "Reset" }).click());
+When("the application clears the recorded dropdown events", async ({ dropdown }) =>
+  dropdown.field.evaluate((field) => field.setAttribute("data-events", "")),
+);
+When("the dropdown form is reset", async ({ page, dropdown }) => {
+  await page.getByRole("button", { name: "Reset" }).click();
+  await dropdown.field.evaluate(async (field: M3eDropdownElement) => {
+    await field.updateComplete;
+    await Promise.all([...field.querySelectorAll("m3e-option")].map((option) => option.updateComplete));
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+});
 
 Given("a required dropdown in a form", ({ dropdown }) => {
   dropdown.attributes = "required";
@@ -111,8 +121,106 @@ Given("a required dropdown in a form", ({ dropdown }) => {
 Then("the dropdown is invalid", async ({ dropdown }) =>
   expect.poll(() => dropdown.field.evaluate((field: M3eDropdownElement) => field.checkValidity())).toBe(false),
 );
+Then("the dropdown error is visible", async ({ dropdown }) =>
+  expect(dropdown.field.locator("m3e-form-field .error")).toBeVisible(),
+);
 Then("the dropdown is valid", async ({ dropdown }) =>
   expect.poll(() => dropdown.field.evaluate((field: M3eDropdownElement) => field.checkValidity())).toBe(true),
+);
+
+Then("the dropdown error is hidden", async ({ dropdown }) =>
+  expect(dropdown.field.locator("m3e-form-field .error")).toBeHidden(),
+);
+When("the application checks the dropdown form validity", async ({ dropdown }) =>
+  dropdown.field.evaluate((field: M3eDropdownElement) => {
+    if (!field.form) throw new Error("The dropdown must be in a form.");
+    field.form.checkValidity();
+  }),
+);
+When("the application sets the dropdown value to {string}", async ({ dropdown }, value: string) =>
+  dropdown.field.evaluate((field: M3eDropdownElement, value) => {
+    field.value = value;
+  }, value),
+);
+
+When("the application validates a newly connected dropdown immediately", async ({ dropdown }) => {
+  const valid = await dropdown.field.evaluate((field: M3eDropdownElement) => {
+    const replacement = document.createElement("m3e-dropdown");
+    replacement.required = true;
+    field.replaceWith(replacement);
+    return replacement.checkValidity();
+  });
+  expect(valid).toBe(false);
+});
+
+Given("a required {string} dropdown in a form", ({ dropdown }, mode: string) => {
+  dropdown.attributes = 'required error-text="Choose a fruit"';
+  if (mode === "multiple") {
+    dropdown.attributes += " multi";
+  } else if (mode === "empty value") {
+    dropdown.attributes += ' value=""';
+    dropdown.options = `<m3e-option value="">None</m3e-option>${dropdown.options}`;
+  } else if (mode === "empty selected") {
+    dropdown.options = `<m3e-option value="" selected>None</m3e-option>${dropdown.options}`;
+  } else if (mode === "empty option") {
+    dropdown.options = `<m3e-option value="">None</m3e-option>${dropdown.options}`;
+  } else if (mode !== "single") {
+    throw new Error(`Unknown dropdown mode: ${mode}`);
+  }
+});
+Then("the dropdown is missing a required value", async ({ dropdown }) =>
+  expect.poll(() => dropdown.field.evaluate((field: M3eDropdownElement) => field.validity.valueMissing)).toBe(true),
+);
+When("the user focuses the dropdown", async ({ dropdown }) => dropdown.field.locator("m3e-select").focus());
+When("the user leaves the dropdown", async ({ page }) => page.getByRole("button", { name: "Reset" }).focus());
+
+Then("the dropdown is pristine and untouched", async ({ dropdown }) =>
+  expect
+    .poll(() =>
+      dropdown.field.evaluate((field: M3eDropdownElement) => ({
+        pristine: field.pristine,
+        untouched: field.untouched,
+      })),
+    )
+    .toEqual({ pristine: true, untouched: true }),
+);
+
+Given("a required dropdown with an initially selected option", ({ dropdown }) => {
+  dropdown.attributes = "required";
+  dropdown.options = `<m3e-option value="">None</m3e-option>
+    <m3e-option value="apple" selected>Apple</m3e-option>
+    <m3e-option value="banana">Banana</m3e-option>`;
+});
+
+When("the application resets the dropdown form and sets its value to {string}", async ({ dropdown }, value: string) =>
+  dropdown.field.evaluate(async (field: M3eDropdownElement, value) => {
+    if (!field.form) throw new Error("The dropdown must be in a form.");
+    field.form.reset();
+    field.value = value;
+    await field.updateComplete;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  }, value),
+);
+
+When("the application resets the dropdown form and reapplies an empty value", async ({ dropdown }) =>
+  dropdown.field.evaluate(async (field: M3eDropdownElement) => {
+    if (!field.form) throw new Error("The dropdown must be in a form.");
+    field.form.reset();
+    field.value = null;
+    await field.updateComplete;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  }),
+);
+
+When("the application adds {string} to the dropdown", async ({ dropdown }, label: string) =>
+  dropdown.field.evaluate(async (field: M3eDropdownElement, label) => {
+    const option = document.createElement("m3e-option");
+    option.value = label.toLowerCase();
+    option.textContent = label;
+    field.append(option);
+    await option.updateComplete;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  }, label),
 );
 
 Given("an empty dropdown with custom empty-state content", ({ dropdown }) => {
@@ -136,19 +244,15 @@ Then("the dropdown has no value", async ({ dropdown }) =>
   expect.poll(() => dropdown.field.evaluate((field: M3eDropdownElement) => field.value)).toBeNull(),
 );
 
+Given("a clearable required dropdown with an initially selected option", ({ dropdown }) => {
+  dropdown.attributes = "clearable required";
+  dropdown.options = `<m3e-option value="apple" selected>Apple</m3e-option>`;
+});
+
 Given("an empty dropdown with value {string}", ({ dropdown }, value: string) => {
   dropdown.attributes = `value="${value}"`;
   dropdown.options = "";
 });
-When("the application adds {string} to the dropdown", async ({ dropdown }, label: string) =>
-  dropdown.field.evaluate((field, label) => {
-    const option = document.createElement("m3e-option");
-    option.value = label.toLowerCase();
-    option.textContent = label;
-    field.append(option);
-  }, label),
-);
-
 When("the application cancels dropdown beforeinput", async ({ dropdown }) =>
   dropdown.field.evaluate((field) => field.addEventListener("beforeinput", (e) => e.preventDefault())),
 );
@@ -326,6 +430,17 @@ When("the application enables the dropdown manual error", async ({ dropdown }) =
 );
 Then("the dropdown displays error text {string}", async ({ dropdown }, message: string) =>
   expect(dropdown.field.locator("m3e-form-field .error")).toContainText(message),
+);
+
+When("the application resets the dropdown form and applies a manual error", async ({ dropdown }) =>
+  dropdown.field.evaluate(async (field: M3eDropdownElement) => {
+    if (!field.form) throw new Error("The dropdown must be in a form.");
+    field.form.reset();
+    field.errorText = "Fruit is unavailable";
+    field.error = true;
+    await field.updateComplete;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  }),
 );
 
 Given("a dropdown with manual error text {string} and slotted error content", ({ dropdown }, message: string) => {

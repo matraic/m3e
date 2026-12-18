@@ -13,6 +13,15 @@ import "@m3e/web/dropdown";
 
 ## 🧪 Examples
 
+Use `m3e-option` to provide choices.
+
+```html
+<m3e-dropdown label="Fruit" name="fruit" value="apple">
+  <m3e-option value="apple">Apple</m3e-option>
+  <!-- Additional items omitted for brevity -->
+</m3e-dropdown>
+```
+
 Set `variant` to `outlined` or `filled`.
 
 ```html
@@ -73,19 +82,24 @@ Use `hide-selection-indicator` to hide the single-selection indicator.
 </m3e-dropdown>
 ```
 
-Configure the floating label, supporting text, and label visibility.
+Configure the floating label and supporting text.
 
 ```html
 <m3e-dropdown label="Fruit" float-label="always"
   hint-text="Choose a favorite" hide-subscript="never">
   <!-- Items omitted for brevity -->
 </m3e-dropdown>
+```
+
+Use `hide-label` to visually hide a label while keeping it accessible.
+
+```html
 <m3e-dropdown label="Favorite fruit" hide-label>
   <!-- Items omitted for brevity -->
 </m3e-dropdown>
 ```
 
-Use `required` and `error-text` to display a validation message.
+Use `required` for a required selection or `error` to apply a custom validity error.
 
 ```html
 <m3e-dropdown label="Favorite fruit" required
@@ -93,14 +107,9 @@ Use `required` and `error-text` to display a validation message.
   <m3e-option value="">None</m3e-option>
   <!-- Additional items omitted for brevity -->
 </m3e-dropdown>
-<!-- Additional fields omitted for brevity -->
-```
-
-Use `error` with `error-text` to apply a custom validity error.
-
-```html
 <m3e-dropdown label="Delivery" value="express" error error-text="Express delivery is unavailable">
-  <!-- Items omitted for brevity -->
+  <m3e-option value="express">Express</m3e-option>
+  <!-- Additional items omitted for brevity -->
 </m3e-dropdown>
 ```
 
@@ -158,13 +167,42 @@ Customize no-data feedback with `no-data-label` and the `no-data` slot.
 Use a dropdown in a form.
 
 ```html
-<form>
+<form id="dropdown-form" class="dropdown-form">
   <m3e-dropdown label="Toppings" name="topping" multi required>
     <m3e-option value="cheese" selected>Extra cheese</m3e-option>
     <!-- Additional items omitted for brevity -->
   </m3e-dropdown>
+  <m3e-button variant="filled" type="submit">Submit</m3e-button>
   <m3e-button type="reset">Reset</m3e-button>
+  <output id="dropdown-result" aria-live="polite"></output>
 </form>
+```
+
+```css
+.dropdown-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.dropdown-form output {
+  flex-basis: 100%;
+}
+```
+
+```js
+const form = document.querySelector("#dropdown-form");
+const result = document.querySelector("#dropdown-result");
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  result.textContent = `Toppings: ${new FormData(form).getAll("topping").join(", ")}`;
+});
+
+form.addEventListener("reset", () => {
+  result.textContent = "";
+});
 ```
 
 The dropdown panel inherits CSS custom properties from the field.

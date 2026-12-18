@@ -109,6 +109,7 @@ import { isFloatLabelType } from "./FloatLabelType";
  *
  * @example
  * A required control displays its validation message after interaction or form submission, replacing the hint.
+ * Subsequent value changes update the feedback and a form reset hides automatic feedback but preserves manual errors.
  *
  * ```html
  * <m3e-form-field>
@@ -847,6 +848,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */ #chipRow?: HTMLElement;
   /** @private */ #removeValueInterceptor?: () => void;
   /** @private */ #directionalityUnsubscribe?: () => void;
+  /** @private */ #validationActivated = false;
   /** @private */ readonly #formResetHandler = () => this.resetControlState();
   /** @private */ readonly #controlInvalidHandler = () => this.#handleControlInvalid();
 
@@ -878,6 +880,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       if (focused) {
         setCustomState(this, "--float-label", true);
       } else {
+        this.#validationActivated = true;
         this._invalid = !(this.#control?.checkValidity?.() ?? true);
         this.notifyControlStateChange();
       }
@@ -979,6 +982,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     }
 
     if (checkValidity) {
+      this.#validationActivated = true;
       this._invalid = !(this.#control?.checkValidity?.() ?? true);
     }
 
@@ -988,6 +992,21 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     if (!this.isUpdatePending) {
       this.performUpdate();
     }
+  }
+
+  /** @internal */
+  notifyControlValueChange(): void {
+    const control = this.#control;
+    if (control instanceof LitElement && control.isUpdatePending) {
+      waitForUpdate(control).then(() => {
+        if (this.#control === control) {
+          this.notifyControlStateChange(this.#validationActivated);
+        }
+      });
+      return;
+    }
+
+    this.notifyControlStateChange(this.#validationActivated);
   }
 
   /** @inheritdoc */
@@ -1046,7 +1065,8 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
   /** @internal */
   resetControlState(): void {
-    this._invalid = false;
+    this.#validationActivated = this.error;
+    if (!this.error) this._invalid = false;
     setTimeout(() => this.notifyControlStateChange());
   }
 
@@ -1298,6 +1318,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
   /** @private */
   #handleControlInvalid(): void {
+    this.#validationActivated = true;
     this._invalid = true;
     this.notifyControlStateChange();
   }
@@ -1310,6 +1331,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
   /** @private */
   #handleControlChange(): void {
+    this.#validationActivated = true;
     this._invalid = !(this.#control?.checkValidity?.() ?? true);
     this.notifyControlStateChange();
   }
@@ -1347,7 +1369,10 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       this.#removeValueInterceptor = undefined;
     }
     this.#control = control;
-    if (control && control !== this.#disconnectedControl) this._invalid = false;
+    if (control && control !== this.#disconnectedControl) {
+      this.#validationActivated = false;
+      this._invalid = false;
+    }
     const root = control?.getRootNode();
     this.#controlRoot = root instanceof Document || root instanceof ShadowRoot ? root : undefined;
     this.#controlForm = control?.form;
@@ -1422,13 +1447,10 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   #bindValueInterceptor(control: FormFieldControl): void {
     if (this.#control !== control || this.#removeValueInterceptor) return;
     if (control instanceof LitElement && !control.hasUpdated) {
-      const value = control.value;
       waitForUpdate(control).then(() => {
         if (this.#control !== control || this.#removeValueInterceptor) return;
         this.#bindValueInterceptor(control);
-        if (!Object.is(control.value, value)) {
-          this.notifyControlStateChange(true);
-        }
+        this.notifyControlValueChange();
       });
       return;
     }
@@ -1436,7 +1458,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     this.#removeValueInterceptor = interceptProperty(control, "value", {
       set: (value, setter) => {
         setter(value);
-        this.notifyControlStateChange(true);
+        this.notifyControlValueChange();
       },
     });
   }

@@ -35,6 +35,16 @@ import "@m3e/web/select";
  * supports single and multiple selection, and participates in form submission and validation.
  *
  * @example
+ * Use `m3e-option` to provide choices.
+ *
+ * ```html
+ * <m3e-dropdown label="Fruit" name="fruit" value="apple">
+ *   <m3e-option value="apple">Apple</m3e-option>
+ *   <!-- Additional items omitted for brevity -->
+ * </m3e-dropdown>
+ * ```
+ *
+ * @example
  * Set `variant` to `outlined` or `filled`.
  *
  * ```html
@@ -101,20 +111,26 @@ import "@m3e/web/select";
  * ```
  *
  * @example
- * Configure the floating label, supporting text, and label visibility.
+ * Configure the floating label and supporting text.
  *
  * ```html
  * <m3e-dropdown label="Fruit" float-label="always"
  *   hint-text="Choose a favorite" hide-subscript="never">
  *   <!-- Items omitted for brevity -->
  * </m3e-dropdown>
+ * ```
+ *
+ * @example
+ * Use `hide-label` to visually hide a label while keeping it accessible.
+ *
+ * ```html
  * <m3e-dropdown label="Favorite fruit" hide-label>
  *   <!-- Items omitted for brevity -->
  * </m3e-dropdown>
  * ```
  *
  * @example
- * Use `required` and `error-text` to display a validation message.
+ * Use `required` for a required selection or `error` to apply a custom validity error.
  *
  * ```html
  * <m3e-dropdown label="Favorite fruit" required
@@ -122,15 +138,9 @@ import "@m3e/web/select";
  *   <m3e-option value="">None</m3e-option>
  *   <!-- Additional items omitted for brevity -->
  * </m3e-dropdown>
- * <!-- Additional fields omitted for brevity -->
- * ```
- *
- * @example
- * Use `error` with `error-text` to apply a custom validity error.
- *
- * ```html
  * <m3e-dropdown label="Delivery" value="express" error error-text="Express delivery is unavailable">
- *   <!-- Items omitted for brevity -->
+ *   <m3e-option value="express">Express</m3e-option>
+ *   <!-- Additional items omitted for brevity -->
  * </m3e-dropdown>
  * ```
  *
@@ -193,13 +203,42 @@ import "@m3e/web/select";
  * Use a dropdown in a form.
  *
  * ```html
- * <form>
+ * <form id="dropdown-form" class="dropdown-form">
  *   <m3e-dropdown label="Toppings" name="topping" multi required>
  *     <m3e-option value="cheese" selected>Extra cheese</m3e-option>
  *     <!-- Additional items omitted for brevity -->
  *   </m3e-dropdown>
+ *   <m3e-button variant="filled" type="submit">Submit</m3e-button>
  *   <m3e-button type="reset">Reset</m3e-button>
+ *   <output id="dropdown-result" aria-live="polite"></output>
  * </form>
+ * ```
+ *
+ * ```css
+ * .dropdown-form {
+ *   display: flex;
+ *   flex-wrap: wrap;
+ *   align-items: flex-start;
+ *   gap: 16px;
+ * }
+ *
+ * .dropdown-form output {
+ *   flex-basis: 100%;
+ * }
+ * ```
+ *
+ * ```js
+ * const form = document.querySelector("#dropdown-form");
+ * const result = document.querySelector("#dropdown-result");
+ *
+ * form.addEventListener("submit", (e) => {
+ *   e.preventDefault();
+ *   result.textContent = `Toppings: ${new FormData(form).getAll("topping").join(", ")}`;
+ * });
+ *
+ * form.addEventListener("reset", () => {
+ *   result.textContent = "";
+ * });
  * ```
  *
  * @example
@@ -341,6 +380,14 @@ export class M3eDropdownElement extends FormFieldPresentation(
 
   constructor() {
     super();
+    this.addEventListener("invalid", () => {
+      if (this.isUpdatePending) this.performUpdate();
+      const field = this.shadowRoot?.querySelector("m3e-form-field");
+      field?.ensureRendered();
+      this.#syncValidity();
+      field?.notifyControlStateChange(true);
+    });
+
     new MutationController(this, {
       config: {
         childList: true,
@@ -441,6 +488,14 @@ export class M3eDropdownElement extends FormFieldPresentation(
   }
 
   /** @inheritdoc */
+  formResetCallback(): void {
+    this.value = this[defaultValue] as string | readonly string[] | null;
+    this.markAsPristine();
+    this.markAsUntouched();
+    this.shadowRoot?.querySelector("m3e-form-field")?.resetControlState();
+  }
+
+  /** @inheritdoc */
   override setCustomValidity(error: string): void {
     super.setCustomValidity(error);
     this.#syncValidity();
@@ -460,7 +515,7 @@ export class M3eDropdownElement extends FormFieldPresentation(
       this.dispatchEvent(new Event("input", { bubbles: true }));
       this.dispatchEvent(new Event("change", { bubbles: true }));
       this.#syncValidity();
-      this.shadowRoot?.querySelector("m3e-form-field")?.notifyControlStateChange();
+      this.shadowRoot?.querySelector("m3e-form-field")?.notifyControlStateChange(true);
       this.dispatchEvent(new Event("clear", { bubbles: true, composed: true }));
     } finally {
       this.#clearing = false;
@@ -637,6 +692,8 @@ export class M3eDropdownElement extends FormFieldPresentation(
     e.stopPropagation();
     if (this.#clearing) return;
     this.value = (e.target as M3eSelectElement).value;
+    this.#syncValidity();
+    this.shadowRoot?.querySelector("m3e-form-field")?.notifyControlStateChange(true);
     this.dispatchEvent(new Event("change", { bubbles: true }));
   }
 }

@@ -129,14 +129,36 @@ Given("the select is required", ({ selects }) => {
   selects.attributes.set("required", "");
 });
 Then("the select is invalid", async ({ selects }) => expect(await selects.validity()).toBe(false));
+Then("the select error is visible", async ({ selects }) =>
+  expect(selects.page.locator("m3e-form-field .error")).toBeVisible(),
+);
 Then("the select is valid", async ({ selects }) => expect(await selects.validity()).toBe(true));
 
+Then("the select is missing a required value", async ({ selects }) =>
+  expect.poll(() => selects.select.evaluate((select: M3eSelectElement) => select.validity.valueMissing)).toBe(true),
+);
+Then("the select error is hidden", async ({ selects }) =>
+  expect(selects.page.locator("m3e-form-field .error")).toBeHidden(),
+);
+When("the application reapplies the select value", async ({ selects }) =>
+  selects.select.evaluate((select: M3eSelectElement) => {
+    // eslint-disable-next-line no-self-assign
+    select.value = select.value;
+  }),
+);
+When("the user leaves the select", async ({ page }) => page.getByRole("button", { name: "After select" }).focus());
 Then("the select listbox is visible", async ({ selects }) => expect(selects.listbox).toBeVisible());
 Then("the select listbox supports multiple selection", async ({ selects }) =>
   expect(selects.listbox).toHaveAttribute("aria-multiselectable", "true"),
 );
 Then("the select values are {string}", async ({ selects }, values: string) =>
   expect.poll(() => selects.value()).toEqual(values.split(",")),
+);
+When("the application sets the select custom validity to {string}", async ({ selects }, message: string) =>
+  selects.select.evaluate((select: M3eSelectElement, value) => select.setCustomValidity(value), message),
+);
+Then("the select validation message is {string}", async ({ selects }, message: string) =>
+  expect.poll(() => selects.select.evaluate((select: M3eSelectElement) => select.validationMessage)).toBe(message),
 );
 Then("the select form submits {string} as the values {string}", async ({ selects }, name: string, values: string) =>
   expect(await selects.formValues(name)).toEqual(values.split(",")),

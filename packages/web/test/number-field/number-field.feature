@@ -6,6 +6,11 @@ Feature: Number field
     When the number field renders
     Then numeric value changes and form reset synchronize immediately
 
+  Scenario: Programmatic values update required feedback after validation
+    Given a required clearable number field in a form
+    When the number field renders
+    Then programmatic number values preserve required feedback timing
+
   Scenario: Locale formatting groups digits and preserves numeric form values
     Given a number field with localized formatting
     When the number field renders

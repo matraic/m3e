@@ -36,17 +36,152 @@ Feature: Dropdown
     When the dropdown renders
     And the user opens the dropdown
     And the user chooses "Banana" in the dropdown
+    And the application clears the recorded dropdown events
     And the dropdown form is reset
     Then the dropdown value is "apple"
     And the dropdown form contains "apple"
+    And the dropdown emitted ""
 
   Scenario: A required field reports missing selection
     Given a required dropdown in a form
     When the dropdown renders
     Then the dropdown is invalid
+    And the dropdown error is visible
     When the user opens the dropdown
     And the user chooses "Apple" in the dropdown
     Then the dropdown is valid
+
+  Scenario: Form validation presents required feedback without focus
+    Given a required dropdown in a form
+    When the dropdown renders
+    Then the dropdown error is hidden
+    When the application checks the dropdown form validity
+    Then the dropdown error is visible
+    When the application sets the dropdown value to "apple"
+    Then the dropdown error is hidden
+    When the application sets the dropdown value to ""
+    Then the dropdown error is visible
+
+  Scenario: Validation before the first render presents required feedback
+    Given a required dropdown in a form
+    When the dropdown renders
+    And the application validates a newly connected dropdown immediately
+    Then the dropdown error is visible
+
+  Scenario: Choosing an empty option presents required feedback without leaving the field
+    Given a required "empty option" dropdown in a form
+    When the dropdown renders
+    And the user opens the dropdown
+    And the user chooses "None" in the dropdown
+    Then the dropdown error is visible
+    When the user opens the dropdown
+    And the user chooses "Apple" in the dropdown
+    Then the dropdown error is hidden
+
+  Scenario Outline: A required dropdown displays an error only after interaction
+    Given a required "<mode>" dropdown in a form
+    When the dropdown renders
+    Then the dropdown is missing a required value
+    And the dropdown error is hidden
+    When the user focuses the dropdown
+    Then the dropdown error is hidden
+    When the user leaves the dropdown
+    Then the dropdown error is visible
+    When the user opens the dropdown
+    And the user chooses "Apple" in the dropdown
+    Then the dropdown error is hidden
+
+    Examples:
+      | mode           |
+      | single         |
+      | multiple       |
+      | empty value    |
+      | empty selected |
+
+  Scenario Outline: Reset clears required feedback and restores an empty initial selection
+    Given a required "<mode>" dropdown in a form
+    When the dropdown renders
+    And the user opens the dropdown
+    And the user chooses "Apple" in the dropdown
+    Then the dropdown error is hidden
+    When the dropdown form is reset
+    Then the dropdown is missing a required value
+    And the dropdown displays ""
+    And the dropdown error is hidden
+    And the dropdown is pristine and untouched
+    When the user focuses the dropdown
+    And the user leaves the dropdown
+    Then the dropdown error is visible
+
+    Examples:
+      | mode           |
+      | single         |
+      | multiple       |
+      | empty value    |
+      | empty selected |
+
+  Scenario: Reset clears required feedback when the value has not changed
+    Given a required dropdown in a form
+    When the dropdown renders
+    And the user focuses the dropdown
+    And the user leaves the dropdown
+    Then the dropdown error is visible
+    When the dropdown form is reset
+    Then the dropdown is missing a required value
+    And the dropdown error is hidden
+    And the dropdown is pristine and untouched
+
+  Scenario: Reset restores a valid initial selection and clears required feedback
+    Given a required dropdown with an initially selected option
+    When the dropdown renders
+    And the user opens the dropdown
+    And the user chooses "None" in the dropdown
+    Then the dropdown error is visible
+    When the dropdown form is reset
+    Then the dropdown value is "apple"
+    And the dropdown form contains "apple"
+    And the dropdown error is hidden
+    And the dropdown is pristine and untouched
+
+  Scenario: A value set immediately after reset remains selected
+    Given a required dropdown in a form
+    When the dropdown renders
+    And the user focuses the dropdown
+    And the user leaves the dropdown
+    Then the dropdown error is visible
+    When the application resets the dropdown form and sets its value to "banana"
+    Then the dropdown value is "banana"
+    And the dropdown form contains "banana"
+    And the dropdown displays "Banana"
+    And the dropdown error is hidden
+
+  Scenario: Reapplying an empty value immediately after reset keeps required feedback hidden
+    Given a required dropdown in a form
+    When the dropdown renders
+    And the user focuses the dropdown
+    And the user leaves the dropdown
+    Then the dropdown error is visible
+    When the application resets the dropdown form and reapplies an empty value
+    Then the dropdown is missing a required value
+    And the dropdown error is hidden
+
+  Scenario: Setting an empty option immediately after reset keeps required feedback hidden
+    Given a required "empty option" dropdown in a form
+    When the dropdown renders
+    And the user focuses the dropdown
+    And the user leaves the dropdown
+    Then the dropdown error is visible
+    When the application resets the dropdown form and sets its value to ""
+    Then the dropdown is missing a required value
+    And the dropdown error is hidden
+    And the dropdown is pristine and untouched
+
+  Scenario: Adding options does not show an error on an untouched required dropdown
+    Given a required dropdown in a form
+    When the dropdown renders
+    And the application adds "Pear" to the dropdown
+    Then the dropdown is missing a required value
+    And the dropdown error is hidden
 
   Scenario: The empty-state label and custom content are forwarded
     Given an empty dropdown with custom empty-state content
@@ -61,6 +196,13 @@ Feature: Dropdown
     And the user clears the dropdown
     Then the dropdown has no value
     And the dropdown emitted "input,change,clear"
+
+  Scenario: Clearing a required dropdown presents required feedback
+    Given a clearable required dropdown with an initially selected option
+    When the dropdown renders
+    And the user clears the dropdown
+    Then the dropdown is missing a required value
+    And the dropdown error is visible
 
   Scenario: A pending value applies when options arrive
     Given an empty dropdown with value "pear"
@@ -211,6 +353,21 @@ Feature: Dropdown
     When the application changes the dropdown error text to ""
     Then the dropdown validation message is "Invalid value."
     And the dropdown displays error text "Invalid value."
+
+  Scenario: Reset preserves a manually forced error
+    Given a dropdown with manual error text "Fruit is unavailable"
+    When the dropdown renders
+    Then the dropdown presents its manual error
+    When the dropdown form is reset
+    Then the dropdown presents its manual error
+    And the dropdown validation message is "Fruit is unavailable"
+
+  Scenario: A manual error applied immediately after reset remains visible
+    Given a required dropdown in a form
+    When the dropdown renders
+    And the application resets the dropdown form and applies a manual error
+    Then the dropdown presents its manual error
+    And the dropdown validation message is "Fruit is unavailable"
 
   Scenario: Manual validation without error text uses the fallback message
     Given a dropdown with manual error text ""

@@ -639,7 +639,7 @@ export class M3eSelectElement
 
     this.requestUpdate();
 
-    this.#formField?.notifyControlStateChange(true);
+    this.#formField?.notifyControlValueChange();
   }
 
   /** @private */

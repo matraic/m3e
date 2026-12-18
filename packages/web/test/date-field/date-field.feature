@@ -77,6 +77,11 @@ Feature: Date field
       When the date field form is reset
       Then the date field and form are empty
 
+    Scenario: Programmatic values update required feedback after validation
+      Given a required date field in a form
+      When the date field renders
+      Then programmatic date values preserve required feedback timing
+
     Scenario: Reporting a required date field focuses its input
       Given a required date field in a form
       When the date field renders

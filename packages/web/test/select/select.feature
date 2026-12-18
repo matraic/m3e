@@ -196,9 +196,30 @@ Feature: Select
       And the select is required
       When the select renders
       Then the select is invalid
+      And the select error is visible
       When the user opens the select
       And the user chooses "Apples" in the select
       Then the select is valid
+
+    Scenario: A required select displays an error only after interaction
+      Given a single-select labelled "Fruit"
+      And the select is required
+      When the select renders
+      Then the select is missing a required value
+      And the select error is hidden
+      When the application reapplies the select value
+      Then the select error is hidden
+      When the user focuses the select
+      Then the select error is hidden
+      When the user leaves the select
+      Then the select error is visible
+      When the user opens the select
+      And the user chooses "Apples" in the select
+      Then the select error is hidden
+      When the application sets the select value to ""
+      Then the select error is visible
+      When the application sets the select value to "apple"
+      Then the select error is hidden
 
   Rule: A multi-select allows independent choices
 
@@ -225,6 +246,18 @@ Feature: Select
       And the select starts with value "js,ts"
       When the select renders
       Then the select values are "js,ts"
+
+    Scenario: Reapplying multiple values does not expose an untouched custom error
+      Given a multi-select labelled "Language"
+      And the select starts with value "js,py"
+      When the select renders
+      And the application sets the select custom validity to "Choose another language"
+      And the application reapplies the select value
+      Then the select validation message is "Choose another language"
+      And the select error is hidden
+      When the user focuses the select
+      And the user leaves the select
+      Then the select error is visible
 
     Scenario: All selected values are submitted
       Given a multi-select labelled "Language"

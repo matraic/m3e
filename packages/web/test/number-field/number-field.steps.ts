@@ -1215,6 +1215,22 @@ Given("a required clearable number field in a form", ({ numberField }) => {
   numberField.markup = `<form><m3e-number-field name="amount" label="Amount" required clearable step="any">
     </m3e-number-field></form>`;
 });
+Then("programmatic number values preserve required feedback timing", async ({ numberField }) => {
+  const error = numberField.field.locator("m3e-form-field .error");
+  await expect(error).toBeHidden();
+
+  await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.value = 12.5;
+    await field.updateComplete;
+    field.value = null;
+    await field.updateComplete;
+  });
+  await expect(error).toBeHidden();
+
+  const valid = await numberField.input.evaluate((input: HTMLInputElement) => input.checkValidity());
+  expect(valid).toBe(false);
+  await expect(error).toBeVisible();
+});
 When("the browser autofills the number field input without an input event", async ({ autofill }) =>
   autofill.forceAutofill('document.querySelector("m3e-number-field").shadowRoot.querySelector("input")', "12.5", true),
 );

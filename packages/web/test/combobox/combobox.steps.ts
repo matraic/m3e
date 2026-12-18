@@ -117,6 +117,22 @@ Then("canceling beforeinput preserves the input and value", async ({ combobox })
 Given("a combobox requiring an option", ({ combobox }) => {
   combobox.markup = `<form><m3e-combobox label="Fruit" name="fruit" require-selection required>${options}</m3e-combobox></form>`;
 });
+Then("programmatic values preserve required feedback timing", async ({ combobox }) => {
+  const error = combobox.field.locator("m3e-form-field .error");
+  await expect(error).toBeHidden();
+
+  await combobox.field.evaluate(async (field: M3eComboboxElement) => {
+    field.value = "pear";
+    await field.updateComplete;
+    field.value = null;
+    await field.updateComplete;
+  });
+  await expect(error).toBeHidden();
+
+  const valid = await combobox.input.evaluate((input: HTMLInputElement) => input.checkValidity());
+  expect(valid).toBe(false);
+  await expect(error).toBeVisible();
+});
 Then("unmatched text is discarded and selecting an option satisfies required", async ({ combobox, page }) => {
   expect(await combobox.field.evaluate((field: HTMLElementTagNameMap["m3e-combobox"]) => field.checkValidity())).toBe(
     false,

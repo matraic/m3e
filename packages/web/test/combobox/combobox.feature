@@ -37,6 +37,11 @@ Feature: Combobox
     When the combobox renders
     Then unmatched text is discarded and selecting an option satisfies required
 
+  Scenario: Programmatic values update required feedback after validation
+    Given a combobox requiring an option
+    When the combobox renders
+    Then programmatic values preserve required feedback timing
+
   Scenario: Multiple selection creates and removes chips
     Given a multiple combobox with an initial value
     When the combobox renders

@@ -613,12 +613,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** Called when the associated form is reset. */
   formResetCallback(): void {
-    const value = this[defaultValue];
-    if (value !== null && (typeof value !== "number" || !Number.isFinite(value))) {
-      throw new Error("The number field default value is invalid.");
-    }
-
-    this.value = value;
+    this.value = this[defaultValue] as number | null;
     if (this._input) this._input.value = "";
     this.#writeInputValue();
     this.requestUpdate();

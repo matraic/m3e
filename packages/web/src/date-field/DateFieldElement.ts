@@ -584,8 +584,7 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
 
   /** Called when the associated form is reset. */
   formResetCallback(): void {
-    const value = this[defaultValue];
-    if (value !== null && !(value instanceof Date)) throw new Error("The date field default value is invalid.");
+    const value = this[defaultValue] as Date | null;
     this.value = value;
     this._input?.resetValue(value);
     this.#syncValidity();

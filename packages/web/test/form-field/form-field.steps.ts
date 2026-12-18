@@ -550,6 +550,12 @@ Then("the form field control is valid", async ({ formField }) =>
 );
 Then("the form field error is hidden", async ({ formField }) => expect(formField.field.locator(".error")).toBeHidden());
 
+When("the application sets the form field control value to {string}", async ({ formField }, value: string) =>
+  formField.control.evaluate((element: HTMLInputElement, value) => {
+    element.value = value;
+  }, value),
+);
+
 Given("a required form field without an error message", ({ formField }) => {
   formField.html = formField.markup("Required field", 'hide-subscript="never"', "required");
 });
@@ -679,6 +685,10 @@ Given("a required form field in a form", ({ formField }) => {
 When("the application resets the form", async ({ page }) =>
   page.locator("#form").evaluate((form: HTMLFormElement) => form.reset()),
 );
+
+Given("the form field is inside a form", ({ formField }) => {
+  formField.html = `<form id="form">${formField.html}</form>`;
+});
 
 Given("a required form field", ({ formField }) => {
   formField.html = formField.markup("Name", "", "required");

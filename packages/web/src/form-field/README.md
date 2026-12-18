@@ -50,7 +50,7 @@ Place hint text in the `hint` slot. Use `hide-subscript="never"` to keep the sub
 </m3e-form-field>
 ```
 
-A required control displays its validation message after interaction or form submission, replacing the hint.
+A required control displays its validation message after interaction or form submission, replacing the hint. Subsequent value changes update the feedback and a form reset hides automatic feedback but preserves manual errors.
 
 ```html
 <m3e-form-field>

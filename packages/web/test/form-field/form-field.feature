@@ -309,6 +309,21 @@ Feature: Form field
       And the form field error is hidden
       And the form field control is not described by "This field is required"
 
+    Scenario: Programmatic values update feedback only after validation is triggered
+      Given a required form field with hint and error
+      When the form field renders
+      And the application sets the form field control value to "Ada"
+      And the application sets the form field control value to ""
+      Then the form field hint is visible
+      And the form field error is hidden
+      When the user focuses the form field control
+      And the user leaves the form field control
+      Then the form field error is visible
+      When the application sets the form field control value to "Ada"
+      Then the form field error is hidden
+      When the application sets the form field control value to ""
+      Then the form field error is visible
+
     Scenario: Native validation supplies an error when no error is slotted
       Given a required form field without an error message
       When the form field renders
@@ -432,6 +447,21 @@ Feature: Form field
       When the application resets the form
       Then the form field control is valid
       And the form field hint is visible
+      When the application sets the form field control value to "Ada"
+      And the application sets the form field control value to ""
+      Then the form field error is hidden
+      When the user focuses the form field control
+      And the user leaves the form field control
+      Then the form field error is visible
+
+    Scenario: Resetting a form preserves a manually forced error
+      Given a form field with a manually forced error
+      And the form field is inside a form
+      When the form field renders
+      Then the form field error is visible
+      When the application resets the form
+      Then the form field error is visible
+      And the form field control fails native validity
 
   Rule: Required markers reflect the control
 

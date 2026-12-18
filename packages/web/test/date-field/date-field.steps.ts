@@ -220,6 +220,26 @@ Given("a required date field in a form", ({ dateField }) => {
   dateField.markup = `<form><m3e-date-field label="Date" name="date" required error-text="Choose a date">
     </m3e-date-field></form>`;
 });
+Then("programmatic date values preserve required feedback timing", async ({ dateField }) => {
+  const error = dateField.field.locator("m3e-form-field .error");
+  await expect(error).toBeHidden();
+
+  const valid = await dateField.field.evaluate((field: M3eDateFieldElement) => field.reportValidity());
+  expect(valid).toBe(false);
+  await expect(error).toBeVisible();
+
+  await dateField.field.evaluate(async (field: M3eDateFieldElement) => {
+    field.value = new Date(2026, 0, 20);
+    await field.updateComplete;
+  });
+  await expect(error).toBeHidden();
+
+  await dateField.field.evaluate(async (field: M3eDateFieldElement) => {
+    field.value = null;
+    await field.updateComplete;
+  });
+  await expect(error).toBeVisible();
+});
 Then("the empty date field is invalid", async ({ dateField }) => {
   expect(await dateField.form.evaluate((form: HTMLFormElement) => form.checkValidity())).toBe(false);
   expect(await dateField.field.evaluate((field: M3eDateFieldElement) => field.validity.valueMissing)).toBe(true);
