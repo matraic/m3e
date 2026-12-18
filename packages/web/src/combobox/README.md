@@ -35,15 +35,6 @@ Set `variant` to `outlined` or `filled`.
 </m3e-combobox>
 ```
 
-Allow free text alongside matching suggestions.
-
-```html
-<m3e-combobox label="Fruit or custom value" hint-text="Choose an option or enter your own">
-  <m3e-option value="apple">Apple</m3e-option>
-  <!-- Additional items omitted for brevity -->
-</m3e-combobox>
-```
-
 Use `require-selection` to discard unmatched text on commit.
 
 ```html
