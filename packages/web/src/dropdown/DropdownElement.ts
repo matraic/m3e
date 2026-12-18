@@ -426,7 +426,10 @@ export class M3eDropdownElement extends FormFieldPresentation(
    */
   @property({ attribute: "no-data-label" }) noDataLabel = "No options";
 
-  /** The selected value(s). */
+  /**
+   * The selected value(s).
+   * @default null
+   */
   @property({ converter: commaSeparatedStringConverter })
   get value(): string | readonly string[] | null {
     if (!this._value?.length) return null;

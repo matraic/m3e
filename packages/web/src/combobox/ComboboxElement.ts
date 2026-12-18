@@ -598,7 +598,10 @@ export class M3eComboboxElement extends FormFieldPresentation(
   @property({ attribute: "results-label" }) resultsLabel: string | ((count: number) => string) = (count) =>
     `${count} options`;
 
-  /** The selected value(s). */
+  /**
+   * The selected value(s).
+   * @default null
+   */
   @property({ converter: commaSeparatedStringConverter })
   get value(): string | readonly string[] | null {
     if (!this._value?.length) return null;

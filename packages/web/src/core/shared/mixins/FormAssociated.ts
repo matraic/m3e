@@ -28,7 +28,10 @@ export interface FormAssociatedMixin extends LabelledMixin, DisabledMixin, Attac
   /** The default value (value or checked state) of the element. */
   readonly [defaultValue]: unknown;
 
-  /** The name that identifies the element when submitting the associated form. */
+  /**
+   * The name that identifies the element when submitting the associated form.
+   * @default ""
+   */
   name: string;
 }
 
@@ -88,7 +91,10 @@ export function FormAssociated<T extends Constructor<LitElement & DisabledMixin 
       return this[_defaultValue];
     }
 
-    /** The name that identifies the element when submitting the associated form. */
+    /**
+     * The name that identifies the element when submitting the associated form.
+     * @default ""
+     */
     @property({ noAccessor: true }) get name() {
       return this.getAttribute("name") ?? "";
     }

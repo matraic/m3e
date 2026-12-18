@@ -393,7 +393,10 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     this.addEventListener("invalid", () => this._input?.checkValidity());
   }
 
-  /** The selected date and time. */
+  /**
+   * The selected date and time.
+   * @default null
+   */
   @property({ converter: dateConverter })
   get value(): Date | null {
     return this._value ?? null;
@@ -406,130 +409,256 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     this._value = value;
   }
 
-  /** The interaction mode for date and time entry. */
+  /**
+   * The interaction mode for date and time entry.
+   * @default "date"
+   */
   @property({ useDefault: true }) type: DateInputType = "date";
 
-  /** The time format used by the input and timepicker. */
+  /**
+   * The time format used by the input and timepicker.
+   * @default "12"
+   */
   @property({ attribute: "time-format", useDefault: true }) timeFormat: DateInputTimeFormat = "12";
 
-  /** Whether seconds are editable. */
+  /**
+   * Whether seconds are editable.
+   * @default false
+   */
   @property({ attribute: "show-seconds", type: Boolean }) showSeconds = false;
 
-  /** The presentation variant for both pickers. */
+  /**
+   * The presentation variant for both pickers.
+   * @default "auto"
+   */
   @property({ attribute: "picker-variant" }) pickerVariant: DatepickerVariant = "auto";
 
-  /** The initial calendar view. */
+  /**
+   * The initial calendar view.
+   * @default "month"
+   */
   @property({ attribute: "datepicker-start-view" }) datepickerStartView: CalendarView = "month";
 
-  /** The initial calendar period. */
+  /**
+   * The initial calendar period.
+   * @default null
+   */
   @property({ attribute: "datepicker-start-at", converter: dateConverter }) datepickerStartAt: Date | null = null;
 
-  /** A predicate identifying dates to highlight in the calendar. */
+  /**
+   * A predicate identifying dates to highlight in the calendar.
+   * @default null
+   */
   @property({ attribute: false }) specialDates: ((date: Date) => boolean) | null = null;
 
-  /** The timepicker's layout orientation. */
+  /**
+   * The timepicker's layout orientation.
+   * @default "vertical"
+   */
   @property({ attribute: "timepicker-orientation" }) timepickerOrientation: TimepickerOrientation = "vertical";
 
-  /** The initial timepicker mode. */
+  /**
+   * The initial timepicker mode.
+   * @default "dial"
+   */
   @property({ attribute: "timepicker-mode" }) timepickerMode: TimepickerMode = "dial";
 
-  /** Whether the timepicker mode toggle is hidden. */
+  /**
+   * Whether the timepicker mode toggle is hidden.
+   * @default false
+   */
   @property({ attribute: "timepicker-hide-mode-toggle", type: Boolean }) timepickerHideModeToggle = false;
 
-  /** The earliest permitted date. */
+  /**
+   * The earliest permitted date.
+   * @default null
+   */
   @property({ attribute: "min-date", converter: dateConverter }) minDate: Date | null = null;
 
-  /** The latest permitted date. */
+  /**
+   * The latest permitted date.
+   * @default null
+   */
   @property({ attribute: "max-date", converter: dateConverter }) maxDate: Date | null = null;
 
-  /** The earliest permitted time. */
+  /**
+   * The earliest permitted time.
+   * @default null
+   */
   @property({ attribute: "min-time", converter: timeConverter }) minTime: TimeParts | null = null;
 
-  /** The latest permitted time. */
+  /**
+   * The latest permitted time.
+   * @default null
+   */
   @property({ attribute: "max-time", converter: timeConverter }) maxTime: TimeParts | null = null;
 
-  /** A predicate identifying dates that cannot be selected. */
+  /**
+   * A predicate identifying dates that cannot be selected.
+   * @default null
+   */
   @property({ attribute: false }) blackoutDates: ((date: Date) => boolean) | null = null;
 
-  /** A predicate identifying times that cannot be selected. */
+  /**
+   * A predicate identifying times that cannot be selected.
+   * @default undefined
+   */
   @property({ attribute: false }) blackoutTimes?: (time: TimeParts) => boolean;
 
-  /** Whether a value is required. */
+  /**
+   * Whether a value is required.
+   * @default false
+   */
   @property({ type: Boolean, useDefault: true }) required = false;
 
-  /** Whether editing is disabled while the field remains focusable. */
+  /**
+   * Whether editing is disabled while the field remains focusable.
+   * @default false
+   */
   @property({ type: Boolean, reflect: true, useDefault: true }) readonly = false;
 
-  /** Whether the field offers a clear button. */
+  /**
+   * Whether the field offers a clear button.
+   * @default false
+   */
   @property({ type: Boolean, reflect: true }) clearable = false;
 
-  /** The accessible label of the clear button. */
+  /**
+   * The accessible label of the clear button.
+   * @default "Clear"
+   */
   @property({ attribute: "clear-label" }) clearLabel = "Clear";
 
-  /** The accessible label of the month segment. */
+  /**
+   * The accessible label of the month segment.
+   * @default "Month"
+   */
   @property({ attribute: "month-label" }) monthLabel = "Month";
 
-  /** The accessible label of the day segment. */
+  /**
+   * The accessible label of the day segment.
+   * @default "Day"
+   */
   @property({ attribute: "day-label" }) dayLabel = "Day";
 
-  /** The accessible label of the year segment. */
+  /**
+   * The accessible label of the year segment.
+   * @default "Year"
+   */
   @property({ attribute: "year-label" }) yearLabel = "Year";
 
-  /** The accessible label of the hour segment. */
+  /**
+   * The accessible label of the hour segment.
+   * @default "Hour"
+   */
   @property({ attribute: "hour-label" }) hourLabel = "Hour";
 
-  /** The accessible label of the minute segment. */
+  /**
+   * The accessible label of the minute segment.
+   * @default "Minute"
+   */
   @property({ attribute: "minute-label" }) minuteLabel = "Minute";
 
-  /** The accessible label of the second segment. */
+  /**
+   * The accessible label of the second segment.
+   * @default "Second"
+   */
   @property({ attribute: "second-label" }) secondLabel = "Second";
 
-  /** The accessible label of the period segment. */
+  /**
+   * The accessible label of the period segment.
+   * @default "Period"
+   */
   @property({ attribute: "period-label" }) periodLabel = "Period";
 
-  /** The accessible label of the calendar button. */
+  /**
+   * The accessible label of the calendar button.
+   * @default "Open calendar"
+   */
   @property({ attribute: "datepicker-label" }) datepickerLabel = "Open calendar";
 
-  /** The accessible label of the timepicker button. */
+  /**
+   * The accessible label of the timepicker button.
+   * @default "Open time picker"
+   */
   @property({ attribute: "timepicker-label" }) timepickerLabel = "Open time picker";
 
-  /** The label of the picker confirmation buttons. */
+  /**
+   * The label of the picker confirmation buttons.
+   * @default "OK"
+   */
   @property({ attribute: "confirm-label" }) confirmLabel = "OK";
 
-  /** The label of the picker dismissal buttons. */
+  /**
+   * The label of the picker dismissal buttons.
+   * @default "Cancel"
+   */
   @property({ attribute: "dismiss-label" }) dismissLabel = "Cancel";
 
-  /** The calendar picker's header label. */
+  /**
+   * The calendar picker's header label.
+   * @default "Select date"
+   */
   @property({ attribute: "calendar-label" }) calendarLabel = "Select date";
 
-  /** The accessible label of the calendar's previous-month button. */
+  /**
+   * The accessible label of the calendar's previous-month button.
+   * @default "Previous month"
+   */
   @property({ attribute: "previous-month-label" }) previousMonthLabel = "Previous month";
 
-  /** The accessible label of the calendar's previous-year button. */
+  /**
+   * The accessible label of the calendar's previous-year button.
+   * @default "Previous year"
+   */
   @property({ attribute: "previous-year-label" }) previousYearLabel = "Previous year";
 
-  /** The accessible label of the calendar's previous multi-year button. */
+  /**
+   * The accessible label of the calendar's previous multi-year button.
+   * @default "Previous 24 years"
+   */
   @property({ attribute: "previous-multi-year-label" }) previousMultiYearLabel = "Previous 24 years";
 
-  /** The accessible label of the calendar's next-month button. */
+  /**
+   * The accessible label of the calendar's next-month button.
+   * @default "Next month"
+   */
   @property({ attribute: "next-month-label" }) nextMonthLabel = "Next month";
 
-  /** The accessible label of the calendar's next-year button. */
+  /**
+   * The accessible label of the calendar's next-year button.
+   * @default "Next year"
+   */
   @property({ attribute: "next-year-label" }) nextYearLabel = "Next year";
 
-  /** The accessible label of the calendar's next multi-year button. */
+  /**
+   * The accessible label of the calendar's next multi-year button.
+   * @default "Next 24 years"
+   */
   @property({ attribute: "next-multi-year-label" }) nextMultiYearLabel = "Next 24 years";
 
-  /** The timepicker's dial mode header. */
+  /**
+   * The timepicker's dial mode header.
+   * @default "Select time"
+   */
   @property({ attribute: "timepicker-dial-label" }) timepickerDialLabel = "Select time";
 
-  /** The timepicker's input mode header. */
+  /**
+   * The timepicker's input mode header.
+   * @default "Edit time"
+   */
   @property({ attribute: "timepicker-input-label" }) timepickerInputLabel = "Edit time";
 
-  /** The accessible label of the timepicker's mode toggle. */
+  /**
+   * The accessible label of the timepicker's mode toggle.
+   * @default "Toggle input picker"
+   */
   @property({ attribute: "timepicker-mode-toggle-label" }) timepickerModeToggleLabel = "Toggle input picker";
 
-  /** The accessible label of the timepicker's AM/PM toggle. */
+  /**
+   * The accessible label of the timepicker's AM/PM toggle.
+   * @default "AM or PM"
+   */
   @property({ attribute: "timepicker-period-toggle-label" }) timepickerPeriodToggleLabel = "AM or PM";
 
   /** Whether the field is a candidate for constraint validation. */
