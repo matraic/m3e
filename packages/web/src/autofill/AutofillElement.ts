@@ -21,8 +21,9 @@ export interface AutofillEventDetail {
  *
  * @example
  * ```html
- * <input id="email" type="email" autocomplete="email">
- * <m3e-autofill for="email"></m3e-autofill>
+ * <label for="autofill-address">Street address</label>
+ * <input id="autofill-address" name="address" type="text" autocomplete="street-address">
+ * <m3e-autofill id="autofill-monitor" for="autofill-address"></m3e-autofill>
  * ```
  *
  * @tag m3e-autofill
