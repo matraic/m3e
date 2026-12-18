@@ -67,6 +67,22 @@ Feature: Combobox
     When the combobox renders
     Then labels and custom validation remain synchronized with the editor
 
+  Scenario Outline: An explicit error is presented immediately
+    Given a "<mode>" combobox with an explicit error and error text "<message>"
+    When the combobox renders
+    Then the combobox presents the explicit error "<expected>"
+    When the application clears the combobox explicit error
+    Then the combobox clears the explicit error presentation
+    When the application enables the combobox explicit error
+    Then the combobox presents the explicit error "<expected>"
+
+    Examples:
+      | mode   | message     | expected       |
+      | single | Unavailable | Unavailable    |
+      | multi  | Unavailable | Unavailable    |
+      | single |             | Invalid value. |
+      | multi  |             | Invalid value. |
+
   Scenario: Enter commits chips without submitting and single entry submits
     Given a multiple combobox with an initial value
     When the combobox renders

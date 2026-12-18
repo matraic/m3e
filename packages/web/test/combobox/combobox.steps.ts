@@ -245,6 +245,40 @@ Then("labels and custom validation remain synchronized with the editor", async (
   );
 });
 
+Given(
+  "a {string} combobox with an explicit error and error text {string}",
+  ({ combobox }, mode: string, message: string) => {
+    combobox.markup = `<m3e-combobox label="Fruit" value="apple" ${mode === "multi" ? "multi" : ""}
+    error error-text="${message}">${options}</m3e-combobox>`;
+  },
+);
+Then("the combobox presents the explicit error {string}", async ({ combobox }, message: string) => {
+  await expect
+    .poll(() => combobox.field.locator("m3e-form-field").evaluate((field) => field.matches(":state(--invalid)")))
+    .toBe(true);
+  await expect(combobox.field.locator("m3e-form-field").locator(".error")).toBeVisible();
+  await expect(combobox.field.locator("m3e-form-field").locator(".error")).toContainText(message);
+  await expect
+    .poll(() => combobox.field.evaluate((field: M3eComboboxElement) => field.validity.customError))
+    .toBe(true);
+});
+When("the application clears the combobox explicit error", async ({ combobox }) =>
+  combobox.field.evaluate((field: M3eComboboxElement) => {
+    field.error = false;
+  }),
+);
+Then("the combobox clears the explicit error presentation", async ({ combobox }) => {
+  await expect
+    .poll(() => combobox.field.locator("m3e-form-field").evaluate((field) => field.matches(":state(--invalid)")))
+    .toBe(false);
+  await expect.poll(() => combobox.field.evaluate((field: M3eComboboxElement) => field.validity.valid)).toBe(true);
+});
+When("the application enables the combobox explicit error", async ({ combobox }) =>
+  combobox.field.evaluate((field: M3eComboboxElement) => {
+    field.error = true;
+  }),
+);
+
 Then("Enter commits a chip while single entry supports implicit submission", async ({ combobox, page }) => {
   await page.evaluate(() => {
     const form = document.querySelector("form")!;
@@ -892,4 +926,3 @@ Then("disabling a selected option retains pending values and free entry chips", 
     "Custom",
   ]);
 });
-

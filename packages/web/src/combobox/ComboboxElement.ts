@@ -69,16 +69,6 @@ import "@m3e/web/icon-button";
  * ```
  *
  * @example
- * Allow free text alongside matching suggestions.
- *
- * ```html
- * <m3e-combobox label="Fruit or custom value" hint-text="Choose an option or enter your own">
- *   <m3e-option value="apple">Apple</m3e-option>
- *   <!-- Additional items omitted for brevity -->
- * </m3e-combobox>
- * ```
- *
- * @example
  * Use `require-selection` to discard unmatched text on commit.
  *
  * ```html
@@ -768,6 +758,7 @@ export class M3eComboboxElement extends FormFieldPresentation(
         hide-subscript="${this.hideSubscript}"
         float-label="${this.floatLabel}"
         ?hide-label=${this.hideLabel}
+        ?error=${this.error}
       >
         <label slot="label" for="field"><slot name="label">${this.label}</slot></label>
         <slot name="prefix" slot="prefix"></slot>
@@ -776,7 +767,9 @@ export class M3eComboboxElement extends FormFieldPresentation(
         ${this.suffixText ? html`<span slot="suffix-text">${this.suffixText}</span>` : nothing}
         <slot name="suffix" slot="suffix"></slot>
         <slot name="hint" slot="hint">${this.hintText}</slot>
-        <slot name="error" slot="error">${this.errorText || this.validationMessage}</slot>
+        <slot name="error" slot="error"
+          >${this.error ? this.errorText || "Invalid value." : this.errorText || this.validationMessage}</slot
+        >
       </m3e-form-field>
       ${this.#renderAutocomplete()}`;
   }
