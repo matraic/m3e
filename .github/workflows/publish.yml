@@ -21,12 +21,17 @@ on:
         description: Publish @m3e/icons
         type: boolean
         default: false
+      deploy_pages:
+        description: Deploy the showcase to GitHub Pages
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   publish:
+    if: github.event_name == 'release' || inputs.publish_web || inputs.publish_react || inputs.publish_mcp || inputs.publish_icons || !inputs.deploy_pages
     runs-on: ubuntu-latest
     environment: npm
     permissions:
@@ -35,9 +40,9 @@ jobs:
 
     steps:
       - name: Require a package selection
-        if: github.event_name == 'workflow_dispatch' && !inputs.publish_web && !inputs.publish_react && !inputs.publish_mcp && !inputs.publish_icons
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish_web && !inputs.publish_react && !inputs.publish_mcp && !inputs.publish_icons && !inputs.deploy_pages
         run: |
-          echo "::error::Select at least one package to publish."
+          echo "::error::Select at least one package to publish or deploy the showcase."
           exit 1
 
       - uses: actions/checkout@v6
@@ -63,3 +68,52 @@ jobs:
       - name: Publish @m3e/icons
         if: github.event_name == 'release' || inputs.publish_icons
         run: npm publish --provenance --access public --workspace=@m3e/icons
+
+  deploy-pages:
+    if: >-
+      !cancelled() && (github.event_name == 'release' || inputs.deploy_pages) &&
+      (needs.publish.result == 'success' || (github.event_name == 'workflow_dispatch' && needs.publish.result == 'skipped'))
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Wait for the showcase bundle
+        run: |
+          version=$(node --input-type=module -e '
+            import { webBuild } from "./docs/showcase.config.js";
+            if (!webBuild || webBuild === "dev") {
+              console.error("The showcase must reference a published npm version.");
+              process.exit(1);
+            }
+            console.log(webBuild);
+          ')
+          url="https://cdn.jsdelivr.net/npm/@m3e/web@${version}/dist/all.min.js"
+
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error --location --max-time 30 --output /dev/null "$url"; then
+              echo "Showcase bundle is available: $url"
+              exit 0
+            fi
+            echo "Attempt $attempt of 30 failed; waiting for $url"
+            if [ "$attempt" -lt 30 ]; then sleep 15; fi
+          done
+
+          echo "::error::The showcase bundle is not available on jsDelivr: $url"
+          exit 1
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+      - name: Deploy showcase
+        id: deployment
+        uses: actions/deploy-pages@v4
