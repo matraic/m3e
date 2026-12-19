@@ -107,7 +107,7 @@ async function loadCommits(content, release, previousRelease, retryLoading) {
 
     const hasDocumentationCommits = commits.some((commit) => /^docs(?:\([^)]*\))?!?:/i.test(commit.commit.message));
     const changes = commits.filter(
-      (commit) => !/^(?:chore|test|docs|refactor|release)(?:\([^)]*\))?!?:/i.test(commit.commit.message),
+      (commit) => !/^(?:build|chore|test|docs|refactor|release)(?:\([^)]*\))?!?:/i.test(commit.commit.message),
     );
     const list = document.createDocumentFragment();
     for (const commit of changes) {
