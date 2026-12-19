@@ -25,7 +25,7 @@ import {
   waitForUpdate,
 } from "@m3e/web/core";
 
-import { FormFieldPresentation } from "@m3e/web/form-field";
+import { FormFieldLightDomStyle, FormFieldPresentation } from "@m3e/web/form-field";
 import { AutocompleteFilterMode, AutocompleteQueryEventDetail } from "@m3e/web/autocomplete";
 import { M3eOptionElement } from "@m3e/web/option";
 import { InputChipSetChangeEventDetail, M3eInputChipElement, M3eInputChipSetElement } from "@m3e/web/chips";
@@ -422,6 +422,7 @@ export class M3eComboboxElement extends FormFieldPresentation(
         --m3e-icon-size: var(--m3e-form-field-icon-size, 24px);
       }
     `,
+    FormFieldLightDomStyle,
   ];
 
   /** @private */ private _value = new Array<string>();

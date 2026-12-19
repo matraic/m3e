@@ -5,7 +5,7 @@ import { ifDefined } from "lit/directives/if-defined.js";
 import { live } from "lit/directives/live.js";
 
 import { AttachInternals, customElement, Disabled, FormAssociated, formValue, internals } from "@m3e/web/core";
-import { FormFieldPresentation } from "@m3e/web/form-field";
+import { FormFieldLightDomStyle, FormFieldPresentation } from "@m3e/web/form-field";
 import type { M3eTextareaAutosizeElement } from "@m3e/web/textarea-autosize";
 
 import "@m3e/web/form-field";
@@ -264,60 +264,63 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
   }
 
   /** The styles of the element. */
-  static override styles: CSSResultGroup = css`
-    :host {
-      display: inline-block;
-      min-width: 0;
-      vertical-align: middle;
-      width: var(--m3e-form-field-width, 270px);
-    }
-    :host([hidden]) {
-      display: none;
-    }
-    .field {
-      min-width: 0;
-      width: 100%;
-    }
-    textarea {
-      resize: vertical;
-    }
-    .field[variant="outlined"] textarea {
-      margin-block: var(--_form-field-textarea-block-space);
-    }
-    :host(:not([autosize])) .field {
-      --_form-field-textarea-content-margin-bottom: 0px;
-    }
-    :host(:not([autosize])) textarea {
-      padding-block-end: 8px;
-      margin-inline-end: calc(0px - var(--_form-field-textarea-trailing-space, 0px));
-      padding-inline-end: var(--_form-field-textarea-trailing-space, 0px);
-    }
-    :host(:not([autosize])) .field[variant="outlined"] textarea {
-      margin-block: 0;
-      padding-block: var(--_form-field-textarea-block-space);
-    }
-    .subscript {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-    .hint {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    .counter {
-      flex: 0 0 auto;
-      white-space: nowrap;
-    }
-    .action-icon,
-    ::slotted([slot="clear-icon"]) {
-      width: 1em;
-      font-size: var(--m3e-form-field-icon-size, 24px);
-    }
-    slot[name="clear-icon"] {
-      --m3e-icon-size: var(--m3e-form-field-icon-size, 24px);
-    }
-  `;
+  static override styles: CSSResultGroup = [
+    css`
+      :host {
+        display: inline-block;
+        min-width: 0;
+        vertical-align: middle;
+        width: var(--m3e-form-field-width, 270px);
+      }
+      :host([hidden]) {
+        display: none;
+      }
+      .field {
+        min-width: 0;
+        width: 100%;
+      }
+      textarea {
+        resize: vertical;
+      }
+      .field[variant="outlined"] textarea {
+        margin-block: var(--_form-field-textarea-block-space);
+      }
+      :host(:not([autosize])) .field {
+        --_form-field-textarea-content-margin-bottom: 0px;
+      }
+      :host(:not([autosize])) textarea {
+        padding-block-end: 8px;
+        margin-inline-end: calc(0px - var(--_form-field-textarea-trailing-space, 0px));
+        padding-inline-end: var(--_form-field-textarea-trailing-space, 0px);
+      }
+      :host(:not([autosize])) .field[variant="outlined"] textarea {
+        margin-block: 0;
+        padding-block: var(--_form-field-textarea-block-space);
+      }
+      .subscript {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .hint {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .counter {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      .action-icon,
+      ::slotted([slot="clear-icon"]) {
+        width: 1em;
+        font-size: var(--m3e-form-field-icon-size, 24px);
+      }
+      slot[name="clear-icon"] {
+        --m3e-icon-size: var(--m3e-form-field-icon-size, 24px);
+      }
+    `,
+    FormFieldLightDomStyle,
+  ];
 
   @query("textarea", true) private _textarea?: HTMLTextAreaElement;
   @query("m3e-textarea-autosize") private _autosize?: M3eTextareaAutosizeElement;
@@ -584,44 +587,44 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
   /** @inheritdoc */
   protected override render(): unknown {
     return html`<m3e-form-field
-      class="field"
-      variant="${this.variant}"
-      float-label="${this.floatLabel}"
-      ?hide-label="${this.hideLabel}"
-      ?hide-required-marker="${this.hideRequiredMarker}"
-      hide-subscript="${this.hideSubscript}"
-      ?error="${this.error}"
-    >
-      ${this.#renderLabel()}
-      <slot name="prefix" slot="prefix"></slot>
-      ${this.#renderPrefixText()}
-      <textarea
-        id="textarea"
-        rows="${this.autosize ? 1 : this.rows}"
-        cols="${this.cols}"
-        inputmode="${ifDefined(this.getAttribute("inputmode") ?? undefined)}"
-        enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
-        spellcheck="${ifDefined(this.getAttribute("spellcheck") ?? undefined)}"
-        autocomplete="${ifDefined(this.autocomplete || undefined)}"
-        placeholder="${ifDefined(this.placeholder || undefined)}"
-        ?required="${this.required}"
-        ?readonly="${this.readonly}"
-        ?disabled="${this.disabled}"
-        minlength="${ifDefined(this.minLength > -1 ? this.minLength : undefined)}"
-        maxlength="${ifDefined(this.maxLength > -1 ? this.maxLength : undefined)}"
-        .value="${live(this.value)}"
-        @beforeinput=${this.#handleBeforeInput}
-        @input=${this.#handleInput}
-        @change=${this.#handleChange}
-        @invalid=${this.#handleInvalid}
-        @select=${this.#handleSelect}
-      ></textarea>
-      ${this.#renderSuffixText()} ${this.#renderClearButton()}
-      <slot name="suffix" slot="suffix"></slot>
-      ${this.#renderSubscript()} ${this.#renderError()}
-    </m3e-form-field>
-    <m3e-autofill for="textarea" @autofill=${this.#handleAutofill}></m3e-autofill>
-    ${this.#renderAutosize()}`;
+        class="field"
+        variant="${this.variant}"
+        float-label="${this.floatLabel}"
+        ?hide-label="${this.hideLabel}"
+        ?hide-required-marker="${this.hideRequiredMarker}"
+        hide-subscript="${this.hideSubscript}"
+        ?error="${this.error}"
+      >
+        ${this.#renderLabel()}
+        <slot name="prefix" slot="prefix"></slot>
+        ${this.#renderPrefixText()}
+        <textarea
+          id="textarea"
+          rows="${this.autosize ? 1 : this.rows}"
+          cols="${this.cols}"
+          inputmode="${ifDefined(this.getAttribute("inputmode") ?? undefined)}"
+          enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
+          spellcheck="${ifDefined(this.getAttribute("spellcheck") ?? undefined)}"
+          autocomplete="${ifDefined(this.autocomplete || undefined)}"
+          placeholder="${ifDefined(this.placeholder || undefined)}"
+          ?required="${this.required}"
+          ?readonly="${this.readonly}"
+          ?disabled="${this.disabled}"
+          minlength="${ifDefined(this.minLength > -1 ? this.minLength : undefined)}"
+          maxlength="${ifDefined(this.maxLength > -1 ? this.maxLength : undefined)}"
+          .value="${live(this.value)}"
+          @beforeinput=${this.#handleBeforeInput}
+          @input=${this.#handleInput}
+          @change=${this.#handleChange}
+          @invalid=${this.#handleInvalid}
+          @select=${this.#handleSelect}
+        ></textarea>
+        ${this.#renderSuffixText()} ${this.#renderClearButton()}
+        <slot name="suffix" slot="suffix"></slot>
+        ${this.#renderSubscript()} ${this.#renderError()}
+      </m3e-form-field>
+      <m3e-autofill for="textarea" @autofill=${this.#handleAutofill}></m3e-autofill>
+      ${this.#renderAutosize()}`;
   }
 
   /** @private */

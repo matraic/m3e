@@ -42,6 +42,7 @@ import "@m3e/web/autofill";
 
 import { findFormFieldControl, FormFieldControl } from "./FormFieldControl";
 import { FormFieldConfiguration } from "./FormFieldConfiguration";
+import { FormFieldLightDomStyle } from "./FormFieldLightDomStyle";
 import { isFormFieldVariant } from "./FormFieldVariant";
 import { isHideSubscriptType } from "./HideSubscriptType";
 import { isFloatLabelType } from "./FloatLabelType";
@@ -238,34 +239,7 @@ import { isFloatLabelType } from "./FloatLabelType";
 @customElement("m3e-form-field")
 export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallback(AttachInternals(LitElement))) {
   static {
-    registerStyleSheet(css`
-      m3e-form-field input::placeholder,
-      m3e-form-field textarea::placeholder {
-        user-select: none;
-        color: currentColor;
-        transition: opacity ${DesignToken.motion.duration.extraLong1};
-      }
-      m3e-form-field:is(:state(--float-label-auto), :--float-label-auto):not(
-          :is(:state(--float-label), :--float-label)
-        ):is(:state(--with-label), :--with-label)
-        input::placeholder,
-      m3e-form-field:is(:state(--float-label-auto), :--float-label-auto):not(
-          :is(:state(--float-label), :--float-label)
-        ):is(:state(--with-label), :--with-label)
-        textarea::placeholder {
-        opacity: 0;
-        transition: opacity 0s;
-      }
-      m3e-form-field:is(:state(--outlined), :--outlined) textarea {
-        margin-block: var(--_form-field-textarea-block-space);
-      }
-      @media (prefers-reduced-motion) {
-        m3e-form-field input::placeholder,
-        m3e-form-field textarea::placeholder {
-          transition: none !important;
-        }
-      }
-    `);
+    registerStyleSheet(FormFieldLightDomStyle);
   }
 
   /** The styles of the element. */
