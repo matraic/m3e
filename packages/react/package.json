@@ -155,6 +155,10 @@
       "types": "./dist/src/loading-indicator/index.d.ts",
       "default": "./dist/loading-indicator.js"
     },
+    "./masked-field": {
+      "types": "./dist/src/masked-field/index.d.ts",
+      "default": "./dist/masked-field.js"
+    },
     "./menu": {
       "types": "./dist/src/menu/index.d.ts",
       "default": "./dist/menu.js"

@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Masked Field for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Masked Field for M3E" />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <link href="api-viewer.css" rel="stylesheet" />
+    <link href="masked-field.css" rel="stylesheet" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
+    <script type="module" src="../showcase.js"></script>
+    <script src="../main.js"></script>
+    <script src="masked-field.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Masked Field</m3e-heading>
+        <p>
+          The <code>m3e-masked-field</code> formats text input with a mask pattern and participates in form submission
+          and constraint validation. It combines a native input with <code>m3e-form-field</code>. For date and time
+          entry, see <a href="date-field.html">Date Field</a>. For numeric entry, see
+          <a href="number-field.html">Number Field</a>.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">import "@m3e/web/masked-field";</pre>
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Usage</m3e-heading>
+        <p>This section outlines usage examples and configuration guidance for the components in this module.</p>
+        <m3e-heading variant="headline" size="small" level="3">Basic usage</m3e-heading>
+        <p>
+          Use <code>m3e-masked-field</code> to format text input with a <code>mask</code>. Provide a
+          <code>label</code> to identify the field and a <code>name</code> to include it in form submission. The
+          <code>value</code> attribute sets the initial raw value. Read or update the current raw value through the
+          <code>value</code>
+          property. Listen for
+          <code>beforeinput</code> before an edit, <code>input</code> as the value changes, and <code>change</code> when
+          the input commits a value. Cancel a cancelable <code>beforeinput</code> event to prevent an edit.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field label="Phone" name="phone" mask="(000) 000-0000"></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Phone" name="phone" mask="(000) 000-0000"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
+        <p>
+          Set <code>variant</code> to <code>outlined</code> or <code>filled</code>. Use <code>placeholder</code>
+          to provide an example of the expected input.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field label="Outlined" mask="000-00-0000" placeholder="000-00-0000"></m3e-masked-field>
+            <m3e-masked-field
+              label="Filled"
+              mask="000-00-0000"
+              placeholder="000-00-0000"
+              variant="filled"
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Outlined" mask="000-00-0000" placeholder="000-00-0000"&gt;&lt;/m3e-masked-field&gt;
+&lt;!-- Additional variants omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Mask patterns</m3e-heading>
+        <p>
+          Each pattern character accepts one matching character. Other characters are literals, such as the parentheses
+          and hyphen in the phone mask above. Characters that do not match the mask are not retained. If no mask is set,
+          the field accepts ordinary text.
+        </p>
+        <table class="mask-patterns">
+          <thead>
+            <tr>
+              <th scope="col">Pattern</th>
+              <th scope="col">Accepted character</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>0</code> / <code>9</code></td>
+              <td>Required / optional digit</td>
+            </tr>
+            <tr>
+              <td><code>#</code></td>
+              <td>Optional digit, plus, or minus</td>
+            </tr>
+            <tr>
+              <td><code>L</code> / <code>?</code></td>
+              <td>Required / optional ASCII letter</td>
+            </tr>
+            <tr>
+              <td><code>A</code> / <code>a</code></td>
+              <td>Required / optional ASCII letter or digit</td>
+            </tr>
+            <tr>
+              <td><code>&amp;</code> / <code>C</code></td>
+              <td>Required / optional non-control character</td>
+            </tr>
+          </tbody>
+        </table>
+        <br />
+        <m3e-heading variant="title" size="medium" level="4">Optional positions</m3e-heading>
+        <p>
+          Optional positions do not consume characters needed by later required positions. Here, the final digit is
+          optional.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field label="Extension" mask="0009" value="123"></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Extension" mask="0009" value="123"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Case conversion</m3e-heading>
+        <p>
+          Use <code>&gt;</code> or <code>&lt;</code> to convert subsequent characters to uppercase or lowercase and
+          <code>|</code> to reset case conversion. In this example, entering <code>ab123</code> produces
+          <code>AB123</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field label="Code" mask="&gt;LL|000"></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">&lt;m3e-masked-field label="Code" mask="&gt;LL|000"&gt;&lt;/m3e-masked-field&gt;</pre>
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Escaped literals</m3e-heading>
+        <p>
+          Use <code>\</code> before a pattern or control character to display it as a literal. The escaped
+          <code>A</code> below is displayed before the digits and is not included in the raw value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field label="Code with prefix" mask="\A00" value="42"></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Code with prefix" mask="\A00" value="42"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Alternative masks</m3e-heading>
+        <p>
+          Separate masks with <code>||</code> to provide alternatives. The field uses the mask that accepts the most
+          characters. If alternatives accept the same number of characters, a complete mask takes precedence. If they
+          are still tied, the first alternative is used.
+        </p>
+        <p>
+          In the following example, enter a five-digit ZIP code or continue typing to enter a nine-digit ZIP+4 code.
+          The field selects the matching format as you type.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field label="ZIP code" mask="00000||00000-0000" inputmode="numeric"></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="ZIP code" mask="00000||00000-0000" inputmode="numeric"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Dynamic masks</m3e-heading>
+        <p>
+          Set the <code>resolveMask</code> property to select a mask from the proposed value before filtering. Existing
+          mask literals are removed, but newly entered or pasted characters may include literals. The callback must be
+          pure and return a mask string. Assign a new callback to reevaluate the current value. When no callback is set,
+          the field uses <code>mask</code>.
+        </p>
+        <p>
+          In the following example, enter a number beginning with <code>34</code> or <code>37</code> to use a 15-digit
+          mask. Other prefixes use a 16-digit mask. This example does not cover every card-number format or validate
+          card numbers.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              id="card-number"
+              label="Card number"
+              mask="0000 0000 0000 0000"
+              inputmode="numeric"
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field id="card-number" label="Card number" mask="0000 0000 0000 0000" inputmode="numeric"&gt;
+&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const field = document.querySelector("#card-number");
+field.resolveMask = (value) =&gt;
+  /^3[47]/.test(value.replace(/\D/g, "")) ? "0000 000000 00000" : "0000 0000 0000 0000";</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Labels and hints</m3e-heading>
+        <p>
+          Use <code>hint-text</code> to explain the expected format. Set <code>hide-subscript="never"</code> to keep the
+          hint visible and <code>float-label="always"</code> to keep the label floated.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              label="Phone"
+              mask="(000) 000-0000"
+              placeholder="(555) 123-4567"
+              hint-text="Enter a 10-digit phone number"
+              hide-subscript="never"
+              float-label="always"
+              inputmode="numeric"
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Phone" mask="(000) 000-0000" placeholder="(555) 123-4567"
+  hint-text="Enter a 10-digit phone number" hide-subscript="never"
+  float-label="always" inputmode="numeric"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Hidden label</m3e-heading>
+        <p>Use <code>hide-label</code> to visually hide a label while keeping it accessible.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              label="Phone"
+              mask="(000) 000-0000"
+              placeholder="Phone number"
+              hide-label
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Phone" mask="(000) 000-0000"
+  placeholder="Phone number" hide-label&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Validation</m3e-heading>
+        <p>
+          A non-empty value is invalid until all required positions are filled. Add <code>required</code> to reject an
+          empty value and use <code>error-text</code> to provide a message. Use <code>hide-required-marker</code> to
+          hide the marker without removing the requirement.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              label="Phone"
+              mask="(000) 000-0000"
+              required
+              hint-text="Enter a complete phone number"
+              error-text="Enter all 10 digits"
+              hide-subscript="never"
+              inputmode="numeric"
+            ></m3e-masked-field>
+            <m3e-masked-field
+              label="Required without marker"
+              mask="0000"
+              required
+              hide-required-marker
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Phone" mask="(000) 000-0000" required
+  hint-text="Enter a complete phone number" error-text="Enter all 10 digits"
+  hide-subscript="never" inputmode="numeric"&gt;&lt;/m3e-masked-field&gt;
+&lt;m3e-masked-field label="Required without marker" mask="0000"
+  required hide-required-marker&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+        <p>
+          Use <code>error</code> with <code>error-text</code> to apply a custom validity error manually. Removing
+          <code>error</code> clears that error.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              label="Code"
+              mask="0000"
+              value="1234"
+              error
+              error-text="This code is unavailable"
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Code" mask="0000" value="1234" error
+  error-text="This code is unavailable"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Clearable</m3e-heading>
+        <p>
+          Add <code>clearable</code> to show a clear button when the field has a value and is editable. Use
+          <code>clear-label</code> to describe the button's action and the <code>clear-icon</code> slot to replace its
+          icon. Clearing emits <code>input</code> followed by <code>clear</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              label="Phone"
+              mask="(000) 000-0000"
+              value="5551234567"
+              clearable
+              clear-label="Clear phone number"
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Phone" mask="(000) 000-0000" value="5551234567"
+  clearable clear-label="Clear phone number"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Prefix and suffix</m3e-heading>
+        <p>
+          Use <code>prefix-text</code> and <code>suffix-text</code> for text, or the <code>prefix</code> and
+          <code>suffix</code> slots for other content. These are separate from the mask and raw value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field label="Extension" mask="0009" prefix-text="ext." value="123"></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Extension" mask="0009" prefix-text="ext." value="123"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Read-only and disabled</m3e-heading>
+        <p>
+          A <code>readonly</code> field remains focusable and is submitted with its form. A <code>disabled</code> field
+          cannot be edited and is excluded from submission.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field label="Read-only" mask="000-00-0000" value="123456789" readonly></m3e-masked-field>
+            <m3e-masked-field label="Disabled" mask="000-00-0000" value="123456789" disabled></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Read-only" mask="000-00-0000" value="123456789" readonly&gt;&lt;/m3e-masked-field&gt;
+&lt;m3e-masked-field label="Disabled" mask="000-00-0000" value="123456789" disabled&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Text entry options</m3e-heading>
+        <p>
+          Set <code>autocomplete</code> to identify the expected value. Use <code>inputmode</code> and
+          <code>enterkeyhint</code> to suggest a virtual keyboard and action. Set <code>spellcheck</code> to control
+          browser spellchecking.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              label="Postal code"
+              name="postal-code"
+              mask="00000"
+              autocomplete="postal-code"
+              inputmode="numeric"
+              enterkeyhint="done"
+              spellcheck="false"
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Postal code" name="postal-code" mask="00000"
+  autocomplete="postal-code" inputmode="numeric" enterkeyhint="done"
+  spellcheck="false"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Text selection</m3e-heading>
+        <p>
+          Use <code>select()</code>, <code>setSelectionRange()</code>, and <code>setRangeText()</code> to work with the
+          displayed text. Selection offsets include mask literals.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field id="selection-field" label="Code" mask="000-00" value="12345"></m3e-masked-field>
+            <m3e-button id="select-prefix" variant="tonal">Select first digits</m3e-button>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field id="selection-field" label="Code" mask="000-00" value="12345"&gt;&lt;/m3e-masked-field&gt;
+&lt;m3e-button id="select-prefix" variant="tonal"&gt;Select first digits&lt;/m3e-button&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const selectionField = document.querySelector("#selection-field");
+document.querySelector("#select-prefix").addEventListener("click", () =&gt; {
+  selectionField.focus();
+  selectionField.setSelectionRange(0, 3);
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Forms and value format</m3e-heading>
+        <p>
+          By default, the form submits the raw value without mask literals. Set <code>value-format="masked"</code> to
+          submit the formatted value instead. The field's <code>value</code> property remains raw in both cases.
+        </p>
+        <p>
+          A masked field participates in its enclosing form or the form identified by its <code>form</code> attribute.
+          Its <code>name</code> identifies the submitted value. Disabled fields are excluded from form data and
+          validation. Read-only fields are submitted but not validated. Submit the form to compare the values or reset
+          it to restore the initial values.
+        </p>
+        <p>
+          Pressing Enter can submit the form using its default submit button. The button's click is synthetic (<code
+            >isTrusted</code
+          >
+          is <code>false</code>). Canceling Enter or the button's click prevents submission.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="masked-field-form" class="masked-field-form">
+              <m3e-masked-field
+                label="Raw submission"
+                name="raw"
+                mask="(000) 000-0000"
+                value="5551234567"
+                required
+              ></m3e-masked-field>
+              <m3e-masked-field
+                label="Masked submission"
+                name="masked"
+                mask="(000) 000-0000"
+                value="5551234567"
+                value-format="masked"
+                required
+              ></m3e-masked-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="masked-field-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form&gt;
+  &lt;m3e-masked-field label="Raw submission" name="raw" mask="(000) 000-0000"
+    value="5551234567" required&gt;&lt;/m3e-masked-field&gt;
+  &lt;m3e-masked-field label="Masked submission" name="masked" mask="(000) 000-0000"
+    value="5551234567" value-format="masked" required&gt;&lt;/m3e-masked-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Density</m3e-heading>
+        <p>
+          Set <code>--md-sys-density-scale</code> to a value from <code>0</code> to <code>-3</code> to adjust the form
+          field's height.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field label="Density -3" mask="000-00-0000" class="density-3"></m3e-masked-field>
+            <m3e-masked-field label="Density -2" mask="000-00-0000" class="density-2"></m3e-masked-field>
+            <m3e-masked-field label="Density -1" mask="000-00-0000" class="density-1"></m3e-masked-field>
+            <m3e-masked-field label="Density 0" mask="000-00-0000" class="density-0"></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Density -3" mask="000-00-0000" class="density-3"&gt;&lt;/m3e-masked-field&gt;
+&lt;!-- Additional fields omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.density-3 {
+  --md-sys-density-scale: -3;
+}
+/* Additional classes omitted for brevity */</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
+        <p>
+          <code>m3e-masked-field</code> combines a native text input with <code>m3e-form-field</code>. The input retains
+          native text-field semantics and supports keyboard editing. See <a href="form-field.html">Form Field</a> for
+          hint and error descriptions.
+        </p>
+        <p>
+          Provide a descriptive <code>label</code>. The field associates that label with the input. Use
+          <code>hide-label</code> to hide it visually without removing the accessible name. A placeholder does not
+          replace a label.
+        </p>
+        <p>
+          Use <code>hint-text</code> to explain the expected value and any required characters. Describe the format in
+          plain language rather than relying on the mask or placeholder alone. The field inserts mask literals as the
+          user enters a value.
+        </p>
+        <p>
+          Use <code>required</code> when an empty value is not allowed. A non-empty value is invalid until its required
+          mask positions are filled. Use <code>error-text</code> to explain how to correct an invalid value. The
+          composed form field associates the hint and error descriptions with the input.
+        </p>
+        <p>
+          Users can move the caret and select text with the keyboard. When Backspace or Delete encounters a mask
+          literal, it removes the adjacent editable character in that direction. Set <code>inputmode</code> to suggest
+          an appropriate virtual keyboard and <code>autocomplete</code> when a suitable browser hint exists.
+        </p>
+        <p>
+          When the field is <code>clearable</code>, use <code>clear-label</code> to give its clear button an appropriate
+          accessible name. A <code>readonly</code> field remains focusable, while a <code>disabled</code> field cannot
+          be edited.
+        </p>
+        <p>
+          Screen readers may convey automatic formatting and dynamic mask changes differently depending on the browser
+          and input method. Test these interactions with the combinations your audience uses to ensure the field remains
+          understandable while entering and editing a value.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
+        <p>
+          To use <code>@m3e/web</code> directly in a browser without a bundler, use a module script and an
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap"
+            target="_blank"
+            >import map</a
+          >
+          for its dependencies.
+        </p>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type=&quot;importmap&quot;&gt;
+  {
+    &quot;imports&quot;: {
+      &quot;tslib&quot;: &quot;https://cdn.jsdelivr.net/npm/tslib@2.8.1/+esm&quot;,
+      &quot;lit&quot;: &quot;https://cdn.jsdelivr.net/npm/lit@3.3.0/+esm&quot;,
+      &quot;lit/&quot;: &quot;https://cdn.jsdelivr.net/npm/lit@3.3.0/&quot;,
+      &quot;lit-html&quot;: &quot;https://cdn.jsdelivr.net/npm/lit-html@3.3.0/+esm&quot;,
+      &quot;lit-html/&quot;: &quot;https://cdn.jsdelivr.net/npm/lit-html@3.3.0/&quot;,
+      &quot;@lit/reactive-element&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/+esm&quot;,
+      &quot;@lit/reactive-element/&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/&quot;,
+      &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
+      &quot;@m3e/web/core/a11y&quot;: &quot;/node_modules/@m3e/web/dist/core-a11y.js&quot;,
+      &quot;@m3e/web/core/bidi&quot;: &quot;/node_modules/@m3e/web/dist/core-bidi.js&quot;,
+      &quot;@m3e/web/autofill&quot;: &quot;/node_modules/@m3e/web/dist/autofill.js&quot;,
+      &quot;@m3e/web/form-field&quot;: &quot;/node_modules/@m3e/web/dist/form-field.js&quot;,
+      &quot;@m3e/web/icon-button&quot;: &quot;/node_modules/@m3e/web/dist/icon-button.js&quot;
+    }
+  }
+&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="install">
+          <pre slot="content">
+&lt;script type=&quot;module&quot; src=&quot;/node_modules/@m3e/web/dist/masked-field.js&quot;&gt;&lt;/script&gt;</pre
+          >
+        </m3e-card>
+        <p>For production builds, use the minified files to ensure optimal load performance.</p>
+
+        <m3e-heading variant="headline" size="medium" level="2">API</m3e-heading>
+        <p>
+          The <code>@m3e/web</code> package includes a
+          <a href="https://github.com/webcomponents/custom-elements-manifest" target="_blank"
+            >Custom Elements Manifest</a
+          >
+          documenting the component's properties, attributes, slots, events, and CSS custom properties.
+        </p>
+        <m3e-heading variant="headline" size="small" level="3">m3e-masked-field</m3e-heading>
+        <api-viewer only="m3e-masked-field"></api-viewer>
+      </m3e-content-pane>
+      <m3e-toc class="toc" for="body" max-depth="4">
+        <span slot="overline">On this page</span>
+        <span slot="title">Masked Field</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>

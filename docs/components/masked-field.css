@@ -1,0 +1,22 @@
+.mask-patterns {
+  border-collapse: collapse;
+}
+
+.mask-patterns th,
+.mask-patterns td {
+  padding-block: 8px;
+  padding-inline-end: 24px;
+  text-align: start;
+  vertical-align: top;
+}
+
+.masked-field-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.masked-field-form output {
+  flex-basis: 100%;
+}

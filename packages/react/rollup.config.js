@@ -36,6 +36,7 @@ const inputs = [
   "icon-button",
   "list",
   "loading-indicator",
+  "masked-field",
   "menu",
   "nav-bar",
   "nav-menu",

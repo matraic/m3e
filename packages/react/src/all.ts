@@ -33,6 +33,7 @@ export * from "./icon";
 export * from "./icon-button";
 export * from "./list";
 export * from "./loading-indicator";
+export * from "./masked-field";
 export * from "./menu";
 export * from "./nav-bar";
 export * from "./nav-menu";

@@ -1,10 +1,11 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { M3eDateFieldElement } from "@m3e/web/date-field";
 import type { M3eDateInputElement } from "@m3e/web/date-input";
+import type { M3eMaskedFieldElement } from "@m3e/web/masked-field";
 import type { M3eNumberFieldElement } from "@m3e/web/number-field";
 import type { M3eTextFieldElement } from "@m3e/web/text-field";
 
-type Field = "text-field" | "number-field" | "date-input" | "date-field";
+type Field = "text-field" | "number-field" | "date-input" | "date-field" | "masked-field";
 
 export class ImplicitSubmissionHarness {
   markup = "";
@@ -18,7 +19,8 @@ export class ImplicitSubmissionHarness {
   configure(field: Field, submitter: string, external = false): void {
     this.fieldType = field;
     const formNoValidate = submitter.endsWith("-novalidate") && submitter !== "button-novalidate";
-    const input = `<m3e-${field} name="value" required${external ? ' form="test-form"' : ""}></m3e-${field}>`;
+    const mask = field === "masked-field" ? ' mask="000-00-0000"' : "";
+    const input = `<m3e-${field} name="value" required${mask}${external ? ' form="test-form"' : ""}></m3e-${field}>`;
     let button = "";
     switch (submitter) {
       case "native":
@@ -87,6 +89,12 @@ export class ImplicitSubmissionHarness {
         case "text-field": {
           const field = document.querySelector<M3eTextFieldElement>("m3e-text-field")!;
           field.value = "valid";
+          await field.updateComplete;
+          break;
+        }
+        case "masked-field": {
+          const field = document.querySelector<M3eMaskedFieldElement>("m3e-masked-field")!;
+          field.value = "123456789";
           await field.updateComplete;
           break;
         }
