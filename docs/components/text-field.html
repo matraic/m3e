@@ -37,11 +37,12 @@
         <m3e-card variant="outlined" class="install"><pre slot="content">import "@m3e/web/text-field";</pre></m3e-card>
 
         <m3e-heading variant="headline" size="medium" level="2">Usage</m3e-heading>
+        <p>This section outlines usage examples and configuration guidance for the components in this module.</p>
         <m3e-heading variant="headline" size="small" level="3">Basic usage</m3e-heading>
         <p>
-          Use <code>m3e-text-field</code> for single-line text input. Provide a <code>label</code> to identify the
-          field and <code>name</code> if it should be submitted with a form. The <code>value</code> attribute sets the
-          initial value. Read or update the current value through the <code>value</code> property. The field dispatches
+          Use <code>m3e-text-field</code> for single-line text input. Provide a <code>label</code> to identify the field
+          and <code>name</code> if it should be submitted with a form. The <code>value</code> attribute sets the initial
+          value. Read or update the current value through the <code>value</code> property. The field dispatches
           <code>beforeinput</code> before edits. Cancel the event to prevent an edit when it is cancelable. Listen for
           <code>input</code> as the user edits and <code>change</code> when the input commits a value.
         </p>
@@ -352,9 +353,9 @@ document.querySelector("#select-first-name").addEventListener("click", () =&gt; 
 
         <m3e-heading variant="headline" size="small" level="3">Forms</m3e-heading>
         <p>
-          A text field participates in its enclosing form or the form identified by its <code>form</code> attribute.
-          Its <code>name</code> identifies the submitted value, and resetting the form restores the initial value.
-          Disabled fields are not submitted or validated. Read-only fields are submitted but not validated.
+          A text field participates in its enclosing form or the form identified by its <code>form</code> attribute. Its
+          <code>name</code> identifies the submitted value, and resetting the form restores the initial value. Disabled
+          fields are not submitted or validated. Read-only fields are submitted but not validated.
         </p>
         <p>
           Constraint validation prevents submission when the field is invalid and can focus its input. Canceling the
@@ -369,9 +370,8 @@ document.querySelector("#select-first-name").addEventListener("click", () =&gt; 
           Control, or Meta does not submit.
         </p>
         <p>
-          Implicit submission is deferred, and the submit button's click event is synthetic
-          (<code>isTrusted</code> is <code>false</code>). Try pressing Enter, clearing the required field, and resetting
-          the form below.
+          Implicit submission is deferred, and the submit button's click event is synthetic (<code>isTrusted</code> is
+          <code>false</code>). Try pressing Enter, clearing the required field, and resetting the form below.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -431,24 +431,24 @@ document.querySelector("#select-first-name").addEventListener("click", () =&gt; 
 
         <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
         <p>
-          <code>m3e-text-field</code> combines a native <code>input</code> with <code>m3e-form-field</code>.
-          The input retains the browser's editing behavior and semantics for its <code>type</code>. See
+          <code>m3e-text-field</code> combines a native <code>input</code> with <code>m3e-form-field</code>. The input
+          retains the browser's editing behavior and semantics for its <code>type</code>. See
           <a href="form-field.html">Form Field</a> for hint and error descriptions.
         </p>
         <p>
           Provide a descriptive <code>label</code>. The field associates that label with the input. Use
-          <code>hide-label</code> to hide the label visually without removing the accessible name. A placeholder
-          does not replace a label.
+          <code>hide-label</code> to hide the label visually without removing the accessible name. A placeholder does
+          not replace a label.
         </p>
         <p>
-          Use <code>hint-text</code> for instructions and <code>error-text</code> for validation feedback. The
-          composed form field associates these descriptions with the input.
+          Use <code>hint-text</code> for instructions and <code>error-text</code> for validation feedback. The composed
+          form field associates these descriptions with the input.
         </p>
         <p>
-          When the field is <code>clearable</code>, use <code>clear-label</code> to give its clear button an
-          appropriate accessible name. For a password field with <code>password-toggle</code>, customize
-          <code>show-password-label</code> and <code>hide-password-label</code> when localization or additional
-          context is needed. The toggle's accessible name changes to describe the available action.
+          When the field is <code>clearable</code>, use <code>clear-label</code> to give its clear button an appropriate
+          accessible name. For a password field with <code>password-toggle</code>, customize
+          <code>show-password-label</code> and <code>hide-password-label</code> when localization or additional context
+          is needed. The toggle's accessible name changes to describe the available action.
         </p>
 
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>

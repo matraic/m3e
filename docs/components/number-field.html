@@ -39,6 +39,7 @@
         </m3e-card>
 
         <m3e-heading variant="headline" size="medium" level="2">Usage</m3e-heading>
+        <p>This section outlines usage examples and configuration guidance for the components in this module.</p>
         <m3e-heading variant="headline" size="small" level="3">Basic usage</m3e-heading>
         <p>
           Use <code>m3e-number-field</code> for numeric input with built-in step controls. Provide a
@@ -391,24 +392,24 @@
 
         <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
         <p>
-          <code>m3e-number-field</code> combines a numeric editor with <code>m3e-form-field</code>.
-          It uses a native number input for unformatted entry and a text input with <code>role="spinbutton"</code>
-          for formatted entry. See <a href="form-field.html">Form Field</a> for hint and error descriptions.
+          <code>m3e-number-field</code> combines a numeric editor with <code>m3e-form-field</code>. It uses a native
+          number input for unformatted entry and a text input with <code>role="spinbutton"</code> for formatted entry.
+          See <a href="form-field.html">Form Field</a> for hint and error descriptions.
         </p>
         <p>
           Provide a descriptive <code>label</code>. The field applies that label to the editor. Use
-          <code>hide-label</code> to hide the label visually without removing the accessible name. A placeholder
-          does not replace a label.
+          <code>hide-label</code> to hide the label visually without removing the accessible name. A placeholder does
+          not replace a label.
         </p>
         <p>
-          Use <code>hint-text</code> for instructions and <code>error-text</code> for validation feedback. The
-          composed form field associates these descriptions with the editor.
+          Use <code>hint-text</code> for instructions and <code>error-text</code> for validation feedback. The composed
+          form field associates these descriptions with the editor.
         </p>
         <p>
           Up and Down Arrow increment and decrement the value. The step buttons provide another way to adjust it.
           Customize <code>decrement-label</code> and <code>increment-label</code> when localization or additional
-          context is needed. When the field is <code>clearable</code>, use <code>clear-label</code> to give its
-          clear button an appropriate accessible name.
+          context is needed. When the field is <code>clearable</code>, use <code>clear-label</code> to give its clear
+          button an appropriate accessible name.
         </p>
         <p>
           For formatted entry, the editor exposes the numeric value through <code>aria-valuenow</code>, configured
