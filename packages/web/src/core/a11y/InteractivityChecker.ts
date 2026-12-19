@@ -38,6 +38,23 @@ export class M3eInteractivityChecker {
     return false;
   }
 
+  /**
+   * Determines whether an element or a composed ancestor is inert or visually hidden.
+   * @param {Element} element The element to test.
+   * @returns {boolean} Whether the element is inert or hidden.
+   * @internal
+   */
+  static isInertOrHidden(element: Element): boolean {
+    let ancestor: Element | null = element;
+    while (ancestor) {
+      if (ancestor.hasAttribute("inert") || this.#isVisiblyHidden(ancestor, false)) return true;
+      const root = ancestor.getRootNode();
+      ancestor = ancestor.assignedSlot ?? ancestor.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+    }
+
+    return false;
+  }
+
   /** @private */
   static #cannotFocusParent(parents?: readonly Element[], allowVisiblyHidden = false): boolean {
     return (

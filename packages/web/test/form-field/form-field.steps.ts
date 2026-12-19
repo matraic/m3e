@@ -3,6 +3,7 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 
 import type { M3eAutofillElement } from "@m3e/web/autofill";
 import type { M3eFormFieldElement } from "@m3e/web/form-field";
+import type { M3eSelectElement } from "@m3e/web/select";
 
 import { expect, test as componentTest } from "../fixtures";
 import { FormFieldHarness } from "./form-field.harness";
@@ -99,9 +100,94 @@ Then("the form field control is accessible as {string}", async ({ formField }, n
   await expect(formField.control).toHaveAccessibleName(name);
 });
 When("the user clicks the form field", async ({ formField }) =>
-  formField.field.locator(".base").click({ position: { x: 5, y: 5 } }),
+  formField.field
+    .locator(".base")
+    .first()
+    .click({ position: { x: 5, y: 5 } }),
 );
 Then("the form field control is focused", async ({ formField }) => expect(formField.control).toBeFocused());
+
+Given(
+  "a form field with a {word} that is {word} on its {word}",
+  ({ formField }, control: string, state: string, placement: string) => {
+    const restrictions: Record<string, string> = {
+      inert: "inert",
+      hidden: "hidden",
+      invisible: 'style="visibility: hidden"',
+    };
+    const restriction = restrictions[state];
+    if (!restriction || !["input", "select"].includes(control) || !["control", "container"].includes(placement)) {
+      throw new Error("Invalid form field control setup.");
+    }
+
+    const controlRestriction = placement === "control" ? restriction : "";
+    const containerRestriction = placement === "container" ? restriction : "";
+    const editor =
+      control === "input"
+        ? `<input id="field-control" ${controlRestriction}>`
+        : `<m3e-select id="field-control" ${controlRestriction}><m3e-option>One</m3e-option></m3e-select>`;
+    formField.html = `<m3e-form-field float-label="always">
+      <label slot="label" for="field-control">Name</label>
+      <div id="control-container" ${containerRestriction}>${editor}</div>
+    </m3e-form-field>`;
+  },
+);
+When("the application observes form field control activation", async ({ formField }) => {
+  await formField.field.locator("#field-control").evaluate((control: HTMLInputElement | M3eSelectElement) => {
+    const state = window as typeof window & { formFieldActivations: number };
+    state.formFieldActivations = 0;
+    if (control instanceof HTMLInputElement) {
+      const focus = control.focus.bind(control);
+      control.focus = (options?: FocusOptions) => {
+        state.formFieldActivations++;
+        focus(options);
+      };
+    } else {
+      const onContainerClick = control.onContainerClick.bind(control);
+      control.onContainerClick = () => {
+        state.formFieldActivations++;
+        onContainerClick();
+      };
+    }
+  });
+});
+When("the user presses the form field", async ({ formField, page }) => {
+  await formField.field
+    .locator(".base")
+    .first()
+    .hover({ position: { x: 5, y: 5 } });
+  await page.mouse.down();
+});
+Then("the form field is not pressed", async ({ formField }) => {
+  expect(await formField.state("pressed")).toBe(false);
+});
+When("the user releases the form field", async ({ page }) => page.mouse.up());
+Then("the form field has not activated its control", async ({ page }) => {
+  expect(
+    await page.evaluate(() => (window as typeof window & { formFieldActivations: number }).formFieldActivations),
+  ).toBe(0);
+});
+When("the application makes the form field control available", async ({ formField }) => {
+  await formField.field.evaluate((field) => {
+    const container = field.querySelector<HTMLElement>("#control-container");
+    const control = field.querySelector<HTMLElement>("#field-control");
+    if (!container || !control) throw new Error("Form field control or container is missing.");
+
+    for (const element of [container, control]) {
+      element.removeAttribute("inert");
+      element.removeAttribute("hidden");
+      element.style.removeProperty("visibility");
+    }
+  });
+});
+Then("the form field is pressed", async ({ formField }) => {
+  expect(await formField.state("pressed")).toBe(true);
+});
+Then("the form field has activated its control once", async ({ page }) => {
+  expect(
+    await page.evaluate(() => (window as typeof window & { formFieldActivations: number }).formFieldActivations),
+  ).toBe(1);
+});
 
 Given(
   "an {string} form field with a hidden label and a {word} control",

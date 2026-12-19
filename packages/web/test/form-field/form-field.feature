@@ -40,6 +40,29 @@ Feature: Form field
       When the user clicks the form field
       Then the form field control is focused
 
+    Scenario Outline: Clicking the field does not activate an inert or hidden control
+      Given a form field with a <control> that is <state> on its <placement>
+      When the form field renders
+      And the application observes form field control activation
+      And the user presses the form field
+      Then the form field is not pressed
+      When the user releases the form field
+      Then the form field has not activated its control
+      When the application makes the form field control available
+      And the user presses the form field
+      Then the form field is pressed
+      When the user releases the form field
+      Then the form field has activated its control once
+
+      Examples:
+        | control | state     | placement |
+        | input   | inert     | control   |
+        | input   | inert     | container |
+        | input   | hidden    | container |
+        | input   | invisible | container |
+        | select  | inert     | container |
+        | select  | hidden    | container |
+
     Scenario Outline: A hidden label remains accessible without hiding the placeholder or affix
       Given an "<variant>" form field with a hidden label and a <placement> control
       When the form field renders

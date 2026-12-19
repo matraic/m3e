@@ -34,7 +34,7 @@ import {
   waitForUpgrade,
 } from "@m3e/web/core";
 
-import { M3eAriaDescriber } from "@m3e/web/core/a11y";
+import { M3eAriaDescriber, M3eInteractivityChecker } from "@m3e/web/core/a11y";
 import { M3eDirectionality } from "@m3e/web/core/bidi";
 import type { M3eAutofillElement } from "@m3e/web/autofill";
 
@@ -871,7 +871,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */
   readonly #pressedController = new PressedController(this, {
     target: null,
-    filter: (e) => this.#ignoreEvent(e),
+    filter: (e) => this.#ignoreEvent(e) || (!!this.#control && M3eInteractivityChecker.isInertOrHidden(this.#control)),
     callback: (pressed) => {
       setCustomState(this, "--pressed", pressed && !(this.#control?.disabled ?? true));
       if (!pressed && !this.#shouldFloatLabel) {
@@ -1281,7 +1281,12 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   #handleContainerClick(e: MouseEvent): void {
     if (this.#ignoreEvent(e, true)) return;
 
-    if (this.#control && !this.#focused && !this.#control.disabled) {
+    if (
+      this.#control &&
+      !this.#focused &&
+      !this.#control.disabled &&
+      !M3eInteractivityChecker.isInertOrHidden(this.#control)
+    ) {
       if (this.#control.onContainerClick) {
         this.#control.onContainerClick(e);
       } else {
