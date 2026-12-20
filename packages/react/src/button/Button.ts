@@ -2,7 +2,7 @@ import React from "react";
 import { createComponent } from "@lit/react";
 
 import { M3eButtonElement } from "@m3e/web/button";
-export type { ButtonShape, ButtonSize, ButtonVariant, M3eButtonElement } from "@m3e/web/button";
+export type { ButtonLoadingPosition, ButtonShape, ButtonSize, ButtonVariant, M3eButtonElement } from "@m3e/web/button";
 
 /**
  * React binding for the `m3e-button` Web Component from `@m3e/web/button`.

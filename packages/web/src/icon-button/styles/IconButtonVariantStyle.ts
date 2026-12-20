@@ -7,7 +7,7 @@ import { IconButtonVariantToken } from "./IconButtonVariantToken";
 function iconButtonVariantStyle(variant: IconButtonVariant | "elevated"): CSSResult {
   const selector = unsafeCSS(`:is(:state(--${variant}), :--${variant})`);
   return css`
-    :host(${selector}:not(:disabled):not([disabled-interactive])) .base {
+    :host(${selector}:not(:disabled):not(:is([disabled-interactive], [loading]))) .base {
       background-color: ${IconButtonVariantToken[variant].containerColor ?? unsafeCSS("unset")};
       --m3e-state-layer-hover-color: ${IconButtonVariantToken[variant].hover.stateLayerColor};
       --m3e-state-layer-hover-opacity: ${IconButtonVariantToken[variant].hover.stateLayerOpacity};
@@ -21,72 +21,80 @@ function iconButtonVariantStyle(variant: IconButtonVariant | "elevated"): CSSRes
       --m3e-elevation-pressed-level: ${IconButtonVariantToken[variant].pressed.containerElevation ??
       unsafeCSS("unset")};
     }
-    :host(${selector}[toggle]:not([selected]):not(:disabled):not([disabled-interactive])) .base {
+    :host(${selector}[toggle]:not([selected]):not(:disabled):not(:is([disabled-interactive], [loading]))) .base {
       background-color: ${IconButtonVariantToken[variant].unselectedContainerColor ?? unsafeCSS("unset")};
       --m3e-state-layer-hover-color: ${IconButtonVariantToken[variant].hover.unselectedStateLayerColor};
       --m3e-state-layer-focus-color: ${IconButtonVariantToken[variant].focus.unselectedStateLayerColor};
       --m3e-ripple-color: ${IconButtonVariantToken[variant].pressed.unselectedStateLayerColor};
     }
-    :host(${selector}[toggle][selected]:not(:disabled):not([disabled-interactive])) .base {
+    :host(${selector}[toggle][selected]:not(:disabled):not(:is([disabled-interactive], [loading]))) .base {
       background-color: ${IconButtonVariantToken[variant].selectedContainerColor ?? unsafeCSS("unset")};
       --m3e-state-layer-hover-color: ${IconButtonVariantToken[variant].hover.selectedStateLayerColor};
       --m3e-state-layer-focus-color: ${IconButtonVariantToken[variant].focus.selectedStateLayerColor};
       --m3e-ripple-color: ${IconButtonVariantToken[variant].pressed.selectedStateLayerColor};
     }
-    :host(${selector}:not(:disabled):not([disabled-interactive])) .base {
+    :host(${selector}:not(:disabled):not(:is([disabled-interactive], [loading]))) .base {
       outline-color: ${IconButtonVariantToken[variant].outlineColor ?? unsafeCSS("unset")};
     }
-    :host(${selector}:focus:not(:disabled):not([disabled-interactive])) .base {
+    :host(${selector}:focus:not(:disabled):not(:is([disabled-interactive], [loading]))) .base {
       outline-color: ${IconButtonVariantToken[variant].focus.outlineColor ?? unsafeCSS("unset")};
     }
-    :host(${selector}:hover:not(:disabled):not([disabled-interactive])) .base {
+    :host(${selector}:hover:not(:disabled):not(:is([disabled-interactive], [loading]))) .base {
       outline-color: ${IconButtonVariantToken[variant].hover.outlineColor ?? unsafeCSS("unset")};
     }
-    :host(${selector}:is(:state(--pressed), :--pressed):not(:disabled):not([disabled-interactive])) .base {
+    :host(${selector}:is(:state(--pressed), :--pressed):not(:disabled):not(:is([disabled-interactive], [loading])))
+      .base {
       outline-color: ${IconButtonVariantToken[variant].pressed.outlineColor ?? unsafeCSS("unset")};
     }
-    :host(${selector}:not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}:not(:disabled):not(:is([disabled-interactive], [loading]))) .icon {
       color: ${IconButtonVariantToken[variant].iconColor};
     }
-    :host(${selector}[toggle]:not([selected]):not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}[toggle]:not([selected]):not(:disabled):not(:is([disabled-interactive], [loading]))) .icon {
       color: ${IconButtonVariantToken[variant].unselectedIconColor};
     }
-    :host(${selector}[toggle][selected]:not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}[toggle][selected]:not(:disabled):not(:is([disabled-interactive], [loading]))) .icon {
       color: ${IconButtonVariantToken[variant].selectedIconColor};
     }
-    :host(${selector}:focus:not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}:focus:not(:disabled):not(:is([disabled-interactive], [loading]))) .icon {
       color: ${IconButtonVariantToken[variant].focus.iconColor};
     }
-    :host(${selector}[toggle]:not([selected]):focus:not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}[toggle]:not([selected]):focus:not(:disabled):not(:is([disabled-interactive], [loading]))) .icon {
       color: ${IconButtonVariantToken[variant].focus.unselectedIconColor};
     }
-    :host(${selector}[toggle][selected]:focus:not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}[toggle][selected]:focus:not(:disabled):not(:is([disabled-interactive], [loading]))) .icon {
       color: ${IconButtonVariantToken[variant].focus.selectedIconColor};
     }
-    :host(${selector}:hover:not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}:hover:not(:disabled):not(:is([disabled-interactive], [loading]))) .icon {
       color: ${IconButtonVariantToken[variant].hover.iconColor};
     }
-    :host(${selector}[toggle]:not([selected]):hover:not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}[toggle]:not([selected]):hover:not(:disabled):not(:is([disabled-interactive], [loading]))) .icon {
       color: ${IconButtonVariantToken[variant].hover.unselectedIconColor};
     }
-    :host(${selector}[toggle][selected]:hover:not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}[toggle][selected]:hover:not(:disabled):not(:is([disabled-interactive], [loading]))) .icon {
       color: ${IconButtonVariantToken[variant].hover.selectedIconColor};
     }
-    :host(${selector}:is(:state(--pressed), :--pressed):not(:disabled):not([disabled-interactive])) .icon {
+    :host(${selector}:is(:state(--pressed), :--pressed):not(:disabled):not(:is([disabled-interactive], [loading])))
+      .icon {
       color: ${IconButtonVariantToken[variant].pressed.iconColor};
     }
     :host(
-        ${selector}[toggle]:not([selected]):is(:state(--pressed), :--pressed):not(:disabled):not([disabled-interactive])
+        ${selector}[toggle]:not([selected]):is(:state(--pressed), :--pressed):not(:disabled):not(
+            :is([disabled-interactive], [loading])
+          )
       )
       .icon {
       color: ${IconButtonVariantToken[variant].pressed.unselectedIconColor};
     }
-    :host(${selector}[toggle][selected]:is(:state(--pressed), :--pressed):not(:disabled):not([disabled-interactive]))
+    :host(
+        ${selector}[toggle][selected]:is(:state(--pressed), :--pressed):not(:disabled):not(
+            :is([disabled-interactive], [loading])
+          )
+      )
       .icon {
       color: ${IconButtonVariantToken[variant].pressed.selectedIconColor};
     }
     :host(${selector}:disabled) .base,
-    :host(${selector}[disabled-interactive]) .base {
+    :host(${selector}:is([disabled-interactive], [loading])) .base {
       outline-color: ${IconButtonVariantToken[variant].disabled.outlineColor ?? unsafeCSS("unset")};
       background-color: color-mix(
         in srgb,
@@ -96,7 +104,7 @@ function iconButtonVariantStyle(variant: IconButtonVariant | "elevated"): CSSRes
       );
     }
     :host(${selector}:disabled) .icon,
-    :host(${selector}[disabled-interactive]) .icon {
+    :host(${selector}:is([disabled-interactive], [loading])) .icon {
       color: color-mix(
         in srgb,
         ${IconButtonVariantToken[variant].disabled.iconColor} ${IconButtonVariantToken[variant].disabled.iconOpacity},
@@ -117,7 +125,11 @@ export const IconButtonVariantStyle: CSSResultGroup = [
   iconButtonVariantStyle("tonal"),
   iconButtonVariantStyle("elevated"),
   css`
-    :host(:is(:state(--outlined), :--outlined):not([toggle][selected]):not(:disabled):not([disabled-interactive]))
+    :host(
+        :is(:state(--outlined), :--outlined):not([toggle][selected]):not(:disabled):not(
+            :is([disabled-interactive], [loading])
+          )
+      )
       .base {
       outline-style: solid;
     }

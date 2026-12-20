@@ -44,6 +44,27 @@ Use `icon` to place an icon before the label or `trailing-icon` to place it afte
 <m3e-button variant="tonal"> Open<m3e-icon slot="trailing-icon" name="open_in_new_window"></m3e-icon> </m3e-button>
 ```
 
+Show feedback during an asynchronous operation.
+
+```html
+<m3e-button class="loading-example" variant="tonal">
+  <m3e-icon slot="icon" name="save"></m3e-icon>
+  <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+  <span slot="loading-label">Loading</span>Auto
+</m3e-button>
+```
+
+```js
+document.querySelectorAll(".loading-example").forEach((button) => {
+  button.addEventListener("click", () => {
+    button.loading = true;
+    setTimeout(() => {
+      button.loading = false;
+    }, 2000);
+  });
+});
+```
+
 Add `toggle` to make a button selectable. Use `selected` to set its state or cancel `beforeinput` to prevent a user-initiated change.
 
 ```html
@@ -108,6 +129,8 @@ This section details the attributes, slots and CSS custom properties available f
 | `selected`             | `boolean`                                                          | `false`     | Whether the toggle button is selected.                                                                                                 |
 | `disabled`             | `boolean`                                                          | `false`     | Whether the element is disabled.                                                                                                       |
 | `disabled-interactive` | `boolean`                                                          | `false`     | Whether the element is disabled and interactive.                                                                                       |
+| `loading`              | `boolean`                                                          | `false`     | Whether the button is loading.                                                                                                         |
+| `loading-position`     | `"auto" \| "leading" \| "center" \| "trailing"`                    | `"auto"`    | Where the loading indicator appears. Auto uses the leading icon, trailing icon, or label.                                              |
 | `type`                 | `"button" \| "submit" \| "reset"`                                  | `"button"`  | The type of the element.                                                                                                               |
 | `name`                 | `string`                                                           |             | The name of the element, submitted as a pair with the element's value as part of form data, when the element is used to submit a form. |
 | `value`                | `string`                                                           |             | The value associated with the element's name when it's submitted with form data.                                                       |
@@ -118,13 +141,15 @@ This section details the attributes, slots and CSS custom properties available f
 
 ### 🧩 Slots
 
-| Slot            | Description                                   |
-| --------------- | --------------------------------------------- |
-| _(default)_     | Renders button label/content.                 |
-| `icon`          | Renders leading icon before label.            |
-| `trailing-icon` | Renders trailing icon after label.            |
-| `selected`      | Renders label when toggle button is selected. |
-| `selected-icon` | Renders icon before label when selected.      |
+| Slot                | Description                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| _(default)_         | Renders button label/content.                                                                             |
+| `icon`              | Renders leading icon before label.                                                                        |
+| `trailing-icon`     | Renders trailing icon after label.                                                                        |
+| `selected`          | Renders label when toggle button is selected.                                                             |
+| `selected-icon`     | Renders icon before label when selected.                                                                  |
+| `loading-indicator` | Replaces the icon or text at the loading position; existing content remains if omitted.                   |
+| `loading-label`     | Replaces the label while loading, or its accessible name when centered. Falls back to the existing label. |
 
 ### 🔔 Events
 

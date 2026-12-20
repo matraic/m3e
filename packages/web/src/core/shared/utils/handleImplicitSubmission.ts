@@ -1,4 +1,4 @@
-import { isDisabledInteractiveMixin } from "../mixins/DisabledInteractive";
+import { isInteractionDisabled } from "../mixins/DisabledInteractive";
 import { isDisabledMixin } from "../mixins/Disabled";
 import { isFormSubmitterMixin } from "../mixins/FormSubmitter";
 import { isImplicitSubmissionBlockerMixin } from "../mixins/ImplicitSubmissionBlocker";
@@ -63,7 +63,7 @@ export function handleImplicitSubmission(
       if (
         submitter.matches(":disabled") ||
         (isDisabledMixin(submitter) && submitter.disabled) ||
-        (isDisabledInteractiveMixin(submitter) && submitter.disabledInteractive)
+        isInteractionDisabled(submitter)
       ) {
         return;
       }

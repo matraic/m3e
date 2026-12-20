@@ -5,7 +5,7 @@ import { AttachInternalsMixin, internals, isAttachInternalsMixin } from "./Attac
 import { Constructor } from "./Constructor";
 import { hasKeys } from "./hasKeys";
 import { isDisabledMixin } from "./Disabled";
-import { isDisabledInteractiveMixin } from "./DisabledInteractive";
+import { isInteractionDisabled } from "./DisabledInteractive";
 
 /** Specifies the form submission behaviors. */
 export type FormSubmitterType = "button" | "submit" | "reset";
@@ -103,11 +103,7 @@ export function FormSubmitter<T extends Constructor<LitElement & AttachInternals
 
     /** @private */
     private [_clickHandler] = async (e: Event) => {
-      if (
-        e.defaultPrevented ||
-        (isDisabledMixin(this) && this.disabled) ||
-        (isDisabledInteractiveMixin(this) && this.disabledInteractive)
-      ) {
+      if (e.defaultPrevented || (isDisabledMixin(this) && this.disabled) || isInteractionDisabled(this)) {
         return;
       }
 

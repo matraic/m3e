@@ -1,6 +1,8 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
+import type { M3eIconButtonElement } from "@m3e/web/icon-button";
+
 import { expect, test as componentTest } from "../fixtures";
 import { IconButtonHarness } from "./icon-button.harness";
 
@@ -8,6 +10,151 @@ export const test = mergeTests(componentTest, bddTest).extend<{ iconButton: Icon
   iconButton: async ({ page, render }, use) => use(new IconButtonHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+When("an icon button with loading content renders", async ({ render }) => {
+  await render(`<m3e-icon-button toggle aria-label="Save">
+    <span>Icon</span>
+    <span slot="selected">Selected icon</span>
+    <span slot="loading-indicator">Indicator</span>
+  </m3e-icon-button>`);
+});
+Then("its loading state preserves focus and suppresses activation", async ({ page }) => {
+  const button = page.locator("m3e-icon-button");
+  const indicator = button.locator('[slot="loading-indicator"]');
+  await expect(indicator).toBeHidden();
+  await button.focus();
+  await button.evaluate(async (element: M3eIconButtonElement) => {
+    element.addEventListener("click", () => element.setAttribute("data-clicked", ""));
+    element.loading = true;
+    await element.updateComplete;
+  });
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAccessibleName("Save");
+  await expect(button).toHaveAttribute("aria-disabled", "true");
+  await expect(button).toHaveAttribute("aria-busy", "true");
+  await expect(indicator).toBeVisible();
+  await expect(button.getByText("Icon", { exact: true })).toBeHidden();
+  await page.emulateMedia({ forcedColors: "active" });
+  const colors = await button.evaluate((element) => {
+    const base = element.shadowRoot?.querySelector(".base");
+    if (!base) throw new Error("Icon button base is missing.");
+    const reference = document.createElement("span");
+    reference.style.color = "GrayText";
+    document.body.append(reference);
+    const result = { outline: getComputedStyle(base).outlineColor, disabled: getComputedStyle(reference).color };
+    reference.remove();
+    return result;
+  });
+  expect(colors.outline).toBe(colors.disabled);
+  await page.emulateMedia({ forcedColors: "none" });
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
+  await button.evaluate((element: M3eIconButtonElement) => element.click());
+  const box = await button.boundingBox();
+  if (!box) throw new Error("Loading icon button is missing.");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(button).not.toHaveAttribute("data-clicked");
+  await expect(button).not.toHaveAttribute("selected");
+  await expect(button).toBeFocused();
+  await indicator.evaluate((element) => element.remove());
+  await expect(button.getByText("Icon", { exact: true })).toBeVisible();
+  await button.evaluate(async (element: M3eIconButtonElement) => {
+    element.loading = false;
+    await element.updateComplete;
+  });
+  await expect(button).not.toHaveAttribute("aria-busy");
+  await expect(button).not.toHaveAttribute("aria-disabled");
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveAttribute("selected", "");
+  await button.evaluate(async (element: M3eIconButtonElement) => {
+    element.loading = true;
+    await element.updateComplete;
+  });
+  await expect(button.getByText("Selected icon", { exact: true })).toBeVisible();
+});
+
+When("icon buttons with loading and circular progress indicators render", async ({ render }) => {
+  const indicators = [
+    '<m3e-loading-indicator aria-hidden="true"></m3e-loading-indicator>',
+    '<m3e-loading-indicator variant="contained" aria-hidden="true"></m3e-loading-indicator>',
+    '<m3e-circular-progress-indicator indeterminate aria-hidden="true"></m3e-circular-progress-indicator>',
+    '<m3e-circular-progress-indicator variant="wavy" indeterminate aria-hidden="true"></m3e-circular-progress-indicator>',
+  ];
+  await render(
+    [false, true]
+      .flatMap((selected) =>
+        indicators.map(
+          (indicator) =>
+            `<m3e-icon-button toggle ${selected ? "selected" : ""} aria-label="Save"
+              style="--m3e-icon-button-icon-size: 28px">${
+                selected ? indicator.replace(" ", ' slot="selected" ') : indicator
+              }</m3e-icon-button>`,
+        ),
+      )
+      .join(""),
+  );
+});
+Then("the icon button indicators fit their icon slots", async ({ page }) => {
+  const indicators = page.locator(
+    "m3e-icon-button m3e-loading-indicator, m3e-icon-button m3e-circular-progress-indicator",
+  );
+  await expect(indicators).toHaveCount(8);
+  for (const indicator of await indicators.all()) {
+    await expect(indicator).toBeVisible();
+    await expect(indicator).toHaveCSS("width", "28px");
+    await expect(indicator).toHaveCSS("height", "28px");
+    if ((await indicator.getAttribute("variant")) === "contained") {
+      const activeWidth = await indicator
+        .locator(".active-indicator")
+        .evaluate((el) => parseFloat(getComputedStyle(el).width));
+      expect(activeWidth).toBeLessThan(28);
+    }
+  }
+  const spinners = page.locator("m3e-icon-button m3e-circular-progress-indicator");
+  const wavy = page.locator('m3e-icon-button m3e-circular-progress-indicator[variant="wavy"]');
+  for (const spinner of await wavy.all()) {
+    await expect(spinner.locator(".amplitude-and-wavelength")).toHaveCSS("height", "8.75px");
+  }
+  for (const spinner of await spinners.all()) {
+    const stroke = spinner.locator("path.active-track").first();
+    await expect.poll(async () => Number(await stroke.getAttribute("stroke-width"))).toBeCloseTo(2.8, 1);
+  }
+  await page.locator("m3e-icon-button").evaluateAll((buttons) => {
+    for (const button of buttons) button.style.setProperty("--m3e-icon-button-icon-size", "40px");
+  });
+  for (const spinner of await spinners.all()) {
+    await expect(spinner).toHaveCSS("width", "40px");
+    const stroke = spinner.locator("path.active-track").first();
+    await expect.poll(async () => Number(await stroke.getAttribute("stroke-width"))).toBeCloseTo(4, 1);
+  }
+  for (const spinner of await wavy.all()) {
+    await expect(spinner.locator(".amplitude-and-wavelength")).toHaveCSS("height", "12.5px");
+  }
+  await page.locator("m3e-icon-button").evaluateAll((buttons) => {
+    for (const button of buttons) {
+      button.style.setProperty("--m3e-circular-progress-indicator-thickness", "3.5px");
+      button.style.setProperty("--m3e-circular-wavy-progress-indicator-wavelength", "9px");
+    }
+  });
+  for (const spinner of await spinners.all()) {
+    const stroke = spinner.locator("path.active-track").first();
+    await expect.poll(async () => Number(await stroke.getAttribute("stroke-width"))).toBeCloseTo(3.5, 1);
+  }
+  for (const spinner of await wavy.all()) {
+    await expect(spinner.locator(".amplitude-and-wavelength")).toHaveCSS("height", "9px");
+  }
+  await page.locator("m3e-icon-button").evaluateAll((buttons) => {
+    for (const button of buttons) {
+      button.setAttribute(
+        "style",
+        "--m3e-icon-button-icon-size: 28px; --m3e-loading-indicator-active-indicator-size: 22px; " +
+          "--m3e-loading-indicator-container-size: 22px; --m3e-circular-flat-progress-indicator-diameter: 22px; " +
+          "--m3e-circular-wavy-progress-indicator-diameter: 22px",
+      );
+    }
+  });
+  for (const indicator of await indicators.all()) await expect(indicator).toHaveCSS("width", "22px");
+});
 
 Given("an icon button with variant {string} labelled {string}", ({ iconButton }, variant: string, label: string) => {
   iconButton.html = iconButton.markup(`variant="${variant}" aria-label="${label}"`);

@@ -5,6 +5,9 @@ import { Constructor } from "./Constructor";
 import { DisabledMixin, isDisabledMixin } from "./Disabled";
 import { hasKeys } from "./hasKeys";
 
+/** An additional interactive-disabled state supplied by a component. @internal */
+export const interactiveDisabled = Symbol("interactiveDisabled");
+
 /** Defines functionality for an element which supports an interactive disabled state. */
 export interface DisabledInteractiveMixin extends DisabledMixin {
   /**
@@ -12,6 +15,8 @@ export interface DisabledInteractiveMixin extends DisabledMixin {
    * @default false
    */
   disabledInteractive: boolean;
+  /** @internal */
+  readonly [interactiveDisabled]?: boolean;
 }
 
 /**
@@ -21,6 +26,11 @@ export interface DisabledInteractiveMixin extends DisabledMixin {
  */
 export function isDisabledInteractiveMixin(value: unknown): value is DisabledInteractiveMixin {
   return hasKeys<DisabledInteractiveMixin>(value, "disabledInteractive") && isDisabledMixin(value);
+}
+
+/** @internal */
+export function isInteractionDisabled(value: unknown): boolean {
+  return isDisabledInteractiveMixin(value) && (value.disabledInteractive || value[interactiveDisabled] === true);
 }
 
 const SUPPRESSED_EVENTS = ["click", "dblclick", "auxclick", "keydown", "keyup"];
@@ -34,12 +44,12 @@ const _suppressedEventHandler = Symbol("_suppressedEventHandler");
  * @returns {Constructor<DisabledInteractiveMixin>} A constructor that implements `DisabledInteractiveMixin`.
  */
 export function DisabledInteractive<T extends Constructor<LitElement & DisabledMixin>>(
-  base: T
+  base: T,
 ): Constructor<DisabledInteractiveMixin> & T {
   abstract class _DisabledInteractiveMixin extends base implements DisabledInteractiveMixin {
     /** @private */
     private readonly [_suppressedEventHandler] = (e: Event) => {
-      if (this.disabledInteractive) {
+      if (isInteractionDisabled(this)) {
         // Only allow specific keys when disabled and interactive.
         if (e instanceof KeyboardEvent && INTERACTIVE_KEYS.includes(e.key)) {
           return;
@@ -78,7 +88,7 @@ export function DisabledInteractive<T extends Constructor<LitElement & DisabledM
         this.role !== "presentation" &&
         this.role !== "none"
       ) {
-        this.ariaDisabled = this.disabled || this.disabledInteractive ? "true" : null;
+        this.ariaDisabled = this.disabled || isInteractionDisabled(this) ? "true" : null;
       }
     }
   }

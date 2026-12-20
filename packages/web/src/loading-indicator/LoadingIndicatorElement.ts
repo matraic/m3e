@@ -130,6 +130,7 @@ export class M3eLoadingIndicatorElement extends ReconnectedCallback(Role(AttachI
     }
     :host(:is(:state(--contained), :--contained)) {
       width: ${LoadingIndicatorToken.containerSize};
+      --_loading-indicator-active-size: var(--_button-contained-indicator-size, 38px);
     }
     :host(:is(:state(--uncontained), :--uncontained)) .active-indicator {
       background-color: ${LoadingIndicatorToken.activeIndicatorColor};

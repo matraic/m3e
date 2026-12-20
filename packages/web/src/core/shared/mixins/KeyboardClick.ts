@@ -2,7 +2,7 @@ import { LitElement } from "lit";
 
 import { Constructor } from "./Constructor";
 import { isDisabledMixin } from "./Disabled";
-import { isDisabledInteractiveMixin } from "./DisabledInteractive";
+import { isInteractionDisabled } from "./DisabledInteractive";
 
 /**
  * Mixin to augment an element with behavior emits a click event on keyboard events.
@@ -38,11 +38,7 @@ export function KeyboardClick<T extends Constructor<LitElement>>(base: T, allowE
 
     /** @private */
     #handleKeyDown(e: KeyboardEvent): void {
-      if (
-        e.target !== e.currentTarget ||
-        (isDisabledMixin(this) && this.disabled) ||
-        (isDisabledInteractiveMixin(this) && this.disabledInteractive)
-      ) {
+      if (e.target !== e.currentTarget || (isDisabledMixin(this) && this.disabled) || isInteractionDisabled(this)) {
         this.#keyPressed = false;
         return;
       }
@@ -57,7 +53,7 @@ export function KeyboardClick<T extends Constructor<LitElement>>(base: T, allowE
       if (
         e.target !== e.currentTarget ||
         (isDisabledMixin(this) && this.disabled) ||
-        (isDisabledInteractiveMixin(this) && this.disabledInteractive) ||
+        isInteractionDisabled(this) ||
         !this.#keyPressed
       ) {
         this.#keyPressed = false;

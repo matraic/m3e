@@ -1,5 +1,5 @@
 import { CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
-import { property, query } from "lit/decorators.js";
+import { property, query, state } from "lit/decorators.js";
 
 import {
   renderPseudoLink,
@@ -28,8 +28,10 @@ import {
   customElement,
   addCustomState,
   setCustomEnumState,
+  interactiveDisabled,
 } from "@m3e/web/core";
 
+import { ButtonLoadingPosition, isButtonLoadingPosition } from "./ButtonLoadingPosition";
 import { ButtonShape, isButtonShape } from "./ButtonShape";
 import { ButtonSize, isButtonSize } from "./ButtonSize";
 import { ButtonVariant, isButtonVariant } from "./ButtonVariant";
@@ -87,6 +89,26 @@ import { ButtonSizeStyle, ButtonStyle, ButtonVariantStyle } from "./styles";
  * ```
  *
  * @example
+ * Show feedback during an asynchronous operation.
+ * ```html
+ * <m3e-button class="loading-example" variant="tonal">
+ *   <m3e-icon slot="icon" name="save"></m3e-icon>
+ *   <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+ *   <span slot="loading-label">Loading</span>Auto
+ * </m3e-button>
+ * ```
+ * ```js
+ * document.querySelectorAll(".loading-example").forEach((button) => {
+ *   button.addEventListener("click", () => {
+ *     button.loading = true;
+ *     setTimeout(() => {
+ *       button.loading = false;
+ *     }, 2000);
+ *   });
+ * });
+ * ```
+ *
+ * @example
  * Add `toggle` to make a button selectable. Use `selected` to set its state or cancel `beforeinput` to prevent a user-initiated change.
  * ```html
  * <m3e-button variant="elevated" toggle>Elevated Toggle</m3e-button>
@@ -138,6 +160,8 @@ import { ButtonSizeStyle, ButtonStyle, ButtonVariantStyle } from "./styles";
  *
  * @slot - Renders the label of the button.
  * @slot icon - Renders an icon before the button's label.
+ * @slot loading-indicator - Replaces the icon or text at the loading position while loading; existing content remains if omitted.
+ * @slot loading-label - Replaces the label while loading, or provides its accessible name when centered. Falls back to the existing label.
  * @slot selected - Renders the label of the button, when selected.
  * @slot selected-icon - Renders an icon before the button's label, when selected.
  * @slot trailing-icon - Renders an icon after the button's label.
@@ -146,6 +170,8 @@ import { ButtonSizeStyle, ButtonStyle, ButtonVariantStyle } from "./styles";
  * @attr disabled-interactive - Whether the element is disabled and interactive.
  * @attr download - Whether the `target` of the link button will be downloaded, optionally specifying the new name of the file.
  * @attr href - The URL to which the link button points.
+ * @attr loading - Whether the button is loading.
+ * @attr loading-position - The position of the loading indicator. Auto uses the leading icon, trailing icon, or label.
  * @attr name - The name of the element, submitted as a pair with the element's `value` as part of form data, when the element is used to submit a form.
  * @attr rel - The relationship between the `target` of the link button and the document.
  * @attr selected - Whether the toggle button is selected.
@@ -576,8 +602,14 @@ export class M3eButtonElement extends KeyboardClick(
   /** @private */ @query(".focus-ring") private readonly _focusRing?: M3eFocusRingElement;
   /** @private */ @query(".state-layer") private readonly _stateLayer?: M3eStateLayerElement;
   /** @private */ @query(".ripple") private readonly _ripple?: M3eRippleElement;
+  /** @private */ @state() private _hasLoadingIndicator = false;
+  /** @private */ @state() private _hasLoadingLabel = false;
+  /** @private */ @state() private _hasLeadingIcon = false;
+  /** @private */ @state() private _hasSelectedIcon = false;
+  /** @private */ @state() private _hasTrailingIcon = false;
 
   /** @private */ readonly #clickHandler = (e: Event) => this.#handleClick(e);
+  /** @private */ #previousAriaBusy: string | null = null;
 
   constructor() {
     super();
@@ -595,7 +627,7 @@ export class M3eButtonElement extends KeyboardClick(
       isPressedKey: (key) => key === " ",
       minPressedDuration: 225,
       callback: (pressed) => {
-        if (!this.disabled && !this.disabledInteractive) {
+        if (!this.disabled && !this.disabledInteractive && !this.loading) {
           if (pressed) {
             this.#updateButtonShape();
             this.#handlePressedChange(true);
@@ -637,6 +669,24 @@ export class M3eButtonElement extends KeyboardClick(
    */
   @property({ type: Boolean, reflect: true }) selected = false;
 
+  /**
+   * Whether the button is loading.
+   * @default false
+   */
+  @property({ type: Boolean, reflect: true }) loading = false;
+
+  /**
+   * The position of the loading indicator. Auto uses the leading icon, trailing icon, or label.
+   * @default "auto"
+   */
+  @property({ attribute: "loading-position", reflect: true, useDefault: true })
+  loadingPosition: ButtonLoadingPosition = "auto";
+
+  /** @internal */
+  override get [interactiveDisabled](): boolean {
+    return this.loading;
+  }
+
   /** Whether the button is contained by a button group. */
   get grouped() {
     return hasCustomState(this, "--grouped");
@@ -644,11 +694,27 @@ export class M3eButtonElement extends KeyboardClick(
 
   /** @inheritdoc */
   override render(): unknown {
-    return html`<div class="base">
-      <m3e-elevation class="elevation" ?disabled="${this.disabled || this.disabledInteractive}"></m3e-elevation>
-      <m3e-state-layer class="state-layer" ?disabled="${this.disabled || this.disabledInteractive}"></m3e-state-layer>
+    const label = this.toggle && this.selected ? html`<slot name="selected"><slot></slot></slot>` : html`<slot></slot>`;
+    const position =
+      this.loadingPosition === "auto"
+        ? this._hasLeadingIcon || (this.toggle && this.selected && this._hasSelectedIcon)
+          ? "leading"
+          : this._hasTrailingIcon
+            ? "trailing"
+            : "center"
+        : this.loadingPosition;
+    const centered = this.loading && position === "center" && this._hasLoadingIndicator;
+    return html`<div class="base" data-loading-position=${position}>
+      <m3e-elevation
+        class="elevation"
+        ?disabled="${this.disabled || this.disabledInteractive || this.loading}"
+      ></m3e-elevation>
+      <m3e-state-layer
+        class="state-layer"
+        ?disabled="${this.disabled || this.disabledInteractive || this.loading}"
+      ></m3e-state-layer>
       <m3e-focus-ring class="focus-ring" ?disabled="${this.disabled}"></m3e-focus-ring>
-      <m3e-ripple class="ripple" ?disabled="${this.disabled || this.disabledInteractive}"></m3e-ripple>
+      <m3e-ripple class="ripple" ?disabled="${this.disabled || this.disabledInteractive || this.loading}"></m3e-ripple>
       <div class="touch" aria-hidden="true"></div>
       ${this[renderPseudoLink]()}
       <div class="wrapper">
@@ -660,11 +726,26 @@ export class M3eButtonElement extends KeyboardClick(
               @slotchange=${this.#handleSelectedIconSlotChange}
             ></slot>`
           : nothing}
-        <slot class="icon" name="icon" aria-hidden="true"></slot>
+        <slot class="icon" name="icon" aria-hidden="true" @slotchange=${this.#handleLeadingIconSlotChange}></slot>
+        <span class="icon loading-indicator">
+          <slot name="loading-indicator" aria-hidden="true" @slotchange=${this.#handleLoadingSlotChange}></slot>
+        </span>
         <div class="label">
-          ${this.toggle && this.selected ? html`<slot name="selected"><slot></slot></slot>` : html`<slot></slot>`}
+          ${centered
+            ? html`<span aria-hidden=${this._hasLoadingLabel ? "true" : nothing}>${label}</span>
+                <span class="centered-loading-label">
+                  <slot name="loading-label" @slotchange=${this.#handleLoadingLabelSlotChange}></slot>
+                </span>`
+            : this.loading
+              ? html`<slot name="loading-label" @slotchange=${this.#handleLoadingLabelSlotChange}>${label}</slot>`
+              : label}
         </div>
-        <slot class="icon" name="trailing-icon" aria-hidden="true"></slot>
+        <slot
+          class="icon"
+          name="trailing-icon"
+          aria-hidden="true"
+          @slotchange=${this.#handleTrailingIconSlotChange}
+        ></slot>
       </div>
     </div>`;
   }
@@ -709,6 +790,35 @@ export class M3eButtonElement extends KeyboardClick(
     if (_changedProperties.has("size")) {
       this.#applySize();
     }
+
+    if (_changedProperties.has("loadingPosition") && !isButtonLoadingPosition(this.loadingPosition)) {
+      this.loadingPosition = "auto";
+    }
+
+    if (_changedProperties.has("loading") && !this.loading) {
+      this._hasLoadingLabel = false;
+    }
+
+    if (_changedProperties.has("toggle") && !this.toggle) {
+      this._hasSelectedIcon = false;
+      this._base?.classList.remove("with-selected-icon");
+    }
+  }
+
+  /** @inheritdoc */
+  protected override update(changedProperties: PropertyValues<this>): void {
+    super.update(changedProperties);
+    if (changedProperties.has("loading")) {
+      if (this.role && this.role !== "none" && this.role !== "presentation") {
+        this.ariaDisabled = this.disabled || this.disabledInteractive || this.loading ? "true" : null;
+      }
+      if (this.loading) {
+        this.#previousAriaBusy = this.ariaBusy;
+        this.ariaBusy = "true";
+      } else if (changedProperties.get("loading") === true) {
+        this.ariaBusy = this.#previousAriaBusy;
+      }
+    }
   }
 
   /** @inheritdoc */
@@ -723,7 +833,8 @@ export class M3eButtonElement extends KeyboardClick(
 
     if (
       (_changedProperties.has("disabled") && this.disabled) ||
-      (_changedProperties.has("disabledInteractive") && this.disabledInteractive)
+      (_changedProperties.has("disabledInteractive") && this.disabledInteractive) ||
+      (_changedProperties.has("loading") && this.loading)
     ) {
       deleteCustomState(this, "--pressed");
       deleteCustomState(this, "--resting");
@@ -771,7 +882,7 @@ export class M3eButtonElement extends KeyboardClick(
 
   /** @private */
   #handleClick(e: Event): void {
-    if (this.disabled || this.disabledInteractive) {
+    if (this.disabled || this.disabledInteractive || this.loading) {
       e.preventDefault();
       e.stopImmediatePropagation();
     }
@@ -787,7 +898,29 @@ export class M3eButtonElement extends KeyboardClick(
 
   /** @private */
   #handleSelectedIconSlotChange(e: Event): void {
-    this._base?.classList.toggle("with-selected-icon", hasAssignedNodes(<HTMLSlotElement>e.target));
+    this._hasSelectedIcon = hasAssignedNodes(<HTMLSlotElement>e.target);
+    this._base?.classList.toggle("with-selected-icon", this._hasSelectedIcon);
+  }
+
+  /** @private */
+  #handleLeadingIconSlotChange(e: Event): void {
+    this._hasLeadingIcon = hasAssignedNodes(<HTMLSlotElement>e.target);
+  }
+
+  /** @private */
+  #handleTrailingIconSlotChange(e: Event): void {
+    this._hasTrailingIcon = hasAssignedNodes(<HTMLSlotElement>e.target);
+  }
+
+  /** @private */
+  #handleLoadingSlotChange(e: Event): void {
+    this._hasLoadingIndicator = hasAssignedNodes(<HTMLSlotElement>e.target);
+    this._base?.classList.toggle("with-loading-indicator", this._hasLoadingIndicator);
+  }
+
+  /** @private */
+  #handleLoadingLabelSlotChange(e: Event): void {
+    this._hasLoadingLabel = (<HTMLSlotElement>e.target).assignedNodes().length > 0;
   }
 
   /** @private */

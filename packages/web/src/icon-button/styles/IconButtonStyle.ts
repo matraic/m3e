@@ -84,11 +84,15 @@ export const IconButtonStyle: CSSResultGroup = css`
     transition: ${unsafeCSS(`color ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard}`)};
 
     --m3e-icon-size: 1em;
+    --_button-indicator-size: 1em;
+    --_button-indicator-thickness: 0.1em;
+    --_button-indicator-wavelength: 0.3125em;
+    --_button-contained-indicator-size: 0.791667em;
   }
-  :host(:not(:disabled):not([disabled-interactive])) {
+  :host(:not(:disabled):not(:is([disabled-interactive], [loading]))) {
     cursor: pointer;
   }
-  :host([disabled-interactive]) {
+  :host(:is([disabled-interactive], [loading])) {
     cursor: not-allowed;
   }
   ::slotted(*) {
@@ -106,6 +110,12 @@ export const IconButtonStyle: CSSResultGroup = css`
   }
   :host([toggle]:not([selected])) .base.with-selected-icon slot[name="selected"],
   :host([toggle][selected]) .base.with-selected-icon slot:not([name]) {
+    display: none;
+  }
+  :host(:not([loading])) slot[name="loading-indicator"],
+  :host([loading]) .base:not(.with-loading-indicator) slot[name="loading-indicator"],
+  :host([loading]) .base.with-loading-indicator slot:not([name]),
+  :host([loading]) .base.with-loading-indicator slot[name="selected"] {
     display: none;
   }
   a {
@@ -154,7 +164,7 @@ export const IconButtonStyle: CSSResultGroup = css`
     :is(:state(--grouped), :--grouped):not(:is(:state(--connected), :--connected)):is(
         :state(--pressed),
         :--pressed
-      ):not([disabled-interactive]):not(:disabled)
+      ):not(:is([disabled-interactive], [loading])):not(:disabled)
   ) {
     width: calc(var(--_button-width) + var(--_pressed-growth, 0px));
   }
@@ -172,40 +182,40 @@ export const IconButtonStyle: CSSResultGroup = css`
     :host(:is(:state(--resting), :--resting)) .base {
       transition: border-radius ${DesignToken.motion.spring.fastEffects};
     }
-    :host(:not(:disabled):not([disabled-interactive]):not([toggle])) .base {
+    :host(:not(:disabled):not(:is([disabled-interactive], [loading])):not([toggle])) .base {
       background-color: ButtonFace !important;
       outline-color: ButtonText !important;
     }
-    :host(:not(:disabled):not([disabled-interactive]):not([toggle])) .icon {
+    :host(:not(:disabled):not(:is([disabled-interactive], [loading])):not([toggle])) .icon {
       color: ButtonText !important;
     }
-    :host(:not(:disabled):not([disabled-interactive])[toggle]:not([selected])) .base {
+    :host(:not(:disabled):not(:is([disabled-interactive], [loading]))[toggle]:not([selected])) .base {
       background-color: ButtonFace !important;
       outline-color: ButtonText !important;
     }
-    :host(:not(:disabled):not([disabled-interactive])[toggle]:not([selected])) .icon,
-    :host(:hover:not(:disabled):not([disabled-interactive])[toggle]:not([selected])) .icon,
-    :host(:not(:disabled):not([disabled-interactive])[toggle]:not([selected]):focus) .icon {
+    :host(:not(:disabled):not(:is([disabled-interactive], [loading]))[toggle]:not([selected])) .icon,
+    :host(:hover:not(:disabled):not(:is([disabled-interactive], [loading]))[toggle]:not([selected])) .icon,
+    :host(:not(:disabled):not(:is([disabled-interactive], [loading]))[toggle]:not([selected]):focus) .icon {
       color: ButtonText !important;
     }
-    :host(:not(:disabled):not([disabled-interactive])[toggle][selected]) .base {
+    :host(:not(:disabled):not(:is([disabled-interactive], [loading]))[toggle][selected]) .base {
       background-color: ButtonText !important;
       outline: none !important;
     }
-    :host(:not(:disabled):not([disabled-interactive])[toggle][selected]) .icon,
-    :host(:hover:not(:disabled):not([disabled-interactive])[toggle][selected]) .icon,
-    :host(:not(:disabled):not([disabled-interactive])[toggle][selected]:focus) .icon {
+    :host(:not(:disabled):not(:is([disabled-interactive], [loading]))[toggle][selected]) .icon,
+    :host(:hover:not(:disabled):not(:is([disabled-interactive], [loading]))[toggle][selected]) .icon,
+    :host(:not(:disabled):not(:is([disabled-interactive], [loading]))[toggle][selected]:focus) .icon {
       forced-color-adjust: none;
       color: ButtonFace !important;
       background-color: ButtonText !important;
     }
     :host(:disabled) .base,
-    :host([disabled-interactive]) .base {
+    :host(:is([disabled-interactive], [loading])) .base {
       outline-color: GrayText !important;
       background-color: unset !important;
     }
     :host(:disabled) .icon,
-    :host([disabled-interactive]) .icon {
+    :host(:is([disabled-interactive], [loading])) .icon {
       color: GrayText !important;
     }
     .base {

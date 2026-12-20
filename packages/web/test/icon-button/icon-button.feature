@@ -1,6 +1,14 @@
 Feature: Icon button
   The icon button provides accessible actions, form behavior, and configurable appearance.
 
+  Scenario: Loading replaces an icon without losing focus
+    When an icon button with loading content renders
+    Then its loading state preserves focus and suppresses activation
+
+  Scenario: Indicators in icon buttons follow the icon size
+    When icon buttons with loading and circular progress indicators render
+    Then the icon button indicators fit their icon slots
+
   Rule: Icon button semantics and interaction
 
     Scenario: An icon button has an accessible name and can receive keyboard focus

@@ -133,17 +133,17 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
       }
       .diameter-and-stroke {
         width: inherit;
-        height: var(--m3e-circular-progress-indicator-thickness, 4px);
+        height: var(--m3e-circular-progress-indicator-thickness, var(--_button-indicator-thickness, 4px));
       }
       .amplitude-and-wavelength {
         width: var(--m3e-circular-wavy-progress-indicator-amplitude, ${WAVY_DEFAULT_AMPLITUDE}px);
-        height: var(--m3e-circular-wavy-progress-indicator-wavelength, 15px);
+        height: var(--m3e-circular-wavy-progress-indicator-wavelength, var(--_button-indicator-wavelength, 15px));
       }
       :host(:is(:state(--flat), :--flat)) {
-        width: var(--m3e-circular-flat-progress-indicator-diameter, 40px);
+        width: var(--m3e-circular-flat-progress-indicator-diameter, var(--_button-indicator-size, 40px));
       }
       :host(:is(:state(--wavy), :--wavy)) {
-        width: var(--m3e-circular-wavy-progress-indicator-diameter, 48px);
+        width: var(--m3e-circular-wavy-progress-indicator-diameter, var(--_button-indicator-size, 48px));
       }
       :host(:is(:state(--flat), :--flat)[indeterminate]) .progress {
         animation: linear infinite linear-rotate;
@@ -564,24 +564,24 @@ export class M3eCircularProgressIndicatorElement extends ProgressElementIndicato
   }
 
   /**
-   * Resolves diameter and stroke from CSS, preserving fractional pixels for the unscaled wavy SVG.
+   * Resolves diameter and stroke from CSS, preserving fractional stroke widths.
    * @private
    */
   #updateDiameterAndStroke(): void {
     const element = this.shadowRoot?.querySelector<HTMLElement>(".diameter-and-stroke");
 
     if (element) {
+      const style = getComputedStyle(element);
+      const strokeWidth = parseFloat(style.height);
+      if (Number.isFinite(strokeWidth)) this.#strokeWidth = strokeWidth;
+
       if (this.variant === "wavy") {
-        const style = getComputedStyle(element);
         const diameter = parseFloat(style.width);
-        const strokeWidth = parseFloat(style.height);
 
         // A hidden ancestor can leave dimensions unresolved until ResizeObserver reports a layout.
         if (Number.isFinite(diameter)) this.#diameter = diameter;
-        if (Number.isFinite(strokeWidth)) this.#strokeWidth = strokeWidth;
       } else {
         this.#diameter = element.clientWidth;
-        this.#strokeWidth = element.clientHeight;
       }
     }
   }

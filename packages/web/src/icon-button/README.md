@@ -54,6 +54,28 @@ Use `width` to choose `default`, `narrow`, or `wide`.
 </m3e-icon-button>
 ```
 
+Show feedback during an asynchronous operation.
+
+```html
+<m3e-icon-button class="loading-example" aria-label="Save" variant="tonal">
+  <m3e-icon name="save"></m3e-icon>
+  <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+</m3e-icon-button>
+```
+
+```js
+document.querySelectorAll(".loading-example").forEach((button) => {
+  button.addEventListener("click", () => {
+    button.loading = true;
+    button.setAttribute("aria-label", "Saving");
+    setTimeout(() => {
+      button.loading = false;
+      button.setAttribute("aria-label", "Save");
+    }, 2000);
+  });
+});
+```
+
 Use `toggle` for binary selection and `selected` to control its state.
 
 ```html
@@ -122,6 +144,7 @@ This section details the attributes, slots and CSS custom properties available f
 | `selected`             | `boolean`                                                          | `false`      | Whether the toggle button is selected.                                                                                                 |
 | `disabled`             | `boolean`                                                          | `false`      | Whether the element is disabled.                                                                                                       |
 | `disabled-interactive` | `boolean`                                                          | `false`      | Whether the element is disabled and interactive.                                                                                       |
+| `loading`              | `boolean`                                                          | `false`      | Whether the button is loading.                                                                                                         |
 | `type`                 | `"button" \| "submit" \| "reset"`                                  | `"button"`   | The type of the element.                                                                                                               |
 | `name`                 | `string`                                                           |              | The name of the element, submitted as a pair with the element's value as part of form data, when the element is used to submit a form. |
 | `value`                | `string`                                                           |              | The value associated with the element's name when it's submitted with form data.                                                       |
@@ -132,10 +155,11 @@ This section details the attributes, slots and CSS custom properties available f
 
 ### 🧩 Slots
 
-| Slot        | Description                             |
-| ----------- | --------------------------------------- |
-| _(default)_ | Renders the icon of the button.         |
-| `selected`  | Renders an icon when selected (toggle). |
+| Slot                | Description                                                            |
+| ------------------- | ---------------------------------------------------------------------- |
+| _(default)_         | Renders the icon of the button.                                        |
+| `selected`          | Renders an icon when selected (toggle).                                |
+| `loading-indicator` | Replaces the icon while loading; the existing icon remains if omitted. |
 
 ### 🔔 Events
 

@@ -21,6 +21,7 @@
     <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
     <script type="module" src="../showcase.js"></script>
     <script src="../main.js"></script>
+    <script src="icon-button.js"></script>
   </head>
   <body>
     <m3e-theme strong-focus></m3e-theme>
@@ -153,6 +154,142 @@
           >
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Loading indicators</m3e-heading>
+        <p>
+          Use <code>loading</code> to show feedback during asynchronous operations. The button prevents repeated
+          activation while retaining focus and sets <code>aria-busy</code>. Use the optional
+          <code>loading-indicator</code> slot to replace the icon. Without an indicator, the existing icon remains.
+          Update the accessible label as appropriate and announce loading and errors separately with a status message.
+        </p>
+        <p>In the following example, select a button to simulate an operation.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-icon-button class="loading-example" aria-label="Save" variant="tonal">
+              <m3e-icon name="save"></m3e-icon>
+              <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button class="loading-example" aria-label="Save" variant="tonal">
+              <m3e-icon name="save"></m3e-icon>
+              <m3e-circular-progress-indicator slot="loading-indicator" indeterminate></m3e-circular-progress-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button class="loading-example" aria-label="Save" variant="tonal">
+              <m3e-icon name="save"></m3e-icon>
+              <m3e-circular-progress-indicator slot="loading-indicator" variant="wavy" indeterminate>
+              </m3e-circular-progress-indicator>
+            </m3e-icon-button>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-icon-button class="loading-example" aria-label="Save" variant="tonal"&gt;
+  &lt;m3e-icon name="save"&gt;&lt;/m3e-icon&gt;
+  &lt;m3e-loading-indicator slot="loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
+&lt;/m3e-icon-button&gt;
+&lt;m3e-icon-button class="loading-example" aria-label="Save" variant="tonal"&gt;
+  &lt;m3e-icon name="save"&gt;&lt;/m3e-icon&gt;
+  &lt;m3e-circular-progress-indicator slot="loading-indicator" indeterminate&gt;&lt;/m3e-circular-progress-indicator&gt;
+&lt;/m3e-icon-button&gt;
+&lt;m3e-icon-button class="loading-example" aria-label="Save" variant="tonal"&gt;
+  &lt;m3e-icon name="save"&gt;&lt;/m3e-icon&gt;
+  &lt;m3e-circular-progress-indicator slot="loading-indicator" variant="wavy" indeterminate&gt;
+  &lt;/m3e-circular-progress-indicator&gt;
+&lt;/m3e-icon-button&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+document.querySelectorAll(".loading-example").forEach((button) => {
+  button.addEventListener("click", () => {
+    button.loading = true;
+    button.setAttribute("aria-label", "Saving");
+    setTimeout(() => {
+      button.loading = false;
+      button.setAttribute("aria-label", "Save");
+    }, 2000);
+  });
+});</pre
+          >
+        </m3e-card>
+
+        <p>Compare loading indicators across icon button sizes.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="extra-small" loading>
+              <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="small" loading>
+              <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="medium" loading>
+              <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="large" loading>
+              <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="extra-large" loading>
+              <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+            </m3e-icon-button>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="extra-small" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" indeterminate></m3e-circular-progress-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="small" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" indeterminate></m3e-circular-progress-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="medium" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" indeterminate></m3e-circular-progress-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="large" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" indeterminate></m3e-circular-progress-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="extra-large" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" indeterminate></m3e-circular-progress-indicator>
+            </m3e-icon-button>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="extra-small" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" variant="wavy" indeterminate>
+              </m3e-circular-progress-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="small" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" variant="wavy" indeterminate>
+              </m3e-circular-progress-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="medium" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" variant="wavy" indeterminate>
+              </m3e-circular-progress-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="large" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" variant="wavy" indeterminate>
+              </m3e-circular-progress-indicator>
+            </m3e-icon-button>
+            <m3e-icon-button aria-label="Saving" variant="tonal" size="extra-large" loading>
+              <m3e-circular-progress-indicator slot="loading-indicator" variant="wavy" indeterminate>
+              </m3e-circular-progress-indicator>
+            </m3e-icon-button>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-icon-button aria-label="Saving" variant="tonal" size="extra-small" loading&gt;
+  &lt;m3e-loading-indicator slot="loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
+&lt;/m3e-icon-button&gt;
+&lt;m3e-icon-button aria-label="Saving" variant="tonal" size="extra-small" loading&gt;
+  &lt;m3e-circular-progress-indicator slot="loading-indicator" indeterminate&gt;&lt;/m3e-circular-progress-indicator&gt;
+&lt;/m3e-icon-button&gt;
+&lt;m3e-icon-button aria-label="Saving" variant="tonal" size="extra-small" loading&gt;
+  &lt;m3e-circular-progress-indicator slot="loading-indicator" variant="wavy" indeterminate&gt;
+  &lt;/m3e-circular-progress-indicator&gt;
+&lt;/m3e-icon-button&gt;
+&lt;!-- Additional sizes omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="headline" size="small" level="3">Toggle</m3e-heading>
         <p>
           Use the <code>toggle</code> attribute to control whether an icon button can be used for binary selection and
@@ -231,6 +368,49 @@
               <m3e-icon name="settings"></m3e-icon>
             </m3e-icon-button>
           </div>
+        </m3e-card>
+
+        <p>
+          In the following example, the selected state changes after a simulated asynchronous operation completes.
+          Select the button to update the setting.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-icon-button id="loading-toggle" aria-label="Notifications" variant="tonal" toggle>
+              <m3e-icon name="notifications_off"></m3e-icon>
+              <m3e-icon slot="selected" name="notifications_active"></m3e-icon>
+              <m3e-loading-indicator slot="loading-indicator"></m3e-loading-indicator>
+            </m3e-icon-button>
+            <p id="loading-toggle-status" role="status">Notifications are off.</p>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-icon-button id="loading-toggle" aria-label="Notifications" variant="tonal" toggle&gt;
+  &lt;m3e-icon name="notifications_off"&gt;&lt;/m3e-icon&gt;
+  &lt;m3e-icon slot="selected" name="notifications_active"&gt;&lt;/m3e-icon&gt;
+  &lt;m3e-loading-indicator slot="loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
+&lt;/m3e-icon-button&gt;
+&lt;p id="loading-toggle-status" role="status"&gt;Notifications are off.&lt;/p&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const toggle = document.querySelector("#loading-toggle");
+const status = document.querySelector("#loading-toggle-status");
+
+toggle.addEventListener("beforeinput", (e) => {
+  e.preventDefault();
+  const selected = !toggle.selected;
+  toggle.loading = true;
+  status.textContent = "Updating notifications.";
+  setTimeout(() => {
+    toggle.selected = selected;
+    toggle.loading = false;
+    status.textContent = selected ? "Notifications are on." : "Notifications are off.";
+  }, 2000);
+});</pre
+          >
         </m3e-card>
 
         <m3e-heading variant="headline" size="small" level="3">Disabling</m3e-heading>
@@ -374,6 +554,13 @@
           <code>aria-disabled="true"</code> is used to convey to assistive technologies that the icon button is
           disabled. If disabled using <code>disabled-interactive</code>, <code>tabindex</code> is retained to convey
           that the icon button continues to be interactive.
+        </p>
+        <p>
+          While loading, the icon button prevents activation but remains focusable unless disabled. It exposes
+          <code>aria-busy="true"</code> and <code>aria-disabled="true"</code>, while the loading indicator remains
+          hidden from assistive technologies. Update the accessible label during loading as appropriate. Because the
+          loading state does not guarantee announcements, use a separate status message, such as
+          <code>role="status"</code>, to communicate progress and errors.
         </p>
         <p>
           When <code>href</code> is specified, the ARIA role <code>link</code> is used instead of <code>button</code> to

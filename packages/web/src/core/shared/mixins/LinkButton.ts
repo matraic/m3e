@@ -3,7 +3,7 @@ import { property } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
 import { Constructor } from "./Constructor";
-import { isDisabledInteractiveMixin } from "./DisabledInteractive";
+import { isInteractionDisabled } from "./DisabledInteractive";
 import { isDisabledMixin } from "./Disabled";
 import { hasKeys } from "./hasKeys";
 
@@ -73,7 +73,7 @@ export function LinkButton<T extends Constructor<LitElement>>(
   abstract class _LinkButtonMixin extends base implements LinkButtonMixin {
     /** @private */ #usesAutomaticLinkRole = false;
     /** @internal */ readonly [handleLinkClick] = async (e: Event) => {
-      if (isDisabledInteractiveMixin(this) && this.disabledInteractive) {
+      if (isInteractionDisabled(this)) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -186,7 +186,7 @@ export function LinkButton<T extends Constructor<LitElement>>(
     /** @internal */
     [renderPseudoLink](): unknown {
       const disabled = isDisabledMixin(this) && this.disabled;
-      const disabledInteractive = isDisabledInteractiveMixin(this) && this.disabledInteractive;
+      const disabledInteractive = isInteractionDisabled(this);
 
       return !disabled && !disabledInteractive && this.href
         ? html`<a

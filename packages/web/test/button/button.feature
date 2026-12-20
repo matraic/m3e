@@ -1,6 +1,38 @@
 Feature: Button
   The button provides accessible actions, form behavior, and configurable appearance.
 
+  Scenario: Loading replaces the leading icon and label without losing focus
+    When a button with loading content renders
+    Then its loading state preserves focus and prevents activation
+
+  Scenario: A trailing loading indicator replaces only the trailing icon
+    When a button with a trailing loading indicator renders
+    Then loading replaces its trailing icon and retains the leading icon
+
+  Scenario: A centered loading indicator replaces text without changing button width
+    When a selected button with a centered loading indicator renders
+    Then the centered indicator preserves its width, icons, and accessible loading label
+
+  Scenario: Automatic loading position follows the displayed icons
+    When a toggle button with an automatic loading indicator renders
+    Then its loading indicator follows changes to the displayed icons
+
+  Scenario: An invalid loading position falls back to auto
+    When a button with an invalid loading position renders
+    Then its loading position is auto
+
+  Scenario: Loading without replacements preserves the selected label and disabled state
+    When a selected button without loading content renders
+    Then its loading state preserves its selected label and existing disabled state
+
+  Scenario: Loading prevents form submission and link navigation
+    When loading submit and link buttons render
+    Then neither the form nor the link is activated
+
+  Scenario: Indicators in button icon slots follow the icon size
+    When buttons with loading and circular progress indicators render
+    Then the button indicators fit their icon slots
+
   Rule: Button semantics and interaction
 
     Scenario: A button has an accessible name and can receive keyboard focus
