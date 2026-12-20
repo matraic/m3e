@@ -531,19 +531,19 @@ Given("a clearable text field with customized icon colors", async ({ textField, 
   </m3e-text-field>`;
 });
 Then("the clear icon uses its default color", async ({ textField }) => {
-  await expect(textField.clearButton.locator(".icon")).toHaveCSS("color", "rgb(1, 2, 3)");
+  await expect(textField.clearButton.locator("slot.icon:not([name])")).toHaveCSS("color", "rgb(1, 2, 3)");
 });
 When("the clear button receives focus", async ({ textField }) => textField.clearButton.focus());
 Then("the clear icon uses its focus color", async ({ textField }) => {
-  await expect(textField.clearButton.locator(".icon")).toHaveCSS("color", "rgb(4, 5, 6)");
+  await expect(textField.clearButton.locator("slot.icon:not([name])")).toHaveCSS("color", "rgb(4, 5, 6)");
 });
 When("the user hovers over the clear button", async ({ textField }) => textField.clearButton.hover());
 Then("the clear icon uses its hover color", async ({ textField }) => {
-  await expect(textField.clearButton.locator(".icon")).toHaveCSS("color", "rgb(7, 8, 9)");
+  await expect(textField.clearButton.locator("slot.icon:not([name])")).toHaveCSS("color", "rgb(7, 8, 9)");
 });
 When("the user presses the clear button", async ({ page }) => page.mouse.down());
 Then("the clear icon uses its pressed color", async ({ textField, page }) => {
-  await expect(textField.clearButton.locator(".icon")).toHaveCSS("color", "rgb(10, 11, 12)");
+  await expect(textField.clearButton.locator("slot.icon:not([name])")).toHaveCSS("color", "rgb(10, 11, 12)");
   await page.mouse.up();
 });
 
