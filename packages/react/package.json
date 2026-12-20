@@ -199,6 +199,10 @@
       "types": "./dist/src/search/index.d.ts",
       "default": "./dist/search.js"
     },
+    "./secret": {
+      "types": "./dist/src/secret/index.d.ts",
+      "default": "./dist/secret.js"
+    },
     "./seekbar": {
       "types": "./dist/src/seekbar/index.d.ts",
       "default": "./dist/seekbar.js"

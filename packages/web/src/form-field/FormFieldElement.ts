@@ -37,12 +37,13 @@ import {
 import { M3eAriaDescriber, M3eInteractivityChecker } from "@m3e/web/core/a11y";
 import { M3eDirectionality } from "@m3e/web/core/bidi";
 import type { M3eAutofillElement } from "@m3e/web/autofill";
+import type { M3eSecretElement } from "@m3e/web/secret";
 
 import "@m3e/web/autofill";
 
 import { findFormFieldControl, FormFieldControl } from "./FormFieldControl";
 import { FormFieldConfiguration } from "./FormFieldConfiguration";
-import { FormFieldLightDomStyle } from "./FormFieldLightDomStyle";
+import { FormFieldControlStyle, FormFieldLightDomStyle } from "./FormFieldLightDomStyle";
 import { isFormFieldVariant } from "./FormFieldVariant";
 import { isHideSubscriptType } from "./HideSubscriptType";
 import { isFloatLabelType } from "./FloatLabelType";
@@ -454,19 +455,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     ::slotted(input),
     ::slotted(textarea),
     ::slotted(select) {
-      outline: unset;
-      border: unset;
-      background-color: transparent;
-      box-shadow: none;
-      font-family: inherit;
-      font-size: inherit;
-      line-height: inherit;
-      letter-spacing: inherit;
-      color: var(--_form-field-input-color, inherit);
-      flex: 1 1 auto;
-      min-width: 0;
-      padding: unset;
-      -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+      ${FormFieldControlStyle}
     }
     ::slotted(textarea) {
       scrollbar-width: ${DesignToken.scrollbar.thinWidth};
@@ -816,6 +805,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
   /** @private */ #ownsValidity = false;
   /** @private */ #control: FormFieldControl | null = null;
+  /** @private */ #secret?: M3eSecretElement;
   /** @private */ #disconnectedControl: FormFieldControl | null = null;
   /** @private */ #controlRoot?: Document | ShadowRoot;
   /** @private */ #controlForm?: HTMLFormElement | null;
@@ -830,6 +820,19 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   readonly #controlMutationController = new MutationController(this, {
     target: null,
     config: { attributeFilter: ["disabled", "readonly", "required"] },
+    callback: () => this.notifyControlStateChange(),
+  });
+
+  /** @private */
+  readonly #secretMutationController = new MutationController(this, {
+    target: null,
+    config: {
+      attributes: true,
+      attributeFilter: ["open", "slot"],
+      childList: true,
+      characterData: true,
+      subtree: true,
+    },
     callback: () => this.notifyControlStateChange(),
   });
 
@@ -927,7 +930,9 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       (this.#control?.shouldLabelFloat !== undefined
         ? this.#control.shouldLabelFloat === true
         : (typeof this.#control?.value == "string" && this.#control.value.length > 0) ||
-          (this.#control instanceof HTMLInputElement && this.#control.validity.badInput))
+          (this.#control instanceof HTMLInputElement && this.#control.validity.badInput)) ||
+      (this.#secret?.open === false &&
+        [...this.#secret.children].some((element) => element.slot === "placeholder" && !!getTextContent(element, true)))
     );
   }
 
@@ -1133,6 +1138,9 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       this.floatLabel = "auto";
     }
     setCustomState(this, "--float-label-auto", this.floatLabel === "auto");
+    if (this.floatLabel === "auto") {
+      setCustomState(this, "--float-label", this.#shouldFloatLabel);
+    }
   }
 
   /** @private */
@@ -1326,6 +1334,21 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
   /** @private */
   #changeControl(control: FormFieldControl | null): void {
+    const ancestor = control?.closest("m3e-secret");
+    const secret = ancestor && this.contains(ancestor) ? ancestor : undefined;
+    if (this.#secret !== secret) {
+      if (this.#secret) this.#secretMutationController.unobserve(this.#secret);
+      this.#secret = secret;
+      if (secret) {
+        this.#secretMutationController.observe(secret);
+        if (!customElements.get("m3e-secret")) {
+          waitForUpgrade(secret).then(() => {
+            if (this.#secret === secret) this.notifyControlStateChange();
+          });
+        }
+      }
+      if (this.#control === control && control) this.notifyControlStateChange();
+    }
     if (this.#control === control) return;
     if (this.#control) {
       for (const description of this.#descriptions) {

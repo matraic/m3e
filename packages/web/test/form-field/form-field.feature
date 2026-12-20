@@ -102,6 +102,56 @@ Feature: Form field
       When the user enters "Ada" in the form field control
       Then the form field label is floating
 
+    Scenario: Returning to automatic label behavior reflects changes made while always floating
+      Given a form field labelled "Name"
+      When the form field renders
+      And the application makes the form field label always float
+      And the application sets the form field control value to "Ada"
+      And the application makes the form field label automatic
+      Then the form field label is floating
+      When the application makes the form field label always float
+      And the application sets the form field control value to ""
+      And the application makes the form field label automatic
+      Then the form field label is not floating
+
+    Scenario: A secret placeholder keeps an otherwise empty control label floating
+      Given a form field with a secret-wrapped empty input and placeholder
+      When the form field renders
+      Then the form field label is floating
+      When the application reveals the form field secret
+      Then the form field label is not floating
+      When the application conceals the form field secret
+      Then the form field label is floating
+      When the application empties the form field secret placeholder
+      Then the form field label is not floating
+      When the application changes the form field secret placeholder text to "   "
+      Then the form field label is not floating
+      When the application changes the form field secret placeholder text to "Hidden"
+      Then the form field label is floating
+      When the application changes the form field secret placeholder text to "  "
+      Then the form field label is not floating
+      When the application sets the form field control value to "Ada"
+      Then the form field label is floating
+      When the application sets the form field control value to ""
+      Then the form field label is not floating
+      When the application removes the form field secret placeholder
+      Then the form field label is not floating
+      When the application adds the form field secret placeholder
+      Then the form field label is floating
+      When the application reassigns the form field secret placeholder
+      Then the form field label is not floating
+      When the application sets the form field control value to "Ada"
+      Then the form field label is floating
+
+    Scenario: A form field follows a control moved into or out of a secret
+      Given a form field labelled "Name"
+      When the form field renders
+      Then the form field label is not floating
+      When the application wraps the form field control in a secret with a placeholder
+      Then the form field label is floating
+      When the application unwraps the form field control from the secret
+      Then the form field label is not floating
+
     Scenario Outline: Autofill updates the label without an input event
       Given a form field with a labelled "<control>" for autofill
       When the form field renders

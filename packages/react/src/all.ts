@@ -44,6 +44,7 @@ export * from "./paginator";
 export * from "./progress-indicator";
 export * from "./radio-group";
 export * from "./search";
+export * from "./secret";
 export * from "./seekbar";
 export * from "./segmented-button";
 export * from "./select";

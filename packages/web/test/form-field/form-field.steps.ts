@@ -3,6 +3,7 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 
 import type { M3eAutofillElement } from "@m3e/web/autofill";
 import type { M3eFormFieldElement } from "@m3e/web/form-field";
+import type { M3eSecretElement } from "@m3e/web/secret";
 import type { M3eSelectElement } from "@m3e/web/select";
 
 import { expect, test as componentTest } from "../fixtures";
@@ -252,6 +253,94 @@ Then("the form field label is floating", async ({ formField }) =>
 );
 When("the user enters {string} in the form field control", async ({ formField }, value: string) =>
   formField.control.fill(value),
+);
+
+When("the application makes the form field label always float", async ({ formField }) =>
+  formField.field.evaluate(async (field: M3eFormFieldElement) => {
+    field.floatLabel = "always";
+    await field.updateComplete;
+  }),
+);
+When("the application sets the form field control value to {string}", async ({ formField }, value: string) =>
+  formField.control.evaluate((input: HTMLInputElement, value) => {
+    input.value = value;
+  }, value),
+);
+When("the application makes the form field label automatic", async ({ formField }) =>
+  formField.field.evaluate(async (field: M3eFormFieldElement) => {
+    field.floatLabel = "auto";
+    await field.updateComplete;
+  }),
+);
+
+Given("a form field with a secret-wrapped empty input and placeholder", ({ formField }) => {
+  formField.html = `<m3e-form-field>
+    <label slot="label" for="field-control">Name</label>
+    <m3e-secret variant="none"><span slot="placeholder">Hidden</span><input id="field-control"></m3e-secret>
+  </m3e-form-field>`;
+});
+When("the application reveals the form field secret", async ({ formField }) =>
+  formField.field.locator("m3e-secret").evaluate(async (secret: M3eSecretElement) => {
+    secret.show();
+    await secret.updateComplete;
+  }),
+);
+When("the application conceals the form field secret", async ({ formField }) =>
+  formField.field.locator("m3e-secret").evaluate(async (secret: M3eSecretElement) => {
+    secret.hide();
+    await secret.updateComplete;
+  }),
+);
+When("the application empties the form field secret placeholder", async ({ formField }) =>
+  formField.field.locator('m3e-secret [slot="placeholder"]').evaluate((placeholder) => {
+    placeholder.textContent = "";
+  }),
+);
+When(
+  "the application changes the form field secret placeholder text to {string}",
+  async ({ formField }, text: string) =>
+    formField.field.locator('m3e-secret [slot="placeholder"]').evaluate((placeholder, text) => {
+      if (placeholder.firstChild instanceof Text) placeholder.firstChild.data = text;
+      else placeholder.append(document.createTextNode(text));
+    }, text),
+);
+When("the application removes the form field secret placeholder", async ({ formField }) =>
+  formField.field.locator('m3e-secret [slot="placeholder"]').evaluate((placeholder) => placeholder.remove()),
+);
+When("the application adds the form field secret placeholder", async ({ formField }) =>
+  formField.field.locator("m3e-secret").evaluate((secret) => {
+    const placeholder = document.createElement("span");
+    placeholder.slot = "placeholder";
+    placeholder.textContent = "Hidden";
+    secret.append(placeholder);
+  }),
+);
+When("the application reassigns the form field secret placeholder", async ({ formField }) =>
+  formField.field.locator('m3e-secret [slot="placeholder"]').evaluate((placeholder: HTMLElement) => {
+    placeholder.slot = "";
+  }),
+);
+
+When("the application wraps the form field control in a secret with a placeholder", async ({ formField }) =>
+  formField.field.evaluate((field) => {
+    const control = field.querySelector("input");
+    if (!control) throw new Error("Form field control is missing.");
+    const secret = document.createElement("m3e-secret");
+    const placeholder = document.createElement("span");
+    placeholder.slot = "placeholder";
+    placeholder.textContent = "Hidden";
+    secret.append(placeholder, control);
+    field.append(secret);
+  }),
+);
+When("the application unwraps the form field control from the secret", async ({ formField }) =>
+  formField.field.evaluate((field) => {
+    const secret = field.querySelector("m3e-secret");
+    const control = secret?.querySelector("input");
+    if (!secret || !control) throw new Error("Secret-wrapped control is missing.");
+    field.append(control);
+    secret.remove();
+  }),
 );
 
 Given("a form field with a labelled {string} for autofill", ({ formField }, control: string) => {
@@ -635,12 +724,6 @@ Then("the form field control is valid", async ({ formField }) =>
   expect(formField.control).not.toHaveAttribute("aria-invalid", "true"),
 );
 Then("the form field error is hidden", async ({ formField }) => expect(formField.field.locator(".error")).toBeHidden());
-
-When("the application sets the form field control value to {string}", async ({ formField }, value: string) =>
-  formField.control.evaluate((element: HTMLInputElement, value) => {
-    element.value = value;
-  }, value),
-);
 
 Given("a required form field without an error message", ({ formField }) => {
   formField.html = formField.markup("Required field", 'hide-subscript="never"', "required");

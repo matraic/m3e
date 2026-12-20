@@ -60,6 +60,7 @@ const inputs = [
   "progress-indicator",
   "radio-group",
   "search",
+  "secret",
   "seekbar",
   "segmented-button",
   "select",
