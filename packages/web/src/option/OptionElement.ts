@@ -29,6 +29,7 @@ import { typeaheadLabel } from "@m3e/web/core/a11y";
  * supports single and multiple selection modes, and includes comprehensive accessibility features including
  * keyboard navigation and focus management. The component automatically manages its visual appearance based on
  * selection and disabled states, with configurable styling for interactive and non-interactive variants.
+ * The selection indicator replaces the leading icon when shown.
  *
  * @example
  * Put `m3e-option` elements inside a select to define the choices it presents.
@@ -48,6 +49,8 @@ import { typeaheadLabel } from "@m3e/web/core/a11y";
  * @tag m3e-option
  *
  * @slot - Renders the label of the option.
+ * @slot icon - Renders a leading icon.
+ * @slot trailing-icon - Renders a trailing icon.
  *
  * @attr disabled - Whether the element is disabled.
  * @attr disable-highlight - Whether text highlighting is disabled.
@@ -205,6 +208,16 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
     .focus-ring {
       border-radius: var(--m3e-option-focus-ring-shape, inherit);
     }
+    ::slotted([slot="icon"]),
+    ::slotted([slot="trailing-icon"]) {
+      flex: none;
+      width: 1em;
+      font-size: var(--m3e-option-icon-size, 20px) !important;
+    }
+    :host([selected]:not(:is(:state(--empty), :--empty)):not(:is(:state(--hide-selection-indicator), :--hide-selection-indicator)))
+      ::slotted([slot="icon"]) {
+      display: none !important;
+    }
     .icon {
       margin-inline-start: calc(0px - var(--m3e-option-icon-label-space, ${DesignToken.measurement.space100}));
       transition: ${unsafeCSS(
@@ -292,6 +305,14 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
     return this.#textContent;
   }
 
+  /** @internal */
+  _cloneIcon(name: "icon" | "trailing-icon"): Node[] {
+    return [...this.children]
+      .filter((child) => child.getAttribute("slot") === name)
+      .flatMap((child) => (child instanceof HTMLSlotElement ? child.assignedNodes({ flatten: true }) : [child]))
+      .map((node) => node.cloneNode(true));
+  }
+
   /** Returns a `Promise` that resolves when the label is ready. */
   get labelReady(): Promise<void> {
     return this.#labelReady.ready;
@@ -361,6 +382,7 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
             <path fill="currentColor" d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
           </svg>
         </div>
+        <slot name="icon" aria-hidden="true"></slot>
         <m3e-text-overflow class="label">
           <m3e-text-highlight
             term="${this.term}"
@@ -370,6 +392,7 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
             <slot></slot>
           </m3e-text-highlight>
         </m3e-text-overflow>
+        <slot name="trailing-icon" aria-hidden="true"></slot>
       </div>
     </div>`;
   }

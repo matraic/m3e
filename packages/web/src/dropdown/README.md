@@ -22,6 +22,23 @@ Use `m3e-option` to provide choices.
 </m3e-dropdown>
 ```
 
+Use option icon slots to show icons in the list and selected value.
+
+```html
+<m3e-dropdown label="Location" value="home">
+  <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+  <!-- Additional items omitted for brevity -->
+</m3e-dropdown>
+<m3e-dropdown label="Locations" multi value="home,work">
+  <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+  <!-- Additional items omitted for brevity -->
+</m3e-dropdown>
+```
+
+Selected icons are cloned from the option's markup. Use attributes for icon configuration, since property-only
+changes are not copied. In the list, the selection indicator replaces the leading icon unless
+`hide-selection-indicator` is set.
+
 Set `variant` to `outlined` or `filled`.
 
 ```html

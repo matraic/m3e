@@ -83,6 +83,16 @@ Then("the dropdown emitted {string}", async ({ dropdown }, events: string) =>
   expect(dropdown.field).toHaveAttribute("data-events", events),
 );
 
+Given("a dropdown in a form with icon options", ({ dropdown }) => {
+  dropdown.options = `<m3e-option value="apple"><m3e-icon slot="icon" name="home"></m3e-icon>Apple</m3e-option>
+    <m3e-option value="banana"><m3e-icon slot="icon" name="work"></m3e-icon>Banana<m3e-icon slot="trailing-icon" name="info"></m3e-icon></m3e-option>`;
+});
+Then("the dropdown displays the selected option icons", async ({ dropdown }) => {
+  const display = dropdown.field.locator('m3e-select slot[name="value"]');
+  await expect(display.locator('m3e-icon[name="work"]')).toBeVisible();
+  await expect(display.locator('m3e-icon[name="info"]')).toBeVisible();
+});
+
 Given("a multiple dropdown in a form", ({ dropdown }) => {
   dropdown.attributes = "multi";
 });

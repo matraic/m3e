@@ -23,6 +23,21 @@ Feature: Input chips and input chip sets
       Then the input chip set contains 0 chips
       And the input chip changes are "add:TypeScript, remove:TypeScript"
 
+    Scenario: An autocomplete option supplies a chip icon
+      Given an input chip set with icon suggestions
+      When the input chips render
+      And the user selects the Apple suggestion for the chip set
+      Then the Apple chip displays the option's leading icon
+      And the option retains its icon and the chip remains removable
+      When the user enters a free-text chip
+      Then the free-text chip has no option icon
+
+    Scenario: A selected suggestion is distinguished from another with the same label
+      Given an input chip set with duplicate suggestion labels
+      When the input chips render
+      And the user selects the second duplicate suggestion
+      Then the chip uses the selected suggestion's value and icon
+
     Scenario: Duplicate input values are not added twice
       Given an input chip set with a removable TypeScript chip
       When the input chips render

@@ -24,6 +24,24 @@ Then(
 Given("an option {string} with value {string}", ({ options }, name: string, value: string) => {
   options.html = `<m3e-option value="${value}">${name}</m3e-option>`;
 });
+Given("an option {string} with leading and trailing icons", ({ options }, name: string) => {
+  options.html = `<m3e-option><span slot="icon">Leading</span>${name}<span slot="trailing-icon">Trailing</span></m3e-option>`;
+});
+Then("option {string} presents its icons around the label", async ({ options }, name: string) => {
+  const option = options.option(name);
+  const leading = option.locator('[slot="icon"]');
+  const trailing = option.locator('[slot="trailing-icon"]');
+  await expect(leading).toBeVisible();
+  await expect(trailing).toBeVisible();
+  const positions = await option.evaluate((element) => {
+    const root = element.shadowRoot!;
+    const before = element.querySelector('[slot="icon"]')!.getBoundingClientRect();
+    const label = root.querySelector(".label")!.getBoundingClientRect();
+    const after = element.querySelector('[slot="trailing-icon"]')!.getBoundingClientRect();
+    return [before.right <= label.left, label.right <= after.left];
+  });
+  expect(positions).toEqual([true, true]);
+});
 Then("option {string} is empty", async ({ options }, name: string) =>
   expect.poll(() => options.isEmpty(name)).toEqual({ property: true, state: true }),
 );
@@ -39,6 +57,12 @@ When("the application changes the option text node to {string}", async ({ page }
 
 Given("a selected option {string}", ({ options }, name: string) => {
   options.html = `<m3e-option selected>${name}</m3e-option>`;
+});
+Then("option {string} shows its selection indicator instead of its leading icon", async ({ options }, name: string) => {
+  const option = options.option(name);
+  await expect(option.locator('[slot="icon"]')).toBeHidden();
+  await expect(option.locator(".check")).toBeVisible();
+  await expect(option.locator('[slot="trailing-icon"]')).toBeVisible();
 });
 Then("option {string} is exposed as selected", async ({ options }, name: string) =>
   expect(options.option(name)).toHaveAttribute("aria-selected", "true"),

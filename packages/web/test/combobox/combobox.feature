@@ -47,6 +47,13 @@ Feature: Combobox
     When the combobox renders
     Then option selection and free entry create distinct chips and reset correctly
 
+  Scenario: Multiple combobox chips follow their option icons
+    Given a multiple combobox with icon options and an initial value
+    When the combobox renders
+    Then initial and selected chips display their option icons
+    And icon changes update the corresponding chip
+    And a free-text chip has no option icon
+
   Scenario: Required multiple selection rejects unmatched chips
     Given a multiple combobox requiring options
     When the combobox renders

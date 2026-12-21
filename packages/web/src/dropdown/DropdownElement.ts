@@ -45,6 +45,20 @@ import "@m3e/web/select";
  * ```
  *
  * @example
+ * Use option icon slots to show icons in the list and selected value.
+ *
+ * ```html
+ * <m3e-dropdown label="Location" value="home">
+ *   <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+ *   <!-- Additional items omitted for brevity -->
+ * </m3e-dropdown>
+ * <m3e-dropdown label="Locations" multi value="home,work">
+ *   <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+ *   <!-- Additional items omitted for brevity -->
+ * </m3e-dropdown>
+ * ```
+ *
+ * @example
  * Set `variant` to `outlined` or `filled`.
  *
  * ```html

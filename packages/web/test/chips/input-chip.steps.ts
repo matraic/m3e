@@ -38,6 +38,65 @@ Then("the chip input is empty", async ({ chips }) => expect(chips.input).toHaveV
 Then("the input chip changes are {string}", async ({ chips }, changes: string) =>
   expect(chips.inputSet).toHaveAttribute("data-changes", changes),
 );
+Given("an input chip set with icon suggestions", ({ chips }) => {
+  chips.markup = `<m3e-input-chip-set aria-label="Fruit">
+    <input id="chip-fruit" slot="input" aria-label="Fruit input">
+  </m3e-input-chip-set>
+  <m3e-autocomplete for="chip-fruit">
+    <m3e-option value="apple">
+      <m3e-icon slot="icon" name="home"></m3e-icon>Apple
+      <m3e-icon slot="trailing-icon" name="info"></m3e-icon>
+    </m3e-option>
+  </m3e-autocomplete>`;
+});
+When("the user selects the Apple suggestion for the chip set", async ({ page }) => {
+  const input = page.locator("#chip-fruit");
+  await input.focus();
+  await input.press("ArrowDown");
+  await input.press("Enter");
+});
+Then("the Apple chip displays the option's leading icon", async ({ chips }) => {
+  const chip = chips.inputSet.locator("m3e-input-chip");
+  await expect(chip.locator('[slot="icon"][name="home"]')).toBeVisible();
+  await expect(chip.getByRole("gridcell", { name: "Apple", exact: true })).toBeVisible();
+  await expect.poll(() => chip.evaluate((element) => element.value)).toBe("apple");
+});
+Then("the option retains its icon and the chip remains removable", async ({ chips, page }) => {
+  await expect(page.locator('m3e-autocomplete > m3e-option > [slot="icon"]')).toHaveCount(1);
+  await expect(chips.inputSet.locator('m3e-input-chip [slot="trailing-icon"]')).toHaveCount(0);
+  await expect(chips.inputSet.getByRole("button", { name: "Remove" })).toBeVisible();
+});
+When("the user enters a free-text chip", async ({ page }) => {
+  const input = page.locator("#chip-fruit");
+  await input.fill("Custom");
+  await input.press("Enter");
+});
+Then("the free-text chip has no option icon", async ({ chips }) => {
+  const chip = chips.inputSet.locator("m3e-input-chip").filter({ hasText: "Custom" });
+  await expect(chip).toBeVisible();
+  await expect(chip.locator('[slot="icon"]')).toHaveCount(0);
+});
+Given("an input chip set with duplicate suggestion labels", ({ chips }) => {
+  chips.markup = `<m3e-input-chip-set aria-label="Fruit">
+    <input id="chip-fruit" slot="input" aria-label="Fruit input">
+  </m3e-input-chip-set>
+  <m3e-autocomplete for="chip-fruit">
+    <m3e-option value="red"><m3e-icon slot="icon" name="home"></m3e-icon>Apple</m3e-option>
+    <m3e-option value="green"><m3e-icon slot="icon" name="work"></m3e-icon>Apple</m3e-option>
+  </m3e-autocomplete>`;
+});
+When("the user selects the second duplicate suggestion", async ({ page }) => {
+  const input = page.locator("#chip-fruit");
+  await input.focus();
+  await input.press("ArrowDown");
+  await input.press("ArrowDown");
+  await input.press("Enter");
+});
+Then("the chip uses the selected suggestion's value and icon", async ({ chips }) => {
+  const chip = chips.inputSet.locator("m3e-input-chip");
+  await expect.poll(() => chip.evaluate((element) => element.value)).toBe("green");
+  await expect(chip.locator('[slot="icon"][name="work"]')).toBeVisible();
+});
 
 Given("an input chip set with a removable TypeScript chip", ({ chips }) => {
   chips.markup = `<m3e-input-chip-set aria-label="Keywords">

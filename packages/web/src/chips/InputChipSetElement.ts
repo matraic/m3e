@@ -500,14 +500,16 @@ export class M3eInputChipSetElement
     // Determine the value that corresponds to the new chip based on options provided
     // by a corresponding autocomplete.
 
-    let matchedOption: M3eOptionElement | null = null;
-
     const autocomplete = (this.getRootNode() as ParentNode).querySelector<M3eAutocompleteElement>(
       `m3e-autocomplete[for="${this.#input.id}"]`,
     );
+    const selected = autocomplete?.selected;
+    // Text inputs strip line breaks when autocomplete assigns an option label.
+    let matchedOption: M3eOptionElement | null =
+      selected?.label.replace(/[\r\n]/g, "") === value ? selected : null;
     const options = autocomplete?.options;
 
-    if (options) {
+    if (options && !matchedOption) {
       for (const option of options) {
         // Label is used as the input's value when supplied by an autocomplete.
         if (option.label === value) {
@@ -527,6 +529,7 @@ export class M3eInputChipSetElement
       newChip.appendChild(document.createTextNode(value));
       if (matchedOption) {
         newChip.value = matchedOption.value;
+        newChip._setOptionIcon(matchedOption);
       }
 
       this.appendChild(newChip);

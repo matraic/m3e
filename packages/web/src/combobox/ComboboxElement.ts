@@ -89,6 +89,16 @@ import "@m3e/web/icon-button";
  * ```
  *
  * @example
+ * Use option icons in selected chips.
+ *
+ * ```html
+ * <m3e-combobox label="Locations" multi value="home,work">
+ *   <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+ *   <!-- Additional items omitted for brevity -->
+ * </m3e-combobox>
+ * ```
+ *
+ * @example
  * Use `max-chips` to limit visible chips while the field is unfocused.
  *
  * ```html
@@ -446,9 +456,25 @@ export class M3eComboboxElement extends FormFieldPresentation(
         subtree: true,
         characterData: true,
         attributes: true,
-        attributeFilter: ["value", "disabled"],
       },
-      callback: () => this.#applyValueChange(),
+      callback: (records) => {
+        if (
+          records.length === 0 ||
+          records.some((record) => {
+            if (record.type !== "attributes") return true;
+            const target = record.target;
+            return (
+              record.attributeName === "value" ||
+              record.attributeName === "disabled" ||
+              (target instanceof Element &&
+                (target.closest('m3e-option > [slot="icon"]') !== null ||
+                  (record.attributeName === "slot" && target.parentElement instanceof M3eOptionElement)))
+            );
+          })
+        ) {
+          this.#applyValueChange();
+        }
+      },
     });
 
     new SlotContentController(this, {
@@ -929,12 +955,18 @@ export class M3eComboboxElement extends FormFieldPresentation(
       const retained = new Set<M3eInputChipElement>();
       for (const value of values) {
         const chip = chips.find((x) => x.value === value) ?? document.createElement("m3e-input-chip");
-        const label = options.find((x) => x.value === value)?.label ?? value;
+        const option = options.find((x) => x.value === value);
+        const label = option?.label ?? value;
 
         chip.value = value;
         chip.removable = !this.readOnly && !this.disabled;
         chip.disabled = this.disabled;
-        if (chip.textContent !== label) chip.textContent = label;
+        const labelNodes = [...chip.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE);
+        if (labelNodes.map((node) => node.textContent).join("") !== label) {
+          labelNodes.forEach((node) => node.remove());
+          chip.appendChild(document.createTextNode(label));
+        }
+        chip._setOptionIcon(option);
         retained.add(chip);
 
         // Moving only when necessary preserves chip focus and removal listeners.

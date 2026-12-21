@@ -22,6 +22,14 @@ Feature: Option
       When the options render
       Then option "Banana" has value "bn" and label "Banana"
 
+    Scenario: Icon slots surround the label without changing its value or accessible name
+
+      Given an option "Apple" with leading and trailing icons
+      When the options render
+      Then option "Apple" has value "Apple" and label "Apple"
+      And option "Apple" presents its icons around the label
+      And option "Apple" is exposed as an option
+
     Scenario: An option with an empty value is empty
 
       Given an option "None" with value ""
@@ -42,6 +50,14 @@ Feature: Option
       Then option "Pear" has value "Pear" and label "Pear"
 
   Rule: An option reflects its state
+
+    Scenario: The selection indicator replaces the leading icon
+      Given an option "Apple" with leading and trailing icons
+      When the options render
+      And the application selects option "Apple"
+      Then option "Apple" shows its selection indicator instead of its leading icon
+      When the application deselects option "Apple"
+      Then option "Apple" presents its icons around the label
 
     Scenario: The selected state is exposed
 

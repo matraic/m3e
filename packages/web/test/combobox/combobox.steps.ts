@@ -180,6 +180,39 @@ Then("option selection and free entry create distinct chips and reset correctly"
   await expect.poll(() => combobox.value()).toEqual(["apple"]);
   await expect(combobox.field.locator("m3e-input-chip")).toHaveCount(1);
 });
+Given("a multiple combobox with icon options and an initial value", ({ combobox }) => {
+  combobox.markup = `<m3e-combobox label="Fruit" multi value="apple">
+    <m3e-option value="apple"><m3e-icon slot="icon" name="home"></m3e-icon>Apple</m3e-option>
+    <m3e-option value="pear"><m3e-icon slot="icon" name="work"></m3e-icon>Pear</m3e-option>
+  </m3e-combobox>`;
+});
+Then("initial and selected chips display their option icons", async ({ combobox }) => {
+  const chips = combobox.field.locator("m3e-input-chip");
+  await expect(chips.nth(0).locator('[slot="icon"][name="home"]')).toBeVisible();
+  await expect(chips.nth(0).getByRole("gridcell", { name: "Apple", exact: true })).toBeVisible();
+  await combobox.input.fill("pear");
+  await combobox.input.press("ArrowDown");
+  await combobox.input.press("Enter");
+  await expect.poll(() => combobox.value()).toEqual(["apple", "pear"]);
+  await expect(chips.nth(1).locator('[slot="icon"][name="work"]')).toBeVisible();
+  await expect(combobox.field.locator('m3e-option[value="pear"] > [slot="icon"]').first()).toHaveCount(1);
+});
+Then("icon changes update the corresponding chip", async ({ combobox }) => {
+  await combobox.field.locator('m3e-option[value="apple"] > [slot="icon"]').first().evaluate((icon) => {
+    icon.setAttribute("name", "place");
+  });
+  await expect(combobox.field.locator('m3e-input-chip [slot="icon"][name="place"]')).toBeVisible();
+  await combobox.field.locator('m3e-option[value="apple"] > [slot="icon"]').first().evaluate((icon) => icon.remove());
+  await expect(combobox.field.locator("m3e-input-chip").first().locator('[slot="icon"]')).toHaveCount(0);
+  await expect(combobox.field.locator('m3e-input-chip [slot="icon"][name="work"]')).toBeVisible();
+});
+Then("a free-text chip has no option icon", async ({ combobox }) => {
+  await combobox.input.fill("Custom");
+  await combobox.input.blur();
+  const chip = combobox.field.locator("m3e-input-chip").filter({ hasText: "Custom" });
+  await expect(chip).toBeVisible();
+  await expect(chip.locator('[slot="icon"]')).toHaveCount(0);
+});
 
 Given("a multiple combobox requiring options", ({ combobox }) => {
   combobox.markup = `<m3e-combobox label="Tags" multi require-selection required>${options}</m3e-combobox>`;

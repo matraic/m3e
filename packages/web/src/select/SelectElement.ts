@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
-import { css, CSSResultGroup, html, LitElement, PropertyValues } from "lit";
+import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
 
 import {
@@ -59,6 +59,26 @@ import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
  *     <m3e-option>Oranges</m3e-option>
  *     <m3e-option>Bananas</m3e-option>
  *     <m3e-option>Grapes</m3e-option>
+ *   </m3e-select>
+ * </m3e-form-field>
+ * ```
+ *
+ * @example
+ * Use option icon slots to show icons in the list and selected value.
+ *
+ * ```html
+ * <m3e-form-field>
+ *   <label slot="label" for="select-icons">Location</label>
+ *   <m3e-select id="select-icons" value="home">
+ *     <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+ *     <!-- Additional items omitted for brevity -->
+ *   </m3e-select>
+ * </m3e-form-field>
+ * <m3e-form-field>
+ *   <label slot="label" for="select-icons-multi">Locations</label>
+ *   <m3e-select id="select-icons-multi" multi value="home,work">
+ *     <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+ *     <!-- Additional items omitted for brevity -->
  *   </m3e-select>
  * </m3e-form-field>
  * ```
@@ -199,7 +219,7 @@ import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
  * @slot - Renders the options of the select.
  * @slot arrow - Renders the dropdown arrow.
  * @slot no-data - Renders content when there are no options to show.
- * @slot value - Renders the selected value(s).
+ * @slot value - Replaces the selected value display, including option icons.
  *
  * @attr disabled - Whether the element is disabled.
  * @attr hide-no-data - Whether to hide the menu when there are no options to show.
@@ -225,6 +245,8 @@ import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
  * @cssprop --m3e-select-disabled-color - The text color when the select is disabled.
  * @cssprop --m3e-select-disabled-color-opacity - The opacity level applied to the disabled text color.
  * @cssprop --m3e-select-icon-size - The size of the dropdown arrow icon.
+ * @cssprop --m3e-option-icon-size - The size of selected option icons.
+ * @cssprop --m3e-option-icon-label-space - The spacing between selected option icons and their labels.
  */
 @customElement("m3e-select")
 export class M3eSelectElement
@@ -281,6 +303,26 @@ export class M3eSelectElement
       display: inline-flex;
       align-items: center;
       overflow: hidden;
+    }
+    .value-icon {
+      display: inline-flex;
+      vertical-align: middle;
+      font-size: var(--m3e-option-icon-size, 20px);
+      pointer-events: none;
+    }
+    .value-icon > * {
+      flex: none;
+      width: 1em;
+      font-size: var(--m3e-option-icon-size, 20px) !important;
+    }
+    .value-icon.leading {
+      margin-inline-end: var(--m3e-option-icon-label-space, ${DesignToken.measurement.space100});
+    }
+    .value-icon.trailing {
+      margin-inline-start: var(--m3e-option-icon-label-space, ${DesignToken.measurement.space100});
+    }
+    slot[name="value"]:has(.value-icon) .value-label {
+      vertical-align: middle;
     }
     .arrow-wrapper {
       display: flex;
@@ -346,8 +388,24 @@ export class M3eSelectElement
       childList: true,
       subtree: true,
       characterData: true,
+      attributes: true,
     },
-    callback: () => this.#handleMutation(),
+    callback: (records) => {
+      if (
+        records.length === 0 ||
+        records.some((record) => {
+          if (record.type !== "attributes") return true;
+          const target = record.target;
+          return (
+            target instanceof Element &&
+            (target.closest('m3e-option > [slot="icon"], m3e-option > [slot="trailing-icon"]') !== null ||
+              (record.attributeName === "slot" && target.parentElement instanceof M3eOptionElement))
+          );
+        })
+      ) {
+        this.#handleMutation();
+      }
+    },
   });
 
   /** The selected (enabled) value(s). */
@@ -587,7 +645,13 @@ export class M3eSelectElement
           <slot name="value">
             ${this.selected
               .filter((x) => !x.isEmpty)
-              .map((x, i) => (i > 0 ? html`<span>, </span>${x.label}` : x.label))}
+              .map(
+                (x, i) =>
+                  html`${i > 0 ? html`<span class="value-label">,&#32;</span>` : nothing}${this.#renderValueIcon(x, "icon")}<span
+                      class="value-label"
+                      >${x.label.trim()}</span
+                    >${this.#renderValueIcon(x, "trailing-icon")}`,
+              )}
           </slot>
         </m3e-text-overflow>
         <div class="arrow-wrapper" aria-hidden="true">
@@ -601,6 +665,15 @@ export class M3eSelectElement
       <div class="options" aria-hidden="true" @state-change=${this.#handleOptionStateChange}>
         <slot></slot>
       </div>`;
+  }
+
+  /** @private */
+  #renderValueIcon(option: M3eOptionElement, name: "icon" | "trailing-icon"): unknown {
+    const nodes = option._cloneIcon(name);
+    if (!nodes.length) return nothing;
+    return html`<span class="value-icon ${name === "icon" ? "leading" : "trailing"}" aria-hidden="true" inert
+      >${nodes}</span
+    >`;
   }
 
   /** @private */

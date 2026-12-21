@@ -238,6 +238,43 @@
           >
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Option icons</m3e-heading>
+        <p>
+          Use the <code>icon</code> and <code>trailing-icon</code> slots to place icons around an option's label.
+          Selected icons appear in both single- and multi-select values.
+        </p>
+        <p>
+          In the list, the selection indicator replaces the leading icon. Use <code>hide-selection-indicator</code>
+          to keep the leading icon visible.
+        </p>
+        <p>Selected icons are cloned from option markup. Configure icons with attributes rather than properties.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-dropdown label="Location" value="home">
+              <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+              <m3e-option value="work"><m3e-icon slot="icon" name="work"></m3e-icon>Work</m3e-option>
+              <m3e-option value="other"><m3e-icon slot="icon" name="place"></m3e-icon>Other</m3e-option>
+            </m3e-dropdown>
+            <m3e-dropdown label="Locations" multi value="home,work">
+              <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+              <m3e-option value="work"><m3e-icon slot="icon" name="work"></m3e-icon>Work</m3e-option>
+              <m3e-option value="other"><m3e-icon slot="icon" name="place"></m3e-icon>Other</m3e-option>
+            </m3e-dropdown>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-dropdown label="Location" value="home"&gt;
+  &lt;m3e-option value="home"&gt;&lt;m3e-icon slot="icon" name="home"&gt;&lt;/m3e-icon&gt;Home&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;
+&lt;m3e-dropdown label="Locations" multi value="home,work"&gt;
+  &lt;m3e-option value="home"&gt;&lt;m3e-icon slot="icon" name="home"&gt;&lt;/m3e-icon&gt;Home&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-dropdown&gt;</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="headline" size="small" level="3">Labels and hints</m3e-heading>
         <p>
           Use <code>float-label="always"</code> to keep the label floated and <code>hint-text</code> for supporting

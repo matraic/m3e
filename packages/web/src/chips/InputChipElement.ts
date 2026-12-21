@@ -14,6 +14,7 @@ import {
 } from "@m3e/web/core";
 
 import { M3eIconButtonElement } from "@m3e/web/icon-button";
+import type { M3eOptionElement } from "@m3e/web/option";
 
 import { M3eChipElement } from "./ChipElement";
 
@@ -196,6 +197,21 @@ export class M3eInputChipElement extends DisabledInteractive(Disabled(Role(M3eCh
    * @default "Remove"
    */
   @property({ attribute: "remove-label" }) removeLabel = "Remove";
+
+  /** @internal */
+  _setOptionIcon(option?: M3eOptionElement): void {
+    const icons = (option?._cloneIcon("icon") ?? []).map((node) => {
+      const icon = node instanceof Element ? node : document.createElement("span");
+      if (icon !== node) icon.appendChild(node);
+      icon.setAttribute("slot", "icon");
+      icon.setAttribute("inert", "");
+      return icon;
+    });
+    const current = [...this.children].filter((child) => child.getAttribute("slot") === "icon");
+    if (current.length === icons.length && current.every((icon, index) => icon.isEqualNode(icons[index]))) return;
+    current.forEach((icon) => icon.remove());
+    this.prepend(...icons);
+  }
 
   /** @inheritdoc */
   override connectedCallback(): void {

@@ -53,6 +53,17 @@ Use `multi` to display selected options and committed text as chips.
 </m3e-combobox>
 ```
 
+Use option icons in selected chips.
+
+```html
+<m3e-combobox label="Locations" multi value="home,work">
+  <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+  <!-- Additional items omitted for brevity -->
+</m3e-combobox>
+```
+
+Selected chip icons are cloned from option markup. Configure icons with attributes rather than properties.
+
 Use `max-chips` to limit visible chips while the field is unfocused.
 
 ```html

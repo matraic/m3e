@@ -21,6 +21,15 @@ Feature: Dropdown
     And the dropdown form contains "banana"
     And the dropdown emitted "beforeinput,input,change"
 
+  Scenario: Selected option icons appear in the dropdown value
+    Given a dropdown in a form with icon options
+    When the dropdown renders
+    And the user opens the dropdown
+    And the user chooses "Banana" in the dropdown
+    Then the dropdown value is "banana"
+    And the dropdown form contains "banana"
+    And the dropdown displays the selected option icons
+
   Scenario: Multiple values submit separately and render as text
     Given a multiple dropdown in a form
     When the dropdown renders

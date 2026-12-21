@@ -232,6 +232,22 @@ import { AutocompleteQueryEventDetail } from "./AutocompleteQueryEventDetail";
  * ```
  *
  * @example
+ * Use option icons in autocomplete chips.
+ *
+ * ```html
+ * <m3e-form-field>
+ *   <label slot="label" for="location-chips">Locations</label>
+ *   <m3e-input-chip-set aria-label="Enter locations">
+ *     <input id="location-chips" slot="input" placeholder="Add location..." />
+ *   </m3e-input-chip-set>
+ * </m3e-form-field>
+ * <m3e-autocomplete for="location-chips">
+ *   <m3e-option><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+ *   <!-- Additional items omitted for brevity -->
+ * </m3e-autocomplete>
+ * ```
+ *
+ * @example
  * Set `--md-sys-density-scale` on the form field and pass the same class to the autocomplete panel with `panel-class`.
  * ```html
  * <m3e-form-field class="density-3">

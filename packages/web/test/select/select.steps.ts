@@ -74,6 +74,116 @@ When("the user attempts to choose disabled option {string} in the select", async
 Given("the select starts with value {string}", ({ selects }, value: string) => {
   selects.attributes.set("value", value);
 });
+Given("a {word} labelled {string} with icon options", ({ selects }, mode: string, label: string) => {
+  selects.label = label;
+  selects.multi = mode === "multi-select";
+  selects.optionsHtml = `<m3e-option value="apple"><m3e-icon slot="icon" name="home" data-icon="apple-leading"></m3e-icon>Apples<m3e-icon slot="trailing-icon" name="info" data-icon="apple-trailing"></m3e-icon></m3e-option>
+    <m3e-option value="banana"><m3e-icon slot="icon" name="work" data-icon="banana-leading"></m3e-icon>Bananas<m3e-icon slot="trailing-icon" name="info" data-icon="banana-trailing"></m3e-icon></m3e-option>`;
+});
+Then("the select displays the icons for {string}", async ({ selects }, values: string) => {
+  const display = selects.select.locator('slot[name="value"]');
+  const selected = values.split(",");
+  await expect(display.locator("[data-icon]")).toHaveCount(selected.length * 2);
+  for (const value of selected) {
+    await expect(display.locator(`[data-icon="${value}-leading"]`)).toBeVisible();
+    await expect(display.locator(`[data-icon="${value}-trailing"]`)).toBeVisible();
+  }
+  await expect(display.locator('.value-icon[aria-hidden="true"][inert]')).toHaveCount(selected.length * 2);
+});
+Then("the selected icons are vertically aligned with their labels", async ({ selects }) => {
+  await expect
+    .poll(() =>
+      selects.select.locator('slot[name="value"]').evaluate((slot) => {
+        const labels = [...slot.childNodes].filter(
+          (node) =>
+            (node.nodeType === Node.TEXT_NODE || (node instanceof Element && node.matches(".value-label"))) &&
+            !!node.textContent?.trim() &&
+            node.textContent.trim() !== ",",
+        );
+        const range = document.createRange();
+        const centers = labels.map((label) => {
+          range.selectNodeContents(label);
+          const rect = range.getBoundingClientRect();
+          return rect.top + rect.height / 2;
+        });
+        return [...slot.querySelectorAll(".value-icon")].every((icon) => {
+          const rect = icon.getBoundingClientRect();
+          return centers.some((center) => Math.abs(center - (rect.top + rect.height / 2)) <= 1);
+        });
+      }),
+    )
+    .toBe(true);
+});
+When("the application changes the selected option's leading icon", async ({ selects }) => {
+  await selects.select.locator('m3e-option[value="banana"] [slot="icon"]').evaluate((icon) => {
+    icon.setAttribute("data-icon", "banana-updated");
+  });
+});
+Then("the select displays the updated leading icon", async ({ selects }) => {
+  await expect(selects.select.locator('slot[name="value"] [data-icon="banana-updated"]')).toBeVisible();
+});
+When("the application removes the selected option's trailing icon", async ({ selects }) => {
+  await selects.select.locator('m3e-option[value="banana"] [slot="trailing-icon"]').evaluate((icon) => icon.remove());
+});
+Then("the select no longer displays the trailing icon", async ({ selects }) => {
+  await expect(selects.select.locator('slot[name="value"] [data-icon="banana-trailing"]')).toHaveCount(0);
+});
+Given("the selected option label has surrounding whitespace", ({ selects }) => {
+  if (!selects.optionsHtml) throw new Error("Missing icon options");
+  selects.optionsHtml = selects.optionsHtml.replace(">Apples<m3e-icon", ">  Gala  Apples \n  <m3e-icon");
+});
+Then("the selected display trims the label without changing the option", async ({ selects }) => {
+  await expect(selects.select.locator('slot[name="value"] .value-label')).toHaveJSProperty("textContent", "Gala  Apples");
+  await expect
+    .poll(() =>
+      selects.select.locator('m3e-option[value="apple"]').evaluate((option) => (option as M3eOptionElement).label),
+    )
+    .toBe("  Gala  Apples \n  ");
+});
+Given("the select has a custom value display", ({ selects }) => {
+  selects.optionsHtml += '<span slot="value">Custom display</span>';
+});
+Then("the custom value display replaces the option icons", async ({ selects }) => {
+  await expect(selects.select.locator('[slot="value"]')).toHaveText("Custom display");
+  await expect(selects.select.locator('slot[name="value"] [data-icon]').first()).toBeHidden();
+});
+Given("the selected option has a long label", ({ selects }) => {
+  if (!selects.optionsHtml) throw new Error("Missing icon options");
+  selects.optionsHtml = selects.optionsHtml.replace("Apples", "A very long apple variety name that will not fit");
+});
+When("the select is constrained to a narrow width", async ({ selects }) => {
+  await selects.select.evaluate((select) => {
+    select.style.maxWidth = "120px";
+  });
+});
+Then("the selected label overflows with an ellipsis", async ({ selects }) => {
+  const overflow = selects.select.locator("m3e-text-overflow").first().locator(".base");
+  await expect(overflow).toHaveCSS("text-overflow", "ellipsis");
+  await expect.poll(() => overflow.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+});
+Given("the select hides the selection indicator", ({ selects }) => {
+  selects.attributes.set("hide-selection-indicator", "");
+});
+Then("the selected option shows its leading icon", async ({ selects }) => {
+  await expect(selects.option("Apples").locator('[slot="icon"]')).toBeVisible();
+  await expect(selects.option("Apples").locator(".check")).toBeHidden();
+});
+Then("the selected labels are separated by a comma", async ({ selects }) => {
+  await expect
+    .poll(() =>
+      selects.select.locator('slot[name="value"]').evaluate((slot) =>
+        [...slot.childNodes]
+          .filter(
+            (node) => node.nodeType === Node.TEXT_NODE || (node instanceof Element && node.matches(".value-label")),
+          )
+          .map((node) => node.textContent)
+          .join("")
+          .replace(/\s+/g, " ")
+          .trim(),
+      ),
+    )
+    .toBe("Apples, Bananas");
+});
 When("the application sets the select value to {string}", async ({ selects }, value: string) =>
   selects.setValue(value),
 );

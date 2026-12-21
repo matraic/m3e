@@ -64,6 +64,56 @@ Feature: Select
       When the select renders
       Then the select value is "banana"
 
+    Scenario: Selected option icons follow changes to the selection
+      Given a single-select labelled "Fruit" with icon options
+      And the select starts with value "apple"
+      When the select renders
+      Then the select displays the icons for "apple"
+      And the selected icons are vertically aligned with their labels
+      When the user opens the select
+      And the user chooses "Bananas" in the select
+      Then the select displays the icons for "banana"
+      When the application changes the selected option's leading icon
+      Then the select displays the updated leading icon
+      When the application removes the selected option's trailing icon
+      Then the select no longer displays the trailing icon
+
+    Scenario Outline: Whitespace around an option label is omitted from the selected display
+      Given a <mode> labelled "Fruit" with icon options
+      And the select starts with value "apple"
+      And the selected option label has surrounding whitespace
+      When the select renders
+      Then the selected display trims the label without changing the option
+      And the select value is "apple"
+
+      Examples:
+        | mode          |
+        | single-select |
+        | multi-select  |
+
+    Scenario: A custom value slot replaces selected option icons
+      Given a single-select labelled "Fruit" with icon options
+      And the select has a custom value display
+      And the select starts with value "apple"
+      When the select renders
+      Then the custom value display replaces the option icons
+
+    Scenario: A long selected label with icons remains truncated
+      Given a single-select labelled "Fruit" with icon options
+      And the select starts with value "apple"
+      And the selected option has a long label
+      When the select renders
+      And the select is constrained to a narrow width
+      Then the selected label overflows with an ellipsis
+
+    Scenario: Hiding the selection indicator retains the option's leading icon
+      Given a single-select labelled "Fruit" with icon options
+      And the select starts with value "apple"
+      And the select hides the selection indicator
+      When the select renders
+      And the user opens the select
+      Then the selected option shows its leading icon
+
     Scenario: The application can set the value
       Given a single-select labelled "Fruit"
       When the select renders
@@ -222,6 +272,15 @@ Feature: Select
       Then the select error is hidden
 
   Rule: A multi-select allows independent choices
+
+    Scenario: Multiple selected options each show their icons
+      Given a multi-select labelled "Fruit" with icon options
+      And the select starts with value "apple,banana"
+      When the select renders
+      Then the select displays the icons for "apple,banana"
+      And the select values are "apple,banana"
+      And the selected labels are separated by a comma
+      And the selected icons are vertically aligned with their labels
 
     Scenario: Choosing several options leaves the listbox open
       Given a multi-select labelled "Language"

@@ -48,9 +48,11 @@ This section details the attributes, slots, events and CSS custom properties ava
 
 #### 🧩 Slots
 
-| Slot        | Description                      |
-| ----------- | -------------------------------- |
-| _(default)_ | Renders the label of the option. |
+| Slot            | Description                      |
+| --------------- | -------------------------------- |
+| _(default)_     | Renders the label of the option. |
+| `icon`          | Renders a leading icon.          |
+| `trailing-icon` | Renders a trailing icon.         |
 
 #### 🎛️ CSS Custom Properties
 

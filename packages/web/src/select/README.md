@@ -26,6 +26,29 @@ Place a select and its options inside a form field.
 </m3e-form-field>
 ```
 
+Use option icon slots to show icons in the list and selected value.
+
+```html
+<m3e-form-field>
+  <label slot="label" for="select-icons">Location</label>
+  <m3e-select id="select-icons" value="home">
+    <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+    <!-- Additional items omitted for brevity -->
+  </m3e-select>
+</m3e-form-field>
+<m3e-form-field>
+  <label slot="label" for="select-icons-multi">Locations</label>
+  <m3e-select id="select-icons-multi" multi value="home,work">
+    <m3e-option value="home"><m3e-icon slot="icon" name="home"></m3e-icon>Home</m3e-option>
+    <!-- Additional items omitted for brevity -->
+  </m3e-select>
+</m3e-form-field>
+```
+
+Selected icons are cloned from the option's markup. Use attributes for icon configuration, since property-only
+changes are not copied. The `value` slot replaces the entire selected display. In the list, the selection
+indicator replaces the leading icon unless `hide-selection-indicator` is set.
+
 Use an option with an empty value to represent no meaningful selection.
 
 ```html
@@ -182,22 +205,24 @@ This section details the attributes, slots, events and CSS custom properties ava
 
 #### 🧩 Slots
 
-| Slot        | Description                                        |
-| ----------- | -------------------------------------------------- |
-| _(default)_ | Renders the options of the select.                 |
-| `arrow`     | Renders the dropdown arrow.                        |
-| `no-data`   | Renders content when there are no options to show. |
-| `value`     | Renders the selected value(s).                     |
+| Slot        | Description                                                  |
+| ----------- | ------------------------------------------------------------ |
+| _(default)_ | Renders the options of the select.                           |
+| `arrow`     | Renders the dropdown arrow.                                  |
+| `no-data`   | Renders content when there are no options to show.           |
+| `value`     | Replaces the selected value display, including option icons. |
 
 #### 🎛️ CSS Custom Properties
 
-| Property                              | Description                                           |
-| ------------------------------------- | ----------------------------------------------------- |
-| `--m3e-form-field-font-size`          | The font size of the select control.                  |
-| `--m3e-form-field-font-weight`        | The font weight of the select control.                |
-| `--m3e-form-field-line-height`        | The line height of the select control.                |
-| `--m3e-form-field-tracking`           | The letter spacing of the select control.             |
-| `--m3e-select-container-shape`        | The corner radius of the select container.            |
-| `--m3e-select-disabled-color`         | The text color when the select is disabled.           |
-| `--m3e-select-disabled-color-opacity` | The opacity level applied to the disabled text color. |
-| `--m3e-select-icon-size`              | The size of the dropdown arrow icon.                  |
+| Property                              | Description                                                 |
+| ------------------------------------- | ----------------------------------------------------------- |
+| `--m3e-form-field-font-size`          | The font size of the select control.                        |
+| `--m3e-form-field-font-weight`        | The font weight of the select control.                      |
+| `--m3e-form-field-line-height`        | The line height of the select control.                      |
+| `--m3e-form-field-tracking`           | The letter spacing of the select control.                   |
+| `--m3e-select-container-shape`        | The corner radius of the select container.                  |
+| `--m3e-select-disabled-color`         | The text color when the select is disabled.                 |
+| `--m3e-select-disabled-color-opacity` | The opacity level applied to the disabled text color.       |
+| `--m3e-select-icon-size`              | The size of the dropdown arrow icon.                        |
+| `--m3e-option-icon-size`              | The size of selected option icons.                          |
+| `--m3e-option-icon-label-space`       | The spacing between selected option icons and their labels. |
