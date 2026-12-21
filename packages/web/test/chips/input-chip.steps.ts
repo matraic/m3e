@@ -1,4 +1,4 @@
-import type { M3eInputChipSetElement } from "@m3e/web/chips";
+import type { M3eInputChipElement, M3eInputChipSetElement } from "@m3e/web/chips";
 import { createBdd } from "playwright-bdd";
 
 import { expect } from "../fixtures";
@@ -59,7 +59,7 @@ Then("the Apple chip displays the option's leading icon", async ({ chips }) => {
   const chip = chips.inputSet.locator("m3e-input-chip");
   await expect(chip.locator('[slot="icon"][name="home"]')).toBeVisible();
   await expect(chip.getByRole("gridcell", { name: "Apple", exact: true })).toBeVisible();
-  await expect.poll(() => chip.evaluate((element) => element.value)).toBe("apple");
+  await expect.poll(() => chip.evaluate((element: M3eInputChipElement) => element.value)).toBe("apple");
 });
 Then("the option retains its icon and the chip remains removable", async ({ chips, page }) => {
   await expect(page.locator('m3e-autocomplete > m3e-option > [slot="icon"]')).toHaveCount(1);
@@ -94,7 +94,7 @@ When("the user selects the second duplicate suggestion", async ({ page }) => {
 });
 Then("the chip uses the selected suggestion's value and icon", async ({ chips }) => {
   const chip = chips.inputSet.locator("m3e-input-chip");
-  await expect.poll(() => chip.evaluate((element) => element.value)).toBe("green");
+  await expect.poll(() => chip.evaluate((element: M3eInputChipElement) => element.value)).toBe("green");
   await expect(chip.locator('[slot="icon"][name="work"]')).toBeVisible();
 });
 
