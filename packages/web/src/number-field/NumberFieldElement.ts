@@ -65,10 +65,10 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * @example
  * Use `precision` to limit fractional digits and `min-fraction-digits` to control displayed trailing zeros.
  * An editable field commits a rounded value on blur. Step controls are disabled when the next step cannot satisfy
- * precision and bounds.
+ * precision and bounds. Use `step="any"` to allow values without a step constraint.
  *
  * ```html
- * <m3e-number-field label="Amount" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
+ * <m3e-number-field label="Amount" step="any" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
  * ```
  *
  * @example

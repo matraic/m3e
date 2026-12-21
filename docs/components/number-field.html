@@ -116,7 +116,7 @@
           for either setting revert to <code>null</code>. Over-precision text that cannot be rejected during editing,
           such as IME composition, remains visible and invalid until committed. Blurring an editable field commits a
           rounded value and dispatches <code>input</code> and <code>change</code>. Read-only fields retain the original
-          value.
+          value. Set <code>step="any"</code> to allow whole numbers and fractional values without a step mismatch.
         </p>
         <m3e-callout>
           <span slot="label">Precision and stepping</span>
@@ -126,12 +126,12 @@
         </m3e-callout>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
-            <m3e-number-field label="Amount" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
+            <m3e-number-field label="Amount" step="any" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
-&lt;m3e-number-field label="Amount" precision="2" min-fraction-digits="2" value="12.5"&gt;&lt;/m3e-number-field&gt;</pre
+&lt;m3e-number-field label="Amount" step="any" precision="2" min-fraction-digits="2" value="12.5"&gt;&lt;/m3e-number-field&gt;</pre
           >
         </m3e-card>
 
