@@ -40,7 +40,7 @@ Use `secret` to conceal sensitive content until it is revealed.
   value="00001234"
   secret
   secret-variant="none"
-  secret-placeholder="•••• 1234"
+  secret-placeholder="●●●● 1234"
 ></m3e-masked-field>
 ```
 
@@ -76,7 +76,7 @@ Provide an indicator for on-demand loading.
   mask="0000 0000"
   secret
   secret-variant="none"
-  secret-placeholder="•••• 1234"
+  secret-placeholder="●●●● 1234"
 >
   <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
 </m3e-masked-field>
@@ -86,7 +86,7 @@ Provide an indicator for on-demand loading.
 Use a circular progress indicator instead.
 
 ```html
-<m3e-masked-field label="Account number" mask="0000 0000" secret secret-placeholder="•••• 1234">
+<m3e-masked-field label="Account number" mask="0000 0000" secret secret-placeholder="●●●● 1234">
   <m3e-circular-progress-indicator slot="secret-loading-indicator" indeterminate></m3e-circular-progress-indicator>
 </m3e-masked-field>
 ```

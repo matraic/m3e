@@ -53,14 +53,14 @@ Then("the secret number placeholder matches the formatted value", async ({ numbe
     .toEqual(
       expect.objectContaining({
         display: expect.stringMatching(/^[\d.,]+$/),
-        masked: expect.stringMatching(/^•[.•]*,••$/),
+        masked: expect.stringMatching(/^●[.●]*,●●$/),
       }),
     );
   const [display, masked] = await numberField.field.evaluate((field: M3eNumberFieldElement) => [
     field.shadowRoot!.querySelector("input")!.value,
     field.shadowRoot!.querySelector('m3e-secret [slot="placeholder"]')!.textContent,
   ]);
-  expect(masked).toBe(display!.replace(/\p{N}/gu, "•"));
+  expect(masked).toBe(display!.replace(/\p{N}/gu, "●"));
 });
 When("the application changes the formatted secret number", async ({ numberField }) => {
   await numberField.field.evaluate((field: M3eNumberFieldElement) => {
@@ -95,7 +95,7 @@ Then("the secret number field displays the committed value {string}", async ({ n
   await expect(numberField.field).toHaveJSProperty("value", Number(value));
 });
 Then("the secret number placeholder matches the committed value", async ({ numberField }) => {
-  await expect(numberField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText("•");
+  await expect(numberField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText("●");
 });
 
 When("the user starts an incomplete secret number", async ({ numberField }) => {
@@ -103,7 +103,7 @@ When("the user starts an incomplete secret number", async ({ numberField }) => {
 });
 Then("the incomplete secret number remains masked and invalid", async ({ numberField }) => {
   await expect(numberField.input).toHaveValue("-");
-  await expect(numberField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText("•");
+  await expect(numberField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText("●");
   await expect(numberField.field).toHaveJSProperty("value", null);
   expect(await numberField.field.evaluate((field: M3eNumberFieldElement) => field.validity.badInput)).toBe(true);
 });

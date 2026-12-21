@@ -74,7 +74,7 @@ import "@m3e/web/timepicker";
  *
  * ```html
  * <m3e-date-field label="Date of birth" value="1990-01-15" secret secret-variant="none"
- *   secret-placeholder="Saved date"></m3e-date-field>
+ *   secret-placeholder="●●/●●/●●●●"></m3e-date-field>
  * ```
  *
  * @example

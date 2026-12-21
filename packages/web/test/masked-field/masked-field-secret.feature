@@ -98,10 +98,10 @@ Feature: Secret masked fields
   Scenario: Generated secret masks follow the formatted value
     Given a masked field with a generated secret mask
     When the masked field renders
-    Then the generated masked field secret placeholder is "•••-••-6789"
+    Then the generated masked field secret placeholder is "●●●-●●-6789"
     When the user reveals the secret masked field
     And the user edits the revealed masked value
     And the user conceals the secret masked field
-    Then the generated masked field secret placeholder is "•••-••-4321"
+    Then the generated masked field secret placeholder is "●●●-●●-4321"
     When the application resets the generated masked field form
-    Then the generated masked field secret placeholder is "•••-••-6789"
+    Then the generated masked field secret placeholder is "●●●-●●-6789"

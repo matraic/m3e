@@ -77,7 +77,7 @@ Then("the secret date placeholder masks the displayed segments", async ({ dateFi
         return { display, masked: placeholder.textContent };
       }),
     )
-    .toMatchObject({ masked: expect.stringMatching(/^•+$/) });
+    .toMatchObject({ masked: expect.stringMatching(/^●+$/) });
   const result = await dateField.field.evaluate((field: M3eDateFieldElement) => {
     const input = field.shadowRoot?.querySelector<M3eDateInputElement>("m3e-date-input");
     const placeholder = field.shadowRoot?.querySelector('m3e-secret [slot="placeholder"]');

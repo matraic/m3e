@@ -598,14 +598,14 @@ document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour
               value="1990-01-15"
               secret
               secret-variant="none"
-              secret-placeholder="Saved date"
+              secret-placeholder="●●/●●/●●●●"
             ></m3e-date-field>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-date-field label="Date of birth" value="1990-01-15" secret secret-variant="none"
-  secret-placeholder="Saved date"&gt;&lt;/m3e-date-field&gt;</pre
+  secret-placeholder="●●/●●/●●●●"&gt;&lt;/m3e-date-field&gt;</pre
           >
         </m3e-card>
 
@@ -658,7 +658,7 @@ document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour
               label="Date of birth"
               secret
               secret-variant="none"
-              secret-placeholder="Saved date"
+              secret-placeholder="●●/●●/●●●●"
             >
               <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
             </m3e-date-field>
@@ -668,7 +668,7 @@ document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-date-field id="secret-on-demand" label="Date of birth" secret secret-variant="none"
-  secret-placeholder="Saved date"&gt;
+  secret-placeholder="●●/●●/●●●●"&gt;
   &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
 &lt;/m3e-date-field&gt;
 &lt;p id="secret-status" role="status"&gt;&lt;/p&gt;</pre
@@ -718,7 +718,7 @@ secretDate.addEventListener("secret-toggle", (e) =&gt; {
               value="1990-01-15"
               secret
               secret-variant="none"
-              secret-placeholder="Saved date"
+              secret-placeholder="●●/●●/●●●●"
               readonly
             ></m3e-date-field>
             <m3e-date-field
@@ -726,7 +726,7 @@ secretDate.addEventListener("secret-toggle", (e) =&gt; {
               value="1990-01-15"
               secret
               secret-variant="none"
-              secret-placeholder="Saved date"
+              secret-placeholder="●●/●●/●●●●"
               disabled
             ></m3e-date-field>
           </div>
@@ -734,9 +734,9 @@ secretDate.addEventListener("secret-toggle", (e) =&gt; {
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-date-field label="Read-only date" value="1990-01-15" secret secret-variant="none"
-  secret-placeholder="Saved date" readonly&gt;&lt;/m3e-date-field&gt;
+  secret-placeholder="●●/●●/●●●●" readonly&gt;&lt;/m3e-date-field&gt;
 &lt;m3e-date-field label="Disabled date" value="1990-01-15" secret secret-variant="none"
-  secret-placeholder="Saved date" disabled&gt;&lt;/m3e-date-field&gt;</pre
+  secret-placeholder="●●/●●/●●●●" disabled&gt;&lt;/m3e-date-field&gt;</pre
           >
         </m3e-card>
 
@@ -766,7 +766,7 @@ secretDate.addEventListener("secret-toggle", (e) =&gt; {
                 max-date="2026-12-31"
                 secret
                 secret-variant="none"
-                secret-placeholder="Saved date"
+                secret-placeholder="●●/●●/●●●●"
                 required
                 clearable
               ></m3e-date-field>
@@ -781,7 +781,7 @@ secretDate.addEventListener("secret-toggle", (e) =&gt; {
 &lt;form id="secret-validation-form"&gt;
   &lt;m3e-date-field id="secret-validation-date" label="Date" name="date" value="2026-01-15"
     min-date="2026-01-01" max-date="2026-12-31" secret secret-variant="none"
-    secret-placeholder="Saved date" required clearable&gt;&lt;/m3e-date-field&gt;
+    secret-placeholder="●●/●●/●●●●" required clearable&gt;&lt;/m3e-date-field&gt;
   &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
   &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
   &lt;output id="secret-validation-result" aria-live="polite"&gt;&lt;/output&gt;
@@ -827,7 +827,7 @@ validationForm.addEventListener("reset", () =&gt; {
                 name="date"
                 secret
                 secret-variant="none"
-                secret-placeholder="Saved date"
+                secret-placeholder="●●/●●/●●●●"
                 secret-mask="full"
                 secret-mask-preserve-formatting
                 clearable
@@ -845,7 +845,7 @@ validationForm.addEventListener("reset", () =&gt; {
           <pre slot="content">
 &lt;form id="secret-on-demand-form"&gt;
   &lt;m3e-date-field id="secret-on-demand-date" label="Date" name="date" secret secret-variant="none"
-    secret-placeholder="Saved date" secret-mask="full" secret-mask-preserve-formatting clearable&gt;
+    secret-placeholder="●●/●●/●●●●" secret-mask="full" secret-mask-preserve-formatting clearable&gt;
     &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
   &lt;/m3e-date-field&gt;
   &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
@@ -902,7 +902,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
   onDemandLoaded = false;
   onDemandDate.secretLoading = false;
   onDemandDate.secretOpen = false;
-  onDemandDate.secretPlaceholder = "Saved date";
+  onDemandDate.secretPlaceholder = "●●/●●/●●●●";
   onDemandDate.required = false;
   onDemandStatus.textContent = "Date saved.";
   onDemandResult.textContent = "";
@@ -930,7 +930,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
                 name="date"
                 secret
                 secret-variant="none"
-                secret-placeholder="Saved date"
+                secret-placeholder="●●/●●/●●●●"
               ></m3e-date-field>
               <m3e-button variant="filled" type="submit">Submit</m3e-button>
               <m3e-button type="reset">Reset</m3e-button>
@@ -944,7 +944,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
           <pre slot="content">
 &lt;form id="secret-replacement-form"&gt;
   &lt;m3e-date-field id="secret-replacement-date" label="Replacement date" name="date" secret
-    secret-variant="none" secret-placeholder="Saved date"&gt;&lt;/m3e-date-field&gt;
+    secret-variant="none" secret-placeholder="●●/●●/●●●●"&gt;&lt;/m3e-date-field&gt;
   &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
   &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
   &lt;m3e-button id="toggle-saved-date" type="button"&gt;Simulate no saved value&lt;/m3e-button&gt;
@@ -965,7 +965,7 @@ let hasSavedDate = true;
 
 function updateSavedDate() {
   replacementDate.required = !hasSavedDate;
-  replacementDate.secretPlaceholder = hasSavedDate ? "Saved date" : "";
+  replacementDate.secretPlaceholder = hasSavedDate ? "●●/●●/●●●●" : "";
   replacementStatus.textContent = hasSavedDate ? "Date saved." : "No date saved.";
   toggleSavedDate.textContent = hasSavedDate ? "Simulate no saved value" : "Simulate a saved value";
   replacementResult.textContent = "";

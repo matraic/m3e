@@ -106,7 +106,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     onDemandLoaded = false;
     onDemandDate.secretLoading = false;
     onDemandDate.secretOpen = false;
-    onDemandDate.secretPlaceholder = "Saved date";
+    onDemandDate.secretPlaceholder = "●●/●●/●●●●";
     onDemandDate.required = false;
     onDemandStatus.textContent = "Date saved.";
     onDemandResult.textContent = "";
@@ -121,7 +121,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   function updateSavedDate() {
     replacementDate.required = !hasSavedDate;
-    replacementDate.secretPlaceholder = hasSavedDate ? "Saved date" : "";
+    replacementDate.secretPlaceholder = hasSavedDate ? "●●/●●/●●●●" : "";
     replacementStatus.textContent = hasSavedDate ? "Date saved." : "No date saved.";
     toggleSavedDate.textContent = hasSavedDate ? "Simulate no saved value" : "Simulate a saved value";
     replacementResult.textContent = "";

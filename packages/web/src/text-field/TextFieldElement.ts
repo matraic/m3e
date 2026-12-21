@@ -74,7 +74,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  *
  * ```html
  * <m3e-text-field label="Account number" value="0000 1234"
- *   secret secret-variant="none" secret-placeholder="•••• 1234"></m3e-text-field>
+ *   secret secret-variant="none" secret-placeholder="●●●● 1234"></m3e-text-field>
  * ```
  *
  * @example
@@ -90,7 +90,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  *
  * ```html
  * <m3e-text-field id="on-demand-account" label="Account number"
- *   secret secret-variant="none" secret-placeholder="•••• 1234">
+ *   secret secret-variant="none" secret-placeholder="●●●● 1234">
  *   <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
  * </m3e-text-field>
  * <p id="on-demand-status" role="status"></p>
@@ -100,7 +100,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * Use a circular progress indicator instead.
  *
  * ```html
- * <m3e-text-field label="Account number" secret secret-placeholder="•••• 1234">
+ * <m3e-text-field label="Account number" secret secret-placeholder="●●●● 1234">
  *   <m3e-circular-progress-indicator slot="secret-loading-indicator" indeterminate></m3e-circular-progress-indicator>
  * </m3e-text-field>
  * ```

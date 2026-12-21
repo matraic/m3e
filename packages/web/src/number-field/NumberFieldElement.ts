@@ -50,7 +50,7 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  *
  * ```html
  * <m3e-number-field label="Account balance" value="1234.5" step="any" secret secret-variant="none"
- *   secret-placeholder="Saved amount"></m3e-number-field>
+ *   secret-placeholder="●●●●.●●"></m3e-number-field>
  * ```
  *
  * @example

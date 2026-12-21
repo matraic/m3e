@@ -81,7 +81,7 @@ import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldV
  *
  * ```html
  * <m3e-masked-field label="Account number" mask="0000 0000" value="00001234"
- *   secret secret-variant="none" secret-placeholder="•••• 1234"></m3e-masked-field>
+ *   secret secret-variant="none" secret-placeholder="●●●● 1234"></m3e-masked-field>
  * ```
  *
  * @example
@@ -97,7 +97,7 @@ import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldV
  *
  * ```html
  * <m3e-masked-field id="on-demand-account" label="Account number" mask="0000 0000"
- *   secret secret-variant="none" secret-placeholder="•••• 1234">
+ *   secret secret-variant="none" secret-placeholder="●●●● 1234">
  *   <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
  * </m3e-masked-field>
  * <p id="on-demand-status" role="status"></p>
@@ -107,7 +107,7 @@ import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldV
  * Use a circular progress indicator instead.
  *
  * ```html
- * <m3e-masked-field label="Account number" mask="0000 0000" secret secret-placeholder="•••• 1234">
+ * <m3e-masked-field label="Account number" mask="0000 0000" secret secret-placeholder="●●●● 1234">
  *   <m3e-circular-progress-indicator slot="secret-loading-indicator" indeterminate></m3e-circular-progress-indicator>
  * </m3e-masked-field>
  * ```

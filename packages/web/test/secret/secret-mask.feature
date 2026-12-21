@@ -6,16 +6,16 @@ Feature: Secret value formatting
 
     Examples:
       | value     | pattern         | result    |
-      | 123456789 | full            | ••••••••• |
-      | 123456789 | show-first      | 12••••••• |
-      | 123456789 | show-last       | •••••6789 |
-      | 123456789 | show-first-last | 12•••6789 |
-      | 1234      | show-last       | ••••      |
-      | 123456    | show-first-last | ••••••    |
-      | A😀B      | show-last       | •••       |
+      | 123456789 | full            | ●●●●●●●●● |
+      | 123456789 | show-first      | 12●●●●●●● |
+      | 123456789 | show-last       | ●●●●●6789 |
+      | 123456789 | show-first-last | 12●●●6789 |
+      | 1234      | show-last       | ●●●●      |
+      | 123456    | show-first-last | ●●●●●●    |
+      | A😀B      | show-last       | ●●●       |
 
   Scenario: Formatting can be preserved without counting separators
-    Then preserving formatting in a secret mask produces "•••-••-6789"
+    Then preserving formatting in a secret mask produces "●●●-●●-6789"
     And a value consisting only of formatting characters is concealed
 
   Scenario: Visible counts can be configured independently

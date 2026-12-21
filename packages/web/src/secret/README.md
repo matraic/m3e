@@ -19,7 +19,7 @@ Format a value for a concealed placeholder.
 import { formatSecret } from "@m3e/web/secret";
 
 const placeholder = formatSecret("123-45-6789", { mask: "show-last", preserveFormatting: true });
-// "•••-••-6789"
+// "●●●-●●-6789"
 ```
 
 `formatSecret` supports `full`, `show-first`, `show-last`, and `show-first-last`. Its `leading` and `trailing` options

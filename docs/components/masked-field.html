@@ -556,14 +556,14 @@ document.querySelector("#select-prefix").addEventListener("click", () =&gt; {
               value="00001234"
               secret
               secret-variant="none"
-              secret-placeholder="•••• 1234"
+              secret-placeholder="●●●● 1234"
             ></m3e-masked-field>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-masked-field label="Account number" mask="0000 0000" value="00001234"
-  secret secret-variant="none" secret-placeholder="•••• 1234"&gt;&lt;/m3e-masked-field&gt;</pre
+  secret secret-variant="none" secret-placeholder="●●●● 1234"&gt;&lt;/m3e-masked-field&gt;</pre
           >
         </m3e-card>
 
@@ -618,7 +618,7 @@ document.querySelector("#select-prefix").addEventListener("click", () =&gt; {
               mask="0000 0000"
               secret
               secret-variant="none"
-              secret-placeholder="•••• 1234"
+              secret-placeholder="●●●● 1234"
             >
               <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
             </m3e-masked-field>
@@ -628,7 +628,7 @@ document.querySelector("#select-prefix").addEventListener("click", () =&gt; {
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-masked-field id="on-demand-account" label="Account number" mask="0000 0000"
-  secret secret-variant="none" secret-placeholder="•••• 1234"&gt;
+  secret secret-variant="none" secret-placeholder="●●●● 1234"&gt;
   &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
 &lt;/m3e-masked-field&gt;
 &lt;p id="on-demand-status" role="status"&gt;&lt;/p&gt;</pre
@@ -677,7 +677,7 @@ async function loadAccount() {
         <p>A circular progress indicator can be used instead.</p>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
-&lt;m3e-masked-field label="Account number" mask="0000 0000" secret secret-placeholder="•••• 1234"&gt;
+&lt;m3e-masked-field label="Account number" mask="0000 0000" secret secret-placeholder="●●●● 1234"&gt;
   &lt;m3e-circular-progress-indicator slot="secret-loading-indicator" indeterminate&gt;&lt;/m3e-circular-progress-indicator&gt;
 &lt;/m3e-masked-field&gt;</pre
           >
@@ -697,7 +697,7 @@ async function loadAccount() {
               value="00001234"
               secret
               secret-variant="none"
-              secret-placeholder="•••• 1234"
+              secret-placeholder="●●●● 1234"
               readonly
             ></m3e-masked-field>
             <m3e-masked-field
@@ -706,7 +706,7 @@ async function loadAccount() {
               value="00005678"
               secret
               secret-variant="none"
-              secret-placeholder="•••• 5678"
+              secret-placeholder="●●●● 5678"
               disabled
             ></m3e-masked-field>
           </div>
@@ -714,9 +714,9 @@ async function loadAccount() {
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-masked-field label="Read-only account number" mask="0000 0000" value="00001234" secret
-  secret-variant="none" secret-placeholder="•••• 1234" readonly&gt;&lt;/m3e-masked-field&gt;
+  secret-variant="none" secret-placeholder="●●●● 1234" readonly&gt;&lt;/m3e-masked-field&gt;
 &lt;m3e-masked-field label="Disabled account number" mask="0000 0000" value="00005678" secret
-  secret-variant="none" secret-placeholder="•••• 5678" disabled&gt;&lt;/m3e-masked-field&gt;</pre
+  secret-variant="none" secret-placeholder="●●●● 5678" disabled&gt;&lt;/m3e-masked-field&gt;</pre
           >
         </m3e-card>
 
@@ -759,7 +759,7 @@ async function loadAccount() {
                 value="00001234"
                 secret
                 secret-variant="none"
-                secret-placeholder="•••• 1234"
+                secret-placeholder="●●●● 1234"
                 clearable
                 clear-label="Clear account number"
                 required
@@ -774,7 +774,7 @@ async function loadAccount() {
           <pre slot="content">
 &lt;form id="required-secret-form"&gt;
   &lt;m3e-masked-field id="required-secret-field" label="Account number" name="account"
-    mask="0000 0000" value="00001234" secret secret-variant="none" secret-placeholder="•••• 1234"
+    mask="0000 0000" value="00001234" secret secret-variant="none" secret-placeholder="●●●● 1234"
     clearable clear-label="Clear account number" required&gt;&lt;/m3e-masked-field&gt;
   &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
   &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
@@ -828,7 +828,7 @@ requiredSecretForm.addEventListener("reset", () =&gt; {
                 mask="0000 0000"
                 secret
                 secret-variant="none"
-                secret-placeholder="•••• 1234"
+                secret-placeholder="●●●● 1234"
                 secret-mask="show-last"
                 secret-mask-preserve-formatting
                 clearable
@@ -847,7 +847,7 @@ requiredSecretForm.addEventListener("reset", () =&gt; {
           <pre slot="content">
 &lt;form id="on-demand-secret-form"&gt;
   &lt;m3e-masked-field id="on-demand-secret-field" label="Account number" name="account" mask="0000 0000"
-    secret secret-variant="none" secret-placeholder="•••• 1234" secret-mask="show-last"
+    secret secret-variant="none" secret-placeholder="●●●● 1234" secret-mask="show-last"
     secret-mask-preserve-formatting clearable clear-label="Clear account number"&gt;
     &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
   &lt;/m3e-masked-field&gt;
@@ -910,7 +910,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
   onDemandLoaded = false;
   onDemandField.secretLoading = false;
   onDemandField.secretOpen = false;
-  onDemandField.secretPlaceholder = "•••• 1234";
+  onDemandField.secretPlaceholder = "●●●● 1234";
   onDemandField.required = false;
   onDemandStatus.textContent = "Account number saved.";
   onDemandResult.textContent = "";
@@ -953,7 +953,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
                 mask="0000 0000"
                 secret
                 secret-variant="none"
-                secret-placeholder="•••• 1234"
+                secret-placeholder="●●●● 1234"
               ></m3e-masked-field>
               <m3e-button variant="filled" type="submit">Submit</m3e-button>
               <m3e-button type="reset">Reset</m3e-button>
@@ -967,7 +967,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
           <pre slot="content">
 &lt;form id="saved-secret-form"&gt;
   &lt;m3e-masked-field id="saved-secret-field" label="Replacement account number" name="account"
-    mask="0000 0000" secret secret-variant="none" secret-placeholder="•••• 1234"&gt;&lt;/m3e-masked-field&gt;
+    mask="0000 0000" secret secret-variant="none" secret-placeholder="●●●● 1234"&gt;&lt;/m3e-masked-field&gt;
   &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
   &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
   &lt;m3e-button id="toggle-saved-secret" type="button"&gt;Simulate no saved value&lt;/m3e-button&gt;
@@ -995,7 +995,7 @@ savedSecretField.addEventListener("invalid", () =&gt; {
 
 function updateSavedState() {
   savedSecretField.required = !hasSavedAccount;
-  savedSecretField.secretPlaceholder = hasSavedAccount ? "•••• 1234" : "";
+  savedSecretField.secretPlaceholder = hasSavedAccount ? "●●●● 1234" : "";
   savedSecretStatus.textContent = hasSavedAccount ? "Account number saved." : "No account number saved.";
   toggleSaved.textContent = hasSavedAccount ? "Simulate no saved value" : "Simulate a saved value";
   savedSecretResult.textContent = "";

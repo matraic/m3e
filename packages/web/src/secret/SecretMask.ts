@@ -59,7 +59,7 @@ export function formatSecret(value: string, options: SecretMaskOptions = {}): st
       throw new RangeError("The fixed secret mask length must be a non-negative safe integer.");
     }
     if (mask !== "full") throw new TypeError("A fixed secret mask length requires a full mask.");
-    return "•".repeat(fixedLength);
+    return "●".repeat(fixedLength);
   }
 
   const characters = Array.from(value);
@@ -76,7 +76,7 @@ export function formatSecret(value: string, options: SecretMaskOptions = {}): st
 
       const visible = reveal && (position < visibleLeading || position >= maskableCount - visibleTrailing);
       position++;
-      return visible ? character : "•";
+      return visible ? character : "●";
     })
     .join("");
 }

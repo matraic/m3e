@@ -44,15 +44,15 @@ Feature: Secret text fields
   Scenario: Generated secret masks follow edits, programmatic changes, and form resets
     Given a text field with a generated secret mask
     When the text field renders
-    Then the generated text field secret placeholder is "•••••6789"
+    Then the generated text field secret placeholder is "●●●●●6789"
     When the user reveals the secret text field
     And the user edits the generated secret text field
     And the user conceals the secret text field
-    Then the generated text field secret placeholder is "•••••4321"
+    Then the generated text field secret placeholder is "●●●●●4321"
     When the application changes the generated secret text field value to "1234"
-    Then the generated text field secret placeholder is "••••"
+    Then the generated text field secret placeholder is "●●●●"
     When the application resets the generated secret text field form
-    Then the generated text field secret placeholder is "•••••6789"
+    Then the generated text field secret placeholder is "●●●●●6789"
 
   Scenario: Explicit and custom placeholders take precedence over generated masks
     Given a text field with a generated secret mask
@@ -70,15 +70,15 @@ Feature: Secret text fields
     Given a text field with a generated secret mask
     When the text field renders
     And the application sets an invalid secret text field mask
-    Then the generated text field secret placeholder is "•••••••••"
+    Then the generated text field secret placeholder is "●●●●●●●●●"
 
   Scenario: Visible counts and full-mask length are configurable
     Given a text field with a generated secret mask
     When the text field renders
     And the application configures secret text field mask counts
-    Then the generated text field secret placeholder is "1••••••89"
+    Then the generated text field secret placeholder is "1●●●●●●89"
     When the application selects a fixed-length full secret mask
-    Then the generated text field secret placeholder is "•••••"
+    Then the generated text field secret placeholder is "●●●●●"
 
   Scenario: Revealing restores automatic label behavior for the current value
     Given a text field with secret content

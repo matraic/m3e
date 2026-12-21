@@ -417,14 +417,14 @@
               step="any"
               secret
               secret-variant="none"
-              secret-placeholder="Saved amount"
+              secret-placeholder="●●●●.●●"
             ></m3e-number-field>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-number-field label="Account balance" value="1234.5" step="any" secret secret-variant="none"
-  secret-placeholder="Saved amount"&gt;&lt;/m3e-number-field&gt;</pre
+  secret-placeholder="●●●●.●●"&gt;&lt;/m3e-number-field&gt;</pre
           >
         </m3e-card>
 
@@ -479,7 +479,7 @@
               label="Account balance"
               secret
               secret-variant="none"
-              secret-placeholder="Saved amount"
+              secret-placeholder="●●●●.●●"
               step="any"
             >
               <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
@@ -490,7 +490,7 @@
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-number-field id="secret-on-demand" label="Account balance" secret secret-variant="none"
-  secret-placeholder="Saved amount" step="any"&gt;
+  secret-placeholder="●●●●.●●" step="any"&gt;
   &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
 &lt;/m3e-number-field&gt;
 &lt;p id="secret-status" role="status"&gt;&lt;/p&gt;</pre
@@ -539,7 +539,7 @@ secretAmount.addEventListener("secret-toggle", (e) =&gt; {
               step="any"
               secret
               secret-variant="none"
-              secret-placeholder="Saved amount"
+              secret-placeholder="●●●●.●●"
               readonly
             ></m3e-number-field>
             <m3e-number-field
@@ -548,7 +548,7 @@ secretAmount.addEventListener("secret-toggle", (e) =&gt; {
               step="any"
               secret
               secret-variant="none"
-              secret-placeholder="Saved amount"
+              secret-placeholder="●●●●.●●"
               disabled
             ></m3e-number-field>
           </div>
@@ -556,9 +556,9 @@ secretAmount.addEventListener("secret-toggle", (e) =&gt; {
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
 &lt;m3e-number-field label="Read-only amount" value="1234.5" step="any" secret secret-variant="none"
-  secret-placeholder="Saved amount" readonly&gt;&lt;/m3e-number-field&gt;
+  secret-placeholder="●●●●.●●" readonly&gt;&lt;/m3e-number-field&gt;
 &lt;m3e-number-field label="Disabled amount" value="1234.5" step="any" secret secret-variant="none"
-  secret-placeholder="Saved amount" disabled&gt;&lt;/m3e-number-field&gt;</pre
+  secret-placeholder="●●●●.●●" disabled&gt;&lt;/m3e-number-field&gt;</pre
           >
         </m3e-card>
 
@@ -586,7 +586,7 @@ secretAmount.addEventListener("secret-toggle", (e) =&gt; {
                 max="10000"
                 secret
                 secret-variant="none"
-                secret-placeholder="Saved amount"
+                secret-placeholder="●●●●.●●"
                 required
                 clearable
               >
@@ -601,7 +601,7 @@ secretAmount.addEventListener("secret-toggle", (e) =&gt; {
           <pre slot="content">
 &lt;form id="secret-validation-form"&gt;
   &lt;m3e-number-field id="secret-validation-amount" label="Amount" name="amount" value="1234" min="0"
-    max="10000" secret secret-variant="none" secret-placeholder="Saved amount" required clearable&gt;
+    max="10000" secret secret-variant="none" secret-placeholder="●●●●.●●" required clearable&gt;
   &lt;/m3e-number-field&gt;
   &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
   &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
@@ -648,7 +648,7 @@ validationForm.addEventListener("reset", () =&gt; {
                 step="any"
                 secret
                 secret-variant="none"
-                secret-placeholder="Saved amount"
+                secret-placeholder="●●●●.●●"
                 secret-mask="full"
                 secret-mask-preserve-formatting
                 clearable
@@ -666,7 +666,7 @@ validationForm.addEventListener("reset", () =&gt; {
           <pre slot="content">
 &lt;form id="secret-on-demand-form"&gt;
   &lt;m3e-number-field id="secret-on-demand-amount" label="Amount" name="amount" step="any" secret
-    secret-variant="none" secret-placeholder="Saved amount" secret-mask="full"
+    secret-variant="none" secret-placeholder="●●●●.●●" secret-mask="full"
     secret-mask-preserve-formatting clearable&gt;
     &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
   &lt;/m3e-number-field&gt;
@@ -724,7 +724,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
   onDemandLoaded = false;
   onDemandAmount.secretLoading = false;
   onDemandAmount.secretOpen = false;
-  onDemandAmount.secretPlaceholder = "Saved amount";
+  onDemandAmount.secretPlaceholder = "●●●●.●●";
   onDemandAmount.required = false;
   onDemandStatus.textContent = "Amount saved.";
   onDemandResult.textContent = "";
@@ -753,7 +753,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
                 step="any"
                 secret
                 secret-variant="none"
-                secret-placeholder="Saved amount"
+                secret-placeholder="●●●●.●●"
               ></m3e-number-field>
               <m3e-button variant="filled" type="submit">Submit</m3e-button>
               <m3e-button type="reset">Reset</m3e-button>
@@ -767,7 +767,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
           <pre slot="content">
 &lt;form id="secret-replacement-form"&gt;
   &lt;m3e-number-field id="secret-replacement-amount" label="Replacement amount" name="amount" step="any"
-    secret secret-variant="none" secret-placeholder="Saved amount"&gt;&lt;/m3e-number-field&gt;
+    secret secret-variant="none" secret-placeholder="●●●●.●●"&gt;&lt;/m3e-number-field&gt;
   &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
   &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
   &lt;m3e-button id="toggle-saved-amount" type="button"&gt;Simulate no saved value&lt;/m3e-button&gt;
@@ -787,7 +787,7 @@ let hasSavedAmount = true;
 
 function updateSavedAmount() {
   replacementAmount.required = !hasSavedAmount;
-  replacementAmount.secretPlaceholder = hasSavedAmount ? "Saved amount" : "";
+  replacementAmount.secretPlaceholder = hasSavedAmount ? "●●●●.●●" : "";
   replacementStatus.textContent = hasSavedAmount ? "Amount saved." : "No amount saved.";
   toggleSavedAmount.textContent = hasSavedAmount ? "Simulate no saved value" : "Simulate a saved value";
   replacementResult.textContent = "";

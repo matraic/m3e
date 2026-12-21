@@ -57,7 +57,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   function updateSavedState() {
     savedSecretField.required = !hasSavedAccount;
-    savedSecretField.secretPlaceholder = hasSavedAccount ? "•••• 1234" : "";
+    savedSecretField.secretPlaceholder = hasSavedAccount ? "●●●● 1234" : "";
     savedSecretStatus.textContent = hasSavedAccount ? "Account number saved." : "No account number saved.";
     toggleSaved.textContent = hasSavedAccount ? "Simulate no saved value" : "Simulate a saved value";
     savedSecretResult.textContent = "";
@@ -133,7 +133,7 @@ window.addEventListener("DOMContentLoaded", () => {
     onDemandLoaded = false;
     onDemandField.secretLoading = false;
     onDemandField.secretOpen = false;
-    onDemandField.secretPlaceholder = "•••• 1234";
+    onDemandField.secretPlaceholder = "●●●● 1234";
     onDemandField.required = false;
     onDemandStatus.textContent = "Account number saved.";
     onDemandResult.textContent = "";

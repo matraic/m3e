@@ -29,7 +29,7 @@ Use `secret` to conceal sensitive content until it is revealed.
   step="any"
   secret
   secret-variant="none"
-  secret-placeholder="Saved amount"
+  secret-placeholder="●●●●.●●"
 ></m3e-number-field>
 ```
 

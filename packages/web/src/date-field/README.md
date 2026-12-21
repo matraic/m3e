@@ -38,7 +38,7 @@ Use `secret` to conceal sensitive content until it is revealed.
   value="1990-01-15"
   secret
   secret-variant="none"
-  secret-placeholder="Saved date"
+  secret-placeholder="●●/●●/●●●●"
 ></m3e-date-field>
 ```
 

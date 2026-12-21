@@ -102,7 +102,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     onDemandLoaded = false;
     onDemandAmount.secretLoading = false;
     onDemandAmount.secretOpen = false;
-    onDemandAmount.secretPlaceholder = "Saved amount";
+    onDemandAmount.secretPlaceholder = "●●●●.●●";
     onDemandAmount.required = false;
     onDemandStatus.textContent = "Amount saved.";
     onDemandResult.textContent = "";
@@ -117,7 +117,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   function updateSavedAmount() {
     replacementAmount.required = !hasSavedAmount;
-    replacementAmount.secretPlaceholder = hasSavedAmount ? "Saved amount" : "";
+    replacementAmount.secretPlaceholder = hasSavedAmount ? "●●●●.●●" : "";
     replacementStatus.textContent = hasSavedAmount ? "Amount saved." : "No amount saved.";
     toggleSavedAmount.textContent = hasSavedAmount ? "Simulate no saved value" : "Simulate a saved value";
     replacementResult.textContent = "";
