@@ -1,4 +1,16 @@
 {
+  "lit-plugin.globalAttributes": [
+    "autocomplete",
+    "step",
+    "spellcheck",
+    "today",
+    "date",
+    "active-date",
+    "min-date",
+    "max-date",
+    "range-start",
+    "range-end"
+  ],
   "cSpell.words": [
     "activedescendant",
     "affordances",
