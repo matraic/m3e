@@ -58,6 +58,7 @@ Use `grouping` to format a value while displaying and editing it. The field subm
 <m3e-number-field
   label="Amount"
   grouping="auto"
+  step="any"
   min-fraction-digits="2"
   name="amount"
   value="1234.5"
@@ -72,6 +73,7 @@ Override the locale's grouping and decimal separators.
   grouping="always"
   group-separator="_"
   decimal-separator="."
+  step="any"
   value="1234.5"
 ></m3e-number-field>
 ```
