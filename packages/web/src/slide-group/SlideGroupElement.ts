@@ -356,7 +356,11 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
     const element = document.createElement("div");
     const content = document.createElement("div");
     element.dir = "rtl";
-    element.style.cssText = "position:absolute;width:4px;height:1px;overflow:scroll;visibility:hidden;";
+    element.style.position = "absolute";
+    element.style.width = "4px";
+    element.style.height = "1px";
+    element.style.overflow = "scroll";
+    element.style.visibility = "hidden";
     content.style.width = "8px";
     element.append(content);
     document.body.append(element);

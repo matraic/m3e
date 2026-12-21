@@ -1198,7 +1198,10 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     let lineHeight = parseFloat(style.lineHeight);
     if (Number.isNaN(lineHeight)) {
       const measure = document.createElement("span");
-      measure.style.cssText = "position:absolute;visibility:hidden;height:1lh;line-height:normal;";
+      measure.style.position = "absolute";
+      measure.style.visibility = "hidden";
+      measure.style.height = "1lh";
+      measure.style.lineHeight = "normal";
       measure.style.fontFamily = style.fontFamily;
       measure.style.fontSize = style.fontSize;
       measure.style.fontStyle = style.fontStyle;
