@@ -114,7 +114,7 @@
                 All of Material 3. Plus more.
               </h2>
               <p>
-                80+ components, including every official Material 3 component, in one expressive, accessible Web
+                100+ components, including every official Material 3 component, in one expressive, accessible Web
                 Component library.
               </p>
             </div>
@@ -205,11 +205,39 @@
                   </li>
                   <li>
                     <strong>Tested for reliability</strong>
-                    <span>3.4k+ behavior-driven tests and 95%+ line coverage across the component suite.</span>
+                    <span>3.6k+ behavior-driven tests and 95%+ line coverage across the component suite.</span>
                   </li>
                 </ul>
                 <a href="installation.html" target="content-frame" class="feature-link">
                   Explore developer setup <m3e-icon name="arrow_forward"></m3e-icon>
+                </a>
+              </div>
+              <div class="capability-group">
+                <div class="feature-icon"><m3e-icon name="shield"></m3e-icon></div>
+                <h3>Security and trust</h3>
+                <ul>
+                  <li>
+                    <strong>Secure rendering</strong>
+                    <span
+                      >Built with secure-by-default templating, Trusted Types compatibility, and strong CSP
+                      support.</span
+                    >
+                  </li>
+                  <li>
+                    <strong>Sensitive data protection</strong>
+                    <span> Security-aware components visually obfuscate sensitive content. </span>
+                  </li>
+                  <li>
+                    <strong>Provenance</strong>
+                    <span>Published packages include provenance to verify their origin.</span>
+                  </li>
+                  <li>
+                    <strong>Code scanning</strong>
+                    <span>Code is scanned with CodeQL, Snyk, and Socket.</span>
+                  </li>
+                </ul>
+                <a href="security.html" target="content-frame" class="feature-link">
+                  Explore security <m3e-icon name="arrow_forward"></m3e-icon>
                 </a>
               </div>
             </div>
@@ -878,6 +906,22 @@
                   </div>
                   <a href="../components/card.html" target="content-frame"
                     >Card <m3e-icon name="arrow_forward"></m3e-icon
+                  ></a>
+                </article>
+                <article class="gallery-item">
+                  <div class="gallery-demo">
+                    <m3e-secret id="gallery-secret" variant="blackout">
+                      <span slot="placeholder">•••• ••••</span>
+                      <span>1234 5678</span>
+                    </m3e-secret>
+                    <m3e-button variant="tonal" toggle>
+                      Reveal sample value
+                      <span slot="selected">Hide sample value</span>
+                      <m3e-secret-toggle for="gallery-secret"></m3e-secret-toggle>
+                    </m3e-button>
+                  </div>
+                  <a href="../components/secret.html" target="content-frame"
+                    >Secret <m3e-icon name="arrow_forward"></m3e-icon
                   ></a>
                 </article>
                 <article class="gallery-item gallery-item-wide">

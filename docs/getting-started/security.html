@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Security for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Security features and practices in M3E Web Components." />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <script type="module" src="../showcase.js"></script>
+    <script src="../main.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Security</m3e-heading>
+        <p>
+          M3E brings security-aware rendering, sensitive content presentation, and supply-chain practices to its
+          component library. These features help applications incorporate security into their interfaces and
+          deployments.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Secure rendering</m3e-heading>
+        <p>
+          M3E uses Lit templates and secure-by-default rendering patterns to help prevent HTML injection. Text values
+          rendered through Lit templates are treated as text rather than interpreted as markup.
+        </p>
+        <p>
+          The library supports strong Content Security Policies (CSP) and Trusted Types. Compatibility depends on the
+          host application's policy and dependencies.
+        </p>
+
+        <m3e-heading variant="headline" size="small" level="3">Content Security Policy</m3e-heading>
+        <p>
+          M3E is designed for restrictive policies that avoid inline scripts and styles. Component event handlers are
+          registered through JavaScript rather than inline event-handler attributes. M3E uses constructable stylesheets
+          to apply component styles without inline <code>style</code> elements. Components update individual style
+          properties through the CSS Object Model when layout or presentation needs to change dynamically.
+        </p>
+        <p>
+          Your application must configure its own script and style sources. See MDN's
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Content Security Policy guide</a
+          >.
+        </p>
+
+        <m3e-heading variant="headline" size="small" level="3">Trusted Types configuration</m3e-heading>
+        <p>
+          Lit creates a Trusted Types policy named <code>lit-html</code> for its templates. To enforce Trusted Types and
+          allow that policy, include these directives in your application's <code>Content-Security-Policy</code>
+          response header:
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+require-trusted-types-for 'script';
+trusted-types lit-html;</pre
+          >
+        </m3e-card>
+        <p>
+          The first directive enforces Trusted Types at supported DOM injection sinks. The second allows Lit to create
+          its policy. Your application and other dependencies may require additional policy names. These directives are
+          not a complete CSP, and the <code>lit-html</code> policy does not sanitize arbitrary HTML. Test your
+          application's policy and dependencies together.
+        </p>
+        <p>
+          See MDN's
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Trusted Types API</a
+          >,
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/require-trusted-types-for"
+            target="_blank"
+            rel="noopener noreferrer"
+            >require-trusted-types-for</a
+          >, and
+          <a
+            href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/trusted-types"
+            target="_blank"
+            rel="noopener noreferrer"
+            >trusted-types</a
+          >
+          documentation. Lit's
+          <a
+            href="https://github.com/lit/lit/blob/main/packages/lit-html/src/lit-html.ts"
+            target="_blank"
+            rel="noopener noreferrer"
+            >source</a
+          >
+          shows how it creates the policy.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Sensitive data protection</m3e-heading>
+        <p>
+          <a href="../components/secret.html">Secret</a> provides a security-aware way to visually obfuscate sensitive
+          content. It supports blackout, blur, and noise effects, optional placeholder content, reveal and conceal
+          controls, and groups that conceal other secrets when one is revealed.
+        </p>
+        <p>
+          Secret modes are also available in <a href="../components/text-field.html">Text Field</a>,
+          <a href="../components/masked-field.html">Masked Field</a>,
+          <a href="../components/number-field.html">Number Field</a>, and
+          <a href="../components/date-field.html">Date Field</a>. They provide configurable concealment effects,
+          placeholders, masking patterns, and reveal controls.
+        </p>
+        <m3e-callout>
+          <m3e-icon slot="icon" name="info"></m3e-icon>
+          <span slot="label">Visual concealment</span>
+          These features control presentation, not access to data. Concealed values may still be inspected in the DOM or
+          submitted with a form. Applications must authorize access before supplying protected values.
+        </m3e-callout>
+
+        <m3e-heading variant="headline" size="medium" level="2">Supply-chain security</m3e-heading>
+        <p>
+          M3E packages are published to npm with provenance, providing an attestation that consumers can use to verify a
+          package's origin and publishing workflow.
+        </p>
+        <p>M3E code is scanned with CodeQL, Snyk, and Socket to help identify security and dependency risks.</p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Report a vulnerability</m3e-heading>
+        <p>
+          If you discover a security issue in M3E, follow the
+          <a href="https://github.com/matraic/m3e/blob/HEAD/SECURITY.md" target="_blank" rel="noopener noreferrer"
+            >security policy</a
+          >.
+        </p>
+      </m3e-content-pane>
+      <m3e-toc for="body">
+        <span slot="overline">On this page</span>
+        <span slot="title">Security</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>
