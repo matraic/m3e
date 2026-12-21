@@ -110,11 +110,14 @@ Then("editing preserves formatting and the caret", async ({ numberField, page })
 
   await input.evaluate((element: HTMLInputElement) => element.setSelectionRange(3, 3));
   await input.press("Backspace");
-  await expect(input).toHaveValue("1.345,67");
-  expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(1);
+  await expect(input).toHaveValue("12.345,67");
+  expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(2);
   await input.press("Delete");
-  await expect(input).toHaveValue("145,67");
-  expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(1);
+  await expect(input).toHaveValue("12.345,67");
+  expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(3);
+  await input.press("Delete");
+  await expect(input).toHaveValue("1.245,67");
+  expect(await input.evaluate((element: HTMLInputElement) => element.selectionStart)).toBe(3);
 
   await input.fill("1234,");
   await expect(input).toHaveValue("1.234,00");
@@ -157,6 +160,120 @@ Then("editing preserves formatting and the caret", async ({ numberField, page })
   await expect(input).toHaveValue("١٢٣٤٥");
   await input.evaluate((element: HTMLInputElement) => element.dispatchEvent(new CompositionEvent("compositionend")));
   await expect(input).toHaveValue("١٢٬٣٤٥٫٠٠");
+});
+
+When("the application sets the number field value to {string}", async ({ numberField }, value: string) => {
+  await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"], value: string) => {
+    field.value = Number(value);
+    await field.updateComplete;
+  }, value);
+});
+
+When(
+  "the user types {string} in the number field at caret {int}",
+  async ({ numberField }, text: string, position: number) => {
+    await numberField.input.focus();
+    await numberField.input.evaluate(
+      (input: HTMLInputElement, position) => input.setSelectionRange(position, position),
+      position,
+    );
+    await numberField.input.pressSequentially(text);
+  },
+);
+
+Then(
+  "the number field displays {string} with value {string} and caret {int}",
+  async ({ numberField, page }, display: string, value: string, caret: number) => {
+    await expect(numberField.input).toHaveValue(display);
+    expect(await page.locator("form").evaluate((form: HTMLFormElement) => new FormData(form).get("amount"))).toBe(
+      value,
+    );
+    expect(await numberField.input.evaluate((input: HTMLInputElement) => input.selectionStart)).toBe(caret);
+    expect(await numberField.input.evaluate((input: HTMLInputElement) => input.selectionEnd)).toBe(caret);
+  },
+);
+When("the application removes the minimum fraction digits", async ({ numberField }) => {
+  await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    field.minFractionDigits = 0;
+    await field.updateComplete;
+  });
+});
+
+When("the browser language changes to Arabic for the number field", async ({ numberField, page }) => {
+  await setBrowserLanguage(page, "ar-EG");
+  await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"]) => {
+    const value = field.value;
+    field.value = value;
+    await field.updateComplete;
+  });
+});
+
+When("the application cancels the next number field edit", async ({ numberField }) => {
+  await numberField.field.evaluate((field) => {
+    field.addEventListener("beforeinput", (e) => e.preventDefault(), { once: true });
+  });
+});
+
+When("the application observes number field edits", async ({ numberField }) => {
+  await numberField.field.evaluate((field) => {
+    let count = 0;
+    field.dataset.inputEvents = "0";
+    field.addEventListener("input", () => (field.dataset.inputEvents = String(++count)));
+  });
+});
+
+Then("the number field emits no input event", async ({ numberField }) => {
+  await expect(numberField.field).toHaveAttribute("data-input-events", "0");
+});
+
+When(
+  "the user presses Backspace {int} times from the end of the number field",
+  async ({ numberField }, count: number) => {
+    await numberField.input.focus();
+    await numberField.input.press("End");
+    for (let i = 0; i < count; i++) await numberField.input.press("Backspace");
+  },
+);
+Then("the number field is empty with a null value", async ({ numberField, page }) => {
+  await expect(numberField.input).toHaveValue("");
+  expect(
+    await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => field.value),
+  ).toBeNull();
+  expect(await page.locator("form").evaluate((form: HTMLFormElement) => new FormData(form).get("amount"))).toBe("");
+});
+
+When(
+  "the user presses {string} in the number field with selection {int} to {int}",
+  async ({ numberField }, key: string, start: number, end: number) => {
+    await numberField.input.focus();
+    await numberField.input.evaluate(
+      (input: HTMLInputElement, range) => input.setSelectionRange(range.start, range.end),
+      {
+        start,
+        end,
+      },
+    );
+    await numberField.input.press(key);
+  },
+);
+Then("the number field emits one input event", async ({ numberField }) => {
+  await expect(numberField.field).toHaveAttribute("data-input-events", "1");
+});
+
+Then(
+  "the number field displays {string} with value {string} and selection {int} to {int}",
+  async ({ numberField, page }, display: string, value: string, start: number, end: number) => {
+    await expect(numberField.input).toHaveValue(display);
+    expect(await page.locator("form").evaluate((form: HTMLFormElement) => new FormData(form).get("amount"))).toBe(
+      value,
+    );
+    expect(
+      await numberField.input.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]),
+    ).toEqual([start, end]);
+  },
+);
+When("the user enters a number with a trailing decimal separator", async ({ numberField }) => {
+  await numberField.input.fill("1.234,");
 });
 
 Then("the native editor remains labeled and formatted form values reset correctly", async ({ numberField, page }) => {

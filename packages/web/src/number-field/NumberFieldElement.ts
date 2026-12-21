@@ -75,7 +75,7 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * Use `grouping` to format a value while displaying and editing it. The field submits the numeric value.
  *
  * ```html
- * <m3e-number-field label="Amount" grouping="auto" min-fraction-digits="2"
+ * <m3e-number-field label="Amount" grouping="auto" step="any" min-fraction-digits="2"
  *   name="amount" value="1234.5"></m3e-number-field>
  * ```
  *
@@ -84,7 +84,7 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  *
  * ```html
  * <m3e-number-field label="Amount" grouping="always" group-separator="_"
- *   decimal-separator="." value="1234.5"></m3e-number-field>
+ *   decimal-separator="." step="any" value="1234.5"></m3e-number-field>
  * ```
  *
  * @example
@@ -326,6 +326,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @private */ private _step?: number | "any";
   /** @private */ private _customValidity = "";
   /** @private */ private _stepping = false;
+  /** @private */ private _forwardGroupDeletion = false;
   /** @private */ private _initializedInput?: HTMLInputElement;
   /**
    * Base constructors can request an update before this class's private fields exist.
@@ -884,6 +885,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @private */
   #handleBeforeInput(e: InputEvent): void {
     e.stopPropagation();
+    this._forwardGroupDeletion = false;
 
     if (
       !this.dispatchEvent(
@@ -910,7 +912,16 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     e.stopPropagation();
     this.#readInput();
 
-    if (this.#usesFormattedInput && !e.isComposing) this.#formatEditedInput();
+    if (this.#usesFormattedInput && !e.isComposing) {
+      this.#formatEditedInput();
+      const input = this._input;
+      if (this._forwardGroupDeletion && e.inputType === "deleteContentForward" && input) {
+        const start = input.selectionStart ?? 0;
+        const group = [...this.#groupCharacters].find((character) => input.value.slice(start).startsWith(character));
+        if (group) input.setSelectionRange(start + group.length, start + group.length);
+      }
+    }
+    this._forwardGroupDeletion = false;
 
     this.dispatchEvent(
       new InputEvent("input", {
@@ -1175,48 +1186,84 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     const input = this._input;
     let start = input?.selectionStart ?? 0;
     let end = input?.selectionEnd ?? start;
-    let movePastDecimal = false;
+    let decimalCaret: number | undefined;
 
-    if (this.#usesFormattedInput && input && !e.isComposing && !this._stepping && start === end) {
+    if (this.#usesFormattedInput && input && !e.isComposing && !this._stepping) {
       const decimal = this.#decimalCharacter;
       const decimalIndex = input.value.indexOf(decimal);
-      if (e.inputType === "insertText" && e.data === decimal && start === decimalIndex) {
-        movePastDecimal = true;
-      } else if (e.inputType === "insertText" && e.data && decimalIndex !== -1 && start > decimalIndex) {
-        const fraction = input.value.slice(decimalIndex + decimal.length);
-        const minimum = Math.min(this.minFractionDigits ?? this.precision ?? 0, this.precision ?? 15);
-        const zero = new Intl.NumberFormat(navigator.language, { useGrouping: false })
-          .formatToParts(0)
-          .find((part) => part.type === "integer")!.value;
-        const remainder = input.value.slice(start);
+      const decimalEnd = decimalIndex + decimal.length;
+      const backward = e.inputType === "deleteContentBackward";
+      const forward = e.inputType === "deleteContentForward";
+      if (
+        e.cancelable &&
+        decimalIndex !== -1 &&
+        ((start === end && ((backward && start === decimalEnd) || (forward && start === decimalIndex))) ||
+          ((backward || forward) && start === decimalIndex && end === decimalEnd))
+      ) {
+        const offset = backward ? decimalIndex : decimalEnd;
+        const digit = backward ? [...input.value.slice(0, offset)].pop() : [...input.value.slice(offset)][0];
+        if (!digit || !/\p{N}/u.test(digit)) {
+          e.preventDefault();
+          input.setSelectionRange(offset, offset);
+          return;
+        }
+        start = backward ? offset - digit.length : offset;
+        end = backward ? offset : offset + digit.length;
+      } else if (start === end) {
+        if (e.inputType === "insertText" && e.data && /^\p{N}+$/u.test(e.data)) {
+          const zero = new Intl.NumberFormat(navigator.language, { useGrouping: false })
+            .formatToParts(0)
+            .find((part) => part.type === "integer")!.value;
+          const integerEnd = decimalIndex === -1 ? input.value.length : decimalIndex;
+          if (input.value.slice(start, integerEnd) === zero && !/\p{N}/u.test(input.value.slice(0, start))) {
+            end = start + zero.length;
+          }
+        }
+        if (e.inputType === "insertText" && e.data === decimal && decimalIndex !== -1) {
+          decimalCaret = decimalEnd;
+        } else if (e.inputType === "insertText" && e.data && decimalIndex !== -1 && start > decimalIndex) {
+          const fraction = input.value.slice(decimalIndex + decimal.length);
+          const minimum = Math.min(this.minFractionDigits ?? this.precision ?? 0, this.precision ?? 15);
+          const zero = new Intl.NumberFormat(navigator.language, { useGrouping: false })
+            .formatToParts(0)
+            .find((part) => part.type === "integer")!.value;
+          const remainder = input.value.slice(start);
+          if (
+            start < input.value.length &&
+            ((this.precision !== null && fraction.length >= this.precision) ||
+              (fraction.length >= minimum && [...remainder].every((character) => character === zero)))
+          ) {
+            end += [...remainder][0].length;
+          }
+        } else if (e.inputType === "deleteContentForward") {
+          this._forwardGroupDeletion = [...this.#groupCharacters].some((character) =>
+            input.value.slice(start).startsWith(character),
+          );
+        }
+      }
+
+      if (backward && input.selectionStart === input.selectionEnd && decimalIndex !== -1) {
+        const digit = [...input.value.slice(0, decimalIndex)].pop();
+        const digitStart = decimalIndex - (digit?.length ?? 0);
         if (
-          start < input.value.length &&
-          ((this.precision !== null && fraction.length >= this.precision) ||
-            (fraction.length >= minimum && [...remainder].every((character) => character === zero)))
+          digit &&
+          /\p{N}/u.test(digit) &&
+          !/\p{N}/u.test(input.value.slice(0, digitStart)) &&
+          ((start === end && start === decimalIndex) || (start === digitStart && end === decimalIndex)) &&
+          (this.#parseInput(input.value.slice(0, digitStart) + input.value.slice(decimalIndex)).value === 0 ||
+            this.#parseInput(input.value).value === 0)
         ) {
-          end += [...remainder][0].length;
-        }
-      } else if (e.inputType === "deleteContentBackward") {
-        const group = [...this.#groupCharacters].find((character) => input.value.slice(0, start).endsWith(character));
-        if (group) {
-          const previous = [...input.value.slice(0, start - group.length)].pop();
-          start -= group.length + (previous?.length ?? 0);
-        }
-      } else if (e.inputType === "deleteContentForward") {
-        const group = [...this.#groupCharacters].find((character) => input.value.slice(end).startsWith(character));
-        if (group) {
-          const next = [...input.value.slice(end + group.length)][0];
-          end += group.length + (next?.length ?? 0);
+          start = 0;
+          end = input.value.length;
         }
       }
     }
 
-    const rejected = !movePastDecimal && this.#shouldRejectInput(e, start, end);
-    if (rejected || movePastDecimal) e.preventDefault();
+    const rejected = decimalCaret === undefined && this.#shouldRejectInput(e, start, end);
+    if (rejected || decimalCaret !== undefined) e.preventDefault();
 
     if (!rejected && this.#usesFormattedInput && input) {
-      if (movePastDecimal)
-        input.setSelectionRange(start + this.#decimalCharacter.length, start + this.#decimalCharacter.length);
+      if (decimalCaret !== undefined) input.setSelectionRange(decimalCaret, decimalCaret);
       else if (start !== input.selectionStart || end !== input.selectionEnd) input.setSelectionRange(start, end);
     }
   }

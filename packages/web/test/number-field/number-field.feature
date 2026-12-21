@@ -26,6 +26,238 @@ Feature: Number field
     When the number field renders
     Then editing preserves formatting and the caret
 
+  Scenario Outline: Typing before a leading zero replaces it
+    Given a number field with localized formatting
+    When the number field renders
+    And the application sets the number field value to "<initial>"
+    And the user types "<digit>" in the number field at caret <position>
+    Then the number field displays "<display>" with value "<value>" and caret <caret>
+
+    Examples:
+      | initial | digit | position | display | value | caret |
+      | 0       | 1     | 0        | 1,00    | 1     | 1     |
+      | 0.25    | 1     | 0        | 1,25    | 1.25  | 1     |
+      | -0.25   | 1     | 1        | -1,25   | -1.25 | 2     |
+      | 0       | 12    | 0        | 12,00   | 12    | 2     |
+      | 10      | 1     | 1        | 110,00  | 110   | 2     |
+
+  Scenario: Typing before zero without a decimal replaces it
+    Given a number field with localized formatting
+    When the number field renders
+    And the application removes the minimum fraction digits
+    And the application sets the number field value to "0"
+    And the user types "1" in the number field at caret 0
+    Then the number field displays "1" with value "1" and caret 1
+
+  Scenario: Typing before a localized leading zero replaces it
+    Given a number field with localized formatting
+    When the number field renders
+    And the browser language changes to Arabic for the number field
+    And the application sets the number field value to "0.25"
+    And the user types "١" in the number field at caret 0
+    Then the number field displays "١٫٢٥" with value "1.25" and caret 1
+
+  Scenario: Canceling beforeinput prevents replacing a leading zero
+    Given a number field with localized formatting
+    When the number field renders
+    And the application sets the number field value to "0"
+    And the application cancels the next number field edit
+    And the user types "1" in the number field at caret 0
+    Then the number field displays "0,00" with value "0" and caret 0
+
+  Scenario Outline: Typing the decimal separator moves to the existing decimal
+    Given a number field with localized formatting
+    When the number field renders
+    And the application observes number field edits
+    And the user types "," in the number field at caret <position>
+    Then the number field displays "1.234,50" with value "1234.5" and caret 6
+    And the number field emits no input event
+
+    Examples:
+      | position |
+      | 0        |
+      | 3        |
+      | 5        |
+      | 8        |
+
+  Scenario: Canceling beforeinput prevents moving to the decimal
+    Given a number field with localized formatting
+    When the number field renders
+    And the application cancels the next number field edit
+    And the user types "," in the number field at caret 0
+    Then the number field displays "1.234,50" with value "1234.5" and caret 0
+
+  Scenario: Typing the decimal separator inserts it when missing
+    Given a number field with localized formatting
+    When the number field renders
+    And the application removes the minimum fraction digits
+    And the application sets the number field value to "1234"
+    And the user types "," in the number field at caret 5
+    Then the number field displays "1.234," with value "1234" and caret 6
+
+  Scenario Outline: Repeated Backspace clears a formatted value
+    Given a number field with localized formatting
+    When the number field renders
+    And the application sets the number field value to "<initial>"
+    And the user presses Backspace <presses> times from the end of the number field
+    Then the number field is empty with a null value
+
+    Examples:
+      | initial | presses |
+      | 0       | 3       |
+      | 0.05    | 3       |
+      | 1       | 3       |
+      | -1      | 3       |
+      | 10.05   | 4       |
+      | 1234.5  | 6       |
+
+  Scenario: Repeated Backspace clears a localized formatted value
+    Given a number field with localized formatting
+    When the number field renders
+    And the browser language changes to Arabic for the number field
+    And the application sets the number field value to "-1"
+    And the user presses Backspace 3 times from the end of the number field
+    Then the number field is empty with a null value
+
+  Scenario Outline: Repeated Backspace clears a formatted integer
+    Given a number field with localized formatting
+    When the number field renders
+    And the application removes the minimum fraction digits
+    And the application sets the number field value to "<initial>"
+    And the user presses Backspace 8 times from the end of the number field
+    Then the number field is empty with a null value
+
+    Examples:
+      | initial |
+      | 0       |
+      | 1       |
+      | -1      |
+      | 1234    |
+      | -1234   |
+
+  Scenario: Backspace clears a localized negative integer
+    Given a number field with localized formatting
+    When the number field renders
+    And the browser language changes to Arabic for the number field
+    And the application removes the minimum fraction digits
+    And the application sets the number field value to "-1"
+    And the user presses Backspace 8 times from the end of the number field
+    Then the number field is empty with a null value
+
+  Scenario: Backspace clears zero with a trailing decimal separator
+    Given a number field with localized formatting
+    When the number field renders
+    And the application removes the minimum fraction digits
+    And the application sets the number field value to "0"
+    And the user types "," in the number field at caret 1
+    And the user presses "Backspace" in the number field with selection 1 to 1
+    Then the number field is empty with a null value
+
+  Scenario Outline: Canceling beforeinput prevents clearing a formatted value
+    Given a number field with localized formatting
+    When the number field renders
+    And the application sets the number field value to "<value>"
+    And the application cancels the next number field edit
+    And the user presses "Backspace" in the number field with selection 1 to 1
+    Then the number field displays "<value>,00" with value "<value>" and caret 1
+
+    Examples:
+      | value |
+      | 0     |
+      | 1     |
+
+  Scenario Outline: Deleting the last integer digit preserves a nonzero fraction
+    Given a number field with localized formatting
+    When the number field renders
+    And the application sets the number field value to "1.5"
+    And the user presses "Backspace" in the number field with selection <position> to <position>
+    Then the number field displays "0,50" with value "0.5" and caret 0
+
+    Examples:
+      | position |
+      | 1        |
+      | 2        |
+
+  Scenario Outline: Deleting across the decimal separator removes the adjacent digit
+    Given a number field with localized formatting
+    When the number field renders
+    And the application observes number field edits
+    And the user presses "<key>" in the number field with selection <start> to <end>
+    Then the number field displays "<display>" with value "<value>" and caret <caret>
+    And the number field emits one input event
+
+    Examples:
+      | key       | start | end | display  | value  | caret |
+      | Backspace | 6     | 6   | 123,50   | 123.5  | 3     |
+      | Delete    | 5     | 5   | 1.234,00 | 1234   | 6     |
+      | Backspace | 5     | 6   | 123,50   | 123.5  | 3     |
+      | Delete    | 5     | 6   | 1.234,00 | 1234   | 6     |
+
+  Scenario: Canceling beforeinput prevents deletion across the decimal separator
+    Given a number field with localized formatting
+    When the number field renders
+    And the application cancels the next number field edit
+    And the user presses "Backspace" in the number field with selection 6 to 6
+    Then the number field displays "1.234,50" with value "1234.5" and caret 6
+
+  Scenario: Canceling beforeinput preserves a selected decimal separator
+    Given a number field with localized formatting
+    When the number field renders
+    And the application cancels the next number field edit
+    And the user presses "Delete" in the number field with selection 5 to 6
+    Then the number field displays "1.234,50" with value "1234.5" and selection 5 to 6
+
+  Scenario: Deleting across a localized decimal separator removes a localized digit
+    Given a number field with localized formatting
+    When the number field renders
+    And the browser language changes to Arabic for the number field
+    And the user presses "Backspace" in the number field with selection 6 to 6
+    Then the number field displays "١٢٣٫٥٠" with value "123.5" and caret 3
+
+  Scenario: Deleting across a decimal separator without an adjacent digit preserves the value
+    Given a number field with localized formatting
+    When the number field renders
+    And the application removes the minimum fraction digits
+    And the user enters a number with a trailing decimal separator
+    And the application observes number field edits
+    And the user presses "Delete" in the number field with selection 5 to 5
+    Then the number field displays "1.234," with value "1234" and caret 6
+    And the number field emits no input event
+
+  Scenario: Deleting a selection containing a decimal separator and digits removes the selection
+    Given a number field with localized formatting
+    When the number field renders
+    And the user presses "Delete" in the number field with selection 4 to 7
+    Then the number field displays "1.230,00" with value "1230" and caret 4
+
+  Scenario Outline: Deleting a group separator preserves the value
+    Given a number field with localized formatting
+    When the number field renders
+    And the application observes number field edits
+    And the user presses "<key>" in the number field with selection <start> to <end>
+    Then the number field displays "<display>" with value "<value>" and caret <caret>
+    And the number field emits one input event
+
+    Examples:
+      | key       | start | end | display  | value  | caret |
+      | Backspace | 2     | 2   | 1.234,50 | 1234.5 | 1     |
+      | Delete    | 1     | 1   | 1.234,50 | 1234.5 | 2     |
+      | Backspace | 1     | 2   | 1.234,50 | 1234.5 | 1     |
+      | Delete    | 1     | 2   | 1.234,50 | 1234.5 | 1     |
+
+  Scenario: Canceling beforeinput prevents deletion across a selected group separator
+    Given a number field with localized formatting
+    When the number field renders
+    And the application cancels the next number field edit
+    And the user presses "Delete" in the number field with selection 1 to 2
+    Then the number field displays "1.234,50" with value "1234.5" and selection 1 to 2
+
+  Scenario: Deleting a selection containing a group separator and digits removes the digits
+    Given a number field with localized formatting
+    When the number field renders
+    And the user presses "Delete" in the number field with selection 0 to 3
+    Then the number field displays "34,50" with value "34.5" and caret 0
+
   Scenario: Formatted fields retain native accessibility and reset canonical form values
     Given a number field with localized formatting
     When the number field renders
@@ -50,6 +282,24 @@ Feature: Number field
     Given a number field with custom separators
     When the number field renders
     Then custom separators format and parse numeric values
+
+  Scenario: Deleting a custom group separator preserves the value
+    Given a number field with custom separators
+    When the number field renders
+    And the user presses "Delete" in the number field with selection 1 to 1
+    Then the number field displays "1_234.5" with value "1234.5" and caret 2
+
+  Scenario: Deleting across a custom decimal separator removes the adjacent digit
+    Given a number field with custom separators
+    When the number field renders
+    And the user presses "Delete" in the number field with selection 5 to 5
+    Then the number field displays "1_234." with value "1234" and caret 6
+
+  Scenario: Typing a custom decimal separator moves to the existing decimal
+    Given a number field with custom separators
+    When the number field renders
+    And the user types "." in the number field at caret 1
+    Then the number field displays "1_234.5" with value "1234.5" and caret 6
 
   Scenario: Precision limits typed decimals and minimum fraction digits format display
     Given a number field with precision and minimum fraction digits
