@@ -183,11 +183,11 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
     }
   `;
 
-  /* @private */ private static __nextId = 0;
-  /* @private */ readonly #pageSizeLabelId = `m3e-paginator-page-size-label-${M3ePaginatorElement.__nextId++}`;
-  /* @private */ #selectOpen = false;
+  /** @private */ private static __nextId = 0;
+  /** @private */ readonly #pageSizeLabelId = `m3e-paginator-page-size-label-${M3ePaginatorElement.__nextId++}`;
+  /** @private */ #selectOpen = false;
 
-  /* @private */
+  /** @private */
   readonly #defaultRangeLabelFormatter = (pageIndex: number, pageSize: number | "all", length: number): string => {
     length = Math.max(length, 0);
 

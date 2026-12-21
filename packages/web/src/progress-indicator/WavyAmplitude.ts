@@ -54,10 +54,13 @@ export class WavyAmplitude {
   /** The interpolated component amplitude, or `undefined` before the first target is supplied. */
   value?: number;
 
-  #target = 0;
-  #from = 0;
+  /** @private */ #target = 0;
+  /** @private */ #from = 0;
 
-  /** The transition's time origin; `undefined` means idle, while zero is a valid start time. */
+  /**
+   * The transition's time origin; `undefined` means idle, while zero is a valid start time.
+   * @private
+   */
   #start?: number;
 
   constructor(

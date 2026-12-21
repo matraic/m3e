@@ -162,7 +162,7 @@ export class M3eElevationElement extends HtmlFor(Role(LitElement, "none")) {
     callback: (pressed) => this.#handlePressedChange(pressed),
   });
 
-  @query(".shadow") private readonly _shadow?: HTMLElement;
+  /** @private */ @query(".shadow") private readonly _shadow?: HTMLElement;
 
   /**
    * Whether hover and press events will not trigger changes in elevation, when attached to an interactive element.

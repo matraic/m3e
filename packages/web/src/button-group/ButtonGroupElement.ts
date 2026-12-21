@@ -427,7 +427,7 @@ export class M3eButtonGroupElement extends Role(AttachInternals(LitElement), "gr
     callback: (pressed) => this.#handlePressedChange(pressed),
   });
 
-  @query(".base") private readonly _base?: HTMLElement;
+  /** @private */ @query(".base") private readonly _base?: HTMLElement;
 
   /**
    * The appearance variant of the group.

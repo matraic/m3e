@@ -18,15 +18,16 @@ const importantFlag = " !" + important;
 // How many characters to remove from a value, as a negative number
 const flagTrim = 0 - importantFlag.length;
 
+/** @private */
 class SafeStyleMapDirective extends Directive {
-  private _previousStyleProperties?: Set<string>;
+  /** @private */ private _previousStyleProperties?: Set<string>;
 
   constructor(partInfo: PartInfo) {
     super(partInfo);
     if (partInfo.type !== PartType.ATTRIBUTE || partInfo.name !== "style" || (partInfo.strings?.length as number) > 2) {
       throw new Error(
         "The `styleMap` directive must be used in the `style` attribute " +
-          "and must be the only part in the attribute."
+          "and must be the only part in the attribute.",
       );
     }
   }
@@ -67,7 +68,7 @@ class SafeStyleMapDirective extends Directive {
           style.setProperty(
             name,
             isImportant ? (value as string).slice(0, flagTrim) : (value as string),
-            isImportant ? important : ""
+            isImportant ? important : "",
           );
         } else {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any

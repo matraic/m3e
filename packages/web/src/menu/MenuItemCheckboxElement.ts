@@ -134,11 +134,11 @@ export class M3eMenuItemCheckboxElement extends Checked(Role(MenuItemElementBase
     `,
   ];
 
-  /** @internal */ readonly #clickHandler = (e: Event) => this.#handleClick(e);
-  /** @internal */ readonly #keyDownHandler = (e: KeyboardEvent) => this.#handleKeyDown(e);
-  /** @internal */ readonly #keyUpHandler = () => this.#handleKeyUp();
-  /** @internal */ readonly #mouseEnterHandler = () => this.#handleMouseEnter();
-  /** @internal */ #spacePressed = false;
+  /** @private */ readonly #clickHandler = (e: Event) => this.#handleClick(e);
+  /** @private */ readonly #keyDownHandler = (e: KeyboardEvent) => this.#handleKeyDown(e);
+  /** @private */ readonly #keyUpHandler = () => this.#handleKeyUp();
+  /** @private */ readonly #mouseEnterHandler = () => this.#handleMouseEnter();
+  /** @private */ #spacePressed = false;
 
   /** @inheritdoc */
   override connectedCallback(): void {

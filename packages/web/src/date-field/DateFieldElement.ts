@@ -442,12 +442,12 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     }
   `;
 
-  @query("m3e-date-input", true) private _input?: M3eDateInputElement;
-  @query("m3e-datepicker") private _datepicker?: M3eDatepickerElement;
-  @query("m3e-timepicker") private _timepicker?: M3eTimepickerElement;
-  private _value?: Date | null;
-  #customValidity = "";
-  #secretDisplayValue = "";
+  /** @private */ @query("m3e-date-input", true) private _input?: M3eDateInputElement;
+  /** @private */ @query("m3e-datepicker") private _datepicker?: M3eDatepickerElement;
+  /** @private */ @query("m3e-timepicker") private _timepicker?: M3eTimepickerElement;
+  /** @private */ private _value?: Date | null;
+  /** @private */ #customValidity = "";
+  /** @private */ #secretDisplayValue = "";
 
   constructor() {
     super();

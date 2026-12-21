@@ -17,8 +17,8 @@ export function KeyboardClick<T extends Constructor<LitElement>>(base: T, allowE
 
     /** @private */
     readonly #keyDownHandler = (e: KeyboardEvent) => this.#handleKeyDown(e);
-    readonly #keyUpHandler = (e: KeyboardEvent) => this.#handleKeyUp(e);
-    readonly #focusOutHandler = () => (this.#keyPressed = false);
+    /** @private */ readonly #keyUpHandler = (e: KeyboardEvent) => this.#handleKeyUp(e);
+    /** @private */ readonly #focusOutHandler = () => (this.#keyPressed = false);
 
     /** @inheritdoc */
     override connectedCallback(): void {

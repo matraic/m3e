@@ -322,8 +322,8 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
     FormFieldLightDomStyle,
   ];
 
-  @query("textarea", true) private _textarea?: HTMLTextAreaElement;
-  @query("m3e-textarea-autosize") private _autosize?: M3eTextareaAutosizeElement;
+  /** @private */ @query("textarea", true) private _textarea?: HTMLTextAreaElement;
+  /** @private */ @query("m3e-textarea-autosize") private _autosize?: M3eTextareaAutosizeElement;
 
   constructor() {
     super();

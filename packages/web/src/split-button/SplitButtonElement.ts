@@ -394,7 +394,7 @@ export class M3eSplitButtonElement extends Role(AttachInternals(LitElement), "gr
     }
   `;
 
-  @query(".base") private readonly _base?: HTMLElement;
+  /** @private */ @query(".base") private readonly _base?: HTMLElement;
 
   /** @private */ #leadingButton?: M3eButtonElement;
   /** @private */ #trailingButton?: M3eIconButtonElement;

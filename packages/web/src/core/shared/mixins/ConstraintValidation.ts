@@ -92,8 +92,8 @@ export function ConstraintValidation<T extends Constructor<LitElement & FormAsso
   base: T,
 ): Constructor<ConstraintValidationMixin> & T {
   abstract class _ConstraintValidation extends base implements ConstraintValidationMixin {
-    private [_validityMessage]?: string;
-    private [_validationMessages]: Partial<ValidationMessages> = {};
+    /** @private */ private [_validityMessage]?: string;
+    /** @private */ private [_validationMessages]: Partial<ValidationMessages> = {};
 
     /** Whether the element is a submittable element that is a candidate for constraint validation. */
     get willValidate(): boolean {
