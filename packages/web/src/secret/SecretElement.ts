@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
-import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
+import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues, unsafeCSS } from "lit";
 import { property } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
@@ -125,10 +125,14 @@ export class M3eSecretElement extends LitElement {
     }
 
     .content.fade-in-revealed {
-      animation: fade-in-revealed ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard};
+      animation: ${unsafeCSS(
+        `fade-in-revealed ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard}`,
+      )};
     }
     .content.fade-in-concealed {
-      animation: fade-in-concealed ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard};
+      animation: ${unsafeCSS(
+        `fade-in-concealed ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard}`,
+      )};
     }
 
     /* Different names restart the fade when both presentations use the default slot. */
