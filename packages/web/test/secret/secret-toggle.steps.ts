@@ -12,12 +12,12 @@ Given("secret action controls using a {word} button", ({ secret }, type: string)
   if (type !== "toggleable" && type !== "plain") throw new Error("Invalid secret action button.");
   const tag = type === "toggleable" ? "m3e-button" : "button";
   secret.html = `<p id="help">Help text</p>
-    <m3e-secret id="first" name="accounts">First private content</m3e-secret>
+    <m3e-secret id="first">First private content</m3e-secret>
     <${tag} id="first-trigger" aria-controls="help" ${type === "toggleable" ? "toggle" : ""}>
       Show first content
       <m3e-secret-toggle for="first"></m3e-secret-toggle>
     </${tag}>
-    <m3e-secret id="second" name="accounts">Second private content</m3e-secret>
+    <m3e-secret id="second">Second private content</m3e-secret>
     <m3e-button id="second-trigger" toggle>
       Show second content
       <m3e-secret-toggle for="second"></m3e-secret-toggle>

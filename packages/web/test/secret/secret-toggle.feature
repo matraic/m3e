@@ -16,13 +16,13 @@ Feature: Secret toggle
       | toggleable |
       | plain      |
 
-  Scenario: Actions follow programmatic changes and exclusive groups
+  Scenario: Actions follow independent secret changes
     Given secret action controls using a toggleable button
     When the secret renders
     And the application reveals secret "first" using property
     Then the first secret action reflects an open secret
     When the user activates the second secret action
-    Then the first secret action reflects a closed secret
+    Then the first secret action reflects an open secret
     And the second secret action reflects an open secret
 
   Scenario: Retargeting removes the old association
@@ -33,9 +33,9 @@ Feature: Secret toggle
     When the user activates the first secret action with the keyboard
     Then the first secret action reflects an open secret
     When the application reveals secret "first" using property
-    Then the first secret action reflects a closed secret
+    Then the first secret action reflects an open secret
     When the application conceals the first action's previous target
-    Then the first secret action reflects a closed secret
+    Then the first secret action reflects an open secret
 
   Scenario: Removing the action preserves unrelated control references
     Given secret action controls using a toggleable button

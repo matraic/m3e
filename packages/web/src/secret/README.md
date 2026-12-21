@@ -1,6 +1,6 @@
 # @m3e/web/secret
 
-The `m3e-secret` is a security-aware component that obfuscates sensitive content until the application reveals it. When concealed, it displays the optional placeholder slot or falls back to the default slot. The masked presentation can be blurred, blacked out, covered with static noise, or shown without an effect. With `variant="none"` and no placeholder, the default content remains visible. Secrets with the same nonempty name in a document or shadow root form a group in which revealing one conceals the others. The component does not retrieve or protect content and applications must authorize access before supplying protected values.
+The `m3e-secret` is a security-aware component that obfuscates sensitive content until the application reveals it. When concealed, it displays the optional placeholder slot or falls back to the default slot. The masked presentation can be blurred, blacked out, covered with static noise, or shown without an effect. With `variant="none"` and no placeholder, the default content remains visible. The component does not retrieve or protect content and applications must authorize access before supplying protected values.
 
 ```ts
 import "@m3e/web/secret";
@@ -86,20 +86,6 @@ Conceal a paragraph using block layout.
 }
 ```
 
-Group secrets so revealing one conceals the others.
-
-```html
-<m3e-secret id="primary-account" name="account-details" variant="none">
-  <span slot="placeholder">•••• 1234</span><span class="group-value"></span>
-</m3e-secret>
-<m3e-button id="primary-account-toggle" variant="tonal" toggle>
-  Show primary account
-  <span slot="selected">Hide primary account</span>
-  <m3e-secret-toggle for="primary-account"></m3e-secret-toggle>
-</m3e-button>
-<!-- Additional items omitted for brevity -->
-```
-
 ## 📖 API Reference
 
 This section details the attributes, methods, events, slots, and CSS custom properties available for the secret components.
@@ -112,7 +98,6 @@ This section details the attributes, methods, events, slots, and CSS custom prop
 | ----------------- | ------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------- |
 | `variant`         | `"blackout"` \| `"blur"` \| `"noise"` \| `"none"` | `"blackout"`       | The appearance of content while concealed.                                        |
 | `open`            | `boolean`                                         | `false`            | Whether the default slot is revealed.                                             |
-| `name`            | `string`                                          | `""`               | Groups secrets within the same document or shadow root so only one is revealed.   |
 | `concealed-label` | `string`                                          | `"Content hidden"` | Text exposed to assistive technology when fallback content is visually concealed. |
 
 #### 🧩 Slots

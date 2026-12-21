@@ -57,24 +57,4 @@ document.addEventListener("DOMContentLoaded", async () => {
   sensitiveAccount.addEventListener("toggle", () => {
     accountInput.value = sensitiveAccount.open ? "0000 1234" : "";
   });
-
-  const groupStatus = document.querySelector("#group-account-status");
-  for (const secret of document.querySelectorAll('m3e-secret[name="account-details"]')) {
-    const button = document.querySelector(`#${secret.id}-toggle`);
-    const value = secret.querySelector(".group-value");
-    const label = secret.id === "primary-account" ? "primary account" : "secondary account";
-    secret.addEventListener("toggle", (e) => {
-      if (!secret.open) value.textContent = "";
-      if (e.newState === "open") {
-        groupStatus.textContent = `${label} shown. Other accounts in this group are hidden.`;
-      }
-    });
-    button.addEventListener("click", () => {
-      if (secret.open) {
-        value.textContent = `Example ${label} content`;
-      } else {
-        groupStatus.textContent = `${label} hidden.`;
-      }
-    });
-  }
 });

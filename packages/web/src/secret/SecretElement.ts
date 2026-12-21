@@ -15,8 +15,6 @@ import { isSecretVariant, SecretVariant } from "./SecretVariant";
  * When concealed, it displays the optional placeholder slot or falls back to the default slot.
  * The masked presentation can be blurred, blacked out, covered with static noise, or shown without an effect.
  * With `variant="none"` and no placeholder, the default content remains visible.
- * Secrets with the same nonempty name in a document or shadow root form a group in which revealing one conceals
- * the others.
  * The component does not retrieve or protect content and applications must authorize access before supplying
  * protected values.
  *
@@ -80,21 +78,6 @@ import { isSecretVariant, SecretVariant } from "./SecretVariant";
  * }
  * ```
  *
- * @example
- * Group secrets so revealing one conceals the others.
- *
- * ```html
- * <m3e-secret id="primary-account" name="account-details" variant="none">
- *   <span slot="placeholder">•••• 1234</span><span class="group-value"></span>
- * </m3e-secret>
- * <m3e-button id="primary-account-toggle" variant="tonal" toggle>
- *   Show primary account
- *   <span slot="selected">Hide primary account</span>
- *   <m3e-secret-toggle for="primary-account"></m3e-secret-toggle>
- * </m3e-button>
- * <!-- Additional items omitted for brevity -->
- * ```
- *
  * @tag m3e-secret
  *
  * @slot - Content displayed when revealed and used as a fallback when no placeholder content is supplied.
@@ -102,7 +85,6 @@ import { isSecretVariant, SecretVariant } from "./SecretVariant";
  *
  * @attr variant - The appearance of content while concealed: `blackout`, `blur`, `noise`, or `none`.
  * @attr open - Whether the default slot is revealed.
- * @attr name - Groups secrets within the same document or shadow root so only one is revealed.
  * @attr concealed-label - Text exposed to assistive technology when fallback content is visually concealed.
  *
  * @fires beforetoggle - Dispatched before a presentation change after the initial render. Opening can be canceled.
@@ -260,13 +242,6 @@ export class M3eSecretElement extends LitElement {
   @property({ type: Boolean, reflect: true }) open = false;
 
   /**
-   * Groups secrets within the same document or shadow root so only one is revealed.
-   * An empty name leaves the secret independent.
-   * @default ""
-   */
-  @property({ reflect: true }) name = "";
-
-  /**
    * Text exposed to assistive technology when fallback content is visually concealed.
    * @default "Content hidden"
    */
@@ -285,14 +260,6 @@ export class M3eSecretElement extends LitElement {
   /** @internal */
   ensureRendered(): void {
     if (this.isUpdatePending) this.performUpdate();
-  }
-
-  /** @inheritdoc */
-  override connectedCallback(): void {
-    super.connectedCallback();
-
-    // Reconcile an existing revealed secret when it reconnects or moves between roots.
-    if (this.hasUpdated) this.#hideGroupPeers();
   }
 
   /** @inheritdoc */
@@ -317,7 +284,7 @@ export class M3eSecretElement extends LitElement {
     );
 
     if (!accepted) {
-      // Reject the change before rendering, emitting toggle, or concealing group peers.
+      // Reject the change before rendering or emitting toggle.
       this.open = previous;
       changedProperties.delete("open");
       return;
@@ -329,8 +296,6 @@ export class M3eSecretElement extends LitElement {
   /** @inheritdoc */
   protected override updated(changedProperties: PropertyValues<this>): void {
     super.updated(changedProperties);
-
-    if (changedProperties.has("open") || changedProperties.has("name")) this.#hideGroupPeers();
 
     const previous = changedProperties.get("open");
     if (previous === undefined || previous === this.open) return;
@@ -401,19 +366,6 @@ export class M3eSecretElement extends LitElement {
   /** @private */
   #handleSlotChange(): void {
     this.requestUpdate();
-  }
-
-  /** @private */
-  #hideGroupPeers(): void {
-    if (!this.isConnected || !this.open || !this.name) return;
-
-    const root = this.getRootNode();
-    if (!(root instanceof Document || root instanceof ShadowRoot)) return;
-
-    // Compare names directly so group names do not need selector escaping.
-    for (const secret of root.querySelectorAll("m3e-secret")) {
-      if (secret !== this && secret.name === this.name && secret.open) secret.hide();
-    }
   }
 }
 

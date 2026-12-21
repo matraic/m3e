@@ -570,22 +570,6 @@ Then("the sensitive select container click handler has been called once", async 
   ).toBe(1);
 });
 
-Given("secrets sharing a name in a {word}", ({ secret }, root: string) => {
-  const markup = `<m3e-secret id="first" name="accounts">First</m3e-secret>
-    <m3e-secret id="second" name="accounts">Second</m3e-secret>`;
-  if (root !== "document" && root !== "shadow") throw new Error("Invalid secret group root.");
-  secret.html =
-    root === "document" ? markup : `<div id="group-root"><template shadowrootmode="open">${markup}</template></div>`;
-});
-When("the application observes grouped secret events", async ({ page }) => {
-  await page.locator("#first").evaluate((element: M3eSecretElement) => {
-    const state = window as typeof window & { groupHideEvents: number };
-    state.groupHideEvents = 0;
-    element.addEventListener("toggle", (e) => {
-      if (e.oldState === "open" && e.newState === "closed") state.groupHideEvents++;
-    });
-  });
-});
 When("the application reveals secret {string} using {word}", async ({ page }, id: string, action: string) => {
   await page.locator(`#${id}`).evaluate(async (element: M3eSecretElement, action) => {
     if (action === "method") element.show();
@@ -594,77 +578,4 @@ When("the application reveals secret {string} using {word}", async ({ page }, id
     else throw new Error("Invalid reveal action.");
     await element.updateComplete;
   }, action);
-});
-Then("the revealed secrets are {string}", async ({ page }, ids: string) => {
-  await expect
-    .poll(() =>
-      page.locator("m3e-secret").evaluateAll((elements: M3eSecretElement[]) =>
-        elements
-          .filter((element) => element.open)
-          .map((element) => element.id)
-          .join(","),
-      ),
-    )
-    .toBe(ids);
-});
-Then("the first secret has dispatched one closing toggle event", async ({ page }) => {
-  await expect
-    .poll(() => page.evaluate(() => (window as typeof window & { groupHideEvents: number }).groupHideEvents))
-    .toBe(1);
-});
-
-Given("independent secrets", ({ secret }) => {
-  secret.html = `<m3e-secret id="first" name="primary">First</m3e-secret>
-    <m3e-secret id="second" name="secondary">Second</m3e-secret>
-    <m3e-secret id="third">Third</m3e-secret><m3e-secret id="fourth" name="">Fourth</m3e-secret>`;
-});
-
-When("the application tries to cancel {word} of secret {string}", async ({ page }, direction: string, id: string) => {
-  if (direction !== "opening" && direction !== "closing") throw new Error("Invalid secret transition.");
-  await page.locator(`#${id}`).evaluate((element: M3eSecretElement, direction) => {
-    element.addEventListener("beforetoggle", (e) => {
-      if ((e.newState === "open") === (direction === "opening")) e.preventDefault();
-    });
-  }, direction);
-});
-
-When("the application assigns a special group name", async ({ page }) => {
-  await page.locator("m3e-secret").evaluateAll(async (elements: M3eSecretElement[]) => {
-    for (const element of elements) element.name = 'account"][name="other\\';
-    await Promise.all(elements.map((element) => element.updateComplete));
-  });
-});
-
-When("the application moves the second secret into the first group", async ({ page }) => {
-  await page.locator("#second").evaluate(async (element: M3eSecretElement) => {
-    element.name = "primary";
-    await element.updateComplete;
-  });
-});
-
-Given("initially revealed grouped secrets", ({ secret }) => {
-  secret.html = `<m3e-secret id="first" name="accounts" open>First</m3e-secret>
-    <m3e-secret id="second" name="accounts" open>Second</m3e-secret>`;
-});
-Then("only one grouped secret is revealed", async ({ page }) => {
-  await expect
-    .poll(() =>
-      page
-        .locator("m3e-secret")
-        .evaluateAll((elements: M3eSecretElement[]) => elements.filter((element) => element.open).length),
-    )
-    .toBe(1);
-});
-
-Given("secrets in separate roots with the same name", ({ secret }) => {
-  secret.html = `<m3e-secret id="first" name="accounts">First</m3e-secret>
-    <div id="group-root"><template shadowrootmode="open">
-      <m3e-secret id="second" name="accounts">Second</m3e-secret>
-    </template></div>`;
-});
-When("the application moves the second secret into the first root", async ({ page }) => {
-  await page.locator("#second").evaluate(async (element: M3eSecretElement) => {
-    document.body.append(element);
-    await element.updateComplete;
-  });
 });
