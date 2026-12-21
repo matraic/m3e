@@ -49,6 +49,28 @@ Then("numeric value changes and form reset synchronize immediately", async ({ pa
   });
 });
 
+Then("the native number field displays its committed value without a trailing decimal", async ({ numberField }) => {
+  const input = numberField.input;
+  await input.fill("1");
+  await input.blur();
+  const committed = await input.screenshot({ animations: "disabled", scale: "css" });
+
+  await input.fill("");
+  await input.pressSequentially("1.");
+  await input.blur();
+  await expect(input).toHaveValue("1");
+  expect(await input.screenshot({ animations: "disabled", scale: "css" })).toEqual(committed);
+});
+
+Then("incomplete native number input remains invalid on blur", async ({ numberField }) => {
+  await numberField.input.fill("");
+  await numberField.input.pressSequentially("1e");
+  expect(await numberField.input.evaluate((input: HTMLInputElement) => input.validity.badInput)).toBe(true);
+  await numberField.input.blur();
+  expect(await numberField.input.evaluate((input: HTMLInputElement) => input.validity.badInput)).toBe(true);
+  await expect(numberField.field).toHaveJSProperty("value", null);
+});
+
 Given("a number field with localized formatting", async ({ numberField, page }) => {
   await setBrowserLanguage(page, "de-DE");
   numberField.markup = `<form><m3e-number-field name="amount" label="Amount" value="1234.5"

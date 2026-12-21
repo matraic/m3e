@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyDeclaration, PropertyValues } from "lit";
-import { property, query } from "lit/decorators.js";
+import { property } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
 import {
@@ -15,11 +15,19 @@ import {
   internals,
 } from "@m3e/web/core";
 
-import { FormFieldLightDomStyle, FormFieldPresentation, M3eFormFieldElement } from "@m3e/web/form-field";
+import {
+  FormFieldControlStyle,
+  FormFieldLightDomStyle,
+  FormFieldPresentation,
+  M3eFormFieldElement,
+} from "@m3e/web/form-field";
+
+import { SecretField } from "@m3e/web/secret";
 
 import "@m3e/web/autofill";
 import "@m3e/web/form-field";
 import "@m3e/web/icon-button";
+import "@m3e/web/secret";
 
 import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGrouping";
 
@@ -35,6 +43,22 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  *
  * ```html
  * <m3e-number-field label="Quantity" value="2"></m3e-number-field>
+ * ```
+ *
+ * @example
+ * Use `secret` to conceal sensitive content until it is revealed.
+ *
+ * ```html
+ * <m3e-number-field label="Account balance" value="1234.5" step="any" secret secret-variant="none"
+ *   secret-placeholder="Saved amount"></m3e-number-field>
+ * ```
+ *
+ * @example
+ * Generate a secret placeholder from the displayed value.
+ *
+ * ```html
+ * <m3e-number-field label="Account balance" value="1234.5" grouping="auto" step="any" secret secret-variant="none"
+ *   secret-mask="full" secret-mask-preserve-formatting></m3e-number-field>
  * ```
  *
  * @example
@@ -139,7 +163,7 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * Use `prefix-text` and `suffix-text` for text adornments.
  *
  * ```html
- * <m3e-number-field label="Price" prefix-text="$" suffix-text="USD" step="0.01" value="12.5"></m3e-number-field>
+ * <m3e-number-field label="Price" prefix-text="$" suffix-text="USD" step="any" value="12.5"></m3e-number-field>
  * ```
  *
  * @example
@@ -183,6 +207,9 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * @slot clear-icon - Overrides the default clear icon.
  * @slot decrement-icon - Overrides the default decrement icon.
  * @slot increment-icon - Overrides the default increment icon.
+ * @slot show-secret-icon - Overrides the icon used to reveal secret content.
+ * @slot hide-secret-icon - Overrides the icon used to conceal secret content.
+ * @slot secret-loading-indicator - Renders in the visibility button while secret content is loading.
  * @attr value - The initial numeric value.
  * @attr min - The minimum allowed value.
  * @attr max - The maximum allowed value.
@@ -201,6 +228,18 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * @attr required - Whether a value is required.
  * @attr readonly - Whether the input is read-only.
  * @attr disabled - Whether the field is disabled.
+ * @attr secret - Whether content is visually concealed until revealed.
+ * @attr secret-variant - The appearance of concealed content.
+ * @attr secret-placeholder - Safe replacement text displayed while concealed.
+ * @attr secret-mask - The pattern used to generate a concealed placeholder.
+ * @attr secret-mask-leading - The number of leading characters to show.
+ * @attr secret-mask-trailing - The number of trailing characters to show.
+ * @attr secret-mask-preserve-formatting - Whether non-letter, non-number, non-mark characters remain visible.
+ * @attr secret-mask-fixed-length - The fixed length of a full mask, or zero to match the value.
+ * @attr secret-open - Whether secret content is revealed.
+ * @attr secret-loading - Whether secret content is being loaded.
+ * @attr show-secret-label - The accessible label for revealing secret content.
+ * @attr hide-secret-label - The accessible label for concealing secret content.
  * @attr variant - The appearance variant of the field.
  * @attr float-label - Whether the label floats always or only when needed.
  * @attr hide-label - Whether the label is visually hidden while remaining accessible.
@@ -216,12 +255,16 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * @attr decrement-label - The accessible label of the decrement button.
  * @attr increment-label - The accessible label of the increment button.
  *
+ * @property secretMaskFormatter - A pure function that formats a concealed placeholder from the displayed value.
+ *
  * @fires beforeinput - Dispatched before a user edit; canceling it prevents the edit when cancelable.
  * @fires input - Dispatched when the user edits, steps, clears, or commits a rounded value.
  * @fires change - Dispatched when the input commits a value change or a step button is activated.
  * @fires clear - Dispatched when the value is cleared.
  * @fires invalid - Dispatched when constraint validation fails.
  * @fires select - Dispatched when text is selected.
+ * @fires secret-beforetoggle - Dispatched before a secret presentation change. Opening can be canceled.
+ * @fires secret-toggle - Dispatched after a secret presentation change, with oldState and newState.
  *
  * @cssprop --m3e-form-field-font-size - Font size for the form field container text.
  * @cssprop --m3e-form-field-font-weight - Font weight for the form field container text.
@@ -258,10 +301,14 @@ import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGroupin
  * @cssprop --m3e-icon-button-hover-icon-color - Action button icon color on hover.
  * @cssprop --m3e-icon-button-focus-icon-color - Action button icon color on focus.
  * @cssprop --m3e-icon-button-pressed-icon-color - Action button icon color when pressed.
+ * @cssprop --m3e-secret-blackout-color - Color of the blackout overlay.
+ * @cssprop --m3e-secret-blur-radius - Blur radius applied to concealed content.
+ * @cssprop --m3e-secret-noise-color - Opaque background color beneath the static noise overlay.
+ * @cssprop --m3e-secret-noise-texture-color - Color of the static noise texture.
  */
 @customElement("m3e-number-field")
 export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
-  FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement)))),
+  SecretField(FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement))))),
 ) {
   /** @inheritdoc */
   static override properties = {
@@ -276,6 +323,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** The styles of the element. */
   static override styles: CSSResultGroup = [
+    FormFieldControlStyle,
     css`
       :host {
         display: inline-block;
@@ -289,6 +337,21 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
       .field {
         min-width: 0;
         width: 100%;
+      }
+      .secret {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+      }
+      .secret input {
+        display: block;
+        width: 100%;
+      }
+      .secret [slot="placeholder"] {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       input {
         appearance: textfield;
@@ -306,37 +369,49 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
       .action-icon,
       ::slotted([slot="clear-icon"]),
       ::slotted([slot="decrement-icon"]),
-      ::slotted([slot="increment-icon"]) {
+      ::slotted([slot="increment-icon"]),
+      ::slotted([slot="show-secret-icon"]),
+      ::slotted([slot="hide-secret-icon"]) {
         width: 1em;
         font-size: var(--m3e-form-field-icon-size, 24px);
       }
       slot[name="clear-icon"],
       slot[name="decrement-icon"],
-      slot[name="increment-icon"] {
+      slot[name="increment-icon"],
+      slot[name="show-secret-icon"],
+      slot[name="hide-secret-icon"] {
         --m3e-icon-size: var(--m3e-form-field-icon-size, 24px);
+      }
+      #secret-toggle {
+        --m3e-icon-button-icon-size: var(--m3e-form-field-icon-size, 24px);
       }
     `,
     FormFieldLightDomStyle,
   ];
 
-  /** @private */ @query("input", true) private _input?: HTMLInputElement;
-  /** @private */ private _value?: number | null;
-  /** @private */ private _min?: number | null;
-  /** @private */ private _max?: number | null;
-  /** @private */ private _step?: number | "any";
-  /** @private */ private _customValidity = "";
-  /** @private */ private _stepping = false;
-  /** @private */ private _forwardGroupDeletion = false;
-  /** @private */ private _initializedInput?: HTMLInputElement;
+  /** @private */ #value?: number | null;
+  /** @private */ #min?: number | null;
+  /** @private */ #max?: number | null;
+  /** @private */ #step?: number | "any";
+  /** @private */ #customValidity = "";
+  /** @private */ #stepping = false;
+  /** @private */ #forwardGroupDeletion = false;
+  /** @private */ #initializedInput?: HTMLInputElement;
+  /** @private */ #secretDisplayValue = "";
   /**
    * Base constructors can request an update before this class's private fields exist.
    * @private
    */
-  private _validityReady = false;
+  #validityReady = false;
 
   constructor() {
     super();
-    this._validityReady = true;
+    this.#validityReady = true;
+    this.addEventListener("invalid", () => {
+      if (this._secretEnabled) {
+        this.renderRoot?.querySelector<M3eFormFieldElement>(".field")?.notifyControlStateChange(true);
+      }
+    });
   }
 
   /**
@@ -345,13 +420,13 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
    */
   @property({ type: Number })
   get value(): number | null {
-    return this._value ?? null;
+    return #value in this ? (this.#value ?? null) : null;
   }
 
   set value(value: number | null) {
-    this._value = value !== null && Number.isFinite(value) ? value : null;
+    this.#value = value !== null && Number.isFinite(value) ? value : null;
 
-    if (this._input) {
+    if (this.#inputElement) {
       this.#writeInputValue();
       this.requestUpdate();
       this.#syncValidity();
@@ -364,11 +439,11 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
    */
   @property({ type: Number })
   get min(): number | null {
-    return this._min ?? null;
+    return this.#min ?? null;
   }
 
   set min(value: number | null) {
-    this._min = value;
+    this.#min = value;
   }
 
   /**
@@ -377,11 +452,11 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
    */
   @property({ type: Number })
   get max(): number | null {
-    return this._max ?? null;
+    return this.#max ?? null;
   }
 
   set max(value: number | null) {
-    this._max = value;
+    this.#max = value;
   }
 
   /**
@@ -398,11 +473,11 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     },
   })
   get step(): number | "any" {
-    return this._step ?? 1;
+    return this.#step ?? 1;
   }
 
   set step(value: number | "any") {
-    this._step = value;
+    this.#step = value;
   }
 
   /**
@@ -516,39 +591,50 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   }
 
   /** @private */
+  get #inputElement(): HTMLInputElement | undefined {
+    return this.renderRoot?.querySelector<HTMLInputElement>("input") ?? undefined;
+  }
+
+  /** @private */
   get #input(): HTMLInputElement {
     if (this.isUpdatePending) this.performUpdate();
-    if (!this._input) throw new Error("The number field input is unavailable.");
+    this.renderRoot.querySelector("m3e-secret")?.ensureRendered();
+    if (!this.#inputElement) throw new Error("The number field input is unavailable.");
 
-    this.#configureInput(this._input);
-    return this._input;
+    this.#configureInput(this.#inputElement);
+    return this.#inputElement;
   }
 
   /** Clears an editable field, including an incomplete entry, and dispatches input followed by clear. */
   clear(): void {
-    if (this.disabled || this.readonly || !this._input || (!this._input.value && !this.#hasBadInput)) return;
+    if (this.disabled || this.readonly || !this.#inputElement || (!this.#inputElement.value && !this.#hasBadInput))
+      return;
 
-    this._input.focus();
-    this._input.value = "";
-    this._input.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+    if (this._secretConcealed) this.focus();
+    else this.#inputElement.focus();
+    this.#inputElement.value = "";
+    this.#inputElement.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
     this.dispatchEvent(new Event("clear", { bubbles: true, composed: true }));
   }
 
   /** @inheritdoc */
   override focus(options?: FocusOptions): void {
     if (!this.isConnected) return;
+    const input = this.#input;
     this.renderRoot.querySelector<M3eFormFieldElement>(".field")?.ensureRendered();
-    this.#input.focus(options);
+    if (this._secretConcealed) this.renderRoot.querySelector<HTMLElement>("#secret-toggle")?.focus(options);
+    else input.focus(options);
   }
 
   /** @inheritdoc */
   override blur(): void {
-    this._input?.blur();
+    this.#inputElement?.blur();
+    this.renderRoot.querySelector<HTMLElement>("#secret-toggle")?.blur();
   }
 
   /** @inheritdoc */
   override click(): void {
-    this._input?.click();
+    this.#inputElement?.click();
   }
 
   /** Selects the contents of the input. */
@@ -575,21 +661,24 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** Reports the field's validity and focuses the invalid control unless canceled. */
   reportValidity(): boolean {
     if (this.isUpdatePending) this.performUpdate();
-    if (this.isConnected) this.renderRoot.querySelector<M3eFormFieldElement>(".field")?.ensureRendered();
+    if (this.isConnected) {
+      this.renderRoot.querySelector("m3e-secret")?.ensureRendered();
+      this.renderRoot.querySelector<M3eFormFieldElement>(".field")?.ensureRendered();
+    }
     this.#syncPendingValidity();
     return this[internals].reportValidity();
   }
 
   /** Sets a custom validity message; pass an empty string to clear it. */
   setCustomValidity(error: string): void {
-    this._customValidity = error;
+    this.#customValidity = error;
     this.#syncValidity();
   }
 
   /** Called when the associated form is reset. */
   formResetCallback(): void {
     this.value = this[defaultValue] as number | null;
-    if (this._input) this._input.value = "";
+    if (this.#inputElement) this.#inputElement.value = "";
     this.#writeInputValue();
     this.requestUpdate();
     this.#syncValidity();
@@ -601,17 +690,18 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     super.connectedCallback();
 
     this.#syncValidity();
-    if (this._input) this.requestUpdate();
+    if (this.#inputElement) this.requestUpdate();
   }
 
   /** @inheritdoc */
   override requestUpdate(name?: PropertyKey, oldValue?: unknown, options?: PropertyDeclaration): void {
-    if (this._validityReady) this.#normalizeFormattingOption(name);
+    if (#validityReady in this && this.#validityReady) this.#normalizeFormattingOption(name);
 
     super.requestUpdate(name, oldValue, options);
 
     if (
-      this._validityReady &&
+      #validityReady in this &&
+      this.#validityReady &&
       this.isConnected &&
       (name === "value" ||
         name === "min" ||
@@ -640,8 +730,8 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   protected override updated(changed: PropertyValues<this>): void {
     super.updated(changed);
 
-    if (this._input) {
-      this.#configureInput(this._input);
+    if (this.#inputElement) {
+      this.#configureInput(this.#inputElement);
     }
 
     if (
@@ -655,6 +745,16 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     }
 
     this.#syncValidity();
+    if (this._secretEnabled && this.#inputElement) {
+      const input = this.#inputElement;
+      queueMicrotask(() => {
+        if (!this.isConnected || !this._secretEnabled || this.#inputElement !== input) return;
+        if (this.#secretDisplayValue !== input.value) {
+          this.#secretDisplayValue = input.value;
+          this.requestUpdate();
+        }
+      });
+    }
   }
 
   /** @inheritdoc */
@@ -671,32 +771,38 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
         ${this.label ? html`<label slot="label" for="input">${this.label}</label>` : nothing}
         <slot name="prefix" slot="prefix"></slot>
         ${this.prefixText ? html`<span slot="prefix-text">${this.prefixText}</span>` : nothing}
-        <input
-          id="input"
-          type="${this.#usesFormattedInput ? "text" : "number"}"
-          role="${ifDefined(this.#usesFormattedInput ? "spinbutton" : undefined)}"
-          aria-label="${ifDefined(this.label || undefined)}"
-          value="${ifDefined(this.#defaultNumericValue)}"
-          min="${ifDefined(this.min ?? undefined)}"
-          max="${ifDefined(this.max ?? undefined)}"
-          step="${this.step}"
-          placeholder="${this.placeholder}"
-          autocomplete="${this.autocomplete}"
-          inputmode="${ifDefined(this.getAttribute("inputmode") ?? (this.#usesFormattedInput ? "decimal" : undefined))}"
-          enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
-          ?required=${this.required}
-          ?readonly=${this.readonly}
-          ?disabled=${this.disabled}
-          @beforeinput=${this.#handleBeforeInput}
-          @input=${this.#handleInput}
-          @change=${this.#handleChange}
-          @keydown=${this.#handleKeyDown}
-          @select=${this.#handleSelect}
-          @blur=${this.#handleBlur}
-          @compositionend=${this.#handleCompositionEnd}
-        />
+        ${this._renderSecretControl(
+          html`<input
+            id="input"
+            type="${this.#usesFormattedInput ? "text" : "number"}"
+            role="${ifDefined(this.#usesFormattedInput ? "spinbutton" : undefined)}"
+            aria-label="${ifDefined(this.label || undefined)}"
+            value="${ifDefined(this.#defaultNumericValue)}"
+            min="${ifDefined(this.min ?? undefined)}"
+            max="${ifDefined(this.max ?? undefined)}"
+            step="${this.step}"
+            placeholder="${this.placeholder}"
+            autocomplete="${this.autocomplete}"
+            inputmode="${ifDefined(
+              this.getAttribute("inputmode") ?? (this.#usesFormattedInput ? "decimal" : undefined),
+            )}"
+            enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
+            ?required=${this.required}
+            ?readonly=${this.readonly}
+            ?disabled=${this.disabled}
+            ?inert=${this._secretConcealed}
+            @beforeinput=${this.#handleBeforeInput}
+            @input=${this.#handleInput}
+            @change=${this.#handleChange}
+            @keydown=${this.#handleKeyDown}
+            @select=${this.#handleSelect}
+            @blur=${this.#handleBlur}
+            @compositionend=${this.#handleCompositionEnd}
+          />`,
+          this.#secretDisplayValue,
+        )}
         ${this.suffixText ? html`<span slot="suffix-text">${this.suffixText}</span>` : nothing}
-        ${this.#renderClearButton()} ${this.#renderStepper()}
+        ${this.#renderClearButton()} ${this.#renderStepper()} ${this._renderSecretToggle()}
         <slot name="suffix" slot="suffix"></slot>
         ${this.hintText ? html`<span slot="hint">${this.hintText}</span>` : nothing}
         ${this.errorText ? html`<span slot="error">${this.errorText}</span>` : nothing}
@@ -706,7 +812,13 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #renderClearButton(): unknown {
-    if (!this.clearable || (this.value === null && !this.#hasBadInput) || this.disabled || this.readonly) {
+    if (
+      !this.clearable ||
+      (this.value === null && !this.#hasBadInput) ||
+      this.disabled ||
+      this.readonly ||
+      this._secretConcealed
+    ) {
       return nothing;
     }
 
@@ -724,7 +836,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     return html`<span class="stepper" slot="suffix">
       <m3e-icon-button
         aria-label="${this.decrementLabel}"
-        ?disabled=${this.disabled || this.readonly || this.#stepCandidate(-1) === null}
+        ?disabled=${this.disabled || this.readonly || this._secretConcealed || this.#stepCandidate(-1) === null}
         @click=${this.#handleDecrement}
       >
         <slot name="decrement-icon">
@@ -735,7 +847,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
       </m3e-icon-button>
       <m3e-icon-button
         aria-label="${this.incrementLabel}"
-        ?disabled=${this.disabled || this.readonly || this.#stepCandidate(1) === null}
+        ?disabled=${this.disabled || this.readonly || this._secretConcealed || this.#stepCandidate(1) === null}
         @click=${this.#handleIncrement}
       >
         <slot name="increment-icon">
@@ -788,8 +900,8 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     input.readOnly = this.readonly;
     input.disabled = this.disabled;
 
-    if (this._initializedInput !== input) {
-      this._initializedInput = input;
+    if (this.#initializedInput !== input) {
+      this.#initializedInput = input;
       this.#writeInputValue();
     }
   }
@@ -803,7 +915,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #syncValidity(): void {
-    const nativeInput = this._input;
+    const nativeInput = this.#inputElement;
     if (nativeInput) this.#configureInput(nativeInput);
 
     const input = this.#createNumericInput();
@@ -829,7 +941,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     }
 
     let message = input.validationMessage;
-    const customValidity = this._customValidity || (this.error ? this.errorText : "");
+    const customValidity = this.#customValidity || (this.error ? this.errorText : "");
     if (customValidity) {
       flags.customError = true;
       message = customValidity;
@@ -857,7 +969,8 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     this[internals].setValidity(
       input.willValidate ? flags : {},
       input.willValidate ? message : "",
-      nativeInput ?? undefined,
+      (this._secretConcealed ? this.renderRoot?.querySelector<HTMLElement>("#secret-toggle") : nativeInput) ??
+        undefined,
     );
 
     if (nativeInput) this.#syncInputAria(nativeInput);
@@ -885,7 +998,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @private */
   #handleBeforeInput(e: InputEvent): void {
     e.stopPropagation();
-    this._forwardGroupDeletion = false;
+    this.#forwardGroupDeletion = false;
 
     if (
       !this.dispatchEvent(
@@ -914,14 +1027,14 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
     if (this.#usesFormattedInput && !e.isComposing) {
       this.#formatEditedInput();
-      const input = this._input;
-      if (this._forwardGroupDeletion && e.inputType === "deleteContentForward" && input) {
+      const input = this.#inputElement;
+      if (this.#forwardGroupDeletion && e.inputType === "deleteContentForward" && input) {
         const start = input.selectionStart ?? 0;
         const group = [...this.#groupCharacters].find((character) => input.value.slice(start).startsWith(character));
         if (group) input.setSelectionRange(start + group.length, start + group.length);
       }
     }
-    this._forwardGroupDeletion = false;
+    this.#forwardGroupDeletion = false;
 
     this.dispatchEvent(
       new InputEvent("input", {
@@ -960,11 +1073,13 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #readInput(): void {
-    if (!this._input) return;
+    if (!this.#inputElement) return;
 
     const oldValue = this.value;
-    const value = this.#usesFormattedInput ? this.#parseInput(this._input.value).value : this._input.valueAsNumber;
-    this._value = value === null || Number.isNaN(value) ? null : value;
+    const value = this.#usesFormattedInput
+      ? this.#parseInput(this.#inputElement.value).value
+      : this.#inputElement.valueAsNumber;
+    this.#value = value === null || Number.isNaN(value) ? null : value;
 
     this.requestUpdate("value", oldValue);
     if (Object.is(oldValue, this.value)) this.requestUpdate();
@@ -990,8 +1105,10 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   get #hasBadInput(): boolean {
-    if (!this._input) return false;
-    return this.#usesFormattedInput ? this.#parseInput(this._input.value).badInput : this._input.validity.badInput;
+    if (!this.#inputElement) return false;
+    return this.#usesFormattedInput
+      ? this.#parseInput(this.#inputElement.value).badInput
+      : this.#inputElement.validity.badInput;
   }
 
   /** @private */
@@ -1043,7 +1160,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #formatEditedInput(): void {
-    const input = this._input;
+    const input = this.#inputElement;
     if (!input) return;
 
     const parsed = this.#parseInput(input.value);
@@ -1150,13 +1267,13 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #writeInputValue(): void {
-    if (!this._input) return;
+    if (!this.#inputElement) return;
     if (this.value === null) {
-      if (!this.#hasBadInput || !this._input.matches(":focus")) this._input.value = "";
+      if (!this.#hasBadInput || !this.#inputElement.matches(":focus")) this.#inputElement.value = "";
       return;
     }
 
-    this._input.value = this.#usesFormattedInput ? this.#formatValue(this.value) : String(this.value);
+    this.#inputElement.value = this.#usesFormattedInput ? this.#formatValue(this.value) : String(this.value);
   }
 
   /** @private */
@@ -1183,12 +1300,12 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #prepareNumericEdit(e: InputEvent): void {
-    const input = this._input;
+    const input = this.#inputElement;
     let start = input?.selectionStart ?? 0;
     let end = input?.selectionEnd ?? start;
     let decimalCaret: number | undefined;
 
-    if (this.#usesFormattedInput && input && !e.isComposing && !this._stepping) {
+    if (this.#usesFormattedInput && input && !e.isComposing && !this.#stepping) {
       const decimal = this.#decimalCharacter;
       const decimalIndex = input.value.indexOf(decimal);
       const decimalEnd = decimalIndex + decimal.length;
@@ -1236,7 +1353,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
             end += [...remainder][0].length;
           }
         } else if (e.inputType === "deleteContentForward") {
-          this._forwardGroupDeletion = [...this.#groupCharacters].some((character) =>
+          this.#forwardGroupDeletion = [...this.#groupCharacters].some((character) =>
             input.value.slice(start).startsWith(character),
           );
         }
@@ -1249,12 +1366,13 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
           digit &&
           /\p{N}/u.test(digit) &&
           !/\p{N}/u.test(input.value.slice(0, digitStart)) &&
-          ((start === end && start === decimalIndex) || (start === digitStart && end === decimalIndex)) &&
-          (this.#parseInput(input.value.slice(0, digitStart) + input.value.slice(decimalIndex)).value === 0 ||
-            this.#parseInput(input.value).value === 0)
+          ((start === end && start === decimalIndex) || (start === digitStart && end === decimalIndex))
         ) {
-          start = 0;
-          end = input.value.length;
+          const remaining = this.#parseInput(input.value.slice(0, digitStart) + input.value.slice(decimalIndex));
+          if (remaining.value === 0 || remaining.incomplete) {
+            start = 0;
+            end = input.value.length;
+          }
         }
       }
     }
@@ -1270,11 +1388,11 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #shouldRejectInput(e: InputEvent, start: number, end: number): boolean {
-    if (this._stepping || e.isComposing || !e.inputType.startsWith("insert") || !this._input) return false;
+    if (this.#stepping || e.isComposing || !e.inputType.startsWith("insert") || !this.#inputElement) return false;
     const data = e.data ?? e.dataTransfer?.getData("text/plain");
     if (data === null || data === undefined) return false;
 
-    const candidate = `${this._input.value.slice(0, start)}${data}${this._input.value.slice(end)}`;
+    const candidate = `${this.#inputElement.value.slice(0, start)}${data}${this.#inputElement.value.slice(end)}`;
     const parsed = this.#parseInput(candidate);
     if (this.#usesFormattedInput && parsed.badInput && !parsed.incomplete) return true;
     if (this.precision === null) return false;
@@ -1292,7 +1410,15 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #handleBlur(): void {
-    if (!this.#usesFormattedInput || !this._input || this.disabled || this.readonly) return;
+    const input = this.#inputElement;
+    if (!input || this.disabled || this.readonly) return;
+
+    if (!this.#usesFormattedInput) {
+      // Chromium can display a trailing decimal even when the value is already canonical.
+      const value = input.value;
+      if (value !== "" && !input.validity.badInput) input.value = value;
+      return;
+    }
 
     if (this.#commitFormattedInput()) {
       this.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
@@ -1302,13 +1428,13 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #commitFormattedInput(): boolean {
-    if (!this._input) return false;
+    if (!this.#inputElement) return false;
 
     const oldValue = this.value;
     this.#readInput();
 
     if (this.value !== null) {
-      this._input.value = this.#formatValue(this.value);
+      this.#inputElement.value = this.#formatValue(this.value);
       this.#readInput();
     }
 
@@ -1365,7 +1491,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #stepByUser(direction: -1 | 1): void {
-    if (this.disabled || this.readonly) return;
+    if (this.disabled || this.readonly || this._secretConcealed) return;
 
     const input = this.#input;
     const value = this.#stepCandidate(direction);
@@ -1379,12 +1505,12 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
       data: String(value),
     });
 
-    this._stepping = true;
+    this.#stepping = true;
     let allowed: boolean;
     try {
       allowed = input.dispatchEvent(beforeInput);
     } finally {
-      this._stepping = false;
+      this.#stepping = false;
     }
     if (!allowed) return;
 
@@ -1396,6 +1522,10 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @inheritdoc */
   protected override willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate(changed);
+    this._updateSecretState();
+    if (this._secretConcealed && !this.disabled && this.#inputElement?.matches(":focus")) {
+      this.renderRoot.querySelector<HTMLElement>("#secret-toggle")?.focus();
+    }
 
     if (this.groupSeparator && [...this.groupSeparator].length !== 1) {
       throw new RangeError("The group separator must be a single character.");
@@ -1437,6 +1567,8 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 interface M3eNumberFieldElementEventMap extends HTMLElementEventMap {
   input: InputEvent;
   clear: Event;
+  "secret-beforetoggle": ToggleEvent;
+  "secret-toggle": ToggleEvent;
 }
 
 export interface M3eNumberFieldElement {

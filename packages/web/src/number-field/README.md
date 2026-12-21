@@ -1,10 +1,8 @@
 # @m3e/web/number-field
 
-The `m3e-number-field` component combines a native input with `m3e-form-field`, provides step controls, supports
-locale-aware formatting, and participates in form submission and constraint validation.
+The `m3e-number-field` component combines a native input with `m3e-form-field`, provides step controls, supports locale-aware formatting, and participates in form submission and constraint validation.
 
-The field owns numeric editing and formatting. Labels and descriptions are associated with its native input;
-the field submits one canonical numeric value, independently of the displayed formatting.
+The field owns numeric editing and formatting. Labels and descriptions are associated with its native input; the field submits one canonical numeric value, independently of the displayed formatting.
 
 ```ts
 import "@m3e/web/number-field";
@@ -21,6 +19,42 @@ Set a label and an initial value.
 ```html
 <m3e-number-field label="Quantity" value="2"></m3e-number-field>
 ```
+
+Use `secret` to conceal sensitive content until it is revealed.
+
+```html
+<m3e-number-field
+  label="Account balance"
+  value="1234.5"
+  step="any"
+  secret
+  secret-variant="none"
+  secret-placeholder="Saved amount"
+></m3e-number-field>
+```
+
+Generate a secret placeholder from the displayed value.
+
+```html
+<m3e-number-field
+  label="Account balance"
+  value="1234.5"
+  grouping="auto"
+  step="any"
+  secret
+  secret-variant="none"
+  secret-mask="full"
+  secret-mask-preserve-formatting
+></m3e-number-field>
+```
+
+Secret mode is visual presentation, not a security boundary. It does not change the value, form submission, or
+validation. The input and step buttons cannot be used while concealed. The visibility button remains available when
+read-only and is omitted when disabled. Applications must authorize access before supplying protected values.
+Generated placeholders use the input's displayed value, including locale formatting and incomplete formatted entries.
+Native number inputs may not expose incomplete entry text. A nonempty `secret-placeholder` takes precedence over
+`secretMaskFormatter`, which takes precedence over `secret-mask`. With `secret-variant="none"` and no replacement,
+the value remains visible.
 
 Set `variant` to `outlined` or `filled`.
 
@@ -136,7 +170,7 @@ Use `clearable` to offer a clear action.
 Use `prefix-text` and `suffix-text` for text adornments.
 
 ```html
-<m3e-number-field label="Price" prefix-text="$" suffix-text="USD" step="0.01" value="12.5"></m3e-number-field>
+<m3e-number-field label="Price" prefix-text="$" suffix-text="USD" step="any" value="12.5"></m3e-number-field>
 ```
 
 Use `readonly` or `disabled` to control interaction.
@@ -183,61 +217,84 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 ### ⚙️ Attributes
 
-| Attribute              | Type                                | Default         | Description                                                                    |
-| ---------------------- | ----------------------------------- | --------------- | ------------------------------------------------------------------------------ |
-| `value`                | `number \| null`                    | `null`          | Numeric value, or `null` when empty or incomplete.                             |
-| `min`                  | `number \| null`                    | `null`          | Minimum allowed number.                                                        |
-| `max`                  | `number \| null`                    | `null`          | Maximum allowed number.                                                        |
-| `step`                 | `number` \| `"any"`                 | `1`             | Positive step interval, or `"any"` to allow any decimal value.                 |
-| `grouping`             | `"none"` \| `"auto"` \| `"always"`  | `"none"`        | No grouping, locale-preferred grouping, or grouping whenever possible.         |
-| `group-separator`      | `string`                            | `""`            | Custom single-character grouping separator.                                    |
-| `decimal-separator`    | `string`                            | `"default"`     | Decimal separator, or `"default"` to use the locale separator.                 |
-| `precision`            | `number` \| `null`                  | `null`          | Maximum fractional digits accepted while editing; `null` is unrestricted.      |
-| `min-fraction-digits`  | `number` \| `null`                  | `null`          | Minimum fractional digits displayed; capped by `precision` when set.           |
-| `label`                | `string`                            | `""`            | Field label.                                                                   |
-| `name`                 | `string`                            | `""`            | Name used in form submission.                                                  |
-| `placeholder`          | `string`                            | `""`            | Text shown when the input is empty.                                            |
-| `autocomplete`         | `string`                            | `""`            | Native autocomplete hint.                                                      |
-| `inputmode`            | `string`                            | Browser default | Virtual keyboard hint.                                                         |
-| `enterkeyhint`         | `string`                            | Browser default | Virtual keyboard enter key hint.                                               |
-| `required`             | `boolean`                           | `false`         | Require a value.                                                               |
-| `readonly`             | `boolean`                           | `false`         | Prevent editing while retaining focus and form submission.                     |
-| `disabled`             | `boolean`                           | `false`         | Disable editing, validation, and form submission.                              |
-| `variant`              | `"outlined"` \| `"filled"`          | `"outlined"`    | Form-field appearance.                                                         |
-| `float-label`          | `"auto"` \| `"always"`              | `"auto"`        | Whether the label floats always or only when needed.                           |
-| `hide-label`           | `boolean`                           | `false`         | Visually hide the label while keeping it accessible.                           |
-| `hide-required-marker` | `boolean`                           | `false`         | Hide the required marker.                                                      |
-| `hide-subscript`       | `"auto"` \| `"always"` \| `"never"` | `"auto"`        | Control hint and error visibility.                                             |
-| `hint-text`            | `string`                            | `""`            | Supporting text displayed when valid.                                          |
-| `error-text`           | `string`                            | `""`            | Text displayed when invalid.                                                   |
-| `error`                | `boolean`                           | `false`         | Apply `error-text` as a custom validity error.                                 |
-| `prefix-text`          | `string`                            | `""`            | Text displayed before the input.                                               |
-| `suffix-text`          | `string`                            | `""`            | Text displayed after the input.                                                |
-| `clearable`            | `boolean`                           | `false`         | Show a clear button when editable and populated, including incomplete entries. |
-| `clear-label`          | `string`                            | `"Clear"`       | Accessible label for the clear button.                                         |
-| `decrement-label`      | `string`                            | `"Decrease"`    | Accessible label for the decrement button.                                     |
-| `increment-label`      | `string`                            | `"Increase"`    | Accessible label for the increment button.                                     |
+| Attribute                         | Type                                                                           | Default         | Description                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------ | --------------- | ------------------------------------------------------------------------------ |
+| `value`                           | `number \| null`                                                               | `null`          | Numeric value, or `null` when empty or incomplete.                             |
+| `min`                             | `number \| null`                                                               | `null`          | Minimum allowed number.                                                        |
+| `max`                             | `number \| null`                                                               | `null`          | Maximum allowed number.                                                        |
+| `step`                            | `number` \| `"any"`                                                            | `1`             | Positive step interval, or `"any"` to allow any decimal value.                 |
+| `grouping`                        | `"none"` \| `"auto"` \| `"always"`                                             | `"none"`        | No grouping, locale-preferred grouping, or grouping whenever possible.         |
+| `group-separator`                 | `string`                                                                       | `""`            | Custom single-character grouping separator.                                    |
+| `decimal-separator`               | `string`                                                                       | `"default"`     | Decimal separator, or `"default"` to use the locale separator.                 |
+| `precision`                       | `number` \| `null`                                                             | `null`          | Maximum fractional digits accepted while editing; `null` is unrestricted.      |
+| `min-fraction-digits`             | `number` \| `null`                                                             | `null`          | Minimum fractional digits displayed; capped by `precision` when set.           |
+| `label`                           | `string`                                                                       | `""`            | Field label.                                                                   |
+| `name`                            | `string`                                                                       | `""`            | Name used in form submission.                                                  |
+| `placeholder`                     | `string`                                                                       | `""`            | Text shown when the input is empty.                                            |
+| `autocomplete`                    | `string`                                                                       | `""`            | Native autocomplete hint.                                                      |
+| `inputmode`                       | `string`                                                                       | Browser default | Virtual keyboard hint.                                                         |
+| `enterkeyhint`                    | `string`                                                                       | Browser default | Virtual keyboard enter key hint.                                               |
+| `required`                        | `boolean`                                                                      | `false`         | Require a value.                                                               |
+| `readonly`                        | `boolean`                                                                      | `false`         | Prevent editing while retaining focus and form submission.                     |
+| `disabled`                        | `boolean`                                                                      | `false`         | Disable editing, validation, and form submission.                              |
+| `secret`                          | `boolean`                                                                      | `false`         | Conceal content until revealed.                                                |
+| `secret-variant`                  | `"blackout"` \| `"blur"` \| `"noise"` \| `"none"`                              | `"blackout"`    | Concealed appearance.                                                          |
+| `secret-placeholder`              | `string`                                                                       | `""`            | Safe replacement text displayed while concealed.                               |
+| `secret-mask`                     | `"none"` \| `"full"` \| `"show-first"` \| `"show-last"` \| `"show-first-last"` | `"none"`        | Generated placeholder pattern.                                                 |
+| `secret-mask-leading`             | `number`                                                                       | `2`             | Number of leading characters to show.                                          |
+| `secret-mask-trailing`            | `number`                                                                       | `4`             | Number of trailing characters to show.                                         |
+| `secret-mask-preserve-formatting` | `boolean`                                                                      | `false`         | Keep non-letter, non-number, non-mark characters visible.                      |
+| `secret-mask-fixed-length`        | `number`                                                                       | `0`             | Fixed full-mask length, or zero to match the displayed value.                  |
+| `secret-open`                     | `boolean`                                                                      | `false`         | Whether secret content is revealed.                                            |
+| `secret-loading`                  | `boolean`                                                                      | `false`         | Whether secret content is loading.                                             |
+| `show-secret-label`               | `string`                                                                       | `"Show secret"` | Accessible label for revealing content.                                        |
+| `hide-secret-label`               | `string`                                                                       | `"Hide secret"` | Accessible label for concealing content.                                       |
+| `variant`                         | `"outlined"` \| `"filled"`                                                     | `"outlined"`    | Form-field appearance.                                                         |
+| `float-label`                     | `"auto"` \| `"always"`                                                         | `"auto"`        | Whether the label floats always or only when needed.                           |
+| `hide-label`                      | `boolean`                                                                      | `false`         | Visually hide the label while keeping it accessible.                           |
+| `hide-required-marker`            | `boolean`                                                                      | `false`         | Hide the required marker.                                                      |
+| `hide-subscript`                  | `"auto"` \| `"always"` \| `"never"`                                            | `"auto"`        | Control hint and error visibility.                                             |
+| `hint-text`                       | `string`                                                                       | `""`            | Supporting text displayed when valid.                                          |
+| `error-text`                      | `string`                                                                       | `""`            | Text displayed when invalid.                                                   |
+| `error`                           | `boolean`                                                                      | `false`         | Apply `error-text` as a custom validity error.                                 |
+| `prefix-text`                     | `string`                                                                       | `""`            | Text displayed before the input.                                               |
+| `suffix-text`                     | `string`                                                                       | `""`            | Text displayed after the input.                                                |
+| `clearable`                       | `boolean`                                                                      | `false`         | Show a clear button when editable and populated, including incomplete entries. |
+| `clear-label`                     | `string`                                                                       | `"Clear"`       | Accessible label for the clear button.                                         |
+| `decrement-label`                 | `string`                                                                       | `"Decrease"`    | Accessible label for the decrement button.                                     |
+| `increment-label`                 | `string`                                                                       | `"Increase"`    | Accessible label for the increment button.                                     |
+
+### Properties
+
+| Property              | Type                        | Description                                                                  |
+| --------------------- | --------------------------- | ---------------------------------------------------------------------------- |
+| `secretMaskFormatter` | `(value: string) => string` | Pure function that formats a concealed placeholder from the displayed value. |
 
 ### 🧩 Slots
 
-| Slot             | Description                          |
-| ---------------- | ------------------------------------ |
-| `prefix`         | Content before the input.            |
-| `suffix`         | Content after the input.             |
-| `clear-icon`     | Overrides the clear button icon.     |
-| `decrement-icon` | Overrides the decrement button icon. |
-| `increment-icon` | Overrides the increment button icon. |
+| Slot                       | Description                                 |
+| -------------------------- | ------------------------------------------- |
+| `prefix`                   | Content before the input.                   |
+| `suffix`                   | Content after the input.                    |
+| `clear-icon`               | Overrides the clear button icon.            |
+| `decrement-icon`           | Overrides the decrement button icon.        |
+| `increment-icon`           | Overrides the increment button icon.        |
+| `show-secret-icon`         | Overrides the reveal icon.                  |
+| `hide-secret-icon`         | Overrides the conceal icon.                 |
+| `secret-loading-indicator` | Replaces the visibility icon while loading. |
 
 ### 🔔 Events
 
-| Event         | Description                                                                     |
-| ------------- | ------------------------------------------------------------------------------- |
-| `beforeinput` | Dispatched before a user edit or step; canceling it prevents a cancelable edit. |
-| `input`       | Dispatched when the user edits, steps, or clears the field.                     |
-| `change`      | Dispatched when the input commits a value change or a step button is activated. |
-| `clear`       | Dispatched when the value is cleared, following `input`.                        |
-| `invalid`     | Dispatched when constraint validation fails.                                    |
-| `select`      | Dispatched when text is selected.                                               |
+| Event                 | Description                                                                     |
+| --------------------- | ------------------------------------------------------------------------------- |
+| `beforeinput`         | Dispatched before a user edit or step; canceling it prevents a cancelable edit. |
+| `input`               | Dispatched when the user edits, steps, or clears the field.                     |
+| `change`              | Dispatched when the input commits a value change or a step button is activated. |
+| `clear`               | Dispatched when the value is cleared, following `input`.                        |
+| `invalid`             | Dispatched when constraint validation fails.                                    |
+| `select`              | Dispatched when text is selected.                                               |
+| `secret-beforetoggle` | Dispatched before a secret presentation change. Opening can be canceled.        |
+| `secret-toggle`       | Dispatched after a secret presentation change, with `oldState` and `newState`.  |
 
 ### 🎛️ CSS Custom Properties
 
@@ -278,3 +335,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `--m3e-icon-button-hover-icon-color`          | Action button icon color on hover.                |
 | `--m3e-icon-button-focus-icon-color`          | Action button icon color on focus.                |
 | `--m3e-icon-button-pressed-icon-color`        | Action button icon color when pressed.            |
+| `--m3e-secret-blackout-color`                 | Color of the blackout overlay.                    |
+| `--m3e-secret-blur-radius`                    | Blur radius applied to concealed content.         |
+| `--m3e-secret-noise-color`                    | Opaque background beneath the noise overlay.      |
+| `--m3e-secret-noise-texture-color`            | Color of the static noise texture.                |

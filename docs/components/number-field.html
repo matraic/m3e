@@ -292,14 +292,14 @@
               label="Price"
               prefix-text="$"
               suffix-text="USD"
-              step="0.01"
+              step="any"
               value="12.5"
             ></m3e-number-field>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
-&lt;m3e-number-field label="Price" prefix-text="$" suffix-text="USD" step="0.01" value="12.5"&gt;&lt;/m3e-number-field&gt;</pre
+&lt;m3e-number-field label="Price" prefix-text="$" suffix-text="USD" step="any" value="12.5"&gt;&lt;/m3e-number-field&gt;</pre
           >
         </m3e-card>
 
@@ -388,6 +388,433 @@
   --md-sys-density-scale: -3;
 }
 /* Additional classes omitted for brevity */</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Protecting sensitive data</m3e-heading>
+        <p>
+          Use secret mode to visually conceal sensitive values and reveal them on demand. Applications remain
+          responsible for authorizing access and protecting the underlying data.
+        </p>
+        <m3e-callout>
+          <span slot="label">Visual concealment, not security</span>
+          Secret mode does not change the field's value, validation, or form submission. The value remains available in
+          the DOM. Supply protected values only after authorization.
+        </m3e-callout>
+
+        <m3e-heading variant="headline" size="small" level="3">Secret content</m3e-heading>
+        <p>
+          Add <code>secret</code> to conceal the number. Choose <code>blackout</code>, <code>blur</code>,
+          <code>noise</code>, or <code>none</code> with <code>secret-variant</code>. Use
+          <code>secret-placeholder</code> for safe replacement text. With <code>none</code> and no replacement, the
+          value remains visible. The input and step buttons are unavailable while concealed.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-number-field
+              label="Account balance"
+              value="1234.5"
+              step="any"
+              secret
+              secret-variant="none"
+              secret-placeholder="Saved amount"
+            ></m3e-number-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-number-field label="Account balance" value="1234.5" step="any" secret secret-variant="none"
+  secret-placeholder="Saved amount"&gt;&lt;/m3e-number-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Generated secret placeholders</m3e-heading>
+        <p>
+          Set <code>secret-mask</code> to <code>full</code>, <code>show-first</code>, <code>show-last</code>, or
+          <code>show-first-last</code> to generate a placeholder from the displayed value, including locale formatting
+          and incomplete formatted entries. Native number inputs may not expose incomplete entry text. Configure visible
+          characters with <code>secret-mask-leading</code> and <code>secret-mask-trailing</code>. Short values are fully
+          masked when those counts would reveal every character.
+        </p>
+        <p>
+          <code>secret-mask-preserve-formatting</code> leaves non-letter, non-number, non-mark characters visible,
+          including potentially sensitive symbols. Use <code>secret-mask-fixed-length</code> with a full mask to conceal
+          the displayed length. An explicit nonempty <code>secret-placeholder</code> takes precedence over generated
+          content. Set <code>secretMaskFormatter</code> to a pure function for a custom pattern.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-number-field
+              label="Account balance"
+              value="1234.5"
+              grouping="auto"
+              step="any"
+              secret
+              secret-variant="none"
+              secret-mask="full"
+              secret-mask-preserve-formatting
+            ></m3e-number-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-number-field label="Account balance" value="1234.5" grouping="auto" step="any" secret secret-variant="none"
+  secret-mask="full" secret-mask-preserve-formatting&gt;&lt;/m3e-number-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">On-demand secret content</m3e-heading>
+        <p>
+          Cancel opening in <code>secret-beforetoggle</code> to load an authorized value, then set
+          <code>secretOpen</code> to <code>true</code>. Set <code>secret-loading</code> while loading and provide a
+          <code>secret-loading-indicator</code> to replace the visibility icon. Use <code>secret-toggle</code> to clear
+          a retrieved value when concealed. Both events expose <code>oldState</code> and <code>newState</code>.
+          Customize the visibility button with <code>show-secret-label</code>, <code>hide-secret-label</code>,
+          <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-number-field
+              id="secret-on-demand"
+              label="Account balance"
+              secret
+              secret-variant="none"
+              secret-placeholder="Saved amount"
+              step="any"
+            >
+              <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
+            </m3e-number-field>
+            <p id="secret-status" role="status"></p>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-number-field id="secret-on-demand" label="Account balance" secret secret-variant="none"
+  secret-placeholder="Saved amount" step="any"&gt;
+  &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
+&lt;/m3e-number-field&gt;
+&lt;p id="secret-status" role="status"&gt;&lt;/p&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const secretAmount = document.querySelector("#secret-on-demand");
+const secretStatus = document.querySelector("#secret-status");
+let secretLoaded = false;
+
+secretAmount.addEventListener("secret-beforetoggle", (e) =&gt; {
+  if (e.newState !== "open" || secretLoaded) return;
+  e.preventDefault();
+  if (secretAmount.secretLoading) return;
+  secretAmount.secretLoading = true;
+  secretStatus.textContent = "Loading amount.";
+  setTimeout(() =&gt; {
+    secretAmount.value = 1234.5;
+    secretLoaded = true;
+    secretAmount.secretLoading = false;
+    secretAmount.secretOpen = true;
+    secretStatus.textContent = "Amount shown.";
+  }, 1500);
+});
+secretAmount.addEventListener("secret-toggle", (e) =&gt; {
+  if (e.newState === "closed") {
+    secretLoaded = false;
+    secretAmount.value = null;
+    secretStatus.textContent = "Amount hidden.";
+  }
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Read-only and disabled</m3e-heading>
+        <p>
+          A read-only secret can be revealed without allowing edits. A disabled secret remains concealed and does not
+          provide a visibility button.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-number-field
+              label="Read-only amount"
+              value="1234.5"
+              step="any"
+              secret
+              secret-variant="none"
+              secret-placeholder="Saved amount"
+              readonly
+            ></m3e-number-field>
+            <m3e-number-field
+              label="Disabled amount"
+              value="1234.5"
+              step="any"
+              secret
+              secret-variant="none"
+              secret-placeholder="Saved amount"
+              disabled
+            ></m3e-number-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-number-field label="Read-only amount" value="1234.5" step="any" secret secret-variant="none"
+  secret-placeholder="Saved amount" readonly&gt;&lt;/m3e-number-field&gt;
+&lt;m3e-number-field label="Disabled amount" value="1234.5" step="any" secret secret-variant="none"
+  secret-placeholder="Saved amount" disabled&gt;&lt;/m3e-number-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Forms</m3e-heading>
+        <p>
+          A named, enabled secret field contributes its current value to form data whether concealed or revealed. An
+          empty number field contributes an empty string. A secret placeholder does not set the field's value or satisfy
+          <code>required</code>. Constraint validation still applies while concealed and targets the visibility button
+          if the field is invalid. Reset restores the initial value.
+        </p>
+        <m3e-heading variant="title" size="medium" level="4">Constraint validation</m3e-heading>
+        <p>
+          Submit the sample amount, then reveal and clear it or enter a value outside the configured range. Reset
+          restores the sample.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="secret-validation-form" class="number-field-form">
+              <m3e-number-field
+                id="secret-validation-amount"
+                label="Amount"
+                name="amount"
+                value="1234"
+                min="0"
+                max="10000"
+                secret
+                secret-variant="none"
+                secret-placeholder="Saved amount"
+                required
+                clearable
+              >
+              </m3e-number-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="secret-validation-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form id="secret-validation-form"&gt;
+  &lt;m3e-number-field id="secret-validation-amount" label="Amount" name="amount" value="1234" min="0"
+    max="10000" secret secret-variant="none" secret-placeholder="Saved amount" required clearable&gt;
+  &lt;/m3e-number-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+  &lt;output id="secret-validation-result" aria-live="polite"&gt;&lt;/output&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const validationForm = document.querySelector("#secret-validation-form");
+const validationAmount = document.querySelector("#secret-validation-amount");
+const validationResult = document.querySelector("#secret-validation-result");
+
+validationAmount.addEventListener("input", () =&gt; {
+  validationResult.textContent = "";
+});
+validationAmount.addEventListener("invalid", () =&gt; {
+  validationResult.textContent = "Enter an amount between 0 and 10000.";
+});
+validationForm.addEventListener("submit", (e) =&gt; {
+  e.preventDefault();
+  validationResult.textContent = `Submitted sample amount: ${new FormData(validationForm).get("amount")}`;
+});
+validationForm.addEventListener("reset", () =&gt; {
+  validationResult.textContent = "";
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">On-demand loading of a saved value</m3e-heading>
+        <p>
+          A saved value can remain on the server until the user asks to reveal it. Before loading, this example removes
+          the empty entry from form data so the server can keep the saved value. Once loaded, the value can be edited
+          and is included even if concealed again or unchanged. The field becomes required after loading. Reset clears
+          the value and cancels any pending load.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="secret-on-demand-form" class="number-field-form">
+              <m3e-number-field
+                id="secret-on-demand-amount"
+                label="Amount"
+                name="amount"
+                step="any"
+                secret
+                secret-variant="none"
+                secret-placeholder="Saved amount"
+                secret-mask="full"
+                secret-mask-preserve-formatting
+                clearable
+              >
+                <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
+              </m3e-number-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="secret-on-demand-status" aria-live="polite">Amount saved.</output>
+              <output id="secret-on-demand-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form id="secret-on-demand-form"&gt;
+  &lt;m3e-number-field id="secret-on-demand-amount" label="Amount" name="amount" step="any" secret
+    secret-variant="none" secret-placeholder="Saved amount" secret-mask="full"
+    secret-mask-preserve-formatting clearable&gt;
+    &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
+  &lt;/m3e-number-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+  &lt;output id="secret-on-demand-status" aria-live="polite"&gt;Amount saved.&lt;/output&gt;
+  &lt;output id="secret-on-demand-result" aria-live="polite"&gt;&lt;/output&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const onDemandForm = document.querySelector("#secret-on-demand-form");
+const onDemandAmount = document.querySelector("#secret-on-demand-amount");
+const onDemandStatus = document.querySelector("#secret-on-demand-status");
+const onDemandResult = document.querySelector("#secret-on-demand-result");
+let onDemandLoaded = false;
+let onDemandTimer;
+
+onDemandAmount.addEventListener("secret-beforetoggle", (e) =&gt; {
+  if (e.newState !== "open" || onDemandLoaded) return;
+  e.preventDefault();
+  if (onDemandAmount.secretLoading) return;
+  onDemandAmount.secretLoading = true;
+  onDemandStatus.textContent = "Loading amount.";
+  onDemandTimer = setTimeout(() =&gt; {
+    onDemandAmount.value = 1234.5;
+    onDemandAmount.secretPlaceholder = "";
+    onDemandAmount.required = true;
+    onDemandLoaded = true;
+    onDemandAmount.secretLoading = false;
+    onDemandAmount.secretOpen = true;
+    onDemandStatus.textContent = "Amount loaded.";
+    onDemandResult.textContent = "";
+    onDemandTimer = undefined;
+  }, 1500);
+});
+onDemandAmount.addEventListener("input", () =&gt; {
+  onDemandResult.textContent = "";
+});
+onDemandAmount.addEventListener("invalid", () =&gt; {
+  onDemandResult.textContent = "Enter a complete amount.";
+});
+onDemandForm.addEventListener("submit", (e) =&gt; {
+  e.preventDefault();
+  const data = new FormData(onDemandForm);
+  if (!onDemandLoaded) data.delete("amount");
+  onDemandResult.textContent = data.has("amount")
+    ? "Loaded amount included in form data."
+    : "Amount omitted from form data. The saved value would be kept.";
+});
+onDemandForm.addEventListener("reset", () =&gt; {
+  clearTimeout(onDemandTimer);
+  onDemandTimer = undefined;
+  onDemandLoaded = false;
+  onDemandAmount.secretLoading = false;
+  onDemandAmount.secretOpen = false;
+  onDemandAmount.secretPlaceholder = "Saved amount";
+  onDemandAmount.required = false;
+  onDemandStatus.textContent = "Amount saved.";
+  onDemandResult.textContent = "";
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Replacing a saved value</m3e-heading>
+        <p>
+          An application can show server-provided status and an approved <code>secret-placeholder</code> without loading
+          a saved value. The field is empty and lets the user enter a replacement. This example removes an empty value
+          from form data so the server can treat omission as keeping the saved value. Zero remains a valid replacement.
+          If deletion is supported, it needs a separate explicit action and an authorized server request.
+        </p>
+        <p>
+          Submit with the field empty, then reveal it and enter a replacement. Use the button to simulate having no
+          saved value, making the field required. Reset restores the initial saved-value state.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="secret-replacement-form" class="number-field-form">
+              <m3e-number-field
+                id="secret-replacement-amount"
+                label="Replacement amount"
+                name="amount"
+                step="any"
+                secret
+                secret-variant="none"
+                secret-placeholder="Saved amount"
+              ></m3e-number-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <m3e-button id="toggle-saved-amount" type="button">Simulate no saved value</m3e-button>
+              <output id="secret-replacement-status" aria-live="polite">Amount saved.</output>
+              <output id="secret-replacement-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form id="secret-replacement-form"&gt;
+  &lt;m3e-number-field id="secret-replacement-amount" label="Replacement amount" name="amount" step="any"
+    secret secret-variant="none" secret-placeholder="Saved amount"&gt;&lt;/m3e-number-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+  &lt;m3e-button id="toggle-saved-amount" type="button"&gt;Simulate no saved value&lt;/m3e-button&gt;
+  &lt;output id="secret-replacement-status" aria-live="polite"&gt;Amount saved.&lt;/output&gt;
+  &lt;output id="secret-replacement-result" aria-live="polite"&gt;&lt;/output&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const replacementForm = document.querySelector("#secret-replacement-form");
+const replacementAmount = document.querySelector("#secret-replacement-amount");
+const replacementStatus = document.querySelector("#secret-replacement-status");
+const replacementResult = document.querySelector("#secret-replacement-result");
+const toggleSavedAmount = document.querySelector("#toggle-saved-amount");
+let hasSavedAmount = true;
+
+function updateSavedAmount() {
+  replacementAmount.required = !hasSavedAmount;
+  replacementAmount.secretPlaceholder = hasSavedAmount ? "Saved amount" : "";
+  replacementStatus.textContent = hasSavedAmount ? "Amount saved." : "No amount saved.";
+  toggleSavedAmount.textContent = hasSavedAmount ? "Simulate no saved value" : "Simulate a saved value";
+  replacementResult.textContent = "";
+}
+toggleSavedAmount.addEventListener("click", () =&gt; {
+  hasSavedAmount = !hasSavedAmount;
+  updateSavedAmount();
+});
+replacementAmount.addEventListener("input", () =&gt; {
+  replacementResult.textContent = "";
+});
+replacementAmount.addEventListener("invalid", () =&gt; {
+  replacementResult.textContent = "Enter a complete amount.";
+});
+replacementForm.addEventListener("submit", (e) =&gt; {
+  e.preventDefault();
+  const data = new FormData(replacementForm);
+  if (data.get("amount") === "") data.delete("amount");
+  replacementResult.textContent = data.has("amount")
+    ? "Replacement included in form data."
+    : "Amount omitted from form data. The saved value would be kept.";
+});
+replacementForm.addEventListener("reset", () =&gt; {
+  hasSavedAmount = true;
+  replacementAmount.secretOpen = false;
+  updateSavedAmount();
+});</pre
           >
         </m3e-card>
 

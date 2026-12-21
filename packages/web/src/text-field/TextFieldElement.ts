@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
-import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
+import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues, TemplateResult } from "lit";
 import { property, query, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { live } from "lit/directives/live.js";
@@ -7,6 +7,7 @@ import { live } from "lit/directives/live.js";
 import {
   AttachInternals,
   customElement,
+  defaultValue,
   Disabled,
   FormAssociated,
   formValue,
@@ -15,8 +16,16 @@ import {
   internals,
 } from "@m3e/web/core";
 
-import { FormFieldPresentation, FormFieldLightDomStyle } from "@m3e/web/form-field";
+import {
+  FormFieldPresentation,
+  FormFieldControlStyle,
+  FormFieldLightDomStyle,
+  M3eFormFieldElement,
+} from "@m3e/web/form-field";
 
+import { SecretField } from "@m3e/web/secret";
+
+import "@m3e/web/secret";
 import "@m3e/web/form-field";
 import "@m3e/web/icon-button";
 
@@ -28,7 +37,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @description
  * The `m3e-text-field` component combines a native text input with `m3e-form-field`,
  * supports common text-based input types, and participates in form submission and
- * constraint validation.
+ * constraint validation. It can visually conceal non-password content until revealed.
  *
  * @example
  * Use `m3e-text-field` for single-line text input.
@@ -58,6 +67,42 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  *
  * ```html
  * <m3e-text-field label="Password" type="password" autocomplete="current-password" password-toggle></m3e-text-field>
+ * ```
+ *
+ * @example
+ * Use `secret` to conceal sensitive content until it is revealed.
+ *
+ * ```html
+ * <m3e-text-field label="Account number" value="0000 1234"
+ *   secret secret-variant="none" secret-placeholder="•••• 1234"></m3e-text-field>
+ * ```
+ *
+ * @example
+ * Generate a secret placeholder that follows the value.
+ *
+ * ```html
+ * <m3e-text-field label="Account number" value="123456789"
+ *   secret secret-variant="none" secret-mask="show-last"></m3e-text-field>
+ * ```
+ *
+ * @example
+ * Provide an indicator for on-demand loading.
+ *
+ * ```html
+ * <m3e-text-field id="on-demand-account" label="Account number"
+ *   secret secret-variant="none" secret-placeholder="•••• 1234">
+ *   <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
+ * </m3e-text-field>
+ * <p id="on-demand-status" role="status"></p>
+ * ```
+ *
+ * @example
+ * Use a circular progress indicator instead.
+ *
+ * ```html
+ * <m3e-text-field label="Account number" secret secret-placeholder="•••• 1234">
+ *   <m3e-circular-progress-indicator slot="secret-loading-indicator" indeterminate></m3e-circular-progress-indicator>
+ * </m3e-text-field>
  * ```
  *
  * @example
@@ -183,6 +228,9 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @slot clear-icon - Overrides the default clear icon.
  * @slot show-password-icon - Overrides the icon used to show the password.
  * @slot hide-password-icon - Overrides the icon used to hide the password.
+ * @slot show-secret-icon - Overrides the icon used to reveal secret content.
+ * @slot hide-secret-icon - Overrides the icon used to conceal secret content.
+ * @slot secret-loading-indicator - Renders in the visibility button while secret content is loading.
  *
  * @attr autocomplete - The native autocomplete hint forwarded to the input.
  * @attr clearable - Whether the field presents a button to clear its value.
@@ -206,6 +254,18 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @attr password-toggle - Whether a password field provides a visibility button.
  * @attr show-password-label - The accessible label for showing the password.
  * @attr hide-password-label - The accessible label for hiding the password.
+ * @attr secret - Whether non-password content is visually concealed until revealed.
+ * @attr secret-variant - The appearance of concealed content.
+ * @attr secret-placeholder - Safe replacement text displayed while concealed.
+ * @attr secret-mask - The pattern used to generate a concealed placeholder.
+ * @attr secret-mask-leading - The number of leading characters to show.
+ * @attr secret-mask-trailing - The number of trailing characters to show.
+ * @attr secret-mask-preserve-formatting - Whether non-letter, non-number, non-mark characters remain visible.
+ * @attr secret-mask-fixed-length - The fixed length of a full mask, or zero to match the value.
+ * @attr secret-open - Whether secret content is revealed.
+ * @attr secret-loading - Whether secret content is being loaded.
+ * @attr show-secret-label - The accessible label for revealing secret content.
+ * @attr hide-secret-label - The accessible label for concealing secret content.
  * @attr placeholder - The text displayed when the input is empty.
  * @attr prefix-text - Text displayed before the input.
  * @attr readonly - Whether the input is read-only.
@@ -219,6 +279,7 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @property inputMode - The native virtual keyboard hint.
  * @property enterKeyHint - The native virtual keyboard enter key hint.
  * @property spellcheck - Whether spellchecking is enabled.
+ * @property secretMaskFormatter - A pure function that formats a concealed placeholder.
  *
  * @fires beforeinput - Dispatched before a user edit. Cancel the event to prevent a cancelable edit.
  * @fires input - Dispatched when the user edits the value or the field is cleared.
@@ -226,6 +287,8 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @fires clear - Dispatched when the value is cleared.
  * @fires invalid - Dispatched when constraint validation fails.
  * @fires select - Dispatched when text is selected.
+ * @fires secret-beforetoggle - Dispatched before a secret presentation change. Opening can be canceled.
+ * @fires secret-toggle - Dispatched after a secret presentation change, with oldState and newState.
  *
  * @cssprop --m3e-form-field-font-size - Font size for the form field container text.
  * @cssprop --m3e-form-field-font-weight - Font weight for the form field container text.
@@ -262,10 +325,14 @@ import { isTextFieldType, TextFieldType } from "./TextFieldType";
  * @cssprop --m3e-icon-button-hover-icon-color - Action button icon color on hover.
  * @cssprop --m3e-icon-button-focus-icon-color - Action button icon color on focus.
  * @cssprop --m3e-icon-button-pressed-icon-color - Action button icon color when pressed.
+ * @cssprop --m3e-secret-blackout-color - Color of the blackout overlay.
+ * @cssprop --m3e-secret-blur-radius - Blur radius applied to concealed content.
+ * @cssprop --m3e-secret-noise-color - Opaque background color beneath the static noise overlay.
+ * @cssprop --m3e-secret-noise-texture-color - Color of the static noise texture.
  */
 @customElement("m3e-text-field")
 export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
-  FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement)))),
+  SecretField(FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement))))),
 ) {
   // Preserve HTMLElement's native reflected properties and enumerated spellcheck semantics.
   static override properties = {
@@ -281,6 +348,7 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
 
   /** The styles of the element. */
   static override styles: CSSResultGroup = [
+    FormFieldControlStyle,
     css`
       :host {
         display: inline-block;
@@ -294,6 +362,21 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
       .field {
         min-width: 0;
         width: 100%;
+      }
+      .secret {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+      }
+      .secret input {
+        display: block;
+        width: 100%;
+      }
+      .secret [slot="placeholder"] {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .subscript {
         display: flex;
@@ -311,14 +394,21 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
       .action-icon,
       ::slotted([slot="clear-icon"]),
       ::slotted([slot="show-password-icon"]),
-      ::slotted([slot="hide-password-icon"]) {
+      ::slotted([slot="hide-password-icon"]),
+      ::slotted([slot="hide-secret-icon"]),
+      ::slotted([slot="show-secret-icon"]) {
         width: 1em;
         font-size: var(--m3e-form-field-icon-size, 24px);
       }
       slot[name="clear-icon"],
       slot[name="show-password-icon"],
-      slot[name="hide-password-icon"] {
+      slot[name="hide-password-icon"],
+      slot[name="hide-secret-icon"],
+      slot[name="show-secret-icon"] {
         --m3e-icon-size: var(--m3e-form-field-icon-size, 24px);
+      }
+      #secret-toggle {
+        --m3e-icon-button-icon-size: var(--m3e-form-field-icon-size, 24px);
       }
       :host([clearable]) input[type="search"]::-webkit-search-cancel-button {
         display: none;
@@ -327,8 +417,8 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
     FormFieldLightDomStyle,
   ];
 
-  @query("input", true) private _input?: HTMLInputElement;
-  @state() private _passwordVisible = false;
+  /** @private */ @query("input") private _input?: HTMLInputElement;
+  /** @private */ @state() private _passwordVisible = false;
 
   /**
    * Text that appears in the field's control when it has no value set.
@@ -420,6 +510,11 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
    */
   @property({ attribute: "hide-password-label" }) hidePasswordLabel = "Hide password";
 
+  /** @private */
+  override get _secretEnabled(): boolean {
+    return super._secretEnabled && this.type !== "password";
+  }
+
   /** The start offset of the selection, or `null` for an unsupported input type. */
   get selectionStart(): number | null {
     return this.#nativeInput.selectionStart;
@@ -469,6 +564,7 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
   /** @private */
   get #nativeInput(): HTMLInputElement {
     if (this.isUpdatePending) this.performUpdate();
+    this.renderRoot.querySelector("m3e-secret")?.ensureRendered();
     if (!this._input) throw new Error("The text field input is unavailable.");
     return this._input;
   }
@@ -480,7 +576,8 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
   clear(): void {
     if (!this._input || this.disabled || this.readonly || !this.value) return;
 
-    this._input.focus();
+    if (this._secretConcealed) this.focus();
+    else this._input.focus();
     this._input.value = "";
     this._input.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
     this.dispatchEvent(new Event("clear", { bubbles: true, composed: true }));
@@ -492,11 +589,16 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
     const input = this.#nativeInput;
     // The form field must render its slot before the input can receive focus.
     this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
-    input.focus(options);
+    if (this._secretConcealed) {
+      this.renderRoot.querySelector<HTMLElement>("#secret-toggle")?.focus(options);
+    } else {
+      input.focus(options);
+    }
   }
 
   /** @inheritdoc */
   override blur(): void {
+    if (this._secretEnabled) this.renderRoot.querySelector<HTMLElement>("#secret-toggle")?.blur();
     this._input?.blur();
   }
 
@@ -555,7 +657,10 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
    */
   reportValidity(): boolean {
     if (this.isUpdatePending) this.performUpdate();
-    if (this.isConnected) this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
+    if (this.isConnected) {
+      this.renderRoot.querySelector("m3e-secret")?.ensureRendered();
+      this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
+    }
     this.#syncPendingValidity();
     return this[internals].reportValidity();
   }
@@ -567,6 +672,12 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
   setCustomValidity(error: string) {
     this.#nativeInput.setCustomValidity(error);
     this.#syncValidity();
+  }
+
+  /** Called when the associated form is reset. */
+  formResetCallback(): void {
+    this.value = this[defaultValue] as string;
+    this.renderRoot.querySelector<M3eFormFieldElement>(".field")?.resetControlState();
   }
 
   /** @inheritdoc */
@@ -598,6 +709,10 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
     if (this.type !== "password" || !this.passwordToggle || this.disabled) {
       this._passwordVisible = false;
     }
+    this._updateSecretState();
+    if (this._secretConcealed && !this.disabled && this._input?.matches(":focus")) {
+      this.renderRoot.querySelector<HTMLElement>("#secret-toggle")?.focus();
+    }
   }
 
   /** @inheritdoc */
@@ -619,34 +734,40 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
       >
         ${this.#renderLabel()}
         <slot name="prefix" slot="prefix"></slot>
-        ${this.#renderPrefixText()}
-        <input
-          id="input"
-          type="${this.type === "password" && this._passwordVisible ? "text" : this.type}"
-          inputmode="${ifDefined(this.getAttribute("inputmode") ?? undefined)}"
-          enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
-          spellcheck="${ifDefined(this.getAttribute("spellcheck") ?? undefined)}"
-          autocomplete="${ifDefined(this.autocomplete || undefined)}"
-          placeholder="${ifDefined(this.placeholder || undefined)}"
-          pattern="${ifDefined(this.pattern || undefined)}"
-          ?required="${this.required}"
-          ?readonly="${this.readonly}"
-          ?disabled="${this.disabled}"
-          minlength="${ifDefined(this.minLength > -1 ? this.minLength : undefined)}"
-          maxlength="${ifDefined(this.maxLength > -1 ? this.maxLength : undefined)}"
-          .value="${live(this.value)}"
-          @beforeinput=${this.#handleBeforeInput}
-          @input=${this.#handleInput}
-          @change=${this.#handleChange}
-          @invalid=${this.#handleInvalid}
-          @keydown=${this.#handleKeyDown}
-          @select=${this.#handleSelect}
-        />
+        ${this.#renderPrefixText()} ${this._renderSecretControl(this.#renderInput(), this.value)}
         ${this.#renderSuffixText()} ${this.#renderClearButton()} ${this.#renderPasswordToggle()}
+        ${this._renderSecretToggle()}
         <slot name="suffix" slot="suffix"></slot>
         ${this.#renderSubscript()} ${this.#renderError()}
       </m3e-form-field>
       <m3e-autofill for="input" @autofill=${this.#handleAutofill}></m3e-autofill>`;
+  }
+
+  /** @private */
+  #renderInput(): TemplateResult {
+    return html`<input
+      id="input"
+      type="${this.type === "password" && this._passwordVisible ? "text" : this.type}"
+      inputmode="${ifDefined(this.getAttribute("inputmode") ?? undefined)}"
+      enterkeyhint="${ifDefined(this.getAttribute("enterkeyhint") ?? undefined)}"
+      spellcheck="${ifDefined(this.getAttribute("spellcheck") ?? undefined)}"
+      autocomplete="${ifDefined(this.autocomplete || undefined)}"
+      placeholder="${ifDefined(this.placeholder || undefined)}"
+      pattern="${ifDefined(this.pattern || undefined)}"
+      ?required="${this.required}"
+      ?readonly="${this.readonly}"
+      ?disabled="${this.disabled}"
+      ?inert="${this._secretConcealed}"
+      minlength="${ifDefined(this.minLength > -1 ? this.minLength : undefined)}"
+      maxlength="${ifDefined(this.maxLength > -1 ? this.maxLength : undefined)}"
+      .value="${live(this.value)}"
+      @beforeinput=${this.#handleBeforeInput}
+      @input=${this.#handleInput}
+      @change=${this.#handleChange}
+      @invalid=${this.#handleInvalid}
+      @keydown=${this.#handleKeyDown}
+      @select=${this.#handleSelect}
+    />`;
   }
 
   /** @private */
@@ -666,7 +787,7 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #renderClearButton(): unknown {
-    if (!this.clearable || !this.value || this.disabled || this.readonly) return nothing;
+    if (!this.clearable || !this.value || this.disabled || this.readonly || this._secretConcealed) return nothing;
     return html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
       <slot name="clear-icon">
         <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
@@ -684,27 +805,8 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
       aria-label="${this._passwordVisible ? this.hidePasswordLabel : this.showPasswordLabel}"
       @click=${this.#togglePassword}
     >
-      ${this.#renderPasswordIcon()}
+      ${this._renderVisibilityIcon(this._passwordVisible, "show-password-icon", "hide-password-icon")}
     </m3e-icon-button>`;
-  }
-
-  /** @private */
-  #renderPasswordIcon(): unknown {
-    return this._passwordVisible
-      ? html`<slot name="hide-password-icon">
-          <svg class="action-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M16.1,13.3l-1.45-1.45q0.22-1.18-0.67-2.2q-0.9-1.02-2.33-0.8L10.2,7.4q0.42-0.2 0.86-0.3T12,7q1.88,0 3.19,1.31T16.5,11.5q0,0.5-0.1,0.94T16.1,13.3Zm3.2,3.15l-1.45-1.4q0.95-0.72 1.69-1.59T20.8,11.5q-1.25-2.53-3.59-4.01T12,6q-0.72,0-1.42,0.1T9.2,6.4L7.65,4.85q1.03-0.43 2.1-0.64T12,4q3.78,0 6.73,2.09T23,11.5q-0.57,1.47-1.51,2.74T19.3,16.45Zm0.5,6.15l-4.2-4.15q-0.88,0.28-1.76,0.41T12,19q-3.78,0-6.73-2.09T1,11.5q0.53-1.33 1.33-2.46T4.15,7L1.4,4.2L2.8,2.8L21.2,21.2l-1.4,1.4ZM5.55,8.4Q4.83,9.05 4.23,9.82T3.2,11.5q1.25,2.52 3.59,4.01T12,17q0.5,0 0.98-0.06t0.97-0.14l-0.9-0.95q-0.28,0.07-0.53,0.11T12,16q-1.88,0-3.19-1.31T7.5,11.5q0-0.28 0.04-0.53t0.11-0.53L5.55,8.4Zm7.98,2.33ZM9.75,12.6Z"
-            />
-          </svg>
-        </slot>`
-      : html`<slot name="show-password-icon">
-          <svg class="action-icon" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M15.19,14.69q1.31-1.31 1.31-3.19T15.19,8.31T12,7T8.81,8.31T7.5,11.5t1.31,3.19T12,16t3.19-1.31Zm-5.1-1.28Q9.3,12.63 9.3,11.5t0.79-1.91T12,8.8t1.91,0.79q0.79,0.79 0.79,1.91t-0.79,1.91T12,14.2t-1.91-0.79ZM5.35,16.96Q2.35,14.93 1,11.5Q2.35,8.07 5.35,6.04T12,4t6.65,2.04T23,11.5q-1.35,3.42-4.35,5.46T12,19T5.35,16.96ZM12,11.5Zm5.19,4.01q2.36-1.49 3.61-4.01q-1.25-2.53-3.61-4.01T12,6Q9.18,6 6.81,7.49T3.2,11.5q1.25,2.52 3.61,4.01T12,17t5.19-1.49Z"
-            />
-          </svg>
-        </slot>`;
   }
 
   /** @private */
@@ -823,7 +925,9 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
       this[internals].setValidity(
         willValidate ? this._input.validity : {},
         willValidate ? this._input.validationMessage : "",
-        this._input,
+        this._secretConcealed
+          ? (this.renderRoot.querySelector<HTMLElement>("#secret-toggle") ?? this._input)
+          : this._input,
       );
     }
   }
@@ -832,6 +936,8 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
 interface M3eTextFieldElementEventMap extends HTMLElementEventMap {
   input: InputEvent;
   clear: Event;
+  "secret-beforetoggle": ToggleEvent;
+  "secret-toggle": ToggleEvent;
 }
 
 export interface M3eTextFieldElement {

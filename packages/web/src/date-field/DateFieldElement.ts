@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
 import { property, query } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
@@ -29,11 +30,13 @@ import {
 import type { CalendarView } from "@m3e/web/calendar";
 import { DatepickerVariant, M3eDatepickerElement } from "@m3e/web/datepicker";
 import { FormFieldPresentation } from "@m3e/web/form-field";
+import { SecretField } from "@m3e/web/secret";
 import type { M3eTimepickerElement, TimepickerMode, TimepickerOrientation } from "@m3e/web/timepicker";
 
 import "@m3e/web/date-input";
 import "@m3e/web/form-field";
 import "@m3e/web/icon-button";
+import "@m3e/web/secret";
 import "@m3e/web/timepicker";
 
 /**
@@ -64,6 +67,22 @@ import "@m3e/web/timepicker";
  *
  * ```html
  * <m3e-date-field label="Date" value="2026-01-15"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Use `secret` to conceal sensitive content until it is revealed.
+ *
+ * ```html
+ * <m3e-date-field label="Date of birth" value="1990-01-15" secret secret-variant="none"
+ *   secret-placeholder="Saved date"></m3e-date-field>
+ * ```
+ *
+ * @example
+ * Generate a secret placeholder from the displayed segments.
+ *
+ * ```html
+ * <m3e-date-field label="Date of birth" value="1990-01-15" secret secret-variant="none"
+ *   secret-mask="full" secret-mask-preserve-formatting></m3e-date-field>
  * ```
  *
  * @example
@@ -242,6 +261,9 @@ import "@m3e/web/timepicker";
  * @slot clear-icon - Overrides the clear button icon.
  * @slot datepicker-icon - Overrides the calendar button icon.
  * @slot timepicker-icon - Overrides the timepicker button icon.
+ * @slot show-secret-icon - Overrides the icon used to reveal secret content.
+ * @slot hide-secret-icon - Overrides the icon used to conceal secret content.
+ * @slot secret-loading-indicator - Renders in the visibility button while secret content is loading.
  *
  * @attr label - The label of the field.
  * @attr name - The name used when submitting the associated form.
@@ -262,6 +284,18 @@ import "@m3e/web/timepicker";
  * @attr required - Whether a value is required.
  * @attr readonly - Whether the field is read-only.
  * @attr disabled - Whether the field is disabled.
+ * @attr secret - Whether content is visually concealed until revealed.
+ * @attr secret-variant - The appearance of concealed content.
+ * @attr secret-placeholder - Safe replacement text displayed while concealed.
+ * @attr secret-mask - The pattern used to generate a concealed placeholder.
+ * @attr secret-mask-leading - The number of leading characters to show.
+ * @attr secret-mask-trailing - The number of trailing characters to show.
+ * @attr secret-mask-preserve-formatting - Whether non-letter, non-number, non-mark characters remain visible.
+ * @attr secret-mask-fixed-length - The fixed length of a full mask, or zero to match the value.
+ * @attr secret-open - Whether secret content is revealed.
+ * @attr secret-loading - Whether secret content is being loaded.
+ * @attr show-secret-label - The accessible label for revealing secret content.
+ * @attr hide-secret-label - The accessible label for concealing secret content.
  * @attr variant - The form-field appearance.
  * @attr float-label - Whether the label floats always or when needed.
  * @attr hide-label - Whether the label is visually hidden.
@@ -297,11 +331,15 @@ import "@m3e/web/timepicker";
  * @attr timepicker-mode-toggle-label - The timepicker's mode toggle label.
  * @attr timepicker-period-toggle-label - The timepicker's AM/PM toggle label.
  *
+ * @property secretMaskFormatter - A pure function that formats a concealed placeholder.
+ *
  * @fires beforeinput - Dispatched before an edit. Cancel the event to prevent a cancelable edit.
  * @fires input - Dispatched after an edit, including when the value is incomplete.
  * @fires change - Dispatched when the user commits a change.
  * @fires clear - Dispatched after the field is cleared.
  * @fires invalid - Dispatched when constraint validation fails.
+ * @fires secret-beforetoggle - Dispatched before a secret presentation change. Opening can be canceled.
+ * @fires secret-toggle - Dispatched after a secret presentation change, with oldState and newState.
  *
  * @cssprop --m3e-form-field-font-size - Font size for the form field container text.
  * @cssprop --m3e-form-field-font-weight - Font weight for the form field container text.
@@ -348,10 +386,14 @@ import "@m3e/web/timepicker";
  * @cssprop --m3e-icon-button-hover-icon-color - Action button icon color on hover.
  * @cssprop --m3e-icon-button-focus-icon-color - Action button icon color on focus.
  * @cssprop --m3e-icon-button-pressed-icon-color - Action button icon color when pressed.
+ * @cssprop --m3e-secret-blackout-color - Color of the blackout overlay.
+ * @cssprop --m3e-secret-blur-radius - Blur radius applied to concealed content.
+ * @cssprop --m3e-secret-noise-color - Opaque background color beneath the static noise overlay.
+ * @cssprop --m3e-secret-noise-texture-color - Color of the static noise texture.
  */
 @customElement("m3e-date-field")
 export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
-  FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement)))),
+  SecretField(FormFieldPresentation(FormAssociated(Disabled(AttachInternals(LitElement))))),
 ) {
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
@@ -368,17 +410,35 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
       min-width: 0;
       width: 100%;
     }
+    .secret {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+    }
+    .secret [slot="placeholder"] {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .action-icon,
     ::slotted([slot="clear-icon"]),
     ::slotted([slot="datepicker-icon"]),
-    ::slotted([slot="timepicker-icon"]) {
+    ::slotted([slot="timepicker-icon"]),
+    ::slotted([slot="show-secret-icon"]),
+    ::slotted([slot="hide-secret-icon"]) {
       width: 1em;
       font-size: var(--m3e-form-field-icon-size, 24px);
     }
     slot[name="clear-icon"],
     slot[name="datepicker-icon"],
-    slot[name="timepicker-icon"] {
+    slot[name="timepicker-icon"],
+    slot[name="show-secret-icon"],
+    slot[name="hide-secret-icon"] {
       --m3e-icon-size: var(--m3e-form-field-icon-size, 24px);
+    }
+    #secret-toggle {
+      --m3e-icon-button-disabled-container-color: transparent;
     }
   `;
 
@@ -387,6 +447,7 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
   @query("m3e-timepicker") private _timepicker?: M3eTimepickerElement;
   private _value?: Date | null;
   #customValidity = "";
+  #secretDisplayValue = "";
 
   constructor() {
     super();
@@ -694,14 +755,20 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
   override focus(options?: FocusOptions): void {
     if (!this.isConnected) return;
     const input = this.#input;
+    this.renderRoot.querySelector("m3e-secret")?.ensureRendered();
     this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
     input.ensureRendered();
-    input.focus(options);
+    if (this._secretConcealed) {
+      this.renderRoot.querySelector<HTMLElement>("#secret-toggle")?.focus(options);
+    } else {
+      input.focus(options);
+    }
   }
 
   /** @inheritdoc */
   override blur(): void {
     this._input?.blur();
+    this.renderRoot.querySelector<HTMLElement>("#secret-toggle")?.blur();
   }
 
   /** Clears an editable field, including partial entries, and dispatches input followed by clear. */
@@ -726,7 +793,10 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
   /** Reports the field's validity and focuses the invalid control unless canceled. */
   reportValidity(): boolean {
     if (this.isUpdatePending) this.performUpdate();
-    if (this.isConnected) this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
+    if (this.isConnected) {
+      this.renderRoot.querySelector("m3e-secret")?.ensureRendered();
+      this.renderRoot.querySelector("m3e-form-field")?.ensureRendered();
+    }
     this.#syncPendingValidity();
     return this[internals].reportValidity();
   }
@@ -752,6 +822,14 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     super.willUpdate(changed);
     if (changed.has("type") && !isDateInputType(this.type)) this.type = "date";
     if (changed.has("timeFormat") && !isDateInputTimeFormat(this.timeFormat)) this.timeFormat = "12";
+    this._updateSecretState();
+    if (this._secretConcealed) {
+      this._datepicker?.hide();
+      this._timepicker?.hide();
+      if (!this.disabled && this._input?.matches(":focus-within")) {
+        this.renderRoot.querySelector<HTMLElement>("#secret-toggle")?.focus();
+      }
+    }
   }
 
   /** @inheritdoc */
@@ -765,6 +843,17 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     }
     if (this._datepicker) this._datepicker.specialDates = this.specialDates;
     this.#syncValidity();
+    if (this._secretEnabled && this._input) {
+      const input = this._input;
+      input.updateComplete.then(() => {
+        if (!this.isConnected || this._input !== input) return;
+        const displayValue = input.displayValue;
+        if (displayValue !== this.#secretDisplayValue) {
+          this.#secretDisplayValue = displayValue;
+          this.requestUpdate();
+        }
+      });
+    }
   }
 
   /** @inheritdoc */
@@ -782,34 +871,38 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
         ${this.label ? html`<label slot="label" for="input">${this.label}</label>` : nothing}
         <slot name="prefix" slot="prefix"></slot>
         ${this.prefixText ? html`<span slot="prefix-text">${this.prefixText}</span>` : nothing}
-        <m3e-date-input
-          id="input"
-          aria-label="${ifDefined(this.label || undefined)}"
-          type="${this.type}"
-          time-format="${this.timeFormat}"
-          ?show-seconds="${this.showSeconds}"
-          min-date="${ifDefined(this.minDate?.toISOString())}"
-          max-date="${ifDefined(this.maxDate?.toISOString())}"
-          month-label="${this.monthLabel}"
-          day-label="${this.dayLabel}"
-          year-label="${this.yearLabel}"
-          hour-label="${this.hourLabel}"
-          minute-label="${this.minuteLabel}"
-          second-label="${this.secondLabel}"
-          period-label="${this.periodLabel}"
-          ?required="${this.required}"
-          ?readonly="${this.readonly}"
-          ?disabled="${this.disabled}"
-          .value="${live(this.value)}"
-          @beforeinput=${this.#handleBeforeInput}
-          @keydown=${this.#handleInputKeyDown}
-          @input=${this.#handleInput}
-          @change=${this.#handleChange}
-          @focusout=${this.#handleFocusOut}
-        ></m3e-date-input>
+        ${this._renderSecretControl(
+          html`<m3e-date-input
+            id="input"
+            aria-label="${ifDefined(this.label || undefined)}"
+            type="${this.type}"
+            time-format="${this.timeFormat}"
+            ?show-seconds="${this.showSeconds}"
+            min-date="${ifDefined(this.minDate?.toISOString())}"
+            max-date="${ifDefined(this.maxDate?.toISOString())}"
+            month-label="${this.monthLabel}"
+            day-label="${this.dayLabel}"
+            year-label="${this.yearLabel}"
+            hour-label="${this.hourLabel}"
+            minute-label="${this.minuteLabel}"
+            second-label="${this.secondLabel}"
+            period-label="${this.periodLabel}"
+            ?required="${this.required}"
+            ?readonly="${this.readonly}"
+            ?disabled="${this.disabled}"
+            ?inert="${this._secretConcealed}"
+            .value="${live(this.value)}"
+            @beforeinput=${this.#handleBeforeInput}
+            @keydown=${this.#handleInputKeyDown}
+            @input=${this.#handleInput}
+            @change=${this.#handleChange}
+            @focusout=${this.#handleFocusOut}
+          ></m3e-date-input>`,
+          this.#secretDisplayValue,
+        )}
         ${this.suffixText ? html`<span slot="suffix-text">${this.suffixText}</span>` : nothing}
         ${this.#renderClearButton()} ${this.type !== "time" ? this.#renderDateButton() : nothing}
-        ${this.type !== "date" ? this.#renderTimeButton() : nothing}
+        ${this.type !== "date" ? this.#renderTimeButton() : nothing} ${this._renderSecretToggle()}
         <slot name="suffix" slot="suffix"></slot>
         ${this.hintText ? html`<span slot="hint">${this.hintText}</span>` : nothing}
         ${this.errorText ? html`<span slot="error">${this.errorText}</span>` : nothing}
@@ -862,7 +955,13 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
 
   /** @private */
   #renderClearButton(): unknown {
-    if (!this.clearable || this.disabled || this.readonly || (!this.value && (!this._input || this._input.isEmpty))) {
+    if (
+      !this.clearable ||
+      this.disabled ||
+      this.readonly ||
+      this._secretConcealed ||
+      (!this.value && (!this._input || this._input.isEmpty))
+    ) {
       return nothing;
     }
     return html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
@@ -886,7 +985,7 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     return html`<m3e-icon-button
       slot="suffix"
       aria-label="${this.datepickerLabel}"
-      ?disabled="${this.disabled || this.readonly}"
+      ?disabled="${this.disabled || this.readonly || this._secretConcealed}"
     >
       <slot name="datepicker-icon">
         <svg
@@ -910,7 +1009,7 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     return html`<m3e-icon-button
       slot="suffix"
       aria-label="${this.timepickerLabel}"
-      ?disabled="${this.disabled || this.readonly}"
+      ?disabled="${this.disabled || this.readonly || this._secretConcealed}"
     >
       <slot name="timepicker-icon">
         <svg
@@ -1004,13 +1103,33 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     this._input.ensureRendered();
     this._input.markAsTouched();
     const validity = this._input.validity;
-    const anchor = this._input.validationAnchor ?? this._input;
+    const anchor = this._secretConcealed
+      ? (this.renderRoot.querySelector<HTMLElement>("#secret-toggle") ?? this._input)
+      : (this._input.validationAnchor ?? this._input);
     this[internals].setValidity(
       this._input.willValidate ? validity : {},
       this._input.willValidate ? this._input.validationMessage : "",
       anchor,
     );
   }
+}
+
+interface M3eDateFieldElementEventMap extends HTMLElementEventMap {
+  "secret-beforetoggle": ToggleEvent;
+  "secret-toggle": ToggleEvent;
+}
+
+export interface M3eDateFieldElement {
+  addEventListener<K extends keyof M3eDateFieldElementEventMap>(
+    type: K,
+    listener: (this: M3eDateFieldElement, e: M3eDateFieldElementEventMap[K]) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof M3eDateFieldElementEventMap>(
+    type: K,
+    listener: (this: M3eDateFieldElement, e: M3eDateFieldElementEventMap[K]) => void,
+    options?: boolean | EventListenerOptions,
+  ): void;
 }
 
 declare global {

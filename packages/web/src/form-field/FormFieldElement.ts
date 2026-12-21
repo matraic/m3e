@@ -245,6 +245,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
+    ${FormFieldControlStyle}
     :host {
       display: inline-flex;
       flex-direction: column;
@@ -451,11 +452,6 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     }
     :host(:not(:is(:state(--invalid), :--invalid))) .error {
       display: none;
-    }
-    ::slotted(input),
-    ::slotted(textarea),
-    ::slotted(select) {
-      ${FormFieldControlStyle}
     }
     ::slotted(textarea) {
       scrollbar-width: ${DesignToken.scrollbar.thinWidth};

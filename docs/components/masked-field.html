@@ -176,8 +176,8 @@
           are still tied, the first alternative is used.
         </p>
         <p>
-          In the following example, enter a five-digit ZIP code or continue typing to enter a nine-digit ZIP+4 code.
-          The field selects the matching format as you type.
+          In the following example, enter a five-digit ZIP code or continue typing to enter a nine-digit ZIP+4 code. The
+          field selects the matching format as you type.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -518,6 +518,508 @@ document.querySelector("#select-prefix").addEventListener("click", () =&gt; {
   --md-sys-density-scale: -3;
 }
 /* Additional classes omitted for brevity */</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="medium" level="2">Protecting sensitive data</m3e-heading>
+        <p>
+          Use secret mode to visually conceal sensitive values and reveal them on demand. Applications remain
+          responsible for authorizing access and protecting the underlying data.
+        </p>
+        <m3e-callout>
+          <span slot="label">Visual concealment, not security</span>
+          Secret mode does not change the field's value, validation, or form submission. The value remains available in
+          the DOM. Supply protected values only after authorization.
+        </m3e-callout>
+        <m3e-heading variant="headline" size="small" level="3">Secret content</m3e-heading>
+        <p>
+          Add <code>secret</code> to visually conceal the formatted value until it is revealed. The field provides a
+          visibility button automatically. Choose <code>blackout</code>, <code>blur</code>, <code>noise</code>, or
+          <code>none</code> with <code>secret-variant</code>. Use <code>secret-placeholder</code> for safe replacement
+          text. With <code>none</code> and no explicit or generated replacement, the value remains visible.
+        </p>
+        <p>
+          The input cannot be edited until revealed. Customize the button with <code>show-secret-label</code>,
+          <code>hide-secret-label</code>, <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
+        </p>
+        <p>
+          Set <code>secret-open</code> to control the reveal state. For on-demand loading, cancel opening in
+          <code>secret-beforetoggle</code>, supply the authorized value, then set <code>secretOpen</code> to
+          <code>true</code>. Use <code>secret-toggle</code> to clear retrieved values when concealed. Both events expose
+          <code>oldState</code> and <code>newState</code>. Closing cannot be canceled.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              label="Account number"
+              mask="0000 0000"
+              value="00001234"
+              secret
+              secret-variant="none"
+              secret-placeholder="•••• 1234"
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Account number" mask="0000 0000" value="00001234"
+  secret secret-variant="none" secret-placeholder="•••• 1234"&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Generated secret placeholders</m3e-heading>
+        <p>
+          Use <code>secret-mask</code> to generate a placeholder from the formatted value. Choose <code>full</code>,
+          <code>show-first</code>, <code>show-last</code>, or <code>show-first-last</code>. Adjust the visible counts
+          with <code>secret-mask-leading</code> and <code>secret-mask-trailing</code>. If those counts would reveal the
+          whole value, all maskable characters are concealed.
+        </p>
+        <p>
+          <code>secret-mask-preserve-formatting</code> leaves non-letter, non-number, non-mark characters visible. This
+          includes symbols that may be sensitive. Use <code>secret-mask-fixed-length</code> with a full mask to conceal
+          the original length. A nonempty <code>secret-placeholder</code> takes precedence over generated content. For a
+          custom pattern, set the <code>secretMaskFormatter</code> property to a pure function.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              label="Account number"
+              mask="0000 0000"
+              value="00001234"
+              secret
+              secret-variant="none"
+              secret-mask="show-last"
+              secret-mask-preserve-formatting
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Account number" mask="0000 0000" value="00001234"
+  secret secret-variant="none" secret-mask="show-last" secret-mask-preserve-formatting&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">On-demand secret content</m3e-heading>
+        <p>
+          Set <code>secret-loading</code> while a request is pending. The visibility button remains focused and prevents
+          repeated activation. Provide a <code>secret-loading-indicator</code> to replace its icon during the request.
+          Without one, the visibility icon remains. Use a status message to announce loading and errors.
+        </p>
+        <p>
+          This example simulates a delayed response. Applications must authorize requests and clear retrieved values
+          when appropriate. If a pending request can be canceled, abort it or ignore its result.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              id="on-demand-account"
+              label="Account number"
+              mask="0000 0000"
+              secret
+              secret-variant="none"
+              secret-placeholder="•••• 1234"
+            >
+              <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
+            </m3e-masked-field>
+            <p id="on-demand-status" role="status"></p>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field id="on-demand-account" label="Account number" mask="0000 0000"
+  secret secret-variant="none" secret-placeholder="•••• 1234"&gt;
+  &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
+&lt;/m3e-masked-field&gt;
+&lt;p id="on-demand-status" role="status"&gt;&lt;/p&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const account = document.querySelector("#on-demand-account");
+const status = document.querySelector("#on-demand-status");
+let loaded = false;
+
+account.addEventListener("secret-beforetoggle", (e) =&gt; {
+  if (e.newState !== "open" || loaded) return;
+  e.preventDefault();
+  if (!account.secretLoading) loadAccount();
+});
+
+account.addEventListener("secret-toggle", (e) =&gt; {
+  if (e.newState === "closed") {
+    loaded = false;
+    account.value = "";
+    status.textContent = "Account number hidden.";
+  } else {
+    status.textContent = "Account number shown.";
+  }
+});
+
+async function loadAccount() {
+  account.secretLoading = true;
+  status.textContent = "Loading account number.";
+  try {
+    // Replace this simulated response with an authorized request.
+    const value = await new Promise((resolve) =&gt; setTimeout(() =&gt; resolve("00001234"), 1500));
+    account.value = value;
+    loaded = true;
+    account.secretOpen = true;
+  } catch (e) {
+    console.error("Failed to load account number:", e);
+    status.textContent = "Unable to load account number. Try again.";
+  } finally {
+    account.secretLoading = false;
+  }
+}</pre
+          >
+        </m3e-card>
+        <p>A circular progress indicator can be used instead.</p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Account number" mask="0000 0000" secret secret-placeholder="•••• 1234"&gt;
+  &lt;m3e-circular-progress-indicator slot="secret-loading-indicator" indeterminate&gt;&lt;/m3e-circular-progress-indicator&gt;
+&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Read-only and disabled</m3e-heading>
+        <p>
+          A <code>readonly</code> secret field can be revealed and concealed, but its value cannot be edited. A
+          <code>disabled</code> secret field is concealed and has no visibility button. Disabling a revealed field
+          conceals it.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-masked-field
+              label="Read-only account number"
+              mask="0000 0000"
+              value="00001234"
+              secret
+              secret-variant="none"
+              secret-placeholder="•••• 1234"
+              readonly
+            ></m3e-masked-field>
+            <m3e-masked-field
+              label="Disabled account number"
+              mask="0000 0000"
+              value="00005678"
+              secret
+              secret-variant="none"
+              secret-placeholder="•••• 5678"
+              disabled
+            ></m3e-masked-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-masked-field label="Read-only account number" mask="0000 0000" value="00001234" secret
+  secret-variant="none" secret-placeholder="•••• 1234" readonly&gt;&lt;/m3e-masked-field&gt;
+&lt;m3e-masked-field label="Disabled account number" mask="0000 0000" value="00005678" secret
+  secret-variant="none" secret-placeholder="•••• 5678" disabled&gt;&lt;/m3e-masked-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Forms</m3e-heading>
+        <p>
+          A named, enabled secret field contributes its current value to form data whether concealed or revealed. If no
+          value has been loaded or entered, that value is empty. A secret placeholder does not set the field's value and
+          is not submitted. An empty field does not satisfy <code>required</code>. By default, form data uses the raw
+          value. Set <code>value-format="masked"</code> to use the formatted value instead.
+        </p>
+        <p>
+          Constraint validation still applies while the field is concealed, including validation of required mask
+          positions. If the field is invalid, validation targets the visibility button so the value can be revealed and
+          edited. Resetting the form restores the initial value and updates any generated secret placeholder. Disabled
+          fields are excluded from form submission and validation.
+        </p>
+        <p>
+          Clearing an on-demand value when it is concealed also clears the form value. Applications should decide
+          whether to omit, preserve, or clear sensitive data when saving, and handle that choice explicitly.
+        </p>
+
+        <m3e-heading variant="title" size="medium" level="4">Constraint validation</m3e-heading>
+        <p>
+          Constraint validation applies to the field's value whether it is concealed or revealed. In this example,
+          <code>required</code> prevents an empty value and the mask requires all eight digits. The secret placeholder
+          is not used for validation.
+        </p>
+        <p>
+          Try submitting the sample value, then reveal and clear it or enter an incomplete value before submitting
+          again. Reset restores the sample value.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="required-secret-form" class="masked-field-form">
+              <m3e-masked-field
+                id="required-secret-field"
+                label="Account number"
+                name="account"
+                mask="0000 0000"
+                value="00001234"
+                secret
+                secret-variant="none"
+                secret-placeholder="•••• 1234"
+                clearable
+                clear-label="Clear account number"
+                required
+              ></m3e-masked-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="required-secret-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form id="required-secret-form"&gt;
+  &lt;m3e-masked-field id="required-secret-field" label="Account number" name="account"
+    mask="0000 0000" value="00001234" secret secret-variant="none" secret-placeholder="•••• 1234"
+    clearable clear-label="Clear account number" required&gt;&lt;/m3e-masked-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+  &lt;output id="required-secret-result" aria-live="polite"&gt;&lt;/output&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const requiredSecretForm = document.querySelector("#required-secret-form");
+const requiredSecretField = document.querySelector("#required-secret-field");
+const requiredSecretResult = document.querySelector("#required-secret-result");
+
+requiredSecretField.addEventListener("input", () =&gt; {
+  requiredSecretResult.textContent = "";
+});
+
+requiredSecretField.addEventListener("invalid", () =&gt; {
+  requiredSecretResult.textContent = "Enter a complete account number.";
+});
+
+requiredSecretForm.addEventListener("submit", (e) =&gt; {
+  e.preventDefault();
+  const value = new FormData(requiredSecretForm).get("account");
+  requiredSecretResult.textContent = `Submitted sample account: ${value}`;
+});
+
+requiredSecretForm.addEventListener("reset", () =&gt; {
+  requiredSecretResult.textContent = "";
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">On-demand loading of a saved value</m3e-heading>
+        <p>
+          A saved value can remain on the server until the user asks to reveal it. Before loading, this form omits the
+          empty field so the server can keep the saved value. Once loaded, the value can be edited and is included in
+          form data, even if it is concealed again or has not been changed.
+        </p>
+        <p>
+          This example makes the field required after loading. Reset clears the loaded value, cancels any pending load,
+          and restores the initial state.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="on-demand-secret-form" class="masked-field-form">
+              <m3e-masked-field
+                id="on-demand-secret-field"
+                label="Account number"
+                name="account"
+                mask="0000 0000"
+                secret
+                secret-variant="none"
+                secret-placeholder="•••• 1234"
+                secret-mask="show-last"
+                secret-mask-preserve-formatting
+                clearable
+                clear-label="Clear account number"
+              >
+                <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
+              </m3e-masked-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="on-demand-secret-status" aria-live="polite">Account number saved.</output>
+              <output id="on-demand-secret-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form id="on-demand-secret-form"&gt;
+  &lt;m3e-masked-field id="on-demand-secret-field" label="Account number" name="account" mask="0000 0000"
+    secret secret-variant="none" secret-placeholder="•••• 1234" secret-mask="show-last"
+    secret-mask-preserve-formatting clearable clear-label="Clear account number"&gt;
+    &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
+  &lt;/m3e-masked-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+  &lt;output id="on-demand-secret-status" aria-live="polite"&gt;Account number saved.&lt;/output&gt;
+  &lt;output id="on-demand-secret-result" aria-live="polite"&gt;&lt;/output&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const onDemandForm = document.querySelector("#on-demand-secret-form");
+const onDemandField = document.querySelector("#on-demand-secret-field");
+const onDemandStatus = document.querySelector("#on-demand-secret-status");
+const onDemandResult = document.querySelector("#on-demand-secret-result");
+let onDemandLoaded = false;
+let onDemandTimer;
+
+onDemandField.addEventListener("secret-beforetoggle", (e) =&gt; {
+  if (e.newState !== "open" || onDemandLoaded) return;
+  e.preventDefault();
+  if (onDemandField.secretLoading) return;
+
+  onDemandField.secretLoading = true;
+  onDemandStatus.textContent = "Loading account number.";
+  onDemandTimer = setTimeout(() =&gt; {
+    onDemandField.value = "00001234";
+    onDemandField.secretPlaceholder = "";
+    onDemandField.required = true;
+    onDemandLoaded = true;
+    onDemandField.secretLoading = false;
+    onDemandField.secretOpen = true;
+    onDemandStatus.textContent = "Account number loaded.";
+    onDemandResult.textContent = "";
+    onDemandTimer = undefined;
+  }, 1500);
+});
+
+onDemandField.addEventListener("input", () =&gt; {
+  onDemandResult.textContent = "";
+});
+
+onDemandField.addEventListener("invalid", () =&gt; {
+  onDemandResult.textContent = "Enter a complete account number.";
+});
+
+onDemandForm.addEventListener("submit", (e) =&gt; {
+  e.preventDefault();
+  const data = new FormData(onDemandForm);
+  if (!onDemandLoaded) data.delete("account");
+  onDemandResult.textContent = data.has("account")
+    ? "Loaded account included in form data."
+    : "Account omitted from form data. The saved value would be kept.";
+});
+
+onDemandForm.addEventListener("reset", () =&gt; {
+  clearTimeout(onDemandTimer);
+  onDemandTimer = undefined;
+  onDemandLoaded = false;
+  onDemandField.secretLoading = false;
+  onDemandField.secretOpen = false;
+  onDemandField.secretPlaceholder = "•••• 1234";
+  onDemandField.required = false;
+  onDemandStatus.textContent = "Account number saved.";
+  onDemandResult.textContent = "";
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Replacing a saved value</m3e-heading>
+        <p>
+          An application can indicate that a sensitive value is saved without loading it into the field. It can use a
+          status from the server and show a <code>secret-placeholder</code> approved for display, such as a masked
+          account number. The field itself is empty.
+        </p>
+        <p>
+          This example uses the field to enter a replacement without loading the saved value. The previous example loads
+          the saved value on demand so it can be viewed and edited.
+        </p>
+        <p>
+          When a value is already saved, the replacement field can be optional. In this example, the application removes
+          the empty field from form data to indicate that the saved value should be kept. If a replacement is entered,
+          it is included instead. The server must recognize omission as a request to keep the saved value.
+        </p>
+        <p>
+          If deletion is supported, it needs a separate action, such as a Remove saved value button. The application
+          must send the deletion request to the server, which authorizes it and deletes the stored value. This example
+          does not implement deletion.
+        </p>
+        <p>
+          Try submitting with the field empty, then reveal it and enter a replacement. Use the button to simulate having
+          no saved value, making the field required. Reset clears the replacement and restores the initial saved-value
+          state.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="saved-secret-form" class="masked-field-form">
+              <m3e-masked-field
+                id="saved-secret-field"
+                label="Replacement account number"
+                name="account"
+                mask="0000 0000"
+                secret
+                secret-variant="none"
+                secret-placeholder="•••• 1234"
+              ></m3e-masked-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <m3e-button id="toggle-saved-secret" type="button">Simulate no saved value</m3e-button>
+              <output id="saved-secret-status" aria-live="polite">Account number saved.</output>
+              <output id="saved-secret-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form id="saved-secret-form"&gt;
+  &lt;m3e-masked-field id="saved-secret-field" label="Replacement account number" name="account"
+    mask="0000 0000" secret secret-variant="none" secret-placeholder="•••• 1234"&gt;&lt;/m3e-masked-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+  &lt;m3e-button id="toggle-saved-secret" type="button"&gt;Simulate no saved value&lt;/m3e-button&gt;
+  &lt;output id="saved-secret-status" aria-live="polite"&gt;Account number saved.&lt;/output&gt;
+  &lt;output id="saved-secret-result" aria-live="polite"&gt;&lt;/output&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const savedSecretForm = document.querySelector("#saved-secret-form");
+const savedSecretField = document.querySelector("#saved-secret-field");
+const savedSecretStatus = document.querySelector("#saved-secret-status");
+const savedSecretResult = document.querySelector("#saved-secret-result");
+const toggleSaved = document.querySelector("#toggle-saved-secret");
+let hasSavedAccount = true;
+
+savedSecretField.addEventListener("input", () =&gt; {
+  savedSecretResult.textContent = "";
+});
+
+savedSecretField.addEventListener("invalid", () =&gt; {
+  savedSecretResult.textContent = "Enter a complete account number.";
+});
+
+function updateSavedState() {
+  savedSecretField.required = !hasSavedAccount;
+  savedSecretField.secretPlaceholder = hasSavedAccount ? "•••• 1234" : "";
+  savedSecretStatus.textContent = hasSavedAccount ? "Account number saved." : "No account number saved.";
+  toggleSaved.textContent = hasSavedAccount ? "Simulate no saved value" : "Simulate a saved value";
+  savedSecretResult.textContent = "";
+}
+
+toggleSaved.addEventListener("click", () =&gt; {
+  hasSavedAccount = !hasSavedAccount;
+  updateSavedState();
+});
+
+savedSecretForm.addEventListener("submit", (e) =&gt; {
+  e.preventDefault();
+  const data = new FormData(savedSecretForm);
+  if (!data.get("account")) data.delete("account");
+  savedSecretResult.textContent = data.has("account")
+    ? "Replacement included in form data."
+    : "Account omitted from form data. The saved value would be kept.";
+});
+
+savedSecretForm.addEventListener("reset", () =&gt; {
+  hasSavedAccount = true;
+  savedSecretField.secretOpen = false;
+  updateSavedState();
+});</pre
           >
         </m3e-card>
 

@@ -1,7 +1,6 @@
 # @m3e/web/date-field
 
-The `m3e-date-field` component combines `m3e-date-input` with `m3e-form-field`, supports date and time entry with
-integrated pickers, and participates in form submission and constraint validation.
+The `m3e-date-field` component combines `m3e-date-input` with `m3e-form-field`, supports date and time entry with integrated pickers, and participates in form submission and constraint validation.
 
 ```ts
 import "@m3e/web/date-field";
@@ -22,8 +21,7 @@ Provide a label to create a date field with segmented entry and a calendar picke
 Set `variant` to `outlined` or `filled`.
 
 ```html
-<m3e-date-field label="Outlined"></m3e-date-field>
-<m3e-date-field label="Filled" variant="filled"></m3e-date-field>
+<m3e-date-field label="Outlined"></m3e-date-field> <m3e-date-field label="Filled" variant="filled"></m3e-date-field>
 ```
 
 Set an initial value using the `value` attribute.
@@ -31,6 +29,38 @@ Set an initial value using the `value` attribute.
 ```html
 <m3e-date-field label="Date" value="2026-01-15"></m3e-date-field>
 ```
+
+Use `secret` to conceal sensitive content until it is revealed.
+
+```html
+<m3e-date-field
+  label="Date of birth"
+  value="1990-01-15"
+  secret
+  secret-variant="none"
+  secret-placeholder="Saved date"
+></m3e-date-field>
+```
+
+Generate a secret placeholder from the displayed segments.
+
+```html
+<m3e-date-field
+  label="Date of birth"
+  value="1990-01-15"
+  secret
+  secret-variant="none"
+  secret-mask="full"
+  secret-mask-preserve-formatting
+></m3e-date-field>
+```
+
+Secret mode is visual presentation, not a security boundary. It does not change the value, form submission, or
+validation. Segments and pickers cannot be used while concealed. The visibility button remains available when
+read-only and is omitted when disabled. Applications must authorize access before supplying protected values.
+Generated placeholders use the displayed locale-dependent segments, including partial entries. A nonempty
+`secret-placeholder` takes precedence over `secretMaskFormatter`, which takes precedence over `secret-mask`.
+With `secret-variant="none"` and no replacement, the value remains visible.
 
 Use `type` to choose date, time, or combined date and time entry.
 
@@ -133,8 +163,13 @@ Use `required` for a required value or `error` to apply a custom validity error.
 
 ```html
 <m3e-date-field label="Date" required error-text="Choose a date"></m3e-date-field>
-<m3e-date-field label="Appointment" type="datetime" value="2026-01-15T14:30:00"
-  error error-text="This appointment is unavailable"></m3e-date-field>
+<m3e-date-field
+  label="Appointment"
+  type="datetime"
+  value="2026-01-15T14:30:00"
+  error
+  error-text="This appointment is unavailable"
+></m3e-date-field>
 ```
 
 Use `clearable` to provide a clear button.
@@ -205,81 +240,104 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 ### ⚙️ Attributes
 
-| Attribute                        | Type                                       | Default                 | Description                                               |
-| -------------------------------- | ------------------------------------------ | ----------------------- | --------------------------------------------------------- |
-| `label`                          | `string`                                   | `""`                    | Field label.                                              |
-| `name`                           | `string`                                   | `""`                    | Name used in form submission.                             |
-| `value`                          | `Date \| null`                             | `null`                  | Selected date and time.                                   |
-| `type`                           | `"date"` \| `"time"` \| `"datetime"`       | `"date"`                | Date and time entry mode.                                 |
-| `time-format`                    | `"12"` \| `"24"` \| `"auto"`               | `"12"`                  | Time format.                                              |
-| `show-seconds`                   | `boolean`                                  | `false`                 | Allow editing seconds.                                    |
-| `picker-variant`                 | `"auto"` \| `"docked"` \| `"modal"`        | `"auto"`                | Presentation for both pickers.                            |
-| `datepicker-start-view`          | `"month"` \| `"year"` \| `"multi-year"`    | `"month"`               | Initial calendar view.                                    |
-| `datepicker-start-at`            | `Date \| null`                             | `null`                  | Initial calendar period.                                  |
-| `timepicker-orientation`         | `"vertical"` \| `"horizontal"` \| `"auto"` | `"vertical"`            | Timepicker layout.                                        |
-| `timepicker-mode`                | `"dial"` \| `"input"`                      | `"dial"`                | Initial timepicker mode.                                  |
-| `timepicker-hide-mode-toggle`    | `boolean`                                  | `false`                 | Hide the timepicker mode toggle.                          |
-| `min-date`                       | `Date \| null`                             | `null`                  | Earliest permitted date.                                  |
-| `max-date`                       | `Date \| null`                             | `null`                  | Latest permitted date.                                    |
-| `min-time`                       | `TimeParts \| null`                        | `null`                  | Earliest permitted time.                                  |
-| `max-time`                       | `TimeParts \| null`                        | `null`                  | Latest permitted time.                                    |
-| `required`                       | `boolean`                                  | `false`                 | Whether a value is required.                              |
-| `readonly`                       | `boolean`                                  | `false`                 | Whether the field is read-only.                           |
-| `disabled`                       | `boolean`                                  | `false`                 | Whether the field is disabled.                            |
-| `variant`                        | `"outlined"` \| `"filled"`                 | `"outlined"`            | Form-field appearance.                                    |
-| `float-label`                    | `"auto"` \| `"always"`                     | `"auto"`                | Whether the label floats always or only when needed.      |
-| `hide-label`                     | `boolean`                                  | `false`                 | Visually hide the label while keeping it accessible.      |
-| `hide-required-marker`           | `boolean`                                  | `false`                 | Hide the required marker.                                 |
-| `hide-subscript`                 | `"auto"` \| `"always"` \| `"never"`        | `"auto"`                | Control hint and error visibility.                        |
-| `hint-text`                      | `string`                                   | `""`                    | Supporting text displayed when valid.                     |
-| `error-text`                     | `string`                                   | `""`                    | Text displayed when invalid.                              |
-| `error`                          | `boolean`                                  | `false`                 | Apply `error-text` as a custom validity error.            |
-| `prefix-text`                    | `string`                                   | `""`                    | Text displayed before the input.                          |
-| `suffix-text`                    | `string`                                   | `""`                    | Text displayed after the input.                           |
-| `clearable`                      | `boolean`                                  | `false`                 | Show a clear button when editable segments are populated. |
-| `clear-label`                    | `string`                                   | `"Clear"`               | Accessible label for the clear button.                    |
-| `datepicker-label`               | `string`                                   | `"Open calendar"`       | Accessible label for the calendar button.                 |
-| `timepicker-label`               | `string`                                   | `"Open time picker"`    | Accessible label for the timepicker button.               |
-| `confirm-label`                  | `string`                                   | `"OK"`                  | Picker confirmation button label.                         |
-| `dismiss-label`                  | `string`                                   | `"Cancel"`              | Picker dismissal button label.                            |
-| `calendar-label`                 | `string`                                   | `"Select date"`         | Calendar picker header label.                             |
-| `previous-month-label`           | `string`                                   | `"Previous month"`      | Calendar previous-month button label.                     |
-| `next-month-label`               | `string`                                   | `"Next month"`          | Calendar next-month button label.                         |
-| `previous-year-label`            | `string`                                   | `"Previous year"`       | Calendar previous-year button label.                      |
-| `next-year-label`                | `string`                                   | `"Next year"`           | Calendar next-year button label.                          |
-| `previous-multi-year-label`      | `string`                                   | `"Previous 24 years"`   | Calendar previous multi-year button label.                |
-| `next-multi-year-label`          | `string`                                   | `"Next 24 years"`       | Calendar next multi-year button label.                    |
-| `timepicker-dial-label`          | `string`                                   | `"Select time"`         | Timepicker dial mode header.                              |
-| `timepicker-input-label`         | `string`                                   | `"Edit time"`           | Timepicker input mode header.                             |
-| `timepicker-mode-toggle-label`   | `string`                                   | `"Toggle input picker"` | Accessible label for the timepicker mode toggle.          |
-| `timepicker-period-toggle-label` | `string`                                   | `"AM or PM"`            | Accessible label for the timepicker period toggle.        |
-| `month-label`                    | `string`                                   | `"Month"`               | Accessible label for the month segment.                   |
-| `day-label`                      | `string`                                   | `"Day"`                 | Accessible label for the day segment.                     |
-| `year-label`                     | `string`                                   | `"Year"`                | Accessible label for the year segment.                    |
-| `hour-label`                     | `string`                                   | `"Hour"`                | Accessible label for the hour segment and timepicker.     |
-| `minute-label`                   | `string`                                   | `"Minute"`              | Accessible label for the minute segment and timepicker.   |
-| `second-label`                   | `string`                                   | `"Second"`              | Accessible label for the second segment and timepicker.   |
-| `period-label`                   | `string`                                   | `"Period"`              | Accessible label for the period segment.                  |
+| Attribute                         | Type                                                                           | Default                 | Description                                               |
+| --------------------------------- | ------------------------------------------------------------------------------ | ----------------------- | --------------------------------------------------------- |
+| `label`                           | `string`                                                                       | `""`                    | Field label.                                              |
+| `name`                            | `string`                                                                       | `""`                    | Name used in form submission.                             |
+| `value`                           | `Date \| null`                                                                 | `null`                  | Selected date and time.                                   |
+| `type`                            | `"date"` \| `"time"` \| `"datetime"`                                           | `"date"`                | Date and time entry mode.                                 |
+| `time-format`                     | `"12"` \| `"24"` \| `"auto"`                                                   | `"12"`                  | Time format.                                              |
+| `show-seconds`                    | `boolean`                                                                      | `false`                 | Allow editing seconds.                                    |
+| `picker-variant`                  | `"auto"` \| `"docked"` \| `"modal"`                                            | `"auto"`                | Presentation for both pickers.                            |
+| `datepicker-start-view`           | `"month"` \| `"year"` \| `"multi-year"`                                        | `"month"`               | Initial calendar view.                                    |
+| `datepicker-start-at`             | `Date \| null`                                                                 | `null`                  | Initial calendar period.                                  |
+| `timepicker-orientation`          | `"vertical"` \| `"horizontal"` \| `"auto"`                                     | `"vertical"`            | Timepicker layout.                                        |
+| `timepicker-mode`                 | `"dial"` \| `"input"`                                                          | `"dial"`                | Initial timepicker mode.                                  |
+| `timepicker-hide-mode-toggle`     | `boolean`                                                                      | `false`                 | Hide the timepicker mode toggle.                          |
+| `min-date`                        | `Date \| null`                                                                 | `null`                  | Earliest permitted date.                                  |
+| `max-date`                        | `Date \| null`                                                                 | `null`                  | Latest permitted date.                                    |
+| `min-time`                        | `TimeParts \| null`                                                            | `null`                  | Earliest permitted time.                                  |
+| `max-time`                        | `TimeParts \| null`                                                            | `null`                  | Latest permitted time.                                    |
+| `required`                        | `boolean`                                                                      | `false`                 | Whether a value is required.                              |
+| `readonly`                        | `boolean`                                                                      | `false`                 | Whether the field is read-only.                           |
+| `disabled`                        | `boolean`                                                                      | `false`                 | Whether the field is disabled.                            |
+| `secret`                          | `boolean`                                                                      | `false`                 | Visually conceal the value until revealed.                |
+| `secret-variant`                  | `"blackout"` \| `"blur"` \| `"noise"` \| `"none"`                              | `"blackout"`            | Concealed presentation.                                   |
+| `secret-placeholder`              | `string`                                                                       | `""`                    | Safe replacement text.                                    |
+| `secret-mask`                     | `"none"` \| `"full"` \| `"show-first"` \| `"show-last"` \| `"show-first-last"` | `"none"`                | Generated placeholder pattern.                            |
+| `secret-mask-leading`             | `number`                                                                       | `2`                     | Leading characters to show.                               |
+| `secret-mask-trailing`            | `number`                                                                       | `4`                     | Trailing characters to show.                              |
+| `secret-mask-preserve-formatting` | `boolean`                                                                      | `false`                 | Preserve non-letter, non-number, non-mark characters.     |
+| `secret-mask-fixed-length`        | `number`                                                                       | `0`                     | Fixed full-mask length, or zero to match the value.       |
+| `secret-open`                     | `boolean`                                                                      | `false`                 | Whether the secret is revealed.                           |
+| `secret-loading`                  | `boolean`                                                                      | `false`                 | Whether secret content is loading.                        |
+| `show-secret-label`               | `string`                                                                       | `"Show secret"`         | Accessible label for revealing.                           |
+| `hide-secret-label`               | `string`                                                                       | `"Hide secret"`         | Accessible label for concealing.                          |
+| `variant`                         | `"outlined"` \| `"filled"`                                                     | `"outlined"`            | Form-field appearance.                                    |
+| `float-label`                     | `"auto"` \| `"always"`                                                         | `"auto"`                | Whether the label floats always or only when needed.      |
+| `hide-label`                      | `boolean`                                                                      | `false`                 | Visually hide the label while keeping it accessible.      |
+| `hide-required-marker`            | `boolean`                                                                      | `false`                 | Hide the required marker.                                 |
+| `hide-subscript`                  | `"auto"` \| `"always"` \| `"never"`                                            | `"auto"`                | Control hint and error visibility.                        |
+| `hint-text`                       | `string`                                                                       | `""`                    | Supporting text displayed when valid.                     |
+| `error-text`                      | `string`                                                                       | `""`                    | Text displayed when invalid.                              |
+| `error`                           | `boolean`                                                                      | `false`                 | Apply `error-text` as a custom validity error.            |
+| `prefix-text`                     | `string`                                                                       | `""`                    | Text displayed before the input.                          |
+| `suffix-text`                     | `string`                                                                       | `""`                    | Text displayed after the input.                           |
+| `clearable`                       | `boolean`                                                                      | `false`                 | Show a clear button when editable segments are populated. |
+| `clear-label`                     | `string`                                                                       | `"Clear"`               | Accessible label for the clear button.                    |
+| `datepicker-label`                | `string`                                                                       | `"Open calendar"`       | Accessible label for the calendar button.                 |
+| `timepicker-label`                | `string`                                                                       | `"Open time picker"`    | Accessible label for the timepicker button.               |
+| `confirm-label`                   | `string`                                                                       | `"OK"`                  | Picker confirmation button label.                         |
+| `dismiss-label`                   | `string`                                                                       | `"Cancel"`              | Picker dismissal button label.                            |
+| `calendar-label`                  | `string`                                                                       | `"Select date"`         | Calendar picker header label.                             |
+| `previous-month-label`            | `string`                                                                       | `"Previous month"`      | Calendar previous-month button label.                     |
+| `next-month-label`                | `string`                                                                       | `"Next month"`          | Calendar next-month button label.                         |
+| `previous-year-label`             | `string`                                                                       | `"Previous year"`       | Calendar previous-year button label.                      |
+| `next-year-label`                 | `string`                                                                       | `"Next year"`           | Calendar next-year button label.                          |
+| `previous-multi-year-label`       | `string`                                                                       | `"Previous 24 years"`   | Calendar previous multi-year button label.                |
+| `next-multi-year-label`           | `string`                                                                       | `"Next 24 years"`       | Calendar next multi-year button label.                    |
+| `timepicker-dial-label`           | `string`                                                                       | `"Select time"`         | Timepicker dial mode header.                              |
+| `timepicker-input-label`          | `string`                                                                       | `"Edit time"`           | Timepicker input mode header.                             |
+| `timepicker-mode-toggle-label`    | `string`                                                                       | `"Toggle input picker"` | Accessible label for the timepicker mode toggle.          |
+| `timepicker-period-toggle-label`  | `string`                                                                       | `"AM or PM"`            | Accessible label for the timepicker period toggle.        |
+| `month-label`                     | `string`                                                                       | `"Month"`               | Accessible label for the month segment.                   |
+| `day-label`                       | `string`                                                                       | `"Day"`                 | Accessible label for the day segment.                     |
+| `year-label`                      | `string`                                                                       | `"Year"`                | Accessible label for the year segment.                    |
+| `hour-label`                      | `string`                                                                       | `"Hour"`                | Accessible label for the hour segment and timepicker.     |
+| `minute-label`                    | `string`                                                                       | `"Minute"`              | Accessible label for the minute segment and timepicker.   |
+| `second-label`                    | `string`                                                                       | `"Second"`              | Accessible label for the second segment and timepicker.   |
+| `period-label`                    | `string`                                                                       | `"Period"`              | Accessible label for the period segment.                  |
+
+### Properties
+
+| Property              | Type                        | Description                                                                     |
+| --------------------- | --------------------------- | ------------------------------------------------------------------------------- |
+| `secretMaskFormatter` | `(value: string) => string` | Pure function that formats a concealed placeholder from the displayed segments. |
 
 ### 🧩 Slots
 
-| Slot              | Description                           |
-| ----------------- | ------------------------------------- |
-| `prefix`          | Content before the input.             |
-| `suffix`          | Content after the input.              |
-| `clear-icon`      | Overrides the default clear icon.     |
-| `datepicker-icon` | Overrides the calendar button icon.   |
-| `timepicker-icon` | Overrides the timepicker button icon. |
+| Slot                       | Description                           |
+| -------------------------- | ------------------------------------- |
+| `prefix`                   | Content before the input.             |
+| `suffix`                   | Content after the input.              |
+| `clear-icon`               | Overrides the default clear icon.     |
+| `datepicker-icon`          | Overrides the calendar button icon.   |
+| `timepicker-icon`          | Overrides the timepicker button icon. |
+| `show-secret-icon`         | Overrides the reveal icon.            |
+| `hide-secret-icon`         | Overrides the conceal icon.           |
+| `secret-loading-indicator` | Content shown while loading.          |
 
 ### 🔔 Events
 
-| Event         | Description                                                             |
-| ------------- | ----------------------------------------------------------------------- |
-| `beforeinput` | Before a segmented edit. Cancel the event to prevent a cancelable edit. |
-| `input`       | Dispatched after an edit, including an incomplete entry or a clear.     |
-| `change`      | Dispatched when the user commits a change.                              |
-| `clear`       | Dispatched when the field is cleared, following `input`.                |
-| `invalid`     | Dispatched when constraint validation fails.                            |
+| Event                 | Description                                                             |
+| --------------------- | ----------------------------------------------------------------------- |
+| `beforeinput`         | Before a segmented edit. Cancel the event to prevent a cancelable edit. |
+| `input`               | Dispatched after an edit, including an incomplete entry or a clear.     |
+| `change`              | Dispatched when the user commits a change.                              |
+| `clear`               | Dispatched when the field is cleared, following `input`.                |
+| `invalid`             | Dispatched when constraint validation fails.                            |
+| `secret-beforetoggle` | Before a presentation change. Opening can be canceled.                  |
+| `secret-toggle`       | After a presentation change, with `oldState` and `newState`.            |
 
 Timepicker editing events do not bubble from the field, but confirming a changed selection dispatches `change`.
 Capture listeners can still observe the timepicker's native composed editing events.
@@ -288,50 +346,54 @@ Capture listeners can still observe the timepicker's native composed editing eve
 
 Set these properties on the field to style its form field, input, and action buttons.
 
-| Property                                      | Description                                |
-| --------------------------------------------- | ------------------------------------------ |
-| `--m3e-form-field-font-size`                  | Form field text size.                      |
-| `--m3e-form-field-font-weight`                | Form field text weight.                    |
-| `--m3e-form-field-line-height`                | Form field text line height.               |
-| `--m3e-form-field-tracking`                   | Form field text letter spacing.            |
-| `--m3e-form-field-label-font-size`            | Floating label size.                       |
-| `--m3e-form-field-label-font-weight`          | Floating label weight.                     |
-| `--m3e-form-field-label-line-height`          | Floating label line height.                |
-| `--m3e-form-field-label-tracking`             | Floating label letter spacing.             |
-| `--m3e-form-field-subscript-font-size`        | Hint and error text size.                  |
-| `--m3e-form-field-subscript-font-weight`      | Hint and error text weight.                |
-| `--m3e-form-field-subscript-line-height`      | Hint and error text line height.           |
-| `--m3e-form-field-subscript-tracking`         | Hint and error text letter spacing.        |
-| `--m3e-form-field-color`                      | Form field text color.                     |
-| `--m3e-form-field-subscript-color`            | Hint and error text color.                 |
-| `--m3e-form-field-invalid-color`              | Invalid control color.                     |
-| `--m3e-form-field-focused-outline-color`      | Focused outline color.                     |
-| `--m3e-form-field-focused-color`              | Focused label color.                       |
-| `--m3e-form-field-outline-color`              | Outlined variant outline color.            |
-| `--m3e-form-field-container-color`            | Filled variant background color.           |
-| `--m3e-form-field-hover-container-color`      | Filled variant hover background color.     |
-| `--m3e-form-field-width`                      | Form field width.                          |
-| `--m3e-form-field-icon-size`                  | Prefix, suffix, and action icon size.      |
-| `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control. |
-| `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text. |
-| `--m3e-outlined-form-field-container-shape`   | Outlined container corner radius.          |
-| `--m3e-form-field-container-shape`            | Filled container corner radius.            |
-| `--m3e-form-field-hover-container-opacity`    | Filled variant hover background opacity.   |
-| `--m3e-form-field-disabled-color`             | Disabled text color.                       |
-| `--m3e-form-field-disabled-opacity`           | Disabled text opacity.                     |
-| `--m3e-form-field-disabled-container-color`   | Disabled container background color.       |
-| `--m3e-form-field-disabled-container-opacity` | Disabled container background opacity.     |
-| `--m3e-date-input-color`                      | Date input text color.                     |
-| `--m3e-date-input-disabled-color`             | Disabled date input text color.            |
-| `--m3e-date-input-disabled-opacity`           | Disabled date input text opacity.          |
-| `--m3e-date-input-focused-container-color`    | Focused segment background color.          |
-| `--m3e-date-input-focused-color`              | Focused segment text color.                |
-| `--m3e-calendar-item-special-container-color` | Highlighted date background color.         |
-| `--m3e-calendar-item-special-color`           | Highlighted date text color.               |
-| `--m3e-calendar-item-special-ripple-color`    | Highlighted date ripple color.             |
-| `--m3e-calendar-item-special-hover-color`     | Highlighted date hover state layer.        |
-| `--m3e-calendar-item-special-focus-color`     | Highlighted date focus state layer.        |
-| `--m3e-icon-button-icon-color`                | Action icon color.                         |
-| `--m3e-icon-button-hover-icon-color`          | Action icon color on hover.                |
-| `--m3e-icon-button-focus-icon-color`          | Action icon color on focus.                |
-| `--m3e-icon-button-pressed-icon-color`        | Action icon color when pressed.            |
+| Property                                      | Description                                  |
+| --------------------------------------------- | -------------------------------------------- |
+| `--m3e-form-field-font-size`                  | Form field text size.                        |
+| `--m3e-form-field-font-weight`                | Form field text weight.                      |
+| `--m3e-form-field-line-height`                | Form field text line height.                 |
+| `--m3e-form-field-tracking`                   | Form field text letter spacing.              |
+| `--m3e-form-field-label-font-size`            | Floating label size.                         |
+| `--m3e-form-field-label-font-weight`          | Floating label weight.                       |
+| `--m3e-form-field-label-line-height`          | Floating label line height.                  |
+| `--m3e-form-field-label-tracking`             | Floating label letter spacing.               |
+| `--m3e-form-field-subscript-font-size`        | Hint and error text size.                    |
+| `--m3e-form-field-subscript-font-weight`      | Hint and error text weight.                  |
+| `--m3e-form-field-subscript-line-height`      | Hint and error text line height.             |
+| `--m3e-form-field-subscript-tracking`         | Hint and error text letter spacing.          |
+| `--m3e-form-field-color`                      | Form field text color.                       |
+| `--m3e-form-field-subscript-color`            | Hint and error text color.                   |
+| `--m3e-form-field-invalid-color`              | Invalid control color.                       |
+| `--m3e-form-field-focused-outline-color`      | Focused outline color.                       |
+| `--m3e-form-field-focused-color`              | Focused label color.                         |
+| `--m3e-form-field-outline-color`              | Outlined variant outline color.              |
+| `--m3e-form-field-container-color`            | Filled variant background color.             |
+| `--m3e-form-field-hover-container-color`      | Filled variant hover background color.       |
+| `--m3e-form-field-width`                      | Form field width.                            |
+| `--m3e-form-field-icon-size`                  | Prefix, suffix, and action icon size.        |
+| `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control.   |
+| `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text.   |
+| `--m3e-outlined-form-field-container-shape`   | Outlined container corner radius.            |
+| `--m3e-form-field-container-shape`            | Filled container corner radius.              |
+| `--m3e-form-field-hover-container-opacity`    | Filled variant hover background opacity.     |
+| `--m3e-form-field-disabled-color`             | Disabled text color.                         |
+| `--m3e-form-field-disabled-opacity`           | Disabled text opacity.                       |
+| `--m3e-form-field-disabled-container-color`   | Disabled container background color.         |
+| `--m3e-form-field-disabled-container-opacity` | Disabled container background opacity.       |
+| `--m3e-date-input-color`                      | Date input text color.                       |
+| `--m3e-date-input-disabled-color`             | Disabled date input text color.              |
+| `--m3e-date-input-disabled-opacity`           | Disabled date input text opacity.            |
+| `--m3e-date-input-focused-container-color`    | Focused segment background color.            |
+| `--m3e-date-input-focused-color`              | Focused segment text color.                  |
+| `--m3e-calendar-item-special-container-color` | Highlighted date background color.           |
+| `--m3e-calendar-item-special-color`           | Highlighted date text color.                 |
+| `--m3e-calendar-item-special-ripple-color`    | Highlighted date ripple color.               |
+| `--m3e-calendar-item-special-hover-color`     | Highlighted date hover state layer.          |
+| `--m3e-calendar-item-special-focus-color`     | Highlighted date focus state layer.          |
+| `--m3e-icon-button-icon-color`                | Action icon color.                           |
+| `--m3e-icon-button-hover-icon-color`          | Action icon color on hover.                  |
+| `--m3e-icon-button-focus-icon-color`          | Action icon color on focus.                  |
+| `--m3e-icon-button-pressed-icon-color`        | Action icon color when pressed.              |
+| `--m3e-secret-blackout-color`                 | Color of the blackout overlay.               |
+| `--m3e-secret-blur-radius`                    | Blur radius applied to concealed content.    |
+| `--m3e-secret-noise-color`                    | Opaque background beneath the noise overlay. |
+| `--m3e-secret-noise-texture-color`            | Color of the static noise texture.           |

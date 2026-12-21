@@ -678,6 +678,15 @@ export class M3eDateInputElement
   }
 
   /** @internal */
+  get displayValue(): string {
+    this.ensureRendered();
+    if (this.isEmpty) return "";
+    return [...(this.shadowRoot?.querySelectorAll(".base > .segment") ?? [])]
+      .map((segment) => segment.textContent ?? "")
+      .join("");
+  }
+
+  /** @internal */
   clearValue(): void {
     this.value = null;
     this._buffer = {};
@@ -832,7 +841,7 @@ export class M3eDateInputElement
         if (datepicker?.id) {
           const toggle = root.querySelector(`m3e-datepicker-toggle[for="${datepicker.id}"]`);
           if (toggle && isDisabledMixin(toggle.parentElement)) {
-            toggle.parentElement.disabled = this.disabled || this.readOnly;
+            toggle.parentElement.disabled = this.disabled || this.readOnly || this.inert;
           }
         }
 
@@ -840,7 +849,7 @@ export class M3eDateInputElement
         if (timepicker?.id) {
           const toggle = root.querySelector(`m3e-timepicker-toggle[for="${timepicker.id}"]`);
           if (toggle && isDisabledMixin(toggle.parentElement)) {
-            toggle.parentElement.disabled = this.disabled || this.readOnly;
+            toggle.parentElement.disabled = this.disabled || this.readOnly || this.inert;
           }
         }
       }

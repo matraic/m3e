@@ -7,19 +7,24 @@ import { DesignToken } from "@m3e/web/core";
  * @internal
  */
 export const FormFieldControlStyle = css`
-  outline: unset;
-  border: unset;
-  background-color: transparent;
-  box-shadow: none;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-  color: var(--_form-field-input-color, inherit);
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: unset;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  :host(m3e-form-field) ::slotted(input),
+  :host(m3e-form-field) ::slotted(textarea),
+  :host(m3e-form-field) ::slotted(select),
+  .field .secret input {
+    outline: unset;
+    border: unset;
+    background-color: transparent;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: var(--_form-field-input-color, inherit);
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: unset;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  }
 `;
 
 /**

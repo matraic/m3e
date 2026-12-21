@@ -13,6 +13,21 @@ import "@m3e/web/secret";
 
 ## 🧪 Examples
 
+Format a value for a concealed placeholder.
+
+```ts
+import { formatSecret } from "@m3e/web/secret";
+
+const placeholder = formatSecret("123-45-6789", { mask: "show-last", preserveFormatting: true });
+// "•••-••-6789"
+```
+
+`formatSecret` supports `full`, `show-first`, `show-last`, and `show-first-last`. Its `leading` and `trailing` options
+default to 2 and 4 Unicode code points. If the requested visible count would reveal the whole value, all maskable
+characters are concealed. `preserveFormatting` leaves non-letter, non-number, non-mark characters visible, including
+potentially sensitive symbols. Values consisting only of those characters are fully masked. `fixedLength` replaces a
+full value with a fixed number of mask characters. This formatter does not retrieve or protect the original value.
+
 Display a safe masked value until content is shown.
 
 ```html

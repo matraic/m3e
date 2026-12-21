@@ -6,6 +6,16 @@ Feature: Number field
     When the number field renders
     Then numeric value changes and form reset synchronize immediately
 
+  Scenario: Blurring a native number removes a trailing decimal
+    Given a number field with an initial value in a form
+    When the number field renders
+    Then the native number field displays its committed value without a trailing decimal
+
+  Scenario: Blurring a native number preserves incomplete input
+    Given a number field with an initial value in a form
+    When the number field renders
+    Then incomplete native number input remains invalid on blur
+
   Scenario: Programmatic values update required feedback after validation
     Given a required clearable number field in a form
     When the number field renders
@@ -144,14 +154,22 @@ Feature: Number field
     And the user presses Backspace 8 times from the end of the number field
     Then the number field is empty with a null value
 
-  Scenario: Backspace clears zero with a trailing decimal separator
+  Scenario Outline: Backspace clears the last digit with a trailing decimal separator
     Given a number field with localized formatting
     When the number field renders
     And the application removes the minimum fraction digits
-    And the application sets the number field value to "0"
-    And the user types "," in the number field at caret 1
-    And the user presses "Backspace" in the number field with selection 1 to 1
+    And the application sets the number field value to "<value>"
+    And the user types "," in the number field at caret <integerEnd>
+    And the user presses "Backspace" in the number field with selection <position> to <position>
     Then the number field is empty with a null value
+
+    Examples:
+      | value | integerEnd | position |
+      | 0     | 1          | 1        |
+      | 1     | 1          | 1        |
+      | 1     | 1          | 2        |
+      | -1    | 2          | 2        |
+      | -1    | 2          | 3        |
 
   Scenario Outline: Canceling beforeinput prevents clearing a formatted value
     Given a number field with localized formatting

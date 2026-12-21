@@ -31,9 +31,9 @@
         <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Date Field</m3e-heading>
         <p>
           The <code>m3e-date-field</code> component combines <code>m3e-date-input</code> with
-          <code>m3e-form-field</code> for segmented date and time entry, and integrates <code>m3e-datepicker</code>
-          for date selection and <code>m3e-timepicker</code> for time selection according to its <code>type</code>.
-          It participates in form submission and constraint validation. Use <a href="date-input.html">Date Input</a>,
+          <code>m3e-form-field</code> for segmented date and time entry, and integrates <code>m3e-datepicker</code> for
+          date selection and <code>m3e-timepicker</code> for time selection according to its <code>type</code>. It
+          participates in form submission and constraint validation. Use <a href="date-input.html">Date Input</a>,
           <a href="form-field.html">Form Field</a>, <a href="datepicker.html">Datepicker</a>, and
           <a href="timepicker.html">Timepicker</a> when composing your own field.
         </p>
@@ -64,8 +64,8 @@
 
         <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
         <p>
-          There are two date field appearance variants: <code>outlined</code> (default) and <code>filled</code>. Use
-          the <code>variant</code> attribute to change the appearance.
+          There are two date field appearance variants: <code>outlined</code> (default) and <code>filled</code>. Use the
+          <code>variant</code> attribute to change the appearance.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -110,9 +110,7 @@
         </ul>
 
         <m3e-heading variant="headline" size="small" level="3">Editing modes</m3e-heading>
-        <p>
-          Use <code>type</code> to choose which segments and picker buttons the field provides:
-        </p>
+        <p>Use <code>type</code> to choose which segments and picker buttons the field provides:</p>
         <ul>
           <li><code>date</code> (default) displays date segments and a calendar.</li>
           <li><code>time</code> displays time segments and a timepicker.</li>
@@ -137,12 +135,12 @@
         <m3e-heading variant="headline" size="small" level="3">Date and time pickers</m3e-heading>
         <p>
           In addition to editing the segments, users can open the calendar or timepicker with the field's picker
-          buttons. This can make it easier to choose a date in context or select a time from the available controls.
-          The buttons shown depend on the field's <code>type</code>.
+          buttons. This can make it easier to choose a date in context or select a time from the available controls. The
+          buttons shown depend on the field's <code>type</code>.
         </p>
         <p>
-          In <code>datetime</code> mode, choosing a date preserves the time, and choosing a time preserves the date.
-          The following field starts with both a date and a time so either picker can be used to adjust it.
+          In <code>datetime</code> mode, choosing a date preserves the time, and choosing a time preserves the date. The
+          following field starts with both a date and a time so either picker can be used to adjust it.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -207,9 +205,7 @@
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
-          <pre slot="content">
-&lt;m3e-date-field label="Appointment date" hide-label&gt;&lt;/m3e-date-field&gt;</pre
-          >
+          <pre slot="content">&lt;m3e-date-field label="Appointment date" hide-label&gt;&lt;/m3e-date-field&gt;</pre>
         </m3e-card>
 
         <m3e-heading variant="headline" size="small" level="3">Time entry</m3e-heading>
@@ -257,9 +253,8 @@
 
         <m3e-heading variant="title" size="medium" level="4">Min and max dates</m3e-heading>
         <p>
-          Set <code>min-date</code> and <code>max-date</code> to constrain the permitted range. Values outside the
-          range are invalid, and dates outside the range are disabled in the calendar. Either bound can be used on its
-          own.
+          Set <code>min-date</code> and <code>max-date</code> to constrain the permitted range. Values outside the range
+          are invalid, and dates outside the range are disabled in the calendar. Either bound can be used on its own.
         </p>
         <p>In the following example, the date must be in January 2026.</p>
         <m3e-card variant="outlined" class="showcase">
@@ -283,8 +278,8 @@
         <p>
           Set the <code>blackoutDates</code> property to a function that receives a <code>Date</code> and returns
           <code>true</code> for an unavailable date. Matching values are invalid when entered and disabled in the
-          calendar. Use this for rules that cannot be expressed as a single range, such as weekends or holidays. Set
-          the property after the element has been defined and is available in the document.
+          calendar. Use this for rules that cannot be expressed as a single range, such as weekends or holidays. Set the
+          property after the element has been defined and is available in the document.
         </p>
         <p>In the following example, Saturdays and Sundays are unavailable.</p>
         <m3e-card variant="outlined" class="showcase">
@@ -427,9 +422,9 @@ document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour
 
         <m3e-heading variant="headline" size="small" level="3">Clearable</m3e-heading>
         <p>
-          Use <code>clearable</code> to show a clear button when the field has a value or a partially entered value.
-          Set <code>clear-label</code> for its accessible label and use the <code>clear-icon</code> slot to replace
-          the default icon. Clearing the field dispatches <code>input</code> followed by <code>clear</code>.
+          Use <code>clearable</code> to show a clear button when the field has a value or a partially entered value. Set
+          <code>clear-label</code> for its accessible label and use the <code>clear-icon</code> slot to replace the
+          default icon. Clearing the field dispatches <code>input</code> followed by <code>clear</code>.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -484,7 +479,9 @@ document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour
           <code>Date</code> as an ISO timestamp in UTC, so the submitted string can have a different date or time from
           the local value. Reset restores the initial value, and disabled fields are excluded from submission.
         </p>
-        <p>In the following example, submit an appointment to see its serialized value, or reset the form to clear it.</p>
+        <p>
+          In the following example, submit an appointment to see its serialized value, or reset the form to clear it.
+        </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <form id="date-field-form" class="date-field-form">
@@ -576,14 +573,435 @@ document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour
           >
         </m3e-card>
 
+        <m3e-heading variant="headline" size="medium" level="2">Protecting sensitive data</m3e-heading>
+        <p>
+          Use secret mode to visually conceal sensitive values and reveal them on demand. Applications remain
+          responsible for authorizing access and protecting the underlying data.
+        </p>
+        <m3e-callout>
+          <span slot="label">Visual concealment, not security</span>
+          Secret mode does not change the field's value, validation, or form submission. The value remains available in
+          the DOM. Supply protected values only after authorization.
+        </m3e-callout>
+
+        <m3e-heading variant="headline" size="small" level="3">Secret content</m3e-heading>
+        <p>
+          Add <code>secret</code> to conceal date and time segments. Choose <code>blackout</code>, <code>blur</code>,
+          <code>noise</code>, or <code>none</code> with <code>secret-variant</code>. Use
+          <code>secret-placeholder</code> for safe replacement text. With <code>none</code> and no replacement, the
+          value remains visible. The segments and picker buttons are unavailable while concealed.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field
+              label="Date of birth"
+              value="1990-01-15"
+              secret
+              secret-variant="none"
+              secret-placeholder="Saved date"
+            ></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Date of birth" value="1990-01-15" secret secret-variant="none"
+  secret-placeholder="Saved date"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Generated secret placeholders</m3e-heading>
+        <p>
+          Set <code>secret-mask</code> to <code>full</code>, <code>show-first</code>, <code>show-last</code>, or
+          <code>show-first-last</code> to generate a placeholder from the displayed segments, including partial entries.
+          Segment order follows the locale. Use <code>secret-mask-leading</code> and
+          <code>secret-mask-trailing</code> to configure visible characters. Short values are fully masked when those
+          counts would reveal every character.
+        </p>
+        <p>
+          <code>secret-mask-preserve-formatting</code> leaves non-letter, non-number, non-mark characters visible,
+          including potentially sensitive symbols. Use <code>secret-mask-fixed-length</code> with a full mask to conceal
+          the displayed length. An explicit nonempty <code>secret-placeholder</code> takes precedence over generated
+          content. Set <code>secretMaskFormatter</code> to a pure function for a custom pattern.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field
+              label="Date of birth"
+              value="1990-01-15"
+              secret
+              secret-variant="none"
+              secret-mask="full"
+              secret-mask-preserve-formatting
+            ></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Date of birth" value="1990-01-15" secret secret-variant="none"
+  secret-mask="full" secret-mask-preserve-formatting&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">On-demand secret content</m3e-heading>
+        <p>
+          Cancel opening in <code>secret-beforetoggle</code> to load an authorized value, then set
+          <code>secretOpen</code> to <code>true</code>. Set <code>secret-loading</code> while loading and provide a
+          <code>secret-loading-indicator</code> to replace the visibility icon. Use <code>secret-toggle</code> to clear
+          a retrieved value when concealed. Both events expose <code>oldState</code> and <code>newState</code>.
+          Customize the visibility button with <code>show-secret-label</code>, <code>hide-secret-label</code>,
+          <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field
+              id="secret-on-demand"
+              label="Date of birth"
+              secret
+              secret-variant="none"
+              secret-placeholder="Saved date"
+            >
+              <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
+            </m3e-date-field>
+            <p id="secret-status" role="status"></p>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field id="secret-on-demand" label="Date of birth" secret secret-variant="none"
+  secret-placeholder="Saved date"&gt;
+  &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
+&lt;/m3e-date-field&gt;
+&lt;p id="secret-status" role="status"&gt;&lt;/p&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const secretDate = document.querySelector("#secret-on-demand");
+const secretStatus = document.querySelector("#secret-status");
+let secretLoaded = false;
+
+secretDate.addEventListener("secret-beforetoggle", (e) =&gt; {
+  if (e.newState !== "open" || secretLoaded) return;
+  e.preventDefault();
+  if (secretDate.secretLoading) return;
+  secretDate.secretLoading = true;
+  secretStatus.textContent = "Loading date.";
+  setTimeout(() =&gt; {
+    secretDate.value = new Date(2026, 0, 15);
+    secretLoaded = true;
+    secretDate.secretLoading = false;
+    secretDate.secretOpen = true;
+    secretStatus.textContent = "Date shown.";
+  }, 1500);
+});
+
+secretDate.addEventListener("secret-toggle", (e) =&gt; {
+  if (e.newState === "closed") {
+    secretLoaded = false;
+    secretDate.value = null;
+    secretStatus.textContent = "Date hidden.";
+  }
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Read-only and disabled</m3e-heading>
+        <p>
+          A <code>readonly</code> secret field can be revealed and concealed, but its value cannot be edited and its
+          pickers remain disabled. A <code>disabled</code> secret field is concealed and has no visibility button.
+          Disabling a revealed field conceals it.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field
+              label="Read-only date"
+              value="1990-01-15"
+              secret
+              secret-variant="none"
+              secret-placeholder="Saved date"
+              readonly
+            ></m3e-date-field>
+            <m3e-date-field
+              label="Disabled date"
+              value="1990-01-15"
+              secret
+              secret-variant="none"
+              secret-placeholder="Saved date"
+              disabled
+            ></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Read-only date" value="1990-01-15" secret secret-variant="none"
+  secret-placeholder="Saved date" readonly&gt;&lt;/m3e-date-field&gt;
+&lt;m3e-date-field label="Disabled date" value="1990-01-15" secret secret-variant="none"
+  secret-placeholder="Saved date" disabled&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Forms</m3e-heading>
+        <p>
+          A named, enabled secret field contributes its current value to form data whether concealed or revealed. An
+          empty date field has no form value. A secret placeholder does not set the field's value and does not satisfy
+          <code>required</code>. Constraint validation still applies while concealed and targets the visibility button
+          if the field is invalid. Reset restores the initial value.
+        </p>
+
+        <m3e-heading variant="title" size="medium" level="4">Constraint validation</m3e-heading>
+        <p>
+          The field's actual value must satisfy <code>required</code> and the configured date limits. Submit the sample
+          date, then reveal and clear it or choose a date outside 2026 before submitting again. Reset restores the
+          sample.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="secret-validation-form" class="date-field-form">
+              <m3e-date-field
+                id="secret-validation-date"
+                label="Date"
+                name="date"
+                value="2026-01-15"
+                min-date="2026-01-01"
+                max-date="2026-12-31"
+                secret
+                secret-variant="none"
+                secret-placeholder="Saved date"
+                required
+                clearable
+              ></m3e-date-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="secret-validation-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form id="secret-validation-form"&gt;
+  &lt;m3e-date-field id="secret-validation-date" label="Date" name="date" value="2026-01-15"
+    min-date="2026-01-01" max-date="2026-12-31" secret secret-variant="none"
+    secret-placeholder="Saved date" required clearable&gt;&lt;/m3e-date-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+  &lt;output id="secret-validation-result" aria-live="polite"&gt;&lt;/output&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const validationForm = document.querySelector("#secret-validation-form");
+const validationDate = document.querySelector("#secret-validation-date");
+const validationResult = document.querySelector("#secret-validation-result");
+
+validationDate.addEventListener("input", () =&gt; {
+  validationResult.textContent = "";
+});
+validationDate.addEventListener("invalid", () =&gt; {
+  validationResult.textContent = "Enter a date in 2026.";
+});
+validationForm.addEventListener("submit", (e) =&gt; {
+  e.preventDefault();
+  validationResult.textContent = `Submitted sample date: ${new FormData(validationForm).get("date")}`;
+});
+validationForm.addEventListener("reset", () =&gt; {
+  validationResult.textContent = "";
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">On-demand loading of a saved value</m3e-heading>
+        <p>
+          A saved value can remain on the server until the user asks to reveal it. Before loading, this form omits the
+          empty field so the server can keep the saved value. Once loaded, the value can be edited and is included in
+          form data, even if it is concealed again or has not been changed. The field becomes required after loading.
+          Reset clears the value and cancels any pending load.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="secret-on-demand-form" class="date-field-form">
+              <m3e-date-field
+                id="secret-on-demand-date"
+                label="Date"
+                name="date"
+                secret
+                secret-variant="none"
+                secret-placeholder="Saved date"
+                secret-mask="full"
+                secret-mask-preserve-formatting
+                clearable
+              >
+                <m3e-loading-indicator slot="secret-loading-indicator"></m3e-loading-indicator>
+              </m3e-date-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <output id="secret-on-demand-status" aria-live="polite">Date saved.</output>
+              <output id="secret-on-demand-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form id="secret-on-demand-form"&gt;
+  &lt;m3e-date-field id="secret-on-demand-date" label="Date" name="date" secret secret-variant="none"
+    secret-placeholder="Saved date" secret-mask="full" secret-mask-preserve-formatting clearable&gt;
+    &lt;m3e-loading-indicator slot="secret-loading-indicator"&gt;&lt;/m3e-loading-indicator&gt;
+  &lt;/m3e-date-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+  &lt;output id="secret-on-demand-status" aria-live="polite"&gt;Date saved.&lt;/output&gt;
+  &lt;output id="secret-on-demand-result" aria-live="polite"&gt;&lt;/output&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const onDemandForm = document.querySelector("#secret-on-demand-form");
+const onDemandDate = document.querySelector("#secret-on-demand-date");
+const onDemandStatus = document.querySelector("#secret-on-demand-status");
+const onDemandResult = document.querySelector("#secret-on-demand-result");
+let onDemandLoaded = false;
+let onDemandTimer;
+
+onDemandDate.addEventListener("secret-beforetoggle", (e) =&gt; {
+  if (e.newState !== "open" || onDemandLoaded) return;
+  e.preventDefault();
+  if (onDemandDate.secretLoading) return;
+  onDemandDate.secretLoading = true;
+  onDemandStatus.textContent = "Loading date.";
+  onDemandTimer = setTimeout(() =&gt; {
+    onDemandDate.value = new Date(2026, 0, 15);
+    onDemandDate.secretPlaceholder = "";
+    onDemandDate.required = true;
+    onDemandLoaded = true;
+    onDemandDate.secretLoading = false;
+    onDemandDate.secretOpen = true;
+    onDemandStatus.textContent = "Date loaded.";
+    onDemandResult.textContent = "";
+    onDemandTimer = undefined;
+  }, 1500);
+});
+onDemandDate.addEventListener("input", () =&gt; {
+  onDemandResult.textContent = "";
+});
+onDemandDate.addEventListener("invalid", () =&gt; {
+  onDemandResult.textContent = "Enter a complete date.";
+});
+onDemandForm.addEventListener("submit", (e) =&gt; {
+  e.preventDefault();
+  const data = new FormData(onDemandForm);
+  onDemandResult.textContent = data.has("date")
+    ? "Loaded date included in form data."
+    : "Date omitted from form data. The saved value would be kept.";
+});
+onDemandForm.addEventListener("reset", () =&gt; {
+  clearTimeout(onDemandTimer);
+  onDemandTimer = undefined;
+  onDemandLoaded = false;
+  onDemandDate.secretLoading = false;
+  onDemandDate.secretOpen = false;
+  onDemandDate.secretPlaceholder = "Saved date";
+  onDemandDate.required = false;
+  onDemandStatus.textContent = "Date saved.";
+  onDemandResult.textContent = "";
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Replacing a saved value</m3e-heading>
+        <p>
+          An application can show server-provided status and an approved <code>secret-placeholder</code> without loading
+          a saved value. The field is empty and lets the user enter a replacement. An empty field has no form value. The
+          server must interpret omission as keeping the saved value. If deletion is supported, it needs a separate
+          explicit action and an authorized server request.
+        </p>
+        <p>
+          Submit with the field empty, then reveal it and enter a replacement. Use the button to simulate having no
+          saved value, making the field required. Reset restores the initial saved-value state.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <form id="secret-replacement-form" class="date-field-form">
+              <m3e-date-field
+                id="secret-replacement-date"
+                label="Replacement date"
+                name="date"
+                secret
+                secret-variant="none"
+                secret-placeholder="Saved date"
+              ></m3e-date-field>
+              <m3e-button variant="filled" type="submit">Submit</m3e-button>
+              <m3e-button type="reset">Reset</m3e-button>
+              <m3e-button id="toggle-saved-date" type="button">Simulate no saved value</m3e-button>
+              <output id="secret-replacement-status" aria-live="polite">Date saved.</output>
+              <output id="secret-replacement-result" aria-live="polite"></output>
+            </form>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;form id="secret-replacement-form"&gt;
+  &lt;m3e-date-field id="secret-replacement-date" label="Replacement date" name="date" secret
+    secret-variant="none" secret-placeholder="Saved date"&gt;&lt;/m3e-date-field&gt;
+  &lt;m3e-button variant="filled" type="submit"&gt;Submit&lt;/m3e-button&gt;
+  &lt;m3e-button type="reset"&gt;Reset&lt;/m3e-button&gt;
+  &lt;m3e-button id="toggle-saved-date" type="button"&gt;Simulate no saved value&lt;/m3e-button&gt;
+  &lt;output id="secret-replacement-status" aria-live="polite"&gt;Date saved.&lt;/output&gt;
+  &lt;output id="secret-replacement-result" aria-live="polite"&gt;&lt;/output&gt;
+&lt;/form&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+const replacementForm = document.querySelector("#secret-replacement-form");
+const replacementDate = document.querySelector("#secret-replacement-date");
+const replacementStatus = document.querySelector("#secret-replacement-status");
+const replacementResult = document.querySelector("#secret-replacement-result");
+const toggleSavedDate = document.querySelector("#toggle-saved-date");
+let hasSavedDate = true;
+
+function updateSavedDate() {
+  replacementDate.required = !hasSavedDate;
+  replacementDate.secretPlaceholder = hasSavedDate ? "Saved date" : "";
+  replacementStatus.textContent = hasSavedDate ? "Date saved." : "No date saved.";
+  toggleSavedDate.textContent = hasSavedDate ? "Simulate no saved value" : "Simulate a saved value";
+  replacementResult.textContent = "";
+}
+toggleSavedDate.addEventListener("click", () =&gt; {
+  hasSavedDate = !hasSavedDate;
+  updateSavedDate();
+});
+replacementDate.addEventListener("input", () =&gt; {
+  replacementResult.textContent = "";
+});
+replacementDate.addEventListener("invalid", () =&gt; {
+  replacementResult.textContent = "Enter a complete date.";
+});
+replacementForm.addEventListener("submit", (e) =&gt; {
+  e.preventDefault();
+  const data = new FormData(replacementForm);
+  replacementResult.textContent = data.has("date")
+    ? "Replacement included in form data."
+    : "Date omitted from form data. The saved value would be kept.";
+});
+replacementForm.addEventListener("reset", () =&gt; {
+  hasSavedDate = true;
+  replacementDate.secretOpen = false;
+  updateSavedDate();
+});</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
         <p>
-          <code>m3e-date-field</code> is a composite of <code>m3e-date-input</code> and
-          <code>m3e-form-field</code>, with integrated <code>m3e-datepicker</code> and
-          <code>m3e-timepicker</code> support according to its <code>type</code>. It uses these components'
-          accessibility behavior rather than introducing a separate interaction pattern. See
-          <a href="date-input.html">Date Input</a> for segment roles, keyboard editing, and validation,
-          <a href="form-field.html">Form Field</a> for hint and error descriptions, and
+          <code>m3e-date-field</code> is a composite of <code>m3e-date-input</code> and <code>m3e-form-field</code>,
+          with integrated <code>m3e-datepicker</code> and <code>m3e-timepicker</code> support according to its
+          <code>type</code>. It uses these components' accessibility behavior rather than introducing a separate
+          interaction pattern. See <a href="date-input.html">Date Input</a> for segment roles, keyboard editing, and
+          validation, <a href="form-field.html">Form Field</a> for hint and error descriptions, and
           <a href="datepicker.html">Datepicker</a> and <a href="timepicker.html">Timepicker</a> for picker interaction.
         </p>
         <p>
@@ -592,8 +1010,8 @@ document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour
           <code>clearable</code>, use <code>clear-label</code> to give its clear button an appropriate accessible name.
         </p>
         <p>
-          Use <code>hint-text</code> for instructions and <code>error-text</code> for validation feedback. The
-          composed form field associates these descriptions with the date input.
+          Use <code>hint-text</code> for instructions and <code>error-text</code> for validation feedback. The composed
+          form field associates these descriptions with the date input.
         </p>
         <p>
           Customize segment labels such as <code>month-label</code>, <code>day-label</code>, and

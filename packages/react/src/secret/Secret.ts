@@ -2,7 +2,7 @@ import React from "react";
 import { createComponent, EventName } from "@lit/react";
 
 import { M3eSecretElement } from "@m3e/web/secret";
-export type { M3eSecretElement, SecretVariant } from "@m3e/web/secret";
+export type { M3eSecretElement, SecretMask, SecretMaskOptions, SecretVariant } from "@m3e/web/secret";
 
 /**
  * React binding for the `m3e-secret` Web Component from `@m3e/web/secret`.
