@@ -111,10 +111,10 @@ Feature: Secret text fields
     When the application supplies a secret text field value while concealed
     Then the secret text field label is floating
 
-  Scenario: Opening can be deferred for authorized loading
+  Scenario: Reveal can be deferred for authorized loading
     Given a text field with secret content
     When the text field renders
-    And the application defers secret text field opening
+    And the application defers secret text field reveal
     And the user reveals the secret text field
     Then the secret text field is concealed
     When the user reveals the secret text field
@@ -125,11 +125,11 @@ Feature: Secret text fields
     Then the secret text field is concealed
     And secret text field lifecycle events describe completed changes without edit events
 
-  Scenario: Programmatic opening can also be canceled
+  Scenario: Programmatic reveal can also be canceled
     Given a text field with secret content
     When the text field renders
-    And the application defers secret text field opening
-    And the application requests secret text field opening
+    And the application defers secret text field reveal
+    And the application requests secret text field reveal
     Then the secret text field is concealed
     And the secret text field has requested data once
 

@@ -452,10 +452,19 @@ document.querySelector("#select-first-name").addEventListener("click", () =&gt; 
           <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
         </p>
         <p>
-          Set <code>secret-open</code> to control the reveal state. For on-demand loading, cancel opening in
-          <code>secret-beforetoggle</code>, supply the authorized value, then set <code>secretOpen</code> to
-          <code>true</code>. Use <code>secret-toggle</code> to clear retrieved values when concealed. Both events expose
-          <code>oldState</code> and <code>newState</code>. Closing cannot be canceled.
+          Set <code>secret-revealed</code> to control the reveal state. For on-demand loading, listen for
+          <code>revealing</code>, which fires before content is shown. If the value is not ready, call
+          <code>preventDefault()</code> synchronously to keep the field concealed while an authorized request runs. Set
+          <code>secret-loading</code> while waiting and provide a <code>secret-loading-indicator</code> to replace the
+          visibility icon. This also lets the application prevent repeated requests while loading.
+        </p>
+        <p>
+          When the request succeeds, assign the value, clear <code>secret-loading</code>, then set
+          <code>secretRevealed</code> to <code>true</code> to reveal it. If the request fails, clear the loading state
+          and leave the field concealed so the user can retry. Use <code>concealed</code> to clear a retrieved value
+          when it should no longer be retained. Concealing happens after the state changes and cannot be canceled.
+          Customize the visibility button with <code>show-secret-label</code>, <code>hide-secret-label</code>,
+          <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -508,13 +517,19 @@ document.querySelector("#select-first-name").addEventListener("click", () =&gt; 
 
         <m3e-heading variant="headline" size="small" level="3">On-demand secret content</m3e-heading>
         <p>
-          Set <code>secret-loading</code> while a request is pending. The visibility button remains focused and prevents
-          repeated activation. Provide a <code>secret-loading-indicator</code> to replace its icon during the request.
-          Without one, the visibility icon remains. Use a status message to announce loading and errors.
+          Listen for <code>revealing</code> when the user requests the value. This event fires before the field reveals
+          it, so an application can cancel the request while it retrieves an authorized value. Call
+          <code>preventDefault()</code> synchronously when the value is not ready, then set
+          <code>secret-loading</code> to show the loading state. Provide a <code>secret-loading-indicator</code> to
+          replace the visibility icon while the request is in progress.
         </p>
         <p>
-          This example simulates a delayed response. Applications must authorize requests and clear retrieved values
-          when appropriate. If a pending request can be canceled, abort it or ignore its result.
+          After a successful request, assign the value, clear <code>secret-loading</code>, then set
+          <code>secretRevealed</code> to <code>true</code>. The property change reveals it without requiring another
+          user action. If retrieval fails, clear the loading state and leave the value concealed so the user can retry.
+          Listen for <code>concealed</code> to discard the retrieved value and reset the loaded flag. Concealing cannot
+          be canceled. Customize the visibility button with <code>show-secret-label</code>,
+          <code>hide-secret-label</code>, <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -545,20 +560,19 @@ const account = document.querySelector("#on-demand-account");
 const status = document.querySelector("#on-demand-status");
 let loaded = false;
 
-account.addEventListener("secret-beforetoggle", (e) =&gt; {
-  if (e.newState !== "open" || loaded) return;
+account.addEventListener("revealing", (e) =&gt; {
+  if (loaded) return;
   e.preventDefault();
   if (!account.secretLoading) loadAccount();
 });
 
-account.addEventListener("secret-toggle", (e) =&gt; {
-  if (e.newState === "closed") {
-    loaded = false;
-    account.value = "";
-    status.textContent = "Account number hidden.";
-  } else {
-    status.textContent = "Account number shown.";
-  }
+account.addEventListener("concealed", () =&gt; {
+  loaded = false;
+  account.value = "";
+  status.textContent = "Account number hidden.";
+});
+account.addEventListener("revealed", () =&gt; {
+  status.textContent = "Account number shown.";
 });
 
 async function loadAccount() {
@@ -569,7 +583,7 @@ async function loadAccount() {
     const value = await new Promise((resolve) =&gt; setTimeout(() =&gt; resolve("0000 1234"), 1500));
     account.value = value;
     loaded = true;
-    account.secretOpen = true;
+    account.secretRevealed = true;
   } catch (e) {
     console.error("Failed to load account number:", e);
     status.textContent = "Unable to load account number. Try again.";
@@ -770,8 +784,8 @@ const onDemandResult = document.querySelector("#on-demand-secret-result");
 let onDemandLoaded = false;
 let onDemandTimer;
 
-onDemandField.addEventListener("secret-beforetoggle", (e) =&gt; {
-  if (e.newState !== "open" || onDemandLoaded) return;
+onDemandField.addEventListener("revealing", (e) =&gt; {
+  if (onDemandLoaded) return;
   e.preventDefault();
   if (onDemandField.secretLoading) return;
 
@@ -783,7 +797,7 @@ onDemandField.addEventListener("secret-beforetoggle", (e) =&gt; {
     onDemandField.required = true;
     onDemandLoaded = true;
     onDemandField.secretLoading = false;
-    onDemandField.secretOpen = true;
+    onDemandField.secretRevealed = true;
     onDemandStatus.textContent = "Account number loaded.";
     onDemandResult.textContent = "";
     onDemandTimer = undefined;
@@ -812,7 +826,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
   onDemandTimer = undefined;
   onDemandLoaded = false;
   onDemandField.secretLoading = false;
-  onDemandField.secretOpen = false;
+  onDemandField.secretRevealed = false;
   onDemandField.secretPlaceholder = "●●●● 1234";
   onDemandField.required = false;
   onDemandStatus.textContent = "Account number saved.";
@@ -919,7 +933,7 @@ savedSecretForm.addEventListener("submit", (e) =&gt; {
 
 savedSecretForm.addEventListener("reset", () =&gt; {
   hasSavedAccount = true;
-  savedSecretField.secretOpen = false;
+  savedSecretField.secretRevealed = false;
   updateSavedState();
 });</pre
           >

@@ -36,7 +36,8 @@ export class M3eSecretToggleElement extends HtmlFor(ActionElementBase) {
     this.#controlledId = this.htmlFor ?? undefined;
 
     if (control instanceof M3eSecretElement) {
-      control.addEventListener("toggle", this.#toggleHandler);
+      control.addEventListener("revealed", this.#toggleHandler);
+      control.addEventListener("concealed", this.#toggleHandler);
     }
 
     if (this.#trigger && this.#controlledId) {
@@ -49,7 +50,8 @@ export class M3eSecretToggleElement extends HtmlFor(ActionElementBase) {
 
   /** @inheritdoc */
   override detach(): void {
-    this.control?.removeEventListener("toggle", this.#toggleHandler);
+    this.control?.removeEventListener("revealed", this.#toggleHandler);
+    this.control?.removeEventListener("concealed", this.#toggleHandler);
 
     if (this.#trigger) {
       if (this.#controlledId) {
@@ -68,10 +70,10 @@ export class M3eSecretToggleElement extends HtmlFor(ActionElementBase) {
     const control = this.control;
     if (!(control instanceof M3eSecretElement)) return;
 
-    control.open = !control.open;
+    control.revealed = !control.revealed;
     await waitForUpdate(control);
 
-    // Canceled openings do not emit toggle, so synchronize the button after the request settles.
+    // A canceled reveal has no post-change event, so synchronize after the request settles.
     if (this.control === control) await this.#updateToggle();
   }
 
@@ -80,7 +82,7 @@ export class M3eSecretToggleElement extends HtmlFor(ActionElementBase) {
     const trigger = this.#trigger;
     if (!trigger) return;
 
-    const selected = this.control instanceof M3eSecretElement && this.control.open;
+    const selected = this.control instanceof M3eSecretElement && this.control.revealed;
     trigger.ariaExpanded = `${selected}`;
 
     if (trigger.hasAttribute("toggle")) {

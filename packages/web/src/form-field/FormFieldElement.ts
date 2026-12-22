@@ -824,7 +824,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     target: null,
     config: {
       attributes: true,
-      attributeFilter: ["open", "slot"],
+      attributeFilter: ["revealed", "slot"],
       childList: true,
       characterData: true,
       subtree: true,
@@ -927,7 +927,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
         ? this.#control.shouldLabelFloat === true
         : (typeof this.#control?.value == "string" && this.#control.value.length > 0) ||
           (this.#control instanceof HTMLInputElement && this.#control.validity.badInput)) ||
-      (this.#secret?.open === false &&
+      (this.#secret?.revealed === false &&
         [...this.#secret.children].some((element) => element.slot === "placeholder" && !!getTextContent(element, true)))
     );
   }

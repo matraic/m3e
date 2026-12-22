@@ -17,7 +17,7 @@ Given("a text field with secret content", ({ textField }) => {
   textField.markup = secretFieldMarkup();
 });
 Then("the secret text field is concealed", async ({ textField }) => {
-  await expect(textField.field).toHaveJSProperty("secretOpen", false);
+  await expect(textField.field).toHaveJSProperty("secretRevealed", false);
   await expect(textField.input).toBeHidden();
   await expect(textField.input).toHaveJSProperty("inert", true);
   await expect(textField.field.getByText("•••• 1234", { exact: true })).toBeVisible();
@@ -36,7 +36,7 @@ When("the user reveals the secret text field", async ({ textField, page }) => {
   await page.keyboard.press("Enter");
 });
 Then("the secret text field is revealed", async ({ textField }) => {
-  await expect(textField.field).toHaveJSProperty("secretOpen", true);
+  await expect(textField.field).toHaveJSProperty("secretRevealed", true);
   await expect(textField.input).toBeVisible();
   await expect(textField.input).toHaveJSProperty("inert", false);
   await expect(textField.field.getByRole("button", { name: "Hide secret", exact: true })).toHaveAttribute(
@@ -78,7 +78,7 @@ When("the application loads a required secret text field value", async ({ textFi
     if (!field.form) throw new Error("Secret text field form is missing.");
     field.form.addEventListener("reset", () => {
       field.required = false;
-      field.secretOpen = false;
+      field.secretRevealed = false;
     });
     field.value = "0000 1234";
     field.required = true;
@@ -209,12 +209,10 @@ When("the application selects a fixed-length full secret mask", async ({ textFie
   });
 });
 
-When("the application defers secret text field opening", async ({ textField }) => {
+When("the application defers secret text field reveal", async ({ textField }) => {
   await textField.field.evaluate((field: M3eTextFieldElement) => {
     const events: {
       type: string;
-      oldState: string;
-      newState: string;
       cancelable: boolean;
       native: boolean;
       ready: boolean;
@@ -226,29 +224,20 @@ When("the application defers secret text field opening", async ({ textField }) =
         field.setAttribute("data-secret-edits", String(Number(field.getAttribute("data-secret-edits")) + 1));
       });
     }
-    for (const type of ["secret-beforetoggle", "secret-toggle"] as const) {
+    for (const type of ["revealing", "revealed", "concealed"] as const) {
       field.addEventListener(type, (e) => {
         events.push({
           type,
-          oldState: e.oldState,
-          newState: e.newState,
           cancelable: e.cancelable,
-          native: e instanceof ToggleEvent && e.target === field && e.bubbles && e.composed,
-          ready:
-            type !== "secret-toggle" || field.shadowRoot?.querySelector("input")?.inert === (e.newState === "closed"),
+          native: e.constructor === Event && e.target === field && e.bubbles && e.composed,
+          ready: type === "revealing" || field.shadowRoot?.querySelector("input")?.inert === (type === "concealed"),
         });
         field.setAttribute("data-secret-events", JSON.stringify(events));
-        if (type === "secret-beforetoggle") {
-          if (e.newState === "closed") e.preventDefault();
-          else if (!field.hasAttribute("data-secret-ready")) {
-            e.preventDefault();
-            if (!field.hasAttribute("data-secret-pending")) {
-              field.setAttribute("data-secret-pending", "");
-              field.setAttribute(
-                "data-secret-requests",
-                String(Number(field.getAttribute("data-secret-requests")) + 1),
-              );
-            }
+        if (type === "revealing" && !field.hasAttribute("data-secret-ready")) {
+          e.preventDefault();
+          if (!field.hasAttribute("data-secret-pending")) {
+            field.setAttribute("data-secret-pending", "");
+            field.setAttribute("data-secret-requests", String(Number(field.getAttribute("data-secret-requests")) + 1));
           }
         }
       });
@@ -262,7 +251,7 @@ When("the application supplies secret text field data", async ({ textField }) =>
   await textField.field.evaluate(async (field: M3eTextFieldElement) => {
     field.setAttribute("data-secret-ready", "");
     field.value = "0000 5678";
-    field.secretOpen = true;
+    field.secretRevealed = true;
     await field.updateComplete;
   });
 });
@@ -272,27 +261,20 @@ Then("secret text field lifecycle events describe completed changes without edit
   if (!serialized) throw new Error("Secret field events are missing.");
   const events: {
     type: string;
-    oldState: string;
-    newState: string;
     cancelable: boolean;
     native: boolean;
     ready: boolean;
   }[] = JSON.parse(serialized);
-  expect(events.filter((e) => e.type === "secret-toggle").map((e) => [e.oldState, e.newState])).toEqual([
-    ["closed", "open"],
-    ["open", "closed"],
+  expect(events.filter((e) => e.type === "revealed" || e.type === "concealed").map((e) => e.type)).toEqual([
+    "revealed",
+    "concealed",
   ]);
   expect(events.every((e) => e.native && e.ready)).toBe(true);
-  expect(events.filter((e) => e.type === "secret-beforetoggle").map((e) => e.cancelable)).toEqual([
-    true,
-    true,
-    true,
-    false,
-  ]);
+  expect(events.filter((e) => e.type === "revealing").map((e) => e.cancelable)).toEqual([true, true, true]);
 });
-When("the application requests secret text field opening", async ({ textField }) => {
+When("the application requests secret text field reveal", async ({ textField }) => {
   await textField.field.evaluate(async (field: M3eTextFieldElement) => {
-    field.secretOpen = true;
+    field.secretRevealed = true;
     await field.updateComplete;
   });
 });
@@ -300,9 +282,10 @@ When("the application requests secret text field opening", async ({ textField })
 Given("an initially revealed secret text field", ({ textField }) => {
   textField.markup = `<script>
     window.secretStartupEvents = 0;
-    document.addEventListener("secret-beforetoggle", () => window.secretStartupEvents++);
-    document.addEventListener("secret-toggle", () => window.secretStartupEvents++);
-  </script>${secretFieldMarkup("secret-open")}`;
+    document.addEventListener("revealing", () => window.secretStartupEvents++);
+    document.addEventListener("revealed", () => window.secretStartupEvents++);
+    document.addEventListener("concealed", () => window.secretStartupEvents++);
+  </script>${secretFieldMarkup("secret-revealed")}`;
 });
 Then("the secret text field has not dispatched startup events", async ({ page }) => {
   expect(
@@ -341,7 +324,7 @@ Then("newly connected secret text fields can be focused and validated immediatel
     [false, true].map((open) => {
       const field = document.createElement("m3e-text-field");
       field.secret = true;
-      field.secretOpen = open;
+      field.secretRevealed = open;
       field.required = true;
       document.body.append(field);
       field.focus();
@@ -392,7 +375,7 @@ When("the application starts loading secret text field content", async ({ textFi
     if (!button) throw new Error("Secret toggle is missing.");
     button.setAttribute("data-loading-test", "");
     field.setAttribute("data-loading-requests", "0");
-    field.addEventListener("secret-beforetoggle", () => {
+    field.addEventListener("revealing", () => {
       field.setAttribute("data-loading-requests", String(Number(field.getAttribute("data-loading-requests")) + 1));
     });
     field.secretLoading = true;
@@ -454,7 +437,7 @@ When("the user attempts to reveal the loading secret text field", async ({ textF
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 });
 Then("the secret text field remains concealed without a toggle request", async ({ textField }) => {
-  await expect(textField.field).toHaveJSProperty("secretOpen", false);
+  await expect(textField.field).toHaveJSProperty("secretRevealed", false);
   await expect(textField.field).toHaveAttribute("data-loading-requests", "0");
   await expect(textField.field.getByRole("button", { name: "Show secret" })).toBeFocused();
 });
@@ -462,7 +445,7 @@ When("the application finishes loading secret text field content", async ({ text
   await textField.field.evaluate(async (field: M3eTextFieldElement) => {
     field.value = "0000 5678";
     field.secretLoading = false;
-    field.secretOpen = true;
+    field.secretRevealed = true;
     await field.updateComplete;
   });
 });
@@ -533,7 +516,7 @@ Then("switching to a password bypasses secret mode and reuses the visibility ico
   await textField.field.evaluate(async (field: M3eTextFieldElement) => {
     field.type = "password";
     field.passwordToggle = true;
-    field.secretOpen = true;
+    field.secretRevealed = true;
     field.secretLoading = true;
     await field.updateComplete;
   });
@@ -559,14 +542,14 @@ Then(
       if (!input) throw new Error("Secret input is missing.");
       field.setCustomValidity("Custom validation");
       field.setSelectionRange(1, 3);
-      field.secretOpen = true;
+      field.secretRevealed = true;
       await field.updateComplete;
       field.disabled = true;
       await field.updateComplete;
-      const disabledClosed = !field.secretOpen && !field.shadowRoot?.querySelector("#secret-toggle");
+      const disabledClosed = !field.secretRevealed && !field.shadowRoot?.querySelector("#secret-toggle");
       field.disabled = false;
       await field.updateComplete;
-      const enabledClosed = !field.secretOpen;
+      const enabledClosed = !field.secretRevealed;
       field.secret = false;
       await field.updateComplete;
       await field.shadowRoot?.querySelector("m3e-secret")?.updateComplete;
@@ -611,11 +594,11 @@ Then("revealing and concealing the secret text field preserves its dimensions", 
       };
     };
     const closed = measure();
-    field.secretOpen = true;
+    field.secretRevealed = true;
     await field.updateComplete;
     await field.shadowRoot?.querySelector("m3e-secret")?.updateComplete;
     const open = measure();
-    field.secretOpen = false;
+    field.secretRevealed = false;
     await field.updateComplete;
     await field.shadowRoot?.querySelector("m3e-secret")?.updateComplete;
     return { closed, open, closedAgain: measure() };

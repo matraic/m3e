@@ -14,7 +14,7 @@ Given("a secret masked field with {string} submission", ({ maskedField }, format
     secret-placeholder="•••-••-6789" clearable></m3e-masked-field></form>`;
 });
 Then("the secret masked field is concealed and submits {string}", async ({ maskedField }, submitted: string) => {
-  await expect(maskedField.field).toHaveJSProperty("secretOpen", false);
+  await expect(maskedField.field).toHaveJSProperty("secretRevealed", false);
   await expect(maskedField.input).toBeHidden();
   await expect(maskedField.input).toHaveJSProperty("inert", true);
   await expect(maskedField.field.getByText("•••-••-6789", { exact: true })).toBeVisible();
@@ -28,7 +28,7 @@ When("the user edits the revealed masked value", async ({ maskedField }) => mask
 Then(
   "the secret masked field displays {string} and submits {string}",
   async ({ maskedField }, display: string, submitted: string) => {
-    await expect(maskedField.field).toHaveJSProperty("secretOpen", true);
+    await expect(maskedField.field).toHaveJSProperty("secretRevealed", true);
     await expect(maskedField.input).toBeVisible();
     await expect(maskedField.input).toHaveJSProperty("inert", false);
     await expect
@@ -45,30 +45,30 @@ When("the user conceals the secret masked field", async ({ maskedField }) => {
   await maskedField.field.getByRole("button", { name: "Hide secret", exact: true }).click();
 });
 
-When("the application defers secret masked field opening", async ({ maskedField }) => {
+When("the application defers secret masked field reveal", async ({ maskedField }) => {
   await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
-    field.addEventListener("secret-beforetoggle", (e) => {
-      field.setAttribute("data-before", `${e.oldState}:${e.newState}:${e.cancelable}`);
-      if (e.newState === "open" && !field.hasAttribute("data-ready")) e.preventDefault();
+    field.addEventListener("revealing", (e) => {
+      field.setAttribute("data-before", `${e.type}:${e.cancelable}`);
+      if (!field.hasAttribute("data-ready")) e.preventDefault();
     });
-    field.addEventListener("secret-toggle", (e) => {
-      field.setAttribute("data-toggle", `${e.oldState}:${e.newState}`);
+    field.addEventListener("revealed", (e) => {
+      field.setAttribute("data-revealed", e.type);
     });
   });
 });
-Then("the secret masked field reports a canceled opening", async ({ maskedField }) => {
-  await expect(maskedField.field).toHaveAttribute("data-before", "closed:open:true");
-  await expect(maskedField.field).not.toHaveAttribute("data-toggle");
+Then("the secret masked field reports a canceled reveal", async ({ maskedField }) => {
+  await expect(maskedField.field).toHaveAttribute("data-before", "revealing:true");
+  await expect(maskedField.field).not.toHaveAttribute("data-revealed");
 });
 When("the application loads the secret masked value", async ({ maskedField }) => {
   await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
     field.setAttribute("data-ready", "");
     field.value = "987654321";
-    field.secretOpen = true;
+    field.secretRevealed = true;
   });
 });
-Then("the secret masked field reports the completed opening", async ({ maskedField }) => {
-  await expect(maskedField.field).toHaveAttribute("data-toggle", "closed:open");
+Then("the secret masked field reports the completed reveal", async ({ maskedField }) => {
+  await expect(maskedField.field).toHaveAttribute("data-revealed", "revealed");
 });
 
 When("the secret masked field form is reset and submitted", async ({ maskedField }) => {
@@ -98,7 +98,7 @@ When("the application loads a required secret masked field value", async ({ mask
     if (!field.form) throw new Error("Secret masked field form is missing.");
     field.form.addEventListener("reset", () => {
       field.required = false;
-      field.secretOpen = false;
+      field.secretRevealed = false;
     });
     field.value = "00001234";
     field.required = true;
@@ -147,7 +147,7 @@ Given("a secret masked field with a loading indicator", ({ maskedField }) => {
 When("the application starts loading the secret masked field", async ({ maskedField }) => {
   await maskedField.field.getByRole("button", { name: "Show secret" }).focus();
   await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
-    field.addEventListener("secret-beforetoggle", () => field.setAttribute("data-requested", ""));
+    field.addEventListener("revealing", () => field.setAttribute("data-requested", ""));
     field.secretLoading = true;
   });
 });
@@ -159,7 +159,7 @@ When("the user attempts to reveal the loading secret masked field", async ({ pag
   await page.keyboard.press("Enter");
 });
 Then("the secret masked field remains concealed without a toggle request", async ({ maskedField }) => {
-  await expect(maskedField.field).toHaveJSProperty("secretOpen", false);
+  await expect(maskedField.field).toHaveJSProperty("secretRevealed", false);
   await expect(maskedField.field).not.toHaveAttribute("data-requested");
 });
 
@@ -236,7 +236,7 @@ When("the application disables the secret masked field", async ({ maskedField })
   });
 });
 Then("the secret masked field has no visibility button", async ({ maskedField }) => {
-  await expect(maskedField.field).toHaveJSProperty("secretOpen", false);
+  await expect(maskedField.field).toHaveJSProperty("secretRevealed", false);
   await expect(maskedField.field.getByRole("button", { name: /secret/ })).toHaveCount(0);
 });
 

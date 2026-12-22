@@ -37,16 +37,16 @@ export class SecretHarness {
     return this.renderFixture(`${this.html}<button id="outside">Outside</button>`);
   }
 
-  async show() {
+  async reveal() {
     await this.element.evaluate(async (element: M3eSecretElement) => {
-      element.show();
+      element.reveal();
       await element.updateComplete;
     });
   }
 
-  async hide() {
+  async conceal() {
     await this.element.evaluate(async (element: M3eSecretElement) => {
-      element.hide();
+      element.conceal();
       await element.updateComplete;
     });
   }
@@ -55,7 +55,7 @@ export class SecretHarness {
     this.transition = await this.element.evaluate(
       async (element: M3eSecretElement, options) => {
         if (options.interruptReveal) {
-          element.show();
+          element.reveal();
           await element.updateComplete;
           const content = element.shadowRoot?.querySelector<HTMLElement>(".content:not([hidden])");
           if (!content || getComputedStyle(content).animationName === "none") {
@@ -69,9 +69,9 @@ export class SecretHarness {
         }
 
         if (options.revealed) {
-          element.show();
+          element.reveal();
         } else {
-          element.hide();
+          element.conceal();
         }
         await element.updateComplete;
 

@@ -58,10 +58,10 @@ Feature: Secret date fields
     When the application disables the secret date field
     Then the secret date field is concealed without a visibility button
 
-  Scenario: Loading can defer the secret date field opening
+  Scenario: Loading can defer revealing the secret date field
     Given an empty secret date field with deferred loading
     When the date field renders
-    And the application defers secret date field opening
+    And the application defers secret date field reveal
     And the user reveals the secret date field
     Then the secret date field remains concealed while loading
     When the application finishes loading the secret date field

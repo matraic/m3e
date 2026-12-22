@@ -126,7 +126,13 @@
         </m3e-callout>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
-            <m3e-number-field label="Amount" step="any" precision="2" min-fraction-digits="2" value="12.5"></m3e-number-field>
+            <m3e-number-field
+              label="Amount"
+              step="any"
+              precision="2"
+              min-fraction-digits="2"
+              value="12.5"
+            ></m3e-number-field>
           </div>
         </m3e-card>
         <m3e-card variant="outlined" class="example">
@@ -465,12 +471,19 @@
 
         <m3e-heading variant="headline" size="small" level="3">On-demand secret content</m3e-heading>
         <p>
-          Cancel opening in <code>secret-beforetoggle</code> to load an authorized value, then set
-          <code>secretOpen</code> to <code>true</code>. Set <code>secret-loading</code> while loading and provide a
-          <code>secret-loading-indicator</code> to replace the visibility icon. Use <code>secret-toggle</code> to clear
-          a retrieved value when concealed. Both events expose <code>oldState</code> and <code>newState</code>.
-          Customize the visibility button with <code>show-secret-label</code>, <code>hide-secret-label</code>,
-          <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
+          Listen for <code>revealing</code> when the user requests the value. This event fires before the field reveals
+          it, so an application can cancel the request while it retrieves an authorized value. Call
+          <code>preventDefault()</code> synchronously when the value is not ready, then set
+          <code>secret-loading</code> to show the loading state. Provide a <code>secret-loading-indicator</code> to
+          replace the visibility icon while the request is in progress.
+        </p>
+        <p>
+          After a successful request, assign the value, clear <code>secret-loading</code>, then set
+          <code>secretRevealed</code> to <code>true</code>. The property change reveals it without requiring another
+          user action. If retrieval fails, clear the loading state and leave the amount concealed so the user can retry.
+          Listen for <code>concealed</code> to discard the retrieved value and reset the loaded flag. Concealing cannot
+          be canceled. Customize the visibility button with <code>show-secret-label</code>,
+          <code>hide-secret-label</code>, <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -502,8 +515,8 @@ const secretAmount = document.querySelector("#secret-on-demand");
 const secretStatus = document.querySelector("#secret-status");
 let secretLoaded = false;
 
-secretAmount.addEventListener("secret-beforetoggle", (e) =&gt; {
-  if (e.newState !== "open" || secretLoaded) return;
+secretAmount.addEventListener("revealing", (e) =&gt; {
+  if (secretLoaded) return;
   e.preventDefault();
   if (secretAmount.secretLoading) return;
   secretAmount.secretLoading = true;
@@ -512,16 +525,14 @@ secretAmount.addEventListener("secret-beforetoggle", (e) =&gt; {
     secretAmount.value = 1234.5;
     secretLoaded = true;
     secretAmount.secretLoading = false;
-    secretAmount.secretOpen = true;
+    secretAmount.secretRevealed = true;
     secretStatus.textContent = "Amount shown.";
   }, 1500);
 });
-secretAmount.addEventListener("secret-toggle", (e) =&gt; {
-  if (e.newState === "closed") {
-    secretLoaded = false;
-    secretAmount.value = null;
-    secretStatus.textContent = "Amount hidden.";
-  }
+secretAmount.addEventListener("concealed", () =&gt; {
+  secretLoaded = false;
+  secretAmount.value = null;
+  secretStatus.textContent = "Amount hidden.";
 });</pre
           >
         </m3e-card>
@@ -686,8 +697,8 @@ const onDemandResult = document.querySelector("#secret-on-demand-result");
 let onDemandLoaded = false;
 let onDemandTimer;
 
-onDemandAmount.addEventListener("secret-beforetoggle", (e) =&gt; {
-  if (e.newState !== "open" || onDemandLoaded) return;
+onDemandAmount.addEventListener("revealing", (e) =&gt; {
+  if (onDemandLoaded) return;
   e.preventDefault();
   if (onDemandAmount.secretLoading) return;
   onDemandAmount.secretLoading = true;
@@ -698,7 +709,7 @@ onDemandAmount.addEventListener("secret-beforetoggle", (e) =&gt; {
     onDemandAmount.required = true;
     onDemandLoaded = true;
     onDemandAmount.secretLoading = false;
-    onDemandAmount.secretOpen = true;
+    onDemandAmount.secretRevealed = true;
     onDemandStatus.textContent = "Amount loaded.";
     onDemandResult.textContent = "";
     onDemandTimer = undefined;
@@ -723,7 +734,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
   onDemandTimer = undefined;
   onDemandLoaded = false;
   onDemandAmount.secretLoading = false;
-  onDemandAmount.secretOpen = false;
+  onDemandAmount.secretRevealed = false;
   onDemandAmount.secretPlaceholder = "●●●●.●●";
   onDemandAmount.required = false;
   onDemandStatus.textContent = "Amount saved.";
@@ -812,7 +823,7 @@ replacementForm.addEventListener("submit", (e) =&gt; {
 });
 replacementForm.addEventListener("reset", () =&gt; {
   hasSavedAmount = true;
-  replacementAmount.secretOpen = false;
+  replacementAmount.secretRevealed = false;
   updateSavedAmount();
 });</pre
           >

@@ -14,7 +14,7 @@ Given("a secret datetime field with a saved value", ({ dateField }) => {
     value="2026-01-15T14:30:00" secret secret-placeholder="Hidden" clearable></m3e-date-field></form>`;
 });
 Then("the secret date field is concealed and its pickers are disabled", async ({ dateField }) => {
-  await expect(dateField.field).toHaveJSProperty("secretOpen", false);
+  await expect(dateField.field).toHaveJSProperty("secretRevealed", false);
   await expect(dateField.input).toHaveJSProperty("inert", true);
   await expect(dateField.field.getByRole("button", { name: "Open calendar" })).toBeDisabled();
   await expect(dateField.field.getByRole("button", { name: "Open time picker" })).toBeDisabled();
@@ -51,7 +51,7 @@ When("the user opens the secret date field {string}", async ({ dateField }, pick
 });
 When("the application conceals the secret date field", async ({ dateField }) => {
   await dateField.field.evaluate((field: M3eDateFieldElement) => {
-    field.secretOpen = false;
+    field.secretRevealed = false;
   });
 });
 Then("the secret date field {string} is closed", async ({ dateField }, picker: string) => {
@@ -129,35 +129,33 @@ When("the application disables the secret date field", async ({ dateField }) => 
   });
 });
 Then("the secret date field is concealed without a visibility button", async ({ dateField }) => {
-  await expect(dateField.field).toHaveJSProperty("secretOpen", false);
+  await expect(dateField.field).toHaveJSProperty("secretRevealed", false);
   await expect(dateField.field.getByRole("button", { name: "Show secret" })).toHaveCount(0);
 });
 
 Given("an empty secret date field with deferred loading", ({ dateField }) => {
   dateField.markup = `<m3e-date-field label="Appointment" type="datetime" secret></m3e-date-field>`;
 });
-When("the application defers secret date field opening", async ({ dateField }) => {
+When("the application defers secret date field reveal", async ({ dateField }) => {
   await dateField.field.evaluate((field: M3eDateFieldElement) => {
     field.addEventListener(
-      "secret-beforetoggle",
+      "revealing",
       (e) => {
-        if (e.newState === "open") {
-          e.preventDefault();
-          field.secretLoading = true;
-        }
+        e.preventDefault();
+        field.secretLoading = true;
       },
       { once: true },
     );
   });
 });
 Then("the secret date field remains concealed while loading", async ({ dateField }) => {
-  await expect(dateField.field).toHaveJSProperty("secretOpen", false);
+  await expect(dateField.field).toHaveJSProperty("secretRevealed", false);
   await expect(dateField.field).toHaveJSProperty("secretLoading", true);
 });
 When("the application finishes loading the secret date field", async ({ dateField }) => {
   await dateField.field.evaluate((field: M3eDateFieldElement) => {
     field.value = new Date(2026, 0, 15, 14, 30);
     field.secretLoading = false;
-    field.secretOpen = true;
+    field.secretRevealed = true;
   });
 });

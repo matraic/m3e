@@ -644,12 +644,19 @@ document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour
 
         <m3e-heading variant="headline" size="small" level="3">On-demand secret content</m3e-heading>
         <p>
-          Cancel opening in <code>secret-beforetoggle</code> to load an authorized value, then set
-          <code>secretOpen</code> to <code>true</code>. Set <code>secret-loading</code> while loading and provide a
-          <code>secret-loading-indicator</code> to replace the visibility icon. Use <code>secret-toggle</code> to clear
-          a retrieved value when concealed. Both events expose <code>oldState</code> and <code>newState</code>.
-          Customize the visibility button with <code>show-secret-label</code>, <code>hide-secret-label</code>,
-          <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
+          Listen for <code>revealing</code> when the user requests the value. This event fires before the field reveals
+          it, so an application can cancel the request while it retrieves an authorized value. Call
+          <code>preventDefault()</code> synchronously when the value is not ready, then set
+          <code>secret-loading</code> to show the loading state. Provide a <code>secret-loading-indicator</code> to
+          replace the visibility icon while the request is in progress.
+        </p>
+        <p>
+          After a successful request, assign the value, clear <code>secret-loading</code>, then set
+          <code>secretRevealed</code> to <code>true</code>. The property change reveals it without requiring another
+          user action. If retrieval fails, clear the loading state and leave the date concealed so the user can retry.
+          Listen for <code>concealed</code> to discard the retrieved value and reset the loaded flag. Concealing cannot
+          be canceled. Customize the visibility button with <code>show-secret-label</code>,
+          <code>hide-secret-label</code>, <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -680,8 +687,8 @@ const secretDate = document.querySelector("#secret-on-demand");
 const secretStatus = document.querySelector("#secret-status");
 let secretLoaded = false;
 
-secretDate.addEventListener("secret-beforetoggle", (e) =&gt; {
-  if (e.newState !== "open" || secretLoaded) return;
+secretDate.addEventListener("revealing", (e) =&gt; {
+  if (secretLoaded) return;
   e.preventDefault();
   if (secretDate.secretLoading) return;
   secretDate.secretLoading = true;
@@ -690,17 +697,15 @@ secretDate.addEventListener("secret-beforetoggle", (e) =&gt; {
     secretDate.value = new Date(2026, 0, 15);
     secretLoaded = true;
     secretDate.secretLoading = false;
-    secretDate.secretOpen = true;
+    secretDate.secretRevealed = true;
     secretStatus.textContent = "Date shown.";
   }, 1500);
 });
 
-secretDate.addEventListener("secret-toggle", (e) =&gt; {
-  if (e.newState === "closed") {
-    secretLoaded = false;
-    secretDate.value = null;
-    secretStatus.textContent = "Date hidden.";
-  }
+secretDate.addEventListener("concealed", () =&gt; {
+  secretLoaded = false;
+  secretDate.value = null;
+  secretStatus.textContent = "Date hidden.";
 });</pre
           >
         </m3e-card>
@@ -865,8 +870,8 @@ const onDemandResult = document.querySelector("#secret-on-demand-result");
 let onDemandLoaded = false;
 let onDemandTimer;
 
-onDemandDate.addEventListener("secret-beforetoggle", (e) =&gt; {
-  if (e.newState !== "open" || onDemandLoaded) return;
+onDemandDate.addEventListener("revealing", (e) =&gt; {
+  if (onDemandLoaded) return;
   e.preventDefault();
   if (onDemandDate.secretLoading) return;
   onDemandDate.secretLoading = true;
@@ -877,7 +882,7 @@ onDemandDate.addEventListener("secret-beforetoggle", (e) =&gt; {
     onDemandDate.required = true;
     onDemandLoaded = true;
     onDemandDate.secretLoading = false;
-    onDemandDate.secretOpen = true;
+    onDemandDate.secretRevealed = true;
     onDemandStatus.textContent = "Date loaded.";
     onDemandResult.textContent = "";
     onDemandTimer = undefined;
@@ -901,7 +906,7 @@ onDemandForm.addEventListener("reset", () =&gt; {
   onDemandTimer = undefined;
   onDemandLoaded = false;
   onDemandDate.secretLoading = false;
-  onDemandDate.secretOpen = false;
+  onDemandDate.secretRevealed = false;
   onDemandDate.secretPlaceholder = "●●/●●/●●●●";
   onDemandDate.required = false;
   onDemandStatus.textContent = "Date saved.";
@@ -989,7 +994,7 @@ replacementForm.addEventListener("submit", (e) =&gt; {
 });
 replacementForm.addEventListener("reset", () =&gt; {
   hasSavedDate = true;
-  replacementDate.secretOpen = false;
+  replacementDate.secretRevealed = false;
   updateSavedDate();
 });</pre
           >

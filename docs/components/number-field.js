@@ -17,8 +17,8 @@ window.addEventListener("DOMContentLoaded", async () => {
   const secretStatus = document.querySelector("#secret-status");
   let secretLoaded = false;
 
-  secretAmount.addEventListener("secret-beforetoggle", (e) => {
-    if (e.newState !== "open" || secretLoaded) return;
+  secretAmount.addEventListener("revealing", (e) => {
+    if (secretLoaded) return;
     e.preventDefault();
     if (secretAmount.secretLoading) return;
     secretAmount.secretLoading = true;
@@ -27,16 +27,14 @@ window.addEventListener("DOMContentLoaded", async () => {
       secretAmount.value = 1234.5;
       secretLoaded = true;
       secretAmount.secretLoading = false;
-      secretAmount.secretOpen = true;
+      secretAmount.secretRevealed = true;
       secretStatus.textContent = "Amount shown.";
     }, 1500);
   });
-  secretAmount.addEventListener("secret-toggle", (e) => {
-    if (e.newState === "closed") {
-      secretLoaded = false;
-      secretAmount.value = null;
-      secretStatus.textContent = "Amount hidden.";
-    }
+  secretAmount.addEventListener("concealed", () => {
+    secretLoaded = false;
+    secretAmount.value = null;
+    secretStatus.textContent = "Amount hidden.";
   });
 
   const validationForm = document.querySelector("#secret-validation-form");
@@ -64,8 +62,8 @@ window.addEventListener("DOMContentLoaded", async () => {
   let onDemandLoaded = false;
   let onDemandTimer;
 
-  onDemandAmount.addEventListener("secret-beforetoggle", (e) => {
-    if (e.newState !== "open" || onDemandLoaded) return;
+  onDemandAmount.addEventListener("revealing", (e) => {
+    if (onDemandLoaded) return;
     e.preventDefault();
     if (onDemandAmount.secretLoading) return;
     onDemandAmount.secretLoading = true;
@@ -76,7 +74,7 @@ window.addEventListener("DOMContentLoaded", async () => {
       onDemandAmount.required = true;
       onDemandLoaded = true;
       onDemandAmount.secretLoading = false;
-      onDemandAmount.secretOpen = true;
+      onDemandAmount.secretRevealed = true;
       onDemandStatus.textContent = "Amount loaded.";
       onDemandResult.textContent = "";
       onDemandTimer = undefined;
@@ -101,7 +99,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     onDemandTimer = undefined;
     onDemandLoaded = false;
     onDemandAmount.secretLoading = false;
-    onDemandAmount.secretOpen = false;
+    onDemandAmount.secretRevealed = false;
     onDemandAmount.secretPlaceholder = "●●●●.●●";
     onDemandAmount.required = false;
     onDemandStatus.textContent = "Amount saved.";
@@ -142,7 +140,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
   replacementForm.addEventListener("reset", () => {
     hasSavedAmount = true;
-    replacementAmount.secretOpen = false;
+    replacementAmount.secretRevealed = false;
     updateSavedAmount();
   });
 });

@@ -281,13 +281,13 @@ Given("a form field with a secret-wrapped empty input and placeholder", ({ formF
 });
 When("the application reveals the form field secret", async ({ formField }) =>
   formField.field.locator("m3e-secret").evaluate(async (secret: M3eSecretElement) => {
-    secret.show();
+    secret.reveal();
     await secret.updateComplete;
   }),
 );
 When("the application conceals the form field secret", async ({ formField }) =>
   formField.field.locator("m3e-secret").evaluate(async (secret: M3eSecretElement) => {
-    secret.hide();
+    secret.conceal();
     await secret.updateComplete;
   }),
 );

@@ -89,10 +89,10 @@ Feature: Secret number fields
     When the application disables the secret number field
     Then the secret number field is concealed without a visibility button
 
-  Scenario: Loading can defer the secret number field opening
+  Scenario: Loading can defer revealing the secret number field
     Given an empty secret number field with deferred loading
     When the number field renders
-    And the application defers secret number field opening
+    And the application defers secret number field reveal
     And the user reveals the secret number field
     Then the secret number field remains concealed while loading
     When the application finishes loading the secret number field

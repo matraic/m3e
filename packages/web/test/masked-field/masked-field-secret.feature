@@ -16,16 +16,16 @@ Feature: Secret masked fields
       | raw    | 123456789   | 987654321   |
       | masked | 123-45-6789 | 987-65-4321 |
 
-  Scenario: Opening can be deferred while loading authorized content
+  Scenario: Reveal can be deferred while loading authorized content
     Given a secret masked field with "raw" submission
     When the masked field renders
-    And the application defers secret masked field opening
+    And the application defers secret masked field reveal
     And the user reveals the secret masked field
     Then the secret masked field is concealed and submits "123456789"
-    And the secret masked field reports a canceled opening
+    And the secret masked field reports a canceled reveal
     When the application loads the secret masked value
     Then the secret masked field displays "987-65-4321" and submits "987654321"
-    And the secret masked field reports the completed opening
+    And the secret masked field reports the completed reveal
 
   Scenario: A concealed masked field resets and submits through its form
     Given a secret masked field with "masked" submission

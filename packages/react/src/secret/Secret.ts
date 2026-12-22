@@ -22,7 +22,8 @@ export const M3eSecret = createComponent({
   elementClass: M3eSecretElement,
   react: React,
   events: {
-    onBeforeToggle: "beforetoggle" as EventName<ToggleEvent>,
-    onToggle: "toggle" as EventName<ToggleEvent>,
+    onRevealing: "revealing" as EventName<Event>,
+    onRevealed: "revealed" as EventName<Event>,
+    onConcealed: "concealed" as EventName<Event>,
   },
 });

@@ -25,15 +25,15 @@ Then("only the mask content is exposed", async ({ secret }) => {
   await expect(secret.element.getByRole("link")).toHaveCount(0);
   await expect(secret.element.getByText("Ending 1234")).toBeVisible();
 });
-When("the application shows the secret", async ({ secret }) => secret.show());
+When("the application shows the secret", async ({ secret }) => secret.reveal());
 Then("only the revealed content is exposed", async ({ secret }) => {
   await expect(secret.mask).toBeHidden();
   await expect(secret.element.getByRole("link", { name: "Account details" })).toBeVisible();
 });
-When("the application hides the secret", async ({ secret }) => secret.hide());
+When("the application hides the secret", async ({ secret }) => secret.conceal());
 
 Given("an initially revealed secret", ({ secret }) => {
-  secret.html = `<m3e-secret open variant="none">
+  secret.html = `<m3e-secret revealed variant="none">
     <span slot="placeholder">Ending 1234</span><a href="#details">Account details</a>
   </m3e-secret>`;
 });
@@ -66,7 +66,7 @@ Then("the secret line has not changed height", async ({ secret, page }) => {
 Then("the secret text aligns with the surrounding text", async ({ secret }) => {
   const positions = await secret.element.evaluate((element: M3eSecretElement) => {
     const label = element.parentElement?.firstChild;
-    const content = element.querySelector(element.open ? "span:not([slot])" : 'span[slot="placeholder"]');
+    const content = element.querySelector(element.revealed ? "span:not([slot])" : 'span[slot="placeholder"]');
     if (!label || !content) throw new Error("Inline secret text is missing.");
     const range = document.createRange();
     range.selectNodeContents(label);
@@ -348,95 +348,86 @@ When("the application observes secret events", async ({ page }) => {
   await page.evaluate(() => {
     const state = window as typeof window & { sensitiveEvents: object[] };
     state.sensitiveEvents = [];
-    document.addEventListener("toggle", (e) => {
-      if (!(e.target instanceof HTMLElement) || e.target.localName !== "m3e-secret") return;
-      if (!(e instanceof ToggleEvent)) throw new Error("Secret toggle event is not a ToggleEvent.");
-      state.sensitiveEvents.push({
-        type: e.type,
-        native: e instanceof ToggleEvent,
-        oldState: e.oldState,
-        newState: e.newState,
-        openAttribute: e.target.hasAttribute("open"),
-        bubbles: e.bubbles,
-        composed: e.composed,
-        detail: "detail" in e,
+    for (const type of ["revealed", "concealed"]) {
+      document.addEventListener(type, (e) => {
+        if (!(e.target instanceof HTMLElement) || e.target.localName !== "m3e-secret") return;
+        if (e.constructor !== Event) throw new Error("Secret lifecycle event is not a plain Event.");
+        state.sensitiveEvents.push({
+          type: e.type,
+          native: e.constructor === Event,
+          revealedAttribute: e.target.hasAttribute("revealed"),
+          bubbles: e.bubbles,
+          composed: e.composed,
+        });
       });
-    });
+    }
   });
 });
 When("the application changes secret state twice using {word}", async ({ secret }, action: string) => {
   await secret.element.evaluate(async (element: M3eSecretElement, action) => {
-    for (const open of [true, true, false, false]) {
+    for (const revealed of [true, true, false, false]) {
       if (action === "method") {
-        if (open) element.show();
-        else element.hide();
-      } else if (action === "property") element.open = open;
-      else if (action === "attribute") element.toggleAttribute("open", open);
+        if (revealed) element.reveal();
+        else element.conceal();
+      } else if (action === "property") element.revealed = revealed;
+      else if (action === "attribute") element.toggleAttribute("revealed", revealed);
       else throw new Error("Invalid secret state action.");
       await element.updateComplete;
     }
   }, action);
 });
-Then("the secret reports opening and closing toggle events without content", async ({ page }) => {
+Then("the secret reports reveal and conceal events without content", async ({ page }) => {
   const events = await page.evaluate(() => (window as typeof window & { sensitiveEvents: object[] }).sensitiveEvents);
   expect(events).toEqual([
     {
-      type: "toggle",
+      type: "revealed",
       native: true,
-      oldState: "closed",
-      newState: "open",
-      openAttribute: true,
+      revealedAttribute: true,
       bubbles: true,
       composed: true,
-      detail: false,
     },
     {
-      type: "toggle",
+      type: "concealed",
       native: true,
-      oldState: "open",
-      newState: "closed",
-      openAttribute: false,
+      revealedAttribute: false,
       bubbles: true,
       composed: true,
-      detail: false,
     },
   ]);
 });
 
 Given("a secret initially {word}", ({ secret }, state: string) => {
-  if (state !== "open" && state !== "closed") throw new Error("Invalid initial secret state.");
+  if (state !== "revealed" && state !== "concealed") throw new Error("Invalid initial secret state.");
   secret.html = `<script>
     window.sensitiveEvents = [];
-    for (const type of ["beforetoggle", "toggle"]) {
+    for (const type of ["revealing", "revealed", "concealed"]) {
       document.addEventListener(type, (e) => window.sensitiveEvents.push(e.type));
     }
-  </script><m3e-secret ${state === "open" ? "open" : ""}>Example content</m3e-secret>`;
+  </script><m3e-secret ${state === "revealed" ? "revealed" : ""}>Example content</m3e-secret>`;
 });
-Then("the secret has not dispatched toggle events", async ({ page }) => {
+Then("the secret has not dispatched reveal lifecycle events", async ({ page }) => {
   const events = await page.evaluate(() => (window as typeof window & { sensitiveEvents: object[] }).sensitiveEvents);
   expect(events).toEqual([]);
 });
 
 When("the application restores secret state before rendering", async ({ secret }) => {
   await secret.element.evaluate(async (element: M3eSecretElement) => {
-    element.open = true;
-    element.open = false;
+    element.revealed = true;
+    element.revealed = false;
     await element.updateComplete;
   });
 });
 
-When("the application tries to cancel secret {word}", async ({ secret }, direction: string) => {
-  if (direction !== "opening" && direction !== "closing") throw new Error("Invalid secret transition.");
-  await secret.element.evaluate((element: M3eSecretElement, direction) => {
-    const state = window as typeof window & { secretBeforeToggleEvents: object[] };
-    state.secretBeforeToggleEvents = [];
-    element.addEventListener("beforetoggle", (e) => {
-      if ((e.newState === "open") === (direction === "opening")) e.preventDefault();
+When("the application tries to cancel secret revealing", async ({ secret }) => {
+  await secret.element.evaluate((element: M3eSecretElement) => {
+    const state = window as typeof window & { secretRevealingEvents: object[] };
+    state.secretRevealingEvents = [];
+    element.addEventListener("revealing", (e) => {
+      e.preventDefault();
       const content = element.shadowRoot?.querySelectorAll<HTMLElement>(".content")[1];
       if (!content) throw new Error("Secret content is missing.");
-      state.secretBeforeToggleEvents.push({
-        oldState: e.oldState,
-        newState: e.newState,
+      state.secretRevealingEvents.push({
+        native: e.constructor === Event,
         cancelable: e.cancelable,
         defaultPrevented: e.defaultPrevented,
         contentHidden: content.hidden,
@@ -444,25 +435,24 @@ When("the application tries to cancel secret {word}", async ({ secret }, directi
         composed: e.composed,
       });
     });
-  }, direction);
+  });
 });
-When("the application requests secret opening using {word}", async ({ secret }, action: string) => {
+When("the application requests secret reveal using {word}", async ({ secret }, action: string) => {
   await secret.element.evaluate(async (element: M3eSecretElement, action) => {
-    if (action === "method") element.show();
-    else if (action === "property") element.open = true;
-    else if (action === "attribute") element.setAttribute("open", "");
-    else throw new Error("Invalid secret opening action.");
+    if (action === "method") element.reveal();
+    else if (action === "property") element.revealed = true;
+    else if (action === "attribute") element.setAttribute("revealed", "");
+    else throw new Error("Invalid secret reveal action.");
     await element.updateComplete;
   }, action);
 });
-Then("the secret reports a canceled opening request", async ({ page }) => {
+Then("the secret reports a canceled reveal request", async ({ page }) => {
   const events = await page.evaluate(
-    () => (window as typeof window & { secretBeforeToggleEvents: object[] }).secretBeforeToggleEvents,
+    () => (window as typeof window & { secretRevealingEvents: object[] }).secretRevealingEvents,
   );
   expect(events).toEqual([
     {
-      oldState: "closed",
-      newState: "open",
+      native: true,
       cancelable: true,
       defaultPrevented: true,
       contentHidden: true,
@@ -471,25 +461,9 @@ Then("the secret reports a canceled opening request", async ({ page }) => {
     },
   ]);
 });
-Then("the secret remains closed", async ({ secret }) => {
-  await expect(secret.element).toHaveJSProperty("open", false);
-  await expect(secret.element).not.toHaveAttribute("open");
-});
-Then("the secret reports a noncancelable closing request", async ({ page }) => {
-  const events = await page.evaluate(
-    () => (window as typeof window & { secretBeforeToggleEvents: object[] }).secretBeforeToggleEvents,
-  );
-  expect(events).toEqual([
-    {
-      oldState: "open",
-      newState: "closed",
-      cancelable: false,
-      defaultPrevented: false,
-      contentHidden: false,
-      bubbles: true,
-      composed: true,
-    },
-  ]);
+Then("the secret remains concealed", async ({ secret }) => {
+  await expect(secret.element).toHaveJSProperty("revealed", false);
+  await expect(secret.element).not.toHaveAttribute("revealed");
 });
 
 Given("a secret in a form field using {word}", ({ secret }, presentation: string) => {
@@ -572,9 +546,9 @@ Then("the sensitive select container click handler has been called once", async 
 
 When("the application reveals secret {string} using {word}", async ({ page }, id: string, action: string) => {
   await page.locator(`#${id}`).evaluate(async (element: M3eSecretElement, action) => {
-    if (action === "method") element.show();
-    else if (action === "property") element.open = true;
-    else if (action === "attribute") element.setAttribute("open", "");
+    if (action === "method") element.reveal();
+    else if (action === "property") element.revealed = true;
+    else if (action === "attribute") element.setAttribute("revealed", "");
     else throw new Error("Invalid reveal action.");
     await element.updateComplete;
   }, action);

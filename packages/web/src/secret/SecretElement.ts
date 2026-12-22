@@ -84,11 +84,12 @@ import { isSecretVariant, SecretVariant } from "./SecretVariant";
  * @slot placeholder - Safe content displayed while concealed.
  *
  * @attr variant - The appearance of content while concealed: `blackout`, `blur`, `noise`, or `none`.
- * @attr open - Whether the default slot is revealed.
+ * @attr revealed - Whether the default slot is revealed.
  * @attr concealed-label - Text exposed to assistive technology when fallback content is visually concealed.
  *
- * @fires beforetoggle - Dispatched before a presentation change after the initial render. Opening can be canceled.
- * @fires toggle - Dispatched after the initial render when the presentation changes, with oldState and newState.
+ * @fires revealing - A cancelable Event dispatched before content is revealed.
+ * @fires revealed - Dispatched after content is revealed.
+ * @fires concealed - Dispatched after content is concealed.
  *
  * @cssprop --m3e-secret-blackout-color - Color of the blackout overlay.
  * @cssprop --m3e-secret-blur-radius - Blur radius applied to concealed content.
@@ -243,7 +244,7 @@ export class M3eSecretElement extends LitElement {
    * Whether the default slot is revealed.
    * @default false
    */
-  @property({ type: Boolean, reflect: true }) open = false;
+  @property({ type: Boolean, reflect: true }) revealed = false;
 
   /**
    * Text exposed to assistive technology when fallback content is visually concealed.
@@ -252,13 +253,13 @@ export class M3eSecretElement extends LitElement {
   @property({ attribute: "concealed-label" }) concealedLabel = "Content hidden";
 
   /** Reveals the default slot. */
-  show(): void {
-    this.open = true;
+  reveal(): void {
+    this.revealed = true;
   }
 
-  /** Restores the concealed presentation. */
-  hide(): void {
-    this.open = false;
+  /** Conceals the default slot. */
+  conceal(): void {
+    this.revealed = false;
   }
 
   /** @internal */
@@ -274,40 +275,35 @@ export class M3eSecretElement extends LitElement {
       this.variant = "blackout";
     }
 
-    const previous = changedProperties.get("open");
-    if (previous === undefined || previous === this.open) return;
+    const previous = changedProperties.get("revealed");
+    if (previous === undefined || previous === this.revealed || !this.revealed) return;
 
     const accepted = this.dispatchEvent(
-      new ToggleEvent("beforetoggle", {
-        oldState: previous ? "open" : "closed",
-        newState: this.open ? "open" : "closed",
+      new Event("revealing", {
         bubbles: true,
         composed: true,
-        cancelable: this.open,
+        cancelable: true,
       }),
     );
 
     if (!accepted) {
-      // Reject the change before rendering or emitting toggle.
-      this.open = previous;
-      changedProperties.delete("open");
+      this.revealed = previous;
+      changedProperties.delete("revealed");
       return;
     }
 
-    if (previous !== this.open) this.#hasChangedPresentation = true;
+    if (previous !== this.revealed) this.#hasChangedPresentation = true;
   }
 
   /** @inheritdoc */
   protected override updated(changedProperties: PropertyValues<this>): void {
     super.updated(changedProperties);
 
-    const previous = changedProperties.get("open");
-    if (previous === undefined || previous === this.open) return;
+    const previous = changedProperties.get("revealed");
+    if (previous === undefined || previous === this.revealed) return;
 
     this.dispatchEvent(
-      new ToggleEvent("toggle", {
-        oldState: previous ? "open" : "closed",
-        newState: this.open ? "open" : "closed",
+      new Event(this.revealed ? "revealed" : "concealed", {
         bubbles: true,
         composed: true,
       }),
@@ -319,14 +315,14 @@ export class M3eSecretElement extends LitElement {
     const hasPlaceholderContent = [...this.childNodes].some(
       (node) => node instanceof Element && node.getAttribute("slot") === "placeholder",
     );
-    const showPlaceholder = !this.open && hasPlaceholderContent;
-    const concealedFallback = !this.open && !hasPlaceholderContent && this.variant !== "none";
-    const maskedVariant = this.open ? "" : this.variant;
+    const showPlaceholder = !this.revealed && hasPlaceholderContent;
+    const concealedFallback = !this.revealed && !hasPlaceholderContent && this.variant !== "none";
+    const maskedVariant = this.revealed ? "" : this.variant;
     const contentVariant = hasPlaceholderContent ? "" : maskedVariant;
 
     let fade = "";
     if (this.#hasChangedPresentation && (hasPlaceholderContent || this.variant !== "none")) {
-      fade = this.open ? "fade-in-revealed" : "fade-in-concealed";
+      fade = this.revealed ? "fade-in-revealed" : "fade-in-concealed";
     }
 
     return html`
@@ -374,8 +370,9 @@ export class M3eSecretElement extends LitElement {
 }
 
 interface M3eSecretElementEventMap extends HTMLElementEventMap {
-  beforetoggle: ToggleEvent;
-  toggle: ToggleEvent;
+  revealing: Event;
+  revealed: Event;
+  concealed: Event;
 }
 
 export interface M3eSecretElement {

@@ -315,7 +315,7 @@ import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldV
  * @attr secret-mask-trailing - The number of trailing characters to show.
  * @attr secret-mask-preserve-formatting - Whether non-letter, non-number, non-mark characters remain visible.
  * @attr secret-mask-fixed-length - The fixed length of a full mask, or zero to match the value.
- * @attr secret-open - Whether secret content is revealed.
+ * @attr secret-revealed - Whether secret content is revealed.
  * @attr secret-loading - Whether secret content is being loaded.
  * @attr show-secret-label - The accessible label for revealing secret content.
  * @attr hide-secret-label - The accessible label for concealing secret content.
@@ -331,8 +331,9 @@ import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldV
  * @fires clear - Dispatched when the value is cleared.
  * @fires invalid - Dispatched when constraint validation fails.
  * @fires select - Dispatched when text is selected.
- * @fires secret-beforetoggle - Dispatched before a secret presentation change. Opening can be canceled.
- * @fires secret-toggle - Dispatched after a secret presentation change, with oldState and newState.
+ * @fires revealing - A cancelable Event before secret content is revealed.
+ * @fires revealed - Dispatched after secret content is revealed.
+ * @fires concealed - Dispatched after secret content is concealed.
  *
  * @cssprop --m3e-form-field-font-size - Font size for the form field container text.
  * @cssprop --m3e-form-field-font-weight - Font weight for the form field container text.
@@ -1004,8 +1005,9 @@ export class M3eMaskedFieldElement extends ImplicitSubmissionBlocker(
 interface M3eMaskedFieldElementEventMap extends HTMLElementEventMap {
   input: InputEvent;
   clear: Event;
-  "secret-beforetoggle": ToggleEvent;
-  "secret-toggle": ToggleEvent;
+  revealing: Event;
+  revealed: Event;
+  concealed: Event;
 }
 
 export interface M3eMaskedFieldElement {

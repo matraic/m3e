@@ -245,7 +245,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `secret-mask-trailing`            | `number`                                                                       | `4`             | Number of trailing characters to show.                                         |
 | `secret-mask-preserve-formatting` | `boolean`                                                                      | `false`         | Keep non-letter, non-number, non-mark characters visible.                      |
 | `secret-mask-fixed-length`        | `number`                                                                       | `0`             | Fixed full-mask length, or zero to match the displayed value.                  |
-| `secret-open`                     | `boolean`                                                                      | `false`         | Whether secret content is revealed.                                            |
+| `secret-revealed`                 | `boolean`                                                                      | `false`         | Whether secret content is revealed.                                            |
 | `secret-loading`                  | `boolean`                                                                      | `false`         | Whether secret content is loading.                                             |
 | `show-secret-label`               | `string`                                                                       | `"Show secret"` | Accessible label for revealing content.                                        |
 | `hide-secret-label`               | `string`                                                                       | `"Hide secret"` | Accessible label for concealing content.                                       |
@@ -285,16 +285,17 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 ### 🔔 Events
 
-| Event                 | Description                                                                     |
-| --------------------- | ------------------------------------------------------------------------------- |
-| `beforeinput`         | Dispatched before a user edit or step; canceling it prevents a cancelable edit. |
-| `input`               | Dispatched when the user edits, steps, or clears the field.                     |
-| `change`              | Dispatched when the input commits a value change or a step button is activated. |
-| `clear`               | Dispatched when the value is cleared, following `input`.                        |
-| `invalid`             | Dispatched when constraint validation fails.                                    |
-| `select`              | Dispatched when text is selected.                                               |
-| `secret-beforetoggle` | Dispatched before a secret presentation change. Opening can be canceled.        |
-| `secret-toggle`       | Dispatched after a secret presentation change, with `oldState` and `newState`.  |
+| Event         | Description                                                                     |
+| ------------- | ------------------------------------------------------------------------------- |
+| `beforeinput` | Dispatched before a user edit or step; canceling it prevents a cancelable edit. |
+| `input`       | Dispatched when the user edits, steps, or clears the field.                     |
+| `change`      | Dispatched when the input commits a value change or a step button is activated. |
+| `clear`       | Dispatched when the value is cleared, following `input`.                        |
+| `invalid`     | Dispatched when constraint validation fails.                                    |
+| `select`      | Dispatched when text is selected.                                               |
+| `revealing`   | A cancelable `Event` before secret content is revealed.                         |
+| `revealed`    | An `Event` dispatched after secret content is revealed.                         |
+| `concealed`   | An `Event` dispatched after secret content is concealed.                        |
 
 ### 🎛️ CSS Custom Properties
 

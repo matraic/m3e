@@ -13,7 +13,7 @@ Given("a secret number field with a saved value", ({ numberField }) => {
     secret secret-placeholder="Saved amount" clearable></m3e-number-field></form>`;
 });
 Then("the secret number field is concealed and its step buttons are disabled", async ({ numberField }) => {
-  await expect(numberField.field).toHaveJSProperty("secretOpen", false);
+  await expect(numberField.field).toHaveJSProperty("secretRevealed", false);
   await expect(numberField.input).toHaveJSProperty("inert", true);
   await expect(numberField.field.getByRole("button", { name: "Decrease" })).toBeDisabled();
   await expect(numberField.field.getByRole("button", { name: "Increase" })).toBeDisabled();
@@ -150,35 +150,33 @@ When("the application disables the secret number field", async ({ numberField })
   });
 });
 Then("the secret number field is concealed without a visibility button", async ({ numberField }) => {
-  await expect(numberField.field).toHaveJSProperty("secretOpen", false);
+  await expect(numberField.field).toHaveJSProperty("secretRevealed", false);
   await expect(numberField.field.getByRole("button", { name: "Show secret" })).toHaveCount(0);
 });
 
 Given("an empty secret number field with deferred loading", ({ numberField }) => {
   numberField.markup = `<m3e-number-field label="Amount" secret></m3e-number-field>`;
 });
-When("the application defers secret number field opening", async ({ numberField }) => {
+When("the application defers secret number field reveal", async ({ numberField }) => {
   await numberField.field.evaluate((field: M3eNumberFieldElement) => {
     field.addEventListener(
-      "secret-beforetoggle",
+      "revealing",
       (e) => {
-        if (e.newState === "open") {
-          e.preventDefault();
-          field.secretLoading = true;
-        }
+        e.preventDefault();
+        field.secretLoading = true;
       },
       { once: true },
     );
   });
 });
 Then("the secret number field remains concealed while loading", async ({ numberField }) => {
-  await expect(numberField.field).toHaveJSProperty("secretOpen", false);
+  await expect(numberField.field).toHaveJSProperty("secretRevealed", false);
   await expect(numberField.field).toHaveJSProperty("secretLoading", true);
 });
 When("the application finishes loading the secret number field", async ({ numberField }) => {
   await numberField.field.evaluate((field: M3eNumberFieldElement) => {
     field.value = 1234;
     field.secretLoading = false;
-    field.secretOpen = true;
+    field.secretRevealed = true;
   });
 });

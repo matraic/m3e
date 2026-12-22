@@ -204,12 +204,12 @@ Feature: Secret
     And the application changes the concealed label
     Then assistive technology receives the localized label instead of the content
 
-  Scenario Outline: Toggle events describe actual changes
+  Scenario Outline: Reveal and conceal events describe completed changes
     Given a secret with safe mask content
     When the secret renders
     And the application observes secret events
     And the application changes secret state twice using <action>
-    Then the secret reports opening and closing toggle events without content
+    Then the secret reports reveal and conceal events without content
 
     Examples:
       | action    |
@@ -217,35 +217,35 @@ Feature: Secret
       | property  |
       | attribute |
 
-  Scenario Outline: Initial presentation does not dispatch toggle events
+  Scenario Outline: Initial presentation does not dispatch lifecycle events
     Given a secret initially <state>
     When the secret renders
-    Then the secret has not dispatched toggle events
+    Then the secret has not dispatched reveal lifecycle events
 
     Examples:
       | state  |
-      | open   |
-      | closed |
+      | revealed  |
+      | concealed |
 
-  Scenario: Restoring state before rendering does not dispatch toggle events
+  Scenario: Restoring state before rendering does not dispatch lifecycle events
     Given a secret with safe mask content
     When the secret renders
     And the application observes secret events
     And the application restores secret state before rendering
-    Then the secret has not dispatched toggle events
+    Then the secret has not dispatched reveal lifecycle events
     And only the mask content is exposed
 
-  Scenario Outline: Opening can be canceled before rendering
+  Scenario Outline: Revealing can be canceled before rendering
     Given a secret with safe mask content
     When the secret renders
     And the application observes secret events
-    And the application tries to cancel secret opening
-    And the application requests secret opening using <action>
-    Then the secret reports a canceled opening request
-    And the secret remains closed
+    And the application tries to cancel secret revealing
+    And the application requests secret reveal using <action>
+    Then the secret reports a canceled reveal request
+    And the secret remains concealed
     And only the mask content is exposed
     And its initial presentation is not animated
-    And the secret has not dispatched toggle events
+    And the secret has not dispatched reveal lifecycle events
 
     Examples:
       | action    |
@@ -253,17 +253,15 @@ Feature: Secret
       | property  |
       | attribute |
 
-  Scenario: Closing cannot be canceled
+  Scenario: Concealing dispatches an event after the change
     Given a secret with safe mask content
     When the secret renders
     And the application observes secret events
     And the application shows the secret
-    And the application tries to cancel secret closing
     And the application hides the secret
-    Then the secret reports a noncancelable closing request
-    And the secret remains closed
+    Then the secret remains concealed
     And only the mask content is exposed
-    And the secret reports opening and closing toggle events without content
+    And the secret reports reveal and conceal events without content
 
   Scenario Outline: Invalid presentation variants use the blackout default
     Given a secret without mask content in "<variant>" variant

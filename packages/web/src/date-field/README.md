@@ -269,7 +269,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `secret-mask-trailing`            | `number`                                                                       | `4`                     | Trailing characters to show.                              |
 | `secret-mask-preserve-formatting` | `boolean`                                                                      | `false`                 | Preserve non-letter, non-number, non-mark characters.     |
 | `secret-mask-fixed-length`        | `number`                                                                       | `0`                     | Fixed full-mask length, or zero to match the value.       |
-| `secret-open`                     | `boolean`                                                                      | `false`                 | Whether the secret is revealed.                           |
+| `secret-revealed`                 | `boolean`                                                                      | `false`                 | Whether the secret is revealed.                           |
 | `secret-loading`                  | `boolean`                                                                      | `false`                 | Whether secret content is loading.                        |
 | `show-secret-label`               | `string`                                                                       | `"Show secret"`         | Accessible label for revealing.                           |
 | `hide-secret-label`               | `string`                                                                       | `"Hide secret"`         | Accessible label for concealing.                          |
@@ -329,15 +329,16 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 ### 🔔 Events
 
-| Event                 | Description                                                             |
-| --------------------- | ----------------------------------------------------------------------- |
-| `beforeinput`         | Before a segmented edit. Cancel the event to prevent a cancelable edit. |
-| `input`               | Dispatched after an edit, including an incomplete entry or a clear.     |
-| `change`              | Dispatched when the user commits a change.                              |
-| `clear`               | Dispatched when the field is cleared, following `input`.                |
-| `invalid`             | Dispatched when constraint validation fails.                            |
-| `secret-beforetoggle` | Before a presentation change. Opening can be canceled.                  |
-| `secret-toggle`       | After a presentation change, with `oldState` and `newState`.            |
+| Event         | Description                                                             |
+| ------------- | ----------------------------------------------------------------------- |
+| `beforeinput` | Before a segmented edit. Cancel the event to prevent a cancelable edit. |
+| `input`       | Dispatched after an edit, including an incomplete entry or a clear.     |
+| `change`      | Dispatched when the user commits a change.                              |
+| `clear`       | Dispatched when the field is cleared, following `input`.                |
+| `invalid`     | Dispatched when constraint validation fails.                            |
+| `revealing`   | A cancelable `Event` before secret content is revealed.                 |
+| `revealed`    | An `Event` dispatched after secret content is revealed.                 |
+| `concealed`   | An `Event` dispatched after secret content is concealed.                |
 
 Timepicker editing events do not bubble from the field, but confirming a changed selection dispatches `change`.
 Capture listeners can still observe the timepicker's native composed editing events.

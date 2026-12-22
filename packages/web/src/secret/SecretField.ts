@@ -36,7 +36,7 @@ export interface SecretFieldMixin {
   secretMaskFormatter?: (value: string) => string;
 
   /** Whether the secret input is revealed. */
-  secretOpen: boolean;
+  secretRevealed: boolean;
 
   /** Whether secret content is being loaded. */
   secretLoading: boolean;
@@ -117,10 +117,10 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
     @property({ attribute: false }) secretMaskFormatter?: (value: string) => string;
 
     /**
-     * Whether the secret input is revealed.
+     * Whether secret content is revealed.
      * @default false
      */
-    @property({ attribute: "secret-open", type: Boolean, reflect: true }) secretOpen = false;
+    @property({ attribute: "secret-revealed", type: Boolean, reflect: true }) secretRevealed = false;
 
     /**
      * Whether secret content is being loaded.
@@ -147,7 +147,7 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
 
     /** @private */
     get _secretConcealed(): boolean {
-      return this._secretEnabled && !this.secretOpen;
+      return this._secretEnabled && !this.secretRevealed;
     }
 
     /** @private */
@@ -159,7 +159,7 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
       if (!Number.isSafeInteger(this.secretMaskFixedLength) || this.secretMaskFixedLength < 0) {
         this.secretMaskFixedLength = 0;
       }
-      if (!this._secretEnabled || this.disabled) this.secretOpen = false;
+      if (!this._secretEnabled || this.disabled) this.secretRevealed = false;
     }
 
     /** @private */
@@ -193,9 +193,10 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
         id="secret"
         class="secret"
         .variant=${this._secretEnabled ? this.secretVariant : "none"}
-        .open=${!this._secretEnabled || this.secretOpen}
-        @beforetoggle=${this.#handleSecretBeforeToggle}
-        @toggle=${this.#handleSecretToggle}
+        .revealed=${!this._secretEnabled || this.secretRevealed}
+        @revealing=${this.#handleSecretRevealing}
+        @revealed=${this.#handleSecretChange}
+        @concealed=${this.#handleSecretChange}
       >
         ${this._secretEnabled && hasPlaceholder ? html`<span slot="placeholder">${placeholder}</span>` : nothing}
         ${control}
@@ -211,10 +212,10 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
         slot="suffix"
         toggle
         tabindex="0"
-        aria-label="${this.secretOpen ? this.hideSecretLabel : this.showSecretLabel}"
+        aria-label="${this.secretRevealed ? this.hideSecretLabel : this.showSecretLabel}"
         ?loading="${this.secretLoading}"
       >
-        ${this._renderVisibilityIcon(this.secretOpen, "show-secret-icon", "hide-secret-icon")}
+        ${this._renderVisibilityIcon(this.secretRevealed, "show-secret-icon", "hide-secret-icon")}
         <slot name="secret-loading-indicator" slot="loading-indicator"></slot>
         <m3e-secret-toggle for="secret"></m3e-secret-toggle>
       </m3e-icon-button>`;
@@ -240,38 +241,29 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
     }
 
     /** @private */
-    #handleSecretBeforeToggle(e: ToggleEvent): void {
+    #handleSecretRevealing(e: Event): void {
       e.stopPropagation();
       if (!this._secretEnabled) return;
       const accepted = this.dispatchEvent(
-        new ToggleEvent("secret-beforetoggle", {
-          oldState: e.oldState,
-          newState: e.newState,
+        new Event("revealing", {
           bubbles: true,
           composed: true,
-          cancelable: e.cancelable,
+          cancelable: true,
         }),
       );
       if (!accepted) {
         e.preventDefault();
-        this.secretOpen = e.oldState === "open";
+        this.secretRevealed = false;
       }
     }
 
     /** @private */
-    async #handleSecretToggle(e: ToggleEvent): Promise<void> {
+    async #handleSecretChange(e: Event): Promise<void> {
       e.stopPropagation();
       if (!this._secretEnabled) return;
-      this.secretOpen = e.newState === "open";
+      this.secretRevealed = e.type === "revealed";
       await this.updateComplete;
-      this.dispatchEvent(
-        new ToggleEvent("secret-toggle", {
-          oldState: e.oldState,
-          newState: e.newState,
-          bubbles: true,
-          composed: true,
-        }),
-      );
+      this.dispatchEvent(new Event(e.type, { bubbles: true, composed: true }));
     }
   }
 

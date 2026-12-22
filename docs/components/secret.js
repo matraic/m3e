@@ -10,19 +10,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   let loaded = false;
   let loading = false;
 
-  account.addEventListener("beforetoggle", (e) => {
-    if (e.newState !== "open" || loaded) return;
+  account.addEventListener("revealing", (e) => {
+    if (loaded) return;
     e.preventDefault();
     if (!loading) loadAccount();
   });
-  account.addEventListener("toggle", (e) => {
-    if (e.newState === "closed") {
-      loaded = false;
-      accountValue.textContent = "";
-      accountStatus.textContent = "Account number hidden.";
-    } else {
-      accountStatus.textContent = "Account number shown.";
-    }
+  account.addEventListener("concealed", () => {
+    loaded = false;
+    accountValue.textContent = "";
+    accountStatus.textContent = "Account number hidden.";
+  });
+  account.addEventListener("revealed", () => {
+    accountStatus.textContent = "Account number shown.";
   });
 
   async function loadAccount() {
@@ -36,10 +35,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       accountValue.textContent = "0000 1234";
       loaded = true;
-      account.show();
+      account.reveal();
       await account.updateComplete;
     } catch {
-      account.hide();
+      account.conceal();
       accountValue.textContent = "";
       accountLabel.textContent = "Show account number";
       accountStatus.textContent = "Unable to load account number. Try again.";
@@ -54,7 +53,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const sensitiveAccount = document.querySelector("#sensitive-account");
   const accountInput = document.querySelector("#sensitive-account-input");
-  sensitiveAccount.addEventListener("toggle", () => {
-    accountInput.value = sensitiveAccount.open ? "0000 1234" : "";
+  sensitiveAccount.addEventListener("revealed", () => {
+    accountInput.value = "0000 1234";
+  });
+  sensitiveAccount.addEventListener("concealed", () => {
+    accountInput.value = "";
   });
 });

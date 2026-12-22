@@ -79,7 +79,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   savedSecretForm.addEventListener("reset", () => {
     hasSavedAccount = true;
-    savedSecretField.secretOpen = false;
+    savedSecretField.secretRevealed = false;
     updateSavedState();
   });
 
@@ -90,8 +90,8 @@ window.addEventListener("DOMContentLoaded", () => {
   let onDemandLoaded = false;
   let onDemandTimer;
 
-  onDemandField.addEventListener("secret-beforetoggle", (e) => {
-    if (e.newState !== "open" || onDemandLoaded) return;
+  onDemandField.addEventListener("revealing", (e) => {
+    if (onDemandLoaded) return;
     e.preventDefault();
     if (onDemandField.secretLoading) return;
 
@@ -103,7 +103,7 @@ window.addEventListener("DOMContentLoaded", () => {
       onDemandField.required = true;
       onDemandLoaded = true;
       onDemandField.secretLoading = false;
-      onDemandField.secretOpen = true;
+      onDemandField.secretRevealed = true;
       onDemandStatus.textContent = "Account number loaded.";
       onDemandResult.textContent = "";
       onDemandTimer = undefined;
@@ -132,7 +132,7 @@ window.addEventListener("DOMContentLoaded", () => {
     onDemandTimer = undefined;
     onDemandLoaded = false;
     onDemandField.secretLoading = false;
-    onDemandField.secretOpen = false;
+    onDemandField.secretRevealed = false;
     onDemandField.secretPlaceholder = "●●●● 1234";
     onDemandField.required = false;
     onDemandStatus.textContent = "Account number saved.";
@@ -143,20 +143,19 @@ window.addEventListener("DOMContentLoaded", () => {
   const status = document.querySelector("#on-demand-status");
   let loaded = false;
 
-  account.addEventListener("secret-beforetoggle", (e) => {
-    if (e.newState !== "open" || loaded) return;
+  account.addEventListener("revealing", (e) => {
+    if (loaded) return;
     e.preventDefault();
     if (!account.secretLoading) loadAccount();
   });
 
-  account.addEventListener("secret-toggle", (e) => {
-    if (e.newState === "closed") {
-      loaded = false;
-      account.value = "";
-      status.textContent = "Account number hidden.";
-    } else {
-      status.textContent = "Account number shown.";
-    }
+  account.addEventListener("concealed", () => {
+    loaded = false;
+    account.value = "";
+    status.textContent = "Account number hidden.";
+  });
+  account.addEventListener("revealed", () => {
+    status.textContent = "Account number shown.";
   });
 
   async function loadAccount() {
@@ -166,7 +165,7 @@ window.addEventListener("DOMContentLoaded", () => {
       const value = await new Promise((resolve) => setTimeout(() => resolve("0000 1234"), 1500));
       account.value = value;
       loaded = true;
-      account.secretOpen = true;
+      account.secretRevealed = true;
     } catch (e) {
       console.error("Failed to load account number:", e);
       status.textContent = "Unable to load account number. Try again.";

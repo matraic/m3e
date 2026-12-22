@@ -23,14 +23,14 @@ Given("secret action controls using a {word} button", ({ secret }, type: string)
       <m3e-secret-toggle for="second"></m3e-secret-toggle>
     </m3e-button>`;
 });
-Then(/^the first secret action reflects an? (open|closed) secret$/, async ({ page }, state: string) => {
-  if (state !== "open" && state !== "closed") throw new Error("Invalid secret action state.");
+Then(/^the first secret action reflects an? (revealed|concealed) secret$/, async ({ page }, state: string) => {
+  if (state !== "revealed" && state !== "concealed") throw new Error("Invalid secret action state.");
   const button = page.locator("#first-trigger");
   const id = await button.locator("m3e-secret-toggle").getAttribute("for");
-  await expect(page.locator(`#${id}`)).toHaveJSProperty("open", state === "open");
-  await expect(button).toHaveAttribute("aria-expanded", String(state === "open"));
+  await expect(page.locator(`#${id}`)).toHaveJSProperty("revealed", state === "revealed");
+  await expect(button).toHaveAttribute("aria-expanded", String(state === "revealed"));
   await expect(button).not.toHaveAttribute("aria-pressed");
-  if ((await button.getAttribute("toggle")) !== null && state === "open") {
+  if ((await button.getAttribute("toggle")) !== null && state === "revealed") {
     await expect(button).toHaveAttribute("selected", "");
   } else {
     await expect(button).not.toHaveAttribute("selected");
@@ -47,8 +47,8 @@ Then("the first secret action button retains focus", async ({ page }) => {
 When("the user activates the second secret action", async ({ page }) => {
   await page.locator("#second-trigger").click();
 });
-Then("the second secret action reflects an open secret", async ({ page }) => {
-  await expect(page.locator("#second")).toHaveJSProperty("open", true);
+Then("the second secret action reflects a revealed secret", async ({ page }) => {
+  await expect(page.locator("#second")).toHaveJSProperty("revealed", true);
   await expect(page.locator("#second-trigger")).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#second-trigger")).toHaveAttribute("selected", "");
   await expect(page.locator("#second-trigger")).not.toHaveAttribute("aria-pressed");
@@ -62,7 +62,7 @@ Then("the first secret action controls the second secret", async ({ page }) => {
 });
 When("the application conceals the first action's previous target", async ({ page }) => {
   await page.locator("#first").evaluate(async (element: M3eSecretElement) => {
-    element.hide();
+    element.conceal();
     await element.updateComplete;
   });
 });
@@ -76,7 +76,7 @@ Then("the first secret action button only controls the help text", async ({ page
   await expect(page.locator("#first-trigger")).not.toHaveAttribute("aria-expanded");
 });
 
-When("the application defers the first secret action's opening", async ({ page }) => {
+When("the application defers the first secret action's reveal", async ({ page }) => {
   await page.locator("#first").evaluate((element: M3eSecretElement) => {
     const state = window as typeof window & {
       secretDataReady: boolean;
@@ -86,8 +86,8 @@ When("the application defers the first secret action's opening", async ({ page }
     state.secretDataReady = false;
     state.secretDataPending = false;
     state.secretRequests = 0;
-    element.addEventListener("beforetoggle", (e) => {
-      if (e.newState !== "open" || state.secretDataReady) return;
+    element.addEventListener("revealing", (e) => {
+      if (state.secretDataReady) return;
       e.preventDefault();
       if (!state.secretDataPending) {
         state.secretDataPending = true;
@@ -104,7 +104,7 @@ When("the application completes the secret data request", async ({ page }) => {
     const state = window as typeof window & { secretDataReady: boolean; secretDataPending: boolean };
     state.secretDataReady = true;
     state.secretDataPending = false;
-    element.show();
+    element.reveal();
     await element.updateComplete;
   });
 });

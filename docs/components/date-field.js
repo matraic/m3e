@@ -21,8 +21,8 @@ window.addEventListener("DOMContentLoaded", async () => {
   const secretStatus = document.querySelector("#secret-status");
   let secretLoaded = false;
 
-  secretDate.addEventListener("secret-beforetoggle", (e) => {
-    if (e.newState !== "open" || secretLoaded) return;
+  secretDate.addEventListener("revealing", (e) => {
+    if (secretLoaded) return;
     e.preventDefault();
     if (secretDate.secretLoading) return;
     secretDate.secretLoading = true;
@@ -31,17 +31,15 @@ window.addEventListener("DOMContentLoaded", async () => {
       secretDate.value = new Date(2026, 0, 15);
       secretLoaded = true;
       secretDate.secretLoading = false;
-      secretDate.secretOpen = true;
+      secretDate.secretRevealed = true;
       secretStatus.textContent = "Date shown.";
     }, 1500);
   });
 
-  secretDate.addEventListener("secret-toggle", (e) => {
-    if (e.newState === "closed") {
-      secretLoaded = false;
-      secretDate.value = null;
-      secretStatus.textContent = "Date hidden.";
-    }
+  secretDate.addEventListener("concealed", () => {
+    secretLoaded = false;
+    secretDate.value = null;
+    secretStatus.textContent = "Date hidden.";
   });
 
   const validationForm = document.querySelector("#secret-validation-form");
@@ -69,8 +67,8 @@ window.addEventListener("DOMContentLoaded", async () => {
   let onDemandLoaded = false;
   let onDemandTimer;
 
-  onDemandDate.addEventListener("secret-beforetoggle", (e) => {
-    if (e.newState !== "open" || onDemandLoaded) return;
+  onDemandDate.addEventListener("revealing", (e) => {
+    if (onDemandLoaded) return;
     e.preventDefault();
     if (onDemandDate.secretLoading) return;
     onDemandDate.secretLoading = true;
@@ -81,7 +79,7 @@ window.addEventListener("DOMContentLoaded", async () => {
       onDemandDate.required = true;
       onDemandLoaded = true;
       onDemandDate.secretLoading = false;
-      onDemandDate.secretOpen = true;
+      onDemandDate.secretRevealed = true;
       onDemandStatus.textContent = "Date loaded.";
       onDemandResult.textContent = "";
       onDemandTimer = undefined;
@@ -105,7 +103,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     onDemandTimer = undefined;
     onDemandLoaded = false;
     onDemandDate.secretLoading = false;
-    onDemandDate.secretOpen = false;
+    onDemandDate.secretRevealed = false;
     onDemandDate.secretPlaceholder = "●●/●●/●●●●";
     onDemandDate.required = false;
     onDemandStatus.textContent = "Date saved.";
@@ -145,7 +143,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   });
   replacementForm.addEventListener("reset", () => {
     hasSavedDate = true;
-    replacementDate.secretOpen = false;
+    replacementDate.secretRevealed = false;
     updateSavedDate();
   });
 });

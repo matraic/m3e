@@ -97,7 +97,7 @@ This section details the attributes, methods, events, slots, and CSS custom prop
 | Attribute         | Type                                              | Default            | Description                                                                       |
 | ----------------- | ------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------- |
 | `variant`         | `"blackout"` \| `"blur"` \| `"noise"` \| `"none"` | `"blackout"`       | The appearance of content while concealed.                                        |
-| `open`            | `boolean`                                         | `false`            | Whether the default slot is revealed.                                             |
+| `revealed`        | `boolean`                                         | `false`            | Whether the default slot is revealed.                                             |
 | `concealed-label` | `string`                                          | `"Content hidden"` | Text exposed to assistive technology when fallback content is visually concealed. |
 
 #### 🧩 Slots
@@ -109,17 +109,18 @@ This section details the attributes, methods, events, slots, and CSS custom prop
 
 #### 🔔 Events
 
-| Event          | Description                                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `beforetoggle` | Dispatched before a presentation change after the initial render. Opening can be canceled, closing cannot. |
-| `toggle`       | Dispatched after the initial render when the presentation changes, with `oldState` and `newState`.         |
+| Event       | Description                                    |
+| ----------- | ---------------------------------------------- |
+| `revealing` | A cancelable `Event` dispatched before reveal. |
+| `revealed`  | An `Event` dispatched after reveal.            |
+| `concealed` | An `Event` dispatched after conceal.           |
 
 #### 🛠️ Methods
 
-| Method         | Description                          |
-| -------------- | ------------------------------------ |
-| `show(): void` | Reveals the default slot.            |
-| `hide(): void` | Restores the concealed presentation. |
+| Method            | Description                |
+| ----------------- | -------------------------- |
+| `reveal(): void`  | Reveals the default slot.  |
+| `conceal(): void` | Conceals the default slot. |
 
 #### 🎛️ CSS Custom Properties
 

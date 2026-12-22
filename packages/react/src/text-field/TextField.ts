@@ -29,7 +29,8 @@ export const M3eTextField = createComponent({
     onClear: "clear" as EventName<Event>,
     onInvalid: "invalid" as EventName<Event>,
     onSelect: "select" as EventName<Event>,
-    onSecretBeforeToggle: "secret-beforetoggle" as EventName<ToggleEvent>,
-    onSecretToggle: "secret-toggle" as EventName<ToggleEvent>,
+    onRevealing: "revealing" as EventName<Event>,
+    onRevealed: "revealed" as EventName<Event>,
+    onConcealed: "concealed" as EventName<Event>,
   },
 });
