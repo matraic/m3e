@@ -429,6 +429,10 @@
   flex-direction: column;
 }
 
+#gallery-secret {
+  font-variant-numeric: tabular-nums;
+}
+
 .gallery-demo > m3e-form-field,
 .gallery-demo > m3e-combobox,
 .gallery-demo > m3e-date-field,
