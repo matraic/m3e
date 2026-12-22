@@ -293,3 +293,31 @@ Feature: Calendar
         | 2024-01-31 | PageDown     | February 29, 2024 |
         | 2024-02-29 | Alt+PageDown | February 28, 2025 |
         | 2026-03-31 | PageUp       | February 28, 2026 |
+
+  Rule: The first day of the week follows the browser locale
+
+    Scenario Outline: Weekday headers and dates follow the locale
+      Given the browser locale is "<locale>"
+      And a calendar starting at "2026-01-15"
+      When the calendar renders
+      Then the calendar week starts on day <first> with <offset> empty cells before January 1
+
+      Examples:
+        | locale | first | offset |
+        | en-US  | 0     | 4      |
+        | it-IT  | 1     | 3      |
+        | ar-AF  | 6     | 5      |
+
+    Scenario: The legacy weekInfo API is supported
+      Given the browser locale is "it-IT"
+      And the browser provides legacy week information starting on Monday
+      And a calendar starting at "2026-01-15"
+      When the calendar renders
+      Then the calendar week starts on day 1 with 3 empty cells before January 1
+
+    Scenario: Sunday is used when week information is unavailable
+      Given the browser locale is "it-IT"
+      And the browser does not provide locale week information
+      And a calendar starting at "2026-01-15"
+      When the calendar renders
+      Then the calendar week starts on day 0 with 4 empty cells before January 1

@@ -177,16 +177,15 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
     const date = new Date(this.today);
     date.setDate(1);
 
-    while (date.getDay() != 0) {
-      date.setDate(date.getDate() + 1);
-    }
+    const firstDay = this.#getFirstDayOfWeek();
+    date.setDate(date.getDate() + ((firstDay - date.getDay() + 7) % 7));
 
     const weekdays = new Array<{ long: string; narrow: string; id: number }>();
     const narrowFormat = new Intl.DateTimeFormat(navigator.language, { weekday: "narrow" });
     const longFormat = new Intl.DateTimeFormat(navigator.language, { weekday: "long" });
 
     for (let i = 0; i < 7; i++) {
-      weekdays.push({ id: i, narrow: narrowFormat.format(date), long: longFormat.format(date) });
+      weekdays.push({ id: (firstDay + i) % 7, narrow: narrowFormat.format(date), long: longFormat.format(date) });
       date.setDate(date.getDate() + 1);
     }
 
@@ -197,7 +196,7 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
     const numDays = lastDate.getDate();
 
     let weeks: number[][] = [];
-    let dayOfWeek = firstDate.getDay();
+    let dayOfWeek = (firstDate.getDay() - firstDay + 7) % 7;
 
     for (let i = 1; i <= numDays; i++) {
       if (dayOfWeek === 0 || weeks.length === 0) {
@@ -235,6 +234,21 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
         )}
       </tbody>
     </table>`;
+  }
+
+  /** @private */
+  #getFirstDayOfWeek(): number {
+    if (typeof Intl.Locale !== "function") return 0;
+
+    const locale: Intl.Locale & {
+      getWeekInfo?: () => { firstDay: number };
+      weekInfo?: { firstDay: number };
+    } = new Intl.Locale(navigator.language);
+
+    // Older browsers may expose weekInfo instead of getWeekInfo.
+    const firstDay = (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 0;
+    // Intl uses 7 for Sunday, while Date.getDay() uses 0.
+    return firstDay % 7;
   }
 
   /** @private */

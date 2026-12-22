@@ -155,3 +155,31 @@ When("the application refreshes today's date to {string}", async ({ page, calend
   await page.clock.setFixedTime(new Date(`${date}T12:00:00`));
   await calendar.refreshToday();
 });
+
+Given("the browser locale is {string}", async ({ page }, locale: string) => {
+  await page.evaluate((value) => Object.defineProperty(navigator, "language", { configurable: true, value }), locale);
+});
+Then(
+  "the calendar week starts on day {int} with {int} empty cells before January 1",
+  async ({ calendar }, first: number, offset: number) => {
+    const { weekdays, weeks } = await calendar.readWeekLayout();
+    expect(weekdays).toEqual(Array.from({ length: 7 }, (_, i) => (first + i) % 7));
+    expect(weeks.every((week) => week.length === 7)).toBe(true);
+    expect(weeks[0].slice(0, offset)).toEqual(Array(offset).fill(null));
+    expect(weeks.flat().filter((day) => day !== null)).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
+  },
+);
+
+Given("the browser provides legacy week information starting on Monday", async ({ page }) => {
+  await page.evaluate(() => {
+    Object.defineProperty(Intl.Locale.prototype, "getWeekInfo", { configurable: true, value: undefined });
+    Object.defineProperty(Intl.Locale.prototype, "weekInfo", { configurable: true, value: { firstDay: 1 } });
+  });
+});
+
+Given("the browser does not provide locale week information", async ({ page }) => {
+  await page.evaluate(() => {
+    Object.defineProperty(Intl.Locale.prototype, "getWeekInfo", { configurable: true, value: undefined });
+    Object.defineProperty(Intl.Locale.prototype, "weekInfo", { configurable: true, value: undefined });
+  });
+});

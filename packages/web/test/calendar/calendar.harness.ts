@@ -126,4 +126,22 @@ export class CalendarHarness {
       (element) => (element as HTMLElement & { _activeDate?: Date })._activeDate?.getFullYear() ?? null,
     );
   }
+
+  readWeekLayout() {
+    return this.calendar.evaluate((element) => {
+      const view = element.shadowRoot?.querySelector("m3e-month-view.active")?.shadowRoot;
+      if (!view) throw new Error("Active month view is missing.");
+      const weekdays = Array.from(view.querySelectorAll("thead th div"), (day) =>
+        Number(day.id.match(/^weekday-(\d)-/)?.[1]),
+      );
+      const weeks = Array.from(view.querySelectorAll("tbody tr"), (row) =>
+        Array.from(row.querySelectorAll("td")).flatMap((cell) => {
+          const item = cell.querySelector<HTMLElement>("[data-value]");
+          if (!item?.dataset.value) return Array(cell.colSpan).fill(null) as null[];
+          return [new Date(item.dataset.value).getDate()];
+        }),
+      );
+      return { weekdays, weeks };
+    });
+  }
 }
