@@ -224,3 +224,27 @@ Feature: Secret text fields
       | 180px |
       | 270px |
       | 420px |
+
+  Scenario: Conceal on blur keeps focus within the field and conceals after focus leaves
+    Given a text field with secret content that conceals on blur
+    When the text field renders
+    And the user reveals the secret text field
+    When focus moves within the secret text field
+    Then the secret text field is revealed
+    When focus leaves the secret text field
+    Then the secret text field is concealed
+
+  Scenario: Secret content does not conceal on blur by default
+    Given a text field with secret content and an outside focus target
+    When the text field renders
+    And the user reveals the secret text field
+    When focus leaves the secret text field
+    Then the secret text field is revealed
+
+  Scenario: A late on-demand response does not reveal content after focus leaves
+    Given a text field with secret content that conceals on blur
+    When the text field renders
+    And the application starts loading secret text field content
+    When focus leaves the secret text field
+    And the application finishes loading after focus leaves the secret text field
+    Then the late secret text field response remains concealed

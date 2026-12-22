@@ -38,6 +38,9 @@ export interface SecretFieldMixin {
   /** Whether the secret input is revealed. */
   secretRevealed: boolean;
 
+  /** Whether to conceal secret content when focus leaves the field. */
+  secretConcealOnBlur: boolean;
+
   /** Whether secret content is being loaded. */
   secretLoading: boolean;
 
@@ -123,6 +126,13 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
     @property({ attribute: "secret-revealed", type: Boolean, reflect: true }) secretRevealed = false;
 
     /**
+     * Whether to conceal secret content when focus leaves the field.
+     * @default false
+     */
+    @property({ attribute: "secret-conceal-on-blur", type: Boolean, reflect: true })
+    secretConcealOnBlur = false;
+
+    /**
      * Whether secret content is being loaded.
      * @default false
      */
@@ -139,6 +149,34 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
      * @default "Show secret"
      */
     @property({ attribute: "show-secret-label" }) showSecretLabel = "Show secret";
+
+    #concealAfterBlur = false;
+
+    /** @inheritdoc */
+    override connectedCallback(): void {
+      super.connectedCallback();
+      this.addEventListener("focusin", this.#handleFocusIn);
+      this.addEventListener("focusout", this.#handleFocusOut);
+    }
+
+    /** @inheritdoc */
+    override disconnectedCallback(): void {
+      this.removeEventListener("focusin", this.#handleFocusIn);
+      this.removeEventListener("focusout", this.#handleFocusOut);
+      super.disconnectedCallback();
+    }
+
+    #handleFocusIn = (): void => {
+      this.#concealAfterBlur = false;
+    };
+
+    #handleFocusOut = (e: FocusEvent): void => {
+      if (!this._secretEnabled || !this.secretConcealOnBlur) return;
+      if (e.relatedTarget instanceof Node && this.contains(e.relatedTarget)) return;
+
+      if (this.secretLoading) this.#concealAfterBlur = true;
+      if (this.secretRevealed) this.secretRevealed = false;
+    };
 
     /** @private */
     get _secretEnabled(): boolean {
@@ -244,6 +282,12 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
     #handleSecretRevealing(e: Event): void {
       e.stopPropagation();
       if (!this._secretEnabled) return;
+      if (this.secretConcealOnBlur && this.#concealAfterBlur) {
+        this.secretRevealed = false;
+        e.preventDefault();
+        return;
+      }
+
       const accepted = this.dispatchEvent(
         new Event("revealing", {
           bubbles: true,

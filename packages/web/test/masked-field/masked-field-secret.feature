@@ -105,3 +105,12 @@ Feature: Secret masked fields
     Then the generated masked field secret placeholder is "●●●-●●-4321"
     When the application resets the generated masked field form
     Then the generated masked field secret placeholder is "●●●-●●-6789"
+
+  Scenario: Conceal on blur keeps focus within the field and conceals after focus leaves
+    Given a secret masked field that conceals on blur
+    When the masked field renders
+    And the user reveals the secret masked field
+    When focus moves within the secret masked field
+    Then the secret masked field remains revealed
+    When focus leaves the secret masked field
+    Then the secret masked field is concealed and submits "123456789"

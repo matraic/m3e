@@ -97,3 +97,12 @@ Feature: Secret number fields
     Then the secret number field remains concealed while loading
     When the application finishes loading the secret number field
     Then the secret number field can be edited and stepped
+
+  Scenario: Conceal on blur keeps focus within the field and conceals after focus leaves
+    Given a secret number field that conceals on blur
+    When the number field renders
+    And the user reveals the secret number field
+    When focus moves within the secret number field
+    Then the secret number field can be edited and stepped
+    When focus leaves the secret number field
+    Then the secret number field is concealed and its step buttons are disabled

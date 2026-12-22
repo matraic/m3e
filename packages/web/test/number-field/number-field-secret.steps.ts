@@ -180,3 +180,15 @@ When("the application finishes loading the secret number field", async ({ number
     field.secretRevealed = true;
   });
 });
+
+Given("a secret number field that conceals on blur", ({ numberField }) => {
+  numberField.markup = `<form><m3e-number-field label="Amount" name="amount" value="1234"
+    secret secret-conceal-on-blur secret-placeholder="Saved amount"></m3e-number-field></form>
+    <button id="outside">Outside</button>`;
+});
+When("focus moves within the secret number field", async ({ numberField }) => {
+  await numberField.input.focus();
+});
+When("focus leaves the secret number field", async ({ page }) => {
+  await page.getByRole("button", { name: "Outside" }).focus();
+});

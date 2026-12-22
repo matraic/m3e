@@ -265,3 +265,20 @@ When("the application resets the generated masked field form", async ({ maskedFi
     field.form.reset();
   });
 });
+
+Given("a secret masked field that conceals on blur", ({ maskedField }) => {
+  maskedField.markup = `<form><m3e-masked-field label="Account" name="account" mask="000-00-0000"
+    value="123456789" value-format="raw" secret secret-conceal-on-blur secret-variant="none"
+    secret-placeholder="•••-••-6789"></m3e-masked-field></form><button id="outside">Outside</button>`;
+});
+When("focus moves within the secret masked field", async ({ maskedField }) => {
+  await maskedField.input.focus();
+});
+Then("the secret masked field remains revealed", async ({ maskedField }) => {
+  await expect(maskedField.field).toHaveJSProperty("secretRevealed", true);
+  await expect(maskedField.input).toBeVisible();
+  await expect(maskedField.input).toHaveJSProperty("inert", false);
+});
+When("focus leaves the secret masked field", async ({ page }) => {
+  await page.getByRole("button", { name: "Outside" }).focus();
+});

@@ -540,7 +540,9 @@ document.querySelector("#select-prefix").addEventListener("click", () =&gt; {
         </p>
         <p>
           The input cannot be edited until revealed. Customize the button with <code>show-secret-label</code>,
-          <code>hide-secret-label</code>, <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
+          <code>hide-secret-label</code>, <code>show-secret-icon</code>, and <code>hide-secret-icon</code>. Set
+          <code>secret-conceal-on-blur</code> to conceal the value when focus leaves the field. It is disabled by
+          default and does not clear the value.
         </p>
         <p>
           Set <code>secret-revealed</code> to control the reveal state. For on-demand loading, listen for
@@ -553,8 +555,9 @@ document.querySelector("#select-prefix").addEventListener("click", () =&gt; {
           When the request succeeds, assign the value, clear <code>secret-loading</code>, then set
           <code>secretRevealed</code> to <code>true</code> to reveal it. If the request fails, clear the loading state
           and leave the field concealed so the user can retry. Use <code>concealed</code> to clear a retrieved value
-          when it should no longer be retained. Concealing happens after the state changes and cannot be canceled.
-          Customize the visibility button with <code>show-secret-label</code>, <code>hide-secret-label</code>,
+          when it should no longer be retained. Concealing happens after the state changes and cannot be canceled. If
+          focus leaves while content is loading, a late response remains concealed until focus returns. Customize the
+          visibility button with <code>show-secret-label</code>, <code>hide-secret-label</code>,
           <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
         </p>
         <m3e-card variant="outlined" class="showcase">

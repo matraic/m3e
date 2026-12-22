@@ -415,6 +415,10 @@
           <code>secret-placeholder</code> for safe replacement text. With <code>none</code> and no replacement, the
           value remains visible. The input and step buttons are unavailable while concealed.
         </p>
+        <p>
+          Set <code>secret-conceal-on-blur</code> to conceal the value when focus leaves the field. It is disabled by
+          default and does not clear the value.
+        </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <m3e-number-field
@@ -482,8 +486,9 @@
           <code>secretRevealed</code> to <code>true</code>. The property change reveals it without requiring another
           user action. If retrieval fails, clear the loading state and leave the amount concealed so the user can retry.
           Listen for <code>concealed</code> to discard the retrieved value and reset the loaded flag. Concealing cannot
-          be canceled. Customize the visibility button with <code>show-secret-label</code>,
-          <code>hide-secret-label</code>, <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
+          be canceled. If focus leaves while content is loading, a late response remains concealed until focus returns.
+          Customize the visibility button with <code>show-secret-label</code>, <code>hide-secret-label</code>,
+          <code>show-secret-icon</code>, and <code>hide-secret-icon</code>.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">

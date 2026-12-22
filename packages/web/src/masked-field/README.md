@@ -312,6 +312,7 @@ mask string. The selected mask is retained for the resulting value until the nex
 | `secret-mask-preserve-formatting` | `boolean`                                                              | `false`         | Leave non-letter, non-number, non-mark characters visible.  |
 | `secret-mask-fixed-length`        | `number`                                                               | `0`             | Fixed full-mask length, or zero to match the value.         |
 | `secret-revealed`                 | `boolean`                                                              | `false`         | Whether the secret is revealed.                             |
+| `secret-conceal-on-blur`          | `boolean`                                                              | `false`         | Conceal secret content when focus leaves the field.         |
 | `secret-loading`                  | `boolean`                                                              | `false`         | Whether secret content is being loaded.                     |
 | `show-secret-label`               | `string`                                                               | `"Show secret"` | Accessible label for revealing content.                     |
 | `hide-secret-label`               | `string`                                                               | `"Hide secret"` | Accessible label for concealing content.                    |

@@ -265,6 +265,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `secret-mask-preserve-formatting` | `boolean`                                                                 | `false`           | Leave non-letter, non-number, non-mark characters visible.             |
 | `secret-mask-fixed-length`        | `number`                                                                  | `0`               | Fixed full-mask length, or zero to match the value.                    |
 | `secret-revealed`                 | `boolean`                                                                 | `false`           | Whether secret content is revealed.                                    |
+| `secret-conceal-on-blur`          | `boolean`                                                                 | `false`           | Conceal secret content when focus leaves the field.                    |
 | `secret-loading`                  | `boolean`                                                                 | `false`           | Whether secret content is being loaded.                                |
 | `show-secret-label`               | `string`                                                                  | `"Show secret"`   | The accessible label for revealing secret content.                     |
 | `hide-secret-label`               | `string`                                                                  | `"Hide secret"`   | The accessible label for concealing secret content.                    |

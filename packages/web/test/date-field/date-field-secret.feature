@@ -66,3 +66,12 @@ Feature: Secret date fields
     Then the secret date field remains concealed while loading
     When the application finishes loading the secret date field
     Then the secret date field segments and pickers are available
+
+  Scenario: Conceal on blur keeps focus within the field and conceals after focus leaves
+    Given a secret date field that conceals on blur
+    When the date field renders
+    And the user reveals the secret date field
+    When focus moves within the secret date field
+    Then the secret date field segments and pickers are available
+    When focus leaves the secret date field
+    Then the secret date field is concealed and its pickers are disabled

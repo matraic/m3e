@@ -609,3 +609,32 @@ Then("revealing and concealing the secret text field preserves its dimensions", 
   expect(dimensions.open.inputWidth).toBeGreaterThan(0);
   expect(Math.abs(dimensions.open.inputWidth - dimensions.open.controlWidth)).toBeLessThan(1);
 });
+
+Given("a text field with secret content that conceals on blur", ({ textField }) => {
+  textField.markup = `${secretFieldMarkup("secret-conceal-on-blur")}<button id="outside">Outside</button>`;
+});
+When("focus moves within the secret text field", async ({ textField }) => {
+  await textField.input.focus();
+});
+When("focus leaves the secret text field", async ({ page }) => {
+  await page.getByRole("button", { name: "Outside" }).focus();
+});
+
+Given("a text field with secret content and an outside focus target", ({ textField }) => {
+  textField.markup = `${secretFieldMarkup()}<button id="outside">Outside</button>`;
+});
+
+When("the application finishes loading after focus leaves the secret text field", async ({ textField }) => {
+  await textField.field.evaluate(async (field: M3eTextFieldElement) => {
+    field.value = "0000 5678";
+    field.secretLoading = false;
+    field.secretRevealed = true;
+    await field.updateComplete;
+    await field.shadowRoot?.querySelector("m3e-secret")?.updateComplete;
+    await field.updateComplete;
+  });
+});
+Then("the late secret text field response remains concealed", async ({ textField }) => {
+  await expect(textField.field).toHaveJSProperty("secretRevealed", false);
+  await expect(textField.input).toBeHidden();
+});

@@ -316,6 +316,7 @@ import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldV
  * @attr secret-mask-preserve-formatting - Whether non-letter, non-number, non-mark characters remain visible.
  * @attr secret-mask-fixed-length - The fixed length of a full mask, or zero to match the value.
  * @attr secret-revealed - Whether secret content is revealed.
+ * @attr secret-conceal-on-blur - Whether to conceal secret content when focus leaves the field.
  * @attr secret-loading - Whether secret content is being loaded.
  * @attr show-secret-label - The accessible label for revealing secret content.
  * @attr hide-secret-label - The accessible label for concealing secret content.

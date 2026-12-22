@@ -159,3 +159,15 @@ When("the application finishes loading the secret date field", async ({ dateFiel
     field.secretRevealed = true;
   });
 });
+
+Given("a secret date field that conceals on blur", ({ dateField }) => {
+  dateField.markup = `<form><m3e-date-field label="Appointment" name="appointment" type="datetime"
+    value="2026-01-15T14:30:00" secret secret-conceal-on-blur secret-placeholder="Hidden"></m3e-date-field></form>
+    <button id="outside">Outside</button>`;
+});
+When("focus moves within the secret date field", async ({ dateField }) => {
+  await dateField.field.getByRole("button", { name: "Open calendar" }).focus();
+});
+When("focus leaves the secret date field", async ({ page }) => {
+  await page.getByRole("button", { name: "Outside" }).focus();
+});
