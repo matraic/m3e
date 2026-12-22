@@ -105,6 +105,10 @@
       "types": "./dist/src/core/bidi/index.d.ts",
       "default": "./dist/core-bidi.js"
     },
+    "./core/i18n": {
+      "types": "./dist/src/core/i18n/index.d.ts",
+      "default": "./dist/core-i18n.js"
+    },
     "./core/layout": {
       "types": "./dist/src/core/layout/index.d.ts",
       "default": "./dist/core-layout.js"

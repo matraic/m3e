@@ -5,6 +5,7 @@ const inputs = [
   "core/a11y",
   "core/anchoring",
   "core/bidi",
+  "core/i18n",
   "core/layout",
   "core/platform",
   "app-bar",

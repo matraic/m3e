@@ -22,6 +22,7 @@ import {
 
 import { positionAnchor } from "@m3e/web/core/anchoring";
 import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
+import { LocaleController } from "@m3e/web/core/i18n";
 import { Breakpoint, M3eBreakpointObserver } from "@m3e/web/core/layout";
 import { M3eCalendarElement, CalendarView } from "@m3e/web/calendar";
 import type { M3eDateInputElement } from "@m3e/web/date-input";
@@ -433,6 +434,7 @@ export class M3eDatepickerElement extends HtmlFor(
   `;
 
   /** @private */ #closeTimeout = -1;
+  /** @private */ readonly #locale = new LocaleController(this);
   /** @private */ @state() private _open = false;
   /** @private */ @state() private _date?: Date | null;
   /** @private */ @state() private _rangeStart?: Date | null;
@@ -789,13 +791,15 @@ export class M3eDatepickerElement extends HtmlFor(
     return html`<div class="supporting-text">${this.label}</div>
       ${rangeStart
         ? html`<div class="headline">
-            ${new Intl.DateTimeFormat(navigator.language, {
+            ${new Intl.DateTimeFormat(this.#locale.locale, {
+              calendar: "gregory",
               month: "short",
               day: "numeric",
             }).format(rangeStart) +
             " – " +
             (rangeEnd
-              ? new Intl.DateTimeFormat(navigator.language, {
+              ? new Intl.DateTimeFormat(this.#locale.locale, {
+                  calendar: "gregory",
                   month: "short",
                   day: "numeric",
                 }).format(rangeEnd)
@@ -803,7 +807,8 @@ export class M3eDatepickerElement extends HtmlFor(
           </div>`
         : html`<div class="headline">
             ${selectedDate
-              ? new Intl.DateTimeFormat(navigator.language, {
+              ? new Intl.DateTimeFormat(this.#locale.locale, {
+                  calendar: "gregory",
                   weekday: "short",
                   month: "short",
                   day: "numeric",

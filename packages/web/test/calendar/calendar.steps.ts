@@ -1,4 +1,4 @@
-import { mergeTests } from "@playwright/test";
+import { mergeTests, type Page } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
@@ -8,6 +8,19 @@ export const test = mergeTests(componentTest, bddTest).extend<{ calendar: Calend
   calendar: async ({ page, render }, use) => use(new CalendarHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+async function expectPeriod(page: Page, locale: string, index: number): Promise<void> {
+  const period = await page.evaluate(
+    (language) =>
+      new Intl.DateTimeFormat(language, { calendar: "gregory", month: "short", year: "numeric" }).format(
+        new Date(2026, 0, 15),
+      ),
+    locale,
+  );
+  await expect(
+    page.locator("m3e-calendar").nth(index).getByRole("button", { name: period, exact: true }),
+  ).toBeVisible();
+}
 
 Given("a calendar starting at {string} with selected date {string}", ({ calendar }, startAt: string, date: string) => {
   calendar.options.startAt = startAt;
@@ -182,4 +195,58 @@ Given("the browser does not provide locale week information", async ({ page }) =
     Object.defineProperty(Intl.Locale.prototype, "getWeekInfo", { configurable: true, value: undefined });
     Object.defineProperty(Intl.Locale.prototype, "weekInfo", { configurable: true, value: undefined });
   });
+});
+
+Given("a calendar has an empty language ancestor", async ({ render }) => {
+  await render('<div id="locale" lang=""><m3e-calendar start-at="2026-01-15"></m3e-calendar></div>');
+});
+When("the shared calendar language becomes {string}", async ({ page }, locale: string) =>
+  page.locator("#locale").evaluate((element, value) => element.setAttribute("lang", value), locale),
+);
+Then("the first calendar shows its period in {string}", async ({ page }, locale: string) =>
+  expectPeriod(page, locale, 0),
+);
+
+Given("two calendars share an English language ancestor", async ({ render }) => {
+  await render(`<div id="locale" lang="en-US"><div id="near">
+    <m3e-calendar start-at="2026-01-15"></m3e-calendar></div>
+    <m3e-calendar start-at="2026-01-15"></m3e-calendar></div>`);
+});
+Then("both calendars show their period in {string}", async ({ page }, locale: string) => {
+  for (let i = 0; i < 2; i++) {
+    await expectPeriod(page, locale, i);
+  }
+});
+When("the first calendar's parent language becomes {string}", async ({ page }, locale: string) =>
+  page.locator("#near").evaluate((element, value) => element.setAttribute("lang", value), locale),
+);
+Then("the second calendar shows its period in {string}", async ({ page }, locale: string) =>
+  expectPeriod(page, locale, 1),
+);
+When("the first calendar's parent language is removed", async ({ page }) =>
+  page.locator("#near").evaluate((element) => element.removeAttribute("lang")),
+);
+
+When("the shared calendar language becomes French and the first calendar disconnects", async ({ page }) =>
+  page.evaluate(() => {
+    document.querySelector("#locale")!.setAttribute("lang", "fr-FR");
+    document.querySelector("#near m3e-calendar")!.remove();
+  }),
+);
+
+Given("a calendar inside a shadow root with an English ancestor", async ({ render, page }) => {
+  await render('<div id="locale" lang="en-US"><div id="host"></div></div><div id="destination" lang="fr-FR"></div>');
+  await page.locator("#host").evaluate((host) => {
+    host.attachShadow({ mode: "open" }).innerHTML = '<m3e-calendar start-at="2026-01-15"></m3e-calendar>';
+  });
+});
+When("the calendar's shadow host moves to a French ancestor", async ({ page }) =>
+  page.locator("#host").evaluate((host) => document.querySelector("#destination")!.append(host)),
+);
+
+When("the browser locale changes to {string}", async ({ page }, locale: string) => {
+  await page.evaluate((value) => {
+    Object.defineProperty(navigator, "language", { configurable: true, value });
+    window.dispatchEvent(new Event("languagechange"));
+  }, locale);
 });

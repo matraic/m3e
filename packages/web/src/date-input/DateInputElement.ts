@@ -1,6 +1,7 @@
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
+import { LocaleController } from "@m3e/web/core/i18n";
 
 import {
   addCustomState,
@@ -374,6 +375,9 @@ export class M3eDateInputElement
   /** @private */ _val: Date | null = null;
 
   /** @private */ #format: Intl.DateTimeFormatPart[] = [];
+  /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ #formatLocale = "";
+  /** @private */ #localeFocus?: DateInputFieldSegment;
   /** @private */ #timeFormat: Exclude<DateInputTimeFormat, "auto"> = "12";
   /** @private */ #changed = false;
   /** @private */ #pendingFocus?: () => void;
@@ -760,14 +764,21 @@ export class M3eDateInputElement
   protected override willUpdate(_changedProperties: PropertyValues<this>): void {
     super.willUpdate(_changedProperties);
 
-    if (_changedProperties.has("timeFormat")) {
+    const localeChanged = this.#formatLocale !== this.#locale.locale;
+    this.#formatLocale = this.#locale.locale;
+
+    if (localeChanged && this.shadowRoot?.activeElement?.classList.contains("field")) {
+      this.#localeFocus = this._activeField;
+    }
+
+    if (_changedProperties.has("timeFormat") || localeChanged) {
       if (!isDateInputTimeFormat(this.timeFormat)) {
         this.timeFormat = "12";
       }
       this.#timeFormat =
         this.timeFormat !== "auto"
           ? this.timeFormat
-          : new Intl.DateTimeFormat(navigator.language, { hour: "numeric" }).resolvedOptions().hour12
+          : new Intl.DateTimeFormat(this.#locale.locale, { hour: "numeric" }).resolvedOptions().hour12
             ? "12"
             : "24";
     }
@@ -775,14 +786,16 @@ export class M3eDateInputElement
     if (
       _changedProperties.has("type") ||
       _changedProperties.has("timeFormat") ||
-      _changedProperties.has("showSeconds")
+      _changedProperties.has("showSeconds") ||
+      localeChanged
     ) {
       if (!isDateInputType(this.type)) {
         this.type = "date";
       }
       switch (this.type) {
         case "date":
-          this.#format = new Intl.DateTimeFormat(navigator.language, {
+          this.#format = new Intl.DateTimeFormat(this.#locale.locale, {
+            calendar: "gregory",
             year: "numeric",
             month: "numeric",
             day: "numeric",
@@ -790,7 +803,7 @@ export class M3eDateInputElement
           break;
 
         case "time":
-          this.#format = new Intl.DateTimeFormat(navigator.language, {
+          this.#format = new Intl.DateTimeFormat(this.#locale.locale, {
             hour: "numeric",
             minute: "numeric",
             hour12: this.#timeFormat === "12",
@@ -799,7 +812,8 @@ export class M3eDateInputElement
           break;
 
         case "datetime":
-          this.#format = new Intl.DateTimeFormat(navigator.language, {
+          this.#format = new Intl.DateTimeFormat(this.#locale.locale, {
+            calendar: "gregory",
             year: "numeric",
             month: "numeric",
             day: "numeric",
@@ -857,6 +871,18 @@ export class M3eDateInputElement
   }
 
   /** @inheritdoc */
+  protected override updated(changedProperties: PropertyValues<this>): void {
+    super.updated(changedProperties);
+
+    if (this.#localeFocus) {
+      const field =
+        this.shadowRoot?.getElementById(this.#localeFocus) ?? this.shadowRoot?.getElementById(this._activeField);
+      field?.focus();
+      this.#localeFocus = undefined;
+    }
+  }
+
+  /** @inheritdoc */
   protected override render(): unknown {
     // Intl is used to determine the order to present segments.
     return html` <div
@@ -872,7 +898,7 @@ export class M3eDateInputElement
             // Use the long month name for ARIA value text.
             const valueText =
               this._value.month !== undefined
-                ? new Intl.DateTimeFormat(navigator.language, { month: "long" }).format(
+                ? new Intl.DateTimeFormat(this.#locale.locale, { calendar: "gregory", month: "long" }).format(
                     new Date(2000, this._value.month - 1, 1),
                   )
                 : undefined;
@@ -955,7 +981,7 @@ export class M3eDateInputElement
 
             // Locale-specific AM/PM text
             const valueText =
-              new Intl.DateTimeFormat(navigator.language, { hour: "numeric", hour12: true })
+              new Intl.DateTimeFormat(this.#locale.locale, { hour: "numeric", hour12: true })
                 .formatToParts(new Date(2000, 0, 1, numeric === 1 ? 13 : 1))
                 .find((x) => x.type === "dayPeriod")?.value ?? (numeric === 1 ? "PM" : "AM");
 
@@ -1053,6 +1079,7 @@ export class M3eDateInputElement
 
   /** @private */
   #handleFocusOut(e: FocusEvent): void {
+    if (this.#localeFocus) return;
     if (this._buffer[this._activeField] !== undefined && this.value) this.#updateValueBuffer();
     if (
       e.relatedTarget instanceof HTMLSpanElement &&

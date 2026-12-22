@@ -14,6 +14,7 @@ import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, dateConverter, DesignToken, prefersReducedMotion, waitForUpdate } from "@m3e/web/core";
 import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { LocaleController } from "@m3e/web/core/i18n";
 
 import "@m3e/web/button";
 import "@m3e/web/icon-button";
@@ -288,6 +289,7 @@ export class M3eCalendarElement extends LitElement {
   `;
 
   /** @private */ #transitionComplete?: Promise<void>;
+  /** @private */ readonly #locale = new LocaleController(this);
   /** @private */ @state() private _today = new Date();
   /** @private */ @state() private _activeView: CalendarView = "month";
   /** @private */ @state() private _activeDate: Date = new Date();
@@ -388,17 +390,19 @@ export class M3eCalendarElement extends LitElement {
   get periodLabel(): string {
     switch (this._activeView) {
       case "month":
-        return new Intl.DateTimeFormat(navigator.language, { month: "short", year: "numeric" }).format(
-          this._activeDate,
-        );
+        return new Intl.DateTimeFormat(this.#locale.locale, {
+          calendar: "gregory",
+          month: "short",
+          year: "numeric",
+        }).format(this._activeDate);
 
       case "year":
-        return new Intl.DateTimeFormat(navigator.language, { year: "numeric" }).format(
+        return new Intl.DateTimeFormat(this.#locale.locale, { calendar: "gregory", year: "numeric" }).format(
           new Date(this._activeDate.getFullYear(), 0, 1),
         );
 
       case "multi-year":
-        return new Intl.DateTimeFormat(navigator.language, { year: "numeric" }).formatRange(
+        return new Intl.DateTimeFormat(this.#locale.locale, { calendar: "gregory", year: "numeric" }).formatRange(
           new Date(minYearOfPage(this._activeDate, this.minDate, this.maxDate), 0, 1),
           new Date(maxYearOfPage(this._activeDate, this.minDate, this.maxDate), 0, 1),
         );

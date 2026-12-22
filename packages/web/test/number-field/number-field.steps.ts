@@ -108,17 +108,48 @@ Then("localized values format for display and submit as numbers", async ({ numbe
   expect(validity).toEqual([true, true]);
 });
 
-Then("the number field uses the browser language for formatting and parsing", async ({ numberField, page }) => {
+Then("the number field uses the document language for formatting and parsing", async ({ numberField, page }) => {
   await page.evaluate(() => (document.documentElement.lang = "en-US"));
+  await expect(numberField.input).toHaveValue("1,234.50");
   await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => {
     field.value = 2345.67;
   });
-  await expect(numberField.input).toHaveValue("2.345,67");
-  await numberField.input.fill("3.456,78");
+  await expect(numberField.input).toHaveValue("2,345.67");
+  await numberField.input.fill("3,456.78");
   expect(await numberField.field.evaluate((field: HTMLElementTagNameMap["m3e-number-field"]) => field.value)).toBe(
     3456.78,
   );
   expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("3456.78");
+});
+
+When("the user edits a number while its language changes", async ({ numberField, page }) => {
+  await numberField.input.focus();
+  await numberField.input.fill("2.345,67");
+  await page.evaluate(() => (document.documentElement.lang = "en-US"));
+  await expect(numberField.input).toHaveValue("2.345,67");
+});
+Then(
+  "the number is parsed in the original language and displayed in the new language",
+  async ({ numberField, page }) => {
+    await numberField.input.blur();
+    await expect(numberField.input).toHaveValue("2,345.67");
+    await expect(numberField.field).toHaveJSProperty("value", 2345.67);
+    expect(await page.evaluate(() => new FormData(document.querySelector("form")!).get("amount"))).toBe("2345.67");
+  },
+);
+
+When("the user leaves an incomplete number while its language changes", async ({ numberField, page }) => {
+  await numberField.input.fill(",");
+  await page.evaluate(() => (document.documentElement.lang = "en-US"));
+  await numberField.input.blur();
+  await expect(numberField.input).toHaveValue(",");
+});
+Then("the number can be completed using its original language", async ({ numberField }) => {
+  await numberField.input.focus();
+  await numberField.input.pressSequentially("5");
+  await expect(numberField.field).toHaveJSProperty("value", 0.5);
+  await numberField.input.blur();
+  await expect(numberField.input).toHaveValue("0.5");
 });
 
 Then("editing preserves formatting and the caret", async ({ numberField, page }) => {
@@ -165,7 +196,9 @@ Then("editing preserves formatting and the caret", async ({ numberField, page })
   await input.pressSequentially(",05");
   await expect(input).toHaveValue("0,05");
 
+  await input.blur();
   await setBrowserLanguage(page, "ar-EG");
+  await page.evaluate(() => window.dispatchEvent(new Event("languagechange")));
   await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"]) => {
     field.precision = 2;
     await field.updateComplete;
@@ -223,6 +256,7 @@ When("the application removes the minimum fraction digits", async ({ numberField
 
 When("the browser language changes to Arabic for the number field", async ({ numberField, page }) => {
   await setBrowserLanguage(page, "ar-EG");
+  await page.evaluate(() => window.dispatchEvent(new Event("languagechange")));
   await numberField.field.evaluate(async (field: HTMLElementTagNameMap["m3e-number-field"]) => {
     const value = field.value;
     field.value = value;

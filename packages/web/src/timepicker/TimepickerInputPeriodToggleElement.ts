@@ -3,6 +3,7 @@ import { property } from "lit/decorators.js";
 
 import { customElement, DesignToken, Role } from "@m3e/web/core";
 import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { LocaleController } from "@m3e/web/core/i18n";
 
 import { TimepickerOrientation } from "./TimepickerOrientation";
 import { TimepickerPeriod } from "./TimepickerPeriod";
@@ -166,6 +167,8 @@ export class M3eTimepickerInputPeriodToggleElement extends Role(LitElement, "rad
     }
   `;
 
+  /** @private */ readonly #locale = new LocaleController(this);
+
   /** The 12-hour time period. */
   @property() period: TimepickerPeriod = "am";
 
@@ -174,7 +177,7 @@ export class M3eTimepickerInputPeriodToggleElement extends Role(LitElement, "rad
 
   /** @inheritdoc */
   protected override render(): unknown {
-    const format = new Intl.DateTimeFormat(navigator.language, { hour: "numeric", hour12: true });
+    const format = new Intl.DateTimeFormat(this.#locale.locale, { hour: "numeric", hour12: true });
 
     return html`<div class="base" tabindex="-1" @keydown=${this.#handleKeyDown}>
       <div

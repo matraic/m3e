@@ -15,6 +15,8 @@ import {
   internals,
 } from "@m3e/web/core";
 
+import { LocaleController } from "@m3e/web/core/i18n";
+
 import {
   FormFieldControlStyle,
   FormFieldLightDomStyle,
@@ -400,6 +402,9 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @private */ #forwardGroupDeletion = false;
   /** @private */ #initializedInput?: HTMLInputElement;
   /** @private */ #secretDisplayValue = "";
+  /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ #displayLocale = "";
+  /** @private */ #editingLocale?: string;
   /**
    * Base constructors can request an update before this class's private fields exist.
    * @private
@@ -429,6 +434,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     this.#value = value !== null && Number.isFinite(value) ? value : null;
 
     if (this.#inputElement) {
+      if (!this.#inputElement.matches(":focus")) this.#editingLocale = undefined;
       this.#writeInputValue();
       this.requestUpdate();
       this.#syncValidity();
@@ -732,11 +738,15 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   protected override updated(changed: PropertyValues<this>): void {
     super.updated(changed);
 
+    const localeChanged = this.#displayLocale !== this.#locale.locale;
+    this.#displayLocale = this.#locale.locale;
+
     if (this.#inputElement) {
       this.#configureInput(this.#inputElement);
     }
 
     if (
+      (localeChanged && !this.#editingLocale && this.value !== null) ||
       changed.has("grouping") ||
       changed.has("groupSeparator") ||
       changed.has("decimalSeparator") ||
@@ -798,6 +808,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
             @change=${this.#handleChange}
             @keydown=${this.#handleKeyDown}
             @select=${this.#handleSelect}
+            @focus=${this.#handleFocus}
             @blur=${this.#handleBlur}
             @compositionend=${this.#handleCompositionEnd}
           />`,
@@ -1129,7 +1140,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     };
     if (this.grouping !== "none") Reflect.set(options, "useGrouping", this.grouping);
 
-    return new Intl.NumberFormat(navigator.language, options)
+    return new Intl.NumberFormat(this.#currentLocale, options)
       .formatToParts(value)
       .map((part) => {
         if (part.type === "group" && this.groupSeparator) return this.groupSeparator;
@@ -1143,13 +1154,14 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   get #decimalCharacter(): string {
     if (this.decimalSeparator !== "default") return this.decimalSeparator;
     return (
-      new Intl.NumberFormat(navigator.language).formatToParts(1.1).find((part) => part.type === "decimal")?.value ?? "."
+      new Intl.NumberFormat(this.#currentLocale).formatToParts(1.1).find((part) => part.type === "decimal")?.value ??
+      "."
     );
   }
 
   /** @private */
   get #groupCharacters(): Set<string> {
-    const localeGroup = new Intl.NumberFormat(navigator.language, { useGrouping: true })
+    const localeGroup = new Intl.NumberFormat(this.#currentLocale, { useGrouping: true })
       .formatToParts(12345)
       .find((part) => part.type === "group")?.value;
 
@@ -1217,12 +1229,12 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   #parseInput(text: string): { value: number | null; badInput: boolean; fractionDigits: number; incomplete: boolean } {
     if (!text.trim()) return { value: null, badInput: false, fractionDigits: 0, incomplete: false };
 
-    const parts = new Intl.NumberFormat(navigator.language, { useGrouping: true }).formatToParts(-12345.6);
+    const parts = new Intl.NumberFormat(this.#currentLocale, { useGrouping: true }).formatToParts(-12345.6);
     const localeDecimal = parts.find((part) => part.type === "decimal")?.value ?? ".";
-    const localeMinus = new Intl.NumberFormat(navigator.language)
+    const localeMinus = new Intl.NumberFormat(this.#currentLocale)
       .formatToParts(-1)
       .find((part) => part.type === "minusSign")?.value;
-    const digitFormatter = new Intl.NumberFormat(navigator.language, { useGrouping: false });
+    const digitFormatter = new Intl.NumberFormat(this.#currentLocale, { useGrouping: false });
     const localizedDigits = new Map<string, string>();
 
     for (let digit = 0; digit <= 9; digit++) {
@@ -1330,7 +1342,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
         end = backward ? offset : offset + digit.length;
       } else if (start === end) {
         if (e.inputType === "insertText" && e.data && /^\p{N}+$/u.test(e.data)) {
-          const zero = new Intl.NumberFormat(navigator.language, { useGrouping: false })
+          const zero = new Intl.NumberFormat(this.#currentLocale, { useGrouping: false })
             .formatToParts(0)
             .find((part) => part.type === "integer")!.value;
           const integerEnd = decimalIndex === -1 ? input.value.length : decimalIndex;
@@ -1343,7 +1355,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
         } else if (e.inputType === "insertText" && e.data && decimalIndex !== -1 && start > decimalIndex) {
           const fraction = input.value.slice(decimalIndex + decimal.length);
           const minimum = Math.min(this.minFractionDigits ?? this.precision ?? 0, this.precision ?? 15);
-          const zero = new Intl.NumberFormat(navigator.language, { useGrouping: false })
+          const zero = new Intl.NumberFormat(this.#currentLocale, { useGrouping: false })
             .formatToParts(0)
             .find((part) => part.type === "integer")!.value;
           const remainder = input.value.slice(start);
@@ -1411,20 +1423,41 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   }
 
   /** @private */
+  get #currentLocale(): string {
+    return this.#editingLocale ?? this.#locale.locale;
+  }
+
+  /** @private */
+  #handleFocus(): void {
+    this.#editingLocale ??= this.#locale.locale;
+  }
+
+  /** @private */
   #handleBlur(): void {
     const input = this.#inputElement;
-    if (!input || this.disabled || this.readonly) return;
-
-    if (!this.#usesFormattedInput) {
-      // Chromium can display a trailing decimal even when the value is already canonical.
-      const value = input.value;
-      if (value !== "" && !input.validity.badInput) input.value = value;
-      return;
+    if (input && !this.disabled && !this.readonly) {
+      if (!this.#usesFormattedInput) {
+        // Chromium can display a trailing decimal even when the value is already canonical.
+        const value = input.value;
+        if (value !== "" && !input.validity.badInput) input.value = value;
+      } else if (this.#commitFormattedInput()) {
+        this.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+        this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+      }
     }
 
-    if (this.#commitFormattedInput()) {
-      this.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
-      this.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    // Keep an incomplete entry in its original locale until it can be committed.
+    if (this.#usesFormattedInput && this.#hasBadInput) return;
+
+    const editingLocale = this.#editingLocale;
+    this.#editingLocale = undefined;
+    if (editingLocale && editingLocale !== this.#locale.locale) {
+      if (this.value !== null) {
+        this.#writeInputValue();
+      }
+
+      this.#syncValidity();
+      this.requestUpdate();
     }
   }
 

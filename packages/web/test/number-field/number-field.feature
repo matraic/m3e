@@ -26,10 +26,23 @@ Feature: Number field
     When the number field renders
     Then localized values format for display and submit as numbers
 
-  Scenario: Number formatting uses the browser language instead of the document language
+  Scenario: Number formatting follows the document language
     Given a number field with localized formatting
     When the number field renders
-    Then the number field uses the browser language for formatting and parsing
+    Then the number field uses the document language for formatting and parsing
+
+  Scenario: A language change waits for a focused edit to finish
+    Given a number field with localized formatting
+    When the number field renders
+    And the user edits a number while its language changes
+    Then the number is parsed in the original language and displayed in the new language
+
+  Scenario: An incomplete localized edit keeps its language until completed
+    Given a number field with localized formatting
+    When the number field renders
+    And the application removes the minimum fraction digits
+    And the user leaves an incomplete number while its language changes
+    Then the number can be completed using its original language
 
   Scenario: Grouping and fractional formatting remain usable during editing
     Given a number field with localized formatting

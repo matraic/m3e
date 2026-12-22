@@ -407,6 +407,7 @@ export class M3eTimepickerDialElement extends SuppressInitialAnimation(
   `;
 
   /** @private */ #dragState?: { cachedRect: DOMRect; cachedInnerInset: number; timeChanged: boolean };
+  /** @private */ #handFormat?: "12" | "24";
 
   /** @inheritdoc */
   override connectedCallback(): void {
@@ -418,7 +419,11 @@ export class M3eTimepickerDialElement extends SuppressInitialAnimation(
   protected override updated(_changedProperties: PropertyValues<this>): void {
     super.updated(_changedProperties);
 
+    const formatChanged = this.#handFormat !== this.currentFormat;
+    this.#handFormat = this.currentFormat;
+
     if (
+      formatChanged ||
       _changedProperties.has("hour") ||
       _changedProperties.has("minute") ||
       _changedProperties.has("second") ||

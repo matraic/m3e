@@ -52,8 +52,8 @@ export class M3eYearViewElement extends CalendarViewElementBase {
   /** @inheritdoc */
   protected override render(): unknown {
     const months = new Array<Array<{ date: Date; long: string; narrow: string }>>();
-    const shortFormat = new Intl.DateTimeFormat(navigator.language, { month: "short" });
-    const longFormat = new Intl.DateTimeFormat(navigator.language, { month: "long" });
+    const shortFormat = new Intl.DateTimeFormat(this._locale.locale, { calendar: "gregory", month: "short" });
+    const longFormat = new Intl.DateTimeFormat(this._locale.locale, { calendar: "gregory", month: "long" });
     const year = this.activeDate.getFullYear();
 
     for (let month = 0, row = new Array<{ date: Date; long: string; narrow: string }>(); month < 12; month++) {

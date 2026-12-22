@@ -15,11 +15,35 @@ const { Given, When, Then } = createBdd(test);
 const field = (page: Page, name: string) =>
   page.getByRole("dialog", { name: "Choose a time" }).getByRole("spinbutton", { name, exact: true });
 
-Given("a standard timepicker", ({ timepicker }) => {
-  timepicker.attributes = 'date="2026-01-15T14:30:00" format="24" mode="input"';
+Given("an automatic timepicker with an English language", ({ timepicker }) => {
+  timepicker.attributes = 'lang="en-US" date="2026-01-15T14:30:00" format="auto" mode="input"';
 });
 When("the timepicker renders", async ({ timepicker }) => timepicker.render());
 When("the application opens the timepicker", async ({ timepicker }) => timepicker.open());
+Then("timepicker field {string} has value {string}", async ({ page }, name: string, value: string) =>
+  expect(field(page, name)).toHaveValue(value),
+);
+Then("the timepicker period group is named {string}", async ({ page }, name: string) =>
+  expect(page.getByRole("radiogroup", { name, exact: true })).toBeVisible(),
+);
+When("the timepicker language changes to {string}", async ({ timepicker }, locale: string) =>
+  timepicker.picker.evaluate((element, value) => element.setAttribute("lang", value), locale),
+);
+Then("the timepicker has no period control", async ({ page }) => expect(page.getByRole("radiogroup")).toHaveCount(0));
+
+Given("an automatic dial timepicker with an English language", ({ timepicker }) => {
+  timepicker.attributes = 'lang="en-US" date="2026-01-15T14:30:00" format="auto" mode="dial"';
+});
+Then("the timepicker hand is on the outer hour ring", async ({ timepicker }) =>
+  expect(timepicker.dial.locator(".handle")).not.toHaveClass(/\binner\b/),
+);
+Then("the timepicker hand is on the inner hour ring", async ({ timepicker }) =>
+  expect(timepicker.dial.locator(".handle")).toHaveClass(/\binner\b/),
+);
+
+Given("a standard timepicker", ({ timepicker }) => {
+  timepicker.attributes = 'date="2026-01-15T14:30:00" format="24" mode="input"';
+});
 Then("the timepicker trigger is expanded", async ({ timepicker }) =>
   expect(timepicker.trigger).toHaveAttribute("aria-expanded", "true"),
 );
@@ -32,9 +56,6 @@ Then("timepicker action {string} is visible", async ({ page }, name: string) =>
 Then("the timepicker header is {string}", async ({ page }, text: string) =>
   expect(page.getByText(text, { exact: true })).toBeVisible(),
 );
-Then("timepicker field {string} has value {string}", async ({ page }, name: string, value: string) =>
-  expect(field(page, name)).toHaveValue(value),
-);
 Then(
   "timepicker field {string} has spinbutton range {string} to {string}",
   async ({ page }, name: string, min: string, max: string) => {
@@ -43,13 +64,9 @@ Then(
     await expect(input).toHaveAttribute("aria-valuemax", max);
   },
 );
-Then("the timepicker has no period control", async ({ page }) => expect(page.getByRole("radiogroup")).toHaveCount(0));
 Given("a 12-hour timepicker", ({ timepicker }) => {
   timepicker.attributes = 'date="2026-01-15T14:30:00" format="12" mode="input"';
 });
-Then("the timepicker period group is named {string}", async ({ page }, name: string) =>
-  expect(page.getByRole("radiogroup", { name, exact: true })).toBeVisible(),
-);
 Then("the timepicker radio {string} is checked", async ({ page }, name: string) =>
   expect(page.getByRole("radio", { name, exact: true })).toHaveAttribute("aria-checked", "true"),
 );

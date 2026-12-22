@@ -1,6 +1,24 @@
 Feature: Timepicker
   Timepickers provide accessible controls for selecting and confirming a time.
 
+  Scenario: An automatic timepicker updates its hour format when language changes
+    Given an automatic timepicker with an English language
+    When the timepicker renders
+    And the application opens the timepicker
+    Then timepicker field "Hour" has value "02"
+    And the timepicker period group is named "AM or PM"
+    When the timepicker language changes to "de-DE"
+    Then timepicker field "Hour" has value "14"
+    And the timepicker has no period control
+
+  Scenario: An automatic dial updates its hand when language changes
+    Given an automatic dial timepicker with an English language
+    When the timepicker renders
+    And the application opens the timepicker
+    Then the timepicker hand is on the outer hour ring
+    When the timepicker language changes to "de-DE"
+    Then the timepicker hand is on the inner hour ring
+
   Rule: A timepicker opens with accessible controls
 
     Scenario: Opening exposes the dialog, actions, and expanded trigger

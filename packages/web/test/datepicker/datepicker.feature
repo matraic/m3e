@@ -1,6 +1,15 @@
 Feature: Datepicker
   Datepickers present a calendar for choosing and confirming dates.
 
+  Scenario: A modal datepicker updates its headline and calendar language
+    Given a modal datepicker with an English language and selected date
+    When the datepicker renders
+    And the application opens the datepicker
+    Then the datepicker headline uses "en-US"
+    When the datepicker language changes to "de-DE"
+    Then the datepicker headline uses "de-DE"
+    And the datepicker shows the period "Jan. 2026"
+
   Rule: A picker opens and commits or discards selections
 
     Scenario: Opening a docked picker exposes its calendar and actions

@@ -321,3 +321,49 @@ Feature: Calendar
       And a calendar starting at "2026-01-15"
       When the calendar renders
       Then the calendar week starts on day 0 with 4 empty cells before January 1
+
+  Rule: Calendars follow inherited language changes
+
+    Scenario: The week layout updates when the inherited language changes
+      Given the browser locale is "en-US"
+      And a calendar has an empty language ancestor
+      Then the calendar week starts on day 0 with 4 empty cells before January 1
+      When the shared calendar language becomes "de-DE"
+      Then the first calendar shows its period in "de-DE"
+      And the calendar week starts on day 1 with 3 empty cells before January 1
+
+    Scenario: A nearer language overrides a shared ancestor and can be removed
+      Given two calendars share an English language ancestor
+      Then both calendars show their period in "en-US"
+      When the first calendar's parent language becomes "de-DE"
+      Then the first calendar shows its period in "de-DE"
+      And the second calendar shows its period in "en-US"
+      When the shared calendar language becomes "fr-FR"
+      Then the first calendar shows its period in "de-DE"
+      And the second calendar shows its period in "fr-FR"
+      When the first calendar's parent language is removed
+      Then both calendars show their period in "fr-FR"
+
+    Scenario: Disconnecting one calendar preserves a pending language change
+      Given two calendars share an English language ancestor
+      When the shared calendar language becomes French and the first calendar disconnects
+      Then the first calendar shows its period in "fr-FR"
+
+    Scenario: A calendar follows language across a shadow root and reparenting
+      Given a calendar inside a shadow root with an English ancestor
+      Then the first calendar shows its period in "en-US"
+      When the shared calendar language becomes "de-DE"
+      Then the first calendar shows its period in "de-DE"
+      When the calendar's shadow host moves to a French ancestor
+      Then the first calendar shows its period in "fr-FR"
+
+    Scenario: Empty and invalid languages use the browser language
+      Given the browser locale is "en-US"
+      And a calendar has an empty language ancestor
+      Then the first calendar shows its period in "en-US"
+      When the browser locale changes to "de-DE"
+      Then the first calendar shows its period in "de-DE"
+      When the shared calendar language becomes "invalid_language"
+      Then the first calendar shows its period in "de-DE"
+      When the shared calendar language becomes "th-TH"
+      Then the first calendar shows its period in "th-TH"

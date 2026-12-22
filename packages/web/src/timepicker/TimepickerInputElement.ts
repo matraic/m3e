@@ -363,6 +363,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
 
   /** @inheritdoc */
   protected override willUpdate(_changedProperties: PropertyValues<this>): void {
+    const previousFormat = this.currentFormat;
     super.willUpdate(_changedProperties);
 
     if (_changedProperties.has("orientation")) {
@@ -377,6 +378,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
       _changedProperties.has("view") ||
       _changedProperties.has("period") ||
       _changedProperties.has("format") ||
+      previousFormat !== this.currentFormat ||
       _changedProperties.has("minTime") ||
       _changedProperties.has("maxTime") ||
       _changedProperties.has("blackoutTimes")
@@ -454,7 +456,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
       date.setHours(this.hour ?? 0, this.minute ?? 0, 0, 0);
 
       valueText = new Intl.DateTimeFormat(
-        navigator.language,
+        this._locale.locale,
         view === "hour"
           ? { hour: "numeric", hour12: this.currentFormat === "12" }
           : view === "minute"

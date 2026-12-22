@@ -12,11 +12,31 @@ export const test = mergeTests(componentTest, bddTest).extend<{ datepicker: Date
 });
 const { Given, When, Then } = createBdd(test);
 
-Given("a datepicker starting at {string}", ({ datepicker }, date: string) => {
-  datepicker.attributes = `start-at="${date}"`;
+Given("a modal datepicker with an English language and selected date", ({ datepicker }) => {
+  datepicker.attributes = 'variant="modal" lang="en-US" date="2026-01-15" start-at="2026-01-15"';
 });
 When("the datepicker renders", async ({ datepicker }) => datepicker.show());
 When("the application opens the datepicker", async ({ datepicker }) => datepicker.open());
+Then("the datepicker headline uses {string}", async ({ page, datepicker }, locale: string) => {
+  const headline = await page.evaluate(
+    (language) =>
+      new Intl.DateTimeFormat(language, {
+        calendar: "gregory",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }).format(new Date(2026, 0, 15)),
+    locale,
+  );
+  await expect(datepicker.picker.locator(".headline")).toHaveText(headline);
+});
+When("the datepicker language changes to {string}", async ({ datepicker }, locale: string) =>
+  datepicker.picker.evaluate((element, value) => element.setAttribute("lang", value), locale),
+);
+
+Given("a datepicker starting at {string}", ({ datepicker }, date: string) => {
+  datepicker.attributes = `start-at="${date}"`;
+});
 Then("the datepicker trigger is expanded", async ({ datepicker }) =>
   expect(datepicker.trigger).toHaveAttribute("aria-expanded", "true"),
 );

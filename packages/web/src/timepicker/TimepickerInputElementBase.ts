@@ -2,6 +2,7 @@ import { LitElement, PropertyValues } from "lit";
 import { property } from "lit/decorators.js";
 
 import { AttachInternals, timeConverter, TimeParts } from "@m3e/web/core";
+import { LocaleController } from "@m3e/web/core/i18n";
 
 import { isTimepickerFormat, TimepickerFormat } from "./TimepickerFormat";
 import { isTimepickerView, TimepickerView } from "./TimepickerView";
@@ -13,6 +14,8 @@ export class TimepickerInputElementBase extends AttachInternals(LitElement) {
   /** @private */ #minute: number | null = null;
   /** @private */ #second: number | null = null;
   /** @private */ #format: Exclude<TimepickerFormat, "auto"> = "12";
+  /** @private */ #formatLocale = "";
+  /** @internal */ protected readonly _locale = new LocaleController(this);
 
   /**
    * The hour, in 24-hour time, from 0..23.
@@ -118,14 +121,16 @@ export class TimepickerInputElementBase extends AttachInternals(LitElement) {
       this.view = "hour";
     }
 
-    if (_changedProperties.has("format")) {
+    const localeChanged = this.#formatLocale !== this._locale.locale;
+    this.#formatLocale = this._locale.locale;
+    if (_changedProperties.has("format") || localeChanged) {
       if (!isTimepickerFormat(this.format)) {
         this.format = "12";
       }
       this.#format =
         this.format !== "auto"
           ? this.format
-          : new Intl.DateTimeFormat(navigator.language, { hour: "numeric" }).resolvedOptions().hour12
+          : new Intl.DateTimeFormat(this._locale.locale, { hour: "numeric" }).resolvedOptions().hour12
             ? "12"
             : "24";
     }

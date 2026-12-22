@@ -18,11 +18,41 @@ const preset = "2024-01-15T10:30:00.000Z";
 const timeInput = (attributes = "") =>
   `<m3e-date-input type="time" time-format="24" show-seconds value="${preset}" ${attributes}></m3e-date-input>`;
 
+Given("date and automatic time inputs in an English language context", ({ dateInput }) => {
+  dateInput.markup = `<div id="locale" lang="en-US"><m3e-date-input value="2024-01-15"></m3e-date-input>
+    <m3e-date-input type="time" time-format="auto" value="2024-01-15T15:30:00"></m3e-date-input></div>`;
+});
+When("the date input renders", async ({ dateInput }) => dateInput.show());
+Then("the date segments are ordered {string}", async ({ dateInput }, order: string) =>
+  expect
+    .poll(() =>
+      dateInput.input
+        .getByRole("spinbutton")
+        .evaluateAll((segments) => segments.map((segment) => segment.getAttribute("aria-label")).join(",")),
+    )
+    .toBe(order),
+);
+Then("the automatic time input has a period segment", async ({ page }) =>
+  expect(page.locator("m3e-date-input").nth(1).getByRole("spinbutton", { name: "Period" })).toHaveCount(1),
+);
+When("the date input language context changes to {string}", async ({ page }, locale: string) =>
+  page.locator("#locale").evaluate((element, value) => element.setAttribute("lang", value), locale),
+);
+Then("the automatic time input has no period segment", async ({ page }) =>
+  expect(page.locator("m3e-date-input").nth(1).getByRole("spinbutton", { name: "Period" })).toHaveCount(0),
+);
+
+When("the user focuses the automatic time period segment", async ({ page }) =>
+  page.locator("m3e-date-input").nth(1).getByRole("spinbutton", { name: "Period" }).focus(),
+);
+Then("the automatic time hour segment has focus", async ({ page }) =>
+  expect(page.locator("m3e-date-input").nth(1).getByRole("spinbutton", { name: "Hour" })).toBeFocused(),
+);
+
 Given("a date input with custom date segment labels", ({ dateInput }) => {
   dateInput.markup = `<m3e-date-input month-label="Month of year" day-label="Day of month"
     year-label="Calendar year"></m3e-date-input>`;
 });
-When("the date input renders", async ({ dateInput }) => dateInput.show());
 Then("the date input group is visible", async ({ page }) => expect(page.getByRole("group")).toBeVisible());
 Then("the date segment {string} is visible", async ({ page }, name: string) =>
   expect(page.getByRole("spinbutton", { name, exact: true })).toBeVisible(),

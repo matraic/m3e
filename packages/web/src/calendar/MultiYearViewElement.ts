@@ -80,7 +80,7 @@ export class M3eMultiYearViewElement extends CalendarViewElementBase {
 
   /** @private */
   #renderItem(year: number): unknown {
-    const yearFormat = new Intl.DateTimeFormat(navigator.language, { year: "numeric" });
+    const yearFormat = new Intl.DateTimeFormat(this._locale.locale, { calendar: "gregory", year: "numeric" });
     const active = this.activeDate.getFullYear() === year;
     const selected = this.date?.getFullYear() === year;
     const current = this.today.getFullYear() === year;

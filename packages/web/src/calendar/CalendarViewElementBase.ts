@@ -2,6 +2,7 @@ import { css, CSSResultGroup, LitElement } from "lit";
 import { property, query } from "lit/decorators.js";
 
 import { dateConverter, DesignToken, focusWhenReady, waitForUpdate } from "@m3e/web/core";
+import { LocaleController } from "@m3e/web/core/i18n";
 
 import { clampDate, sameDate } from "./utils";
 
@@ -127,6 +128,7 @@ export abstract class CalendarViewElementBase extends LitElement {
   `;
 
   /** @private */ @query(".active > .item") private readonly _activeItem?: HTMLElement;
+  /** @internal */ protected readonly _locale = new LocaleController(this);
 
   /** Whether the view is active. */
   @property({ type: Boolean }) active = false;

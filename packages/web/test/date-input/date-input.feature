@@ -1,6 +1,28 @@
 Feature: Date input
   Date inputs expose editable date and time segments and participate in forms.
 
+  Scenario: Date and automatic time segments follow the surrounding language
+    Given date and automatic time inputs in an English language context
+    When the date input renders
+    Then the date segments are ordered "Month,Day,Year"
+    And the automatic time input has a period segment
+    When the user focuses the "Month" date segment
+    And the user types "1" in the date input
+    And the date input language context changes to "de-DE"
+    Then the date segments are ordered "Day,Month,Year"
+    And the "Month" date segment has focus
+    And the automatic time input has no period segment
+    When the user types "2" in the date input
+    Then date segment "Month" exposes value "12" from "1" to "12"
+
+  Scenario: Focus remains in an automatic time input when its period segment disappears
+    Given date and automatic time inputs in an English language context
+    When the date input renders
+    And the user focuses the automatic time period segment
+    And the date input language context changes to "de-DE"
+    Then the automatic time input has no period segment
+    And the automatic time hour segment has focus
+
   Rule: Segments describe the selected date and time
 
     Scenario: Date segments support custom accessible labels

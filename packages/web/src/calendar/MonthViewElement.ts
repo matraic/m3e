@@ -181,8 +181,8 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
     date.setDate(date.getDate() + ((firstDay - date.getDay() + 7) % 7));
 
     const weekdays = new Array<{ long: string; narrow: string; id: number }>();
-    const narrowFormat = new Intl.DateTimeFormat(navigator.language, { weekday: "narrow" });
-    const longFormat = new Intl.DateTimeFormat(navigator.language, { weekday: "long" });
+    const narrowFormat = new Intl.DateTimeFormat(this._locale.locale, { weekday: "narrow" });
+    const longFormat = new Intl.DateTimeFormat(this._locale.locale, { weekday: "long" });
 
     for (let i = 0; i < 7; i++) {
       weekdays.push({ id: (firstDay + i) % 7, narrow: narrowFormat.format(date), long: longFormat.format(date) });
@@ -243,7 +243,7 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
     const locale: Intl.Locale & {
       getWeekInfo?: () => { firstDay: number };
       weekInfo?: { firstDay: number };
-    } = new Intl.Locale(navigator.language);
+    } = new Intl.Locale(this._locale.locale);
 
     // Older browsers may expose weekInfo instead of getWeekInfo.
     const firstDay = (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 0;
@@ -253,7 +253,8 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
 
   /** @private */
   #renderItem(value: Date): unknown {
-    const long = new Intl.DateTimeFormat(navigator.language, {
+    const long = new Intl.DateTimeFormat(this._locale.locale, {
+      calendar: "gregory",
       year: "numeric",
       month: "long",
       day: "numeric",
