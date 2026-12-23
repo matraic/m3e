@@ -66,7 +66,9 @@ Then("the select listbox aligns with the {string} edge of its anchor", async ({ 
         if (!field?.menuAnchor || !panel) throw new Error("Select anchor or panel is missing.");
         const anchorBounds = field.menuAnchor.getBoundingClientRect();
         const panelBounds = panel.getBoundingClientRect();
-        return Math.abs(panelBounds[edge] - anchorBounds[edge]);
+        const panelEdge = edge === "left" ? panelBounds.left : panelBounds.right;
+        const anchorEdge = edge === "left" ? anchorBounds.left : anchorBounds.right;
+        return Math.abs(panelEdge - anchorEdge);
       }, edge),
     )
     .toBeLessThan(3);
