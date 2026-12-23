@@ -3,6 +3,7 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eAccordionElement, M3eExpansionPanelElement } from "@m3e/web/expansion-panel";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { ExpansionPanelHarness } from "./expansion-panel.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ expansion: ExpansionPanelHarness }>({
@@ -347,6 +348,9 @@ Then("the indicator rotates counterclockwise", async ({ expansion }) =>
       }),
     )
     .toBe(-1),
+);
+When("the expansion panel's surrounding direction is {string}", async ({ expansion }, direction: string) =>
+  setSurroundingDirection(expansion.firstPanel, direction),
 );
 Then("the expansion actions area is hidden", async ({ expansion }) =>
   expect(expansion.firstPanel.locator(".actions")).toBeHidden(),

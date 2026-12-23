@@ -1,7 +1,9 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
+import type { M3eMenuElement } from "@m3e/web/menu";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { MenuHarness } from "./menu.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -55,6 +57,50 @@ Then("the submenu is hidden and focus returns to {string}", async ({ page, menu 
   await expect(page.getByRole("menuitem", { name })).toBeFocused();
 });
 Then("the root menu remains visible", async ({ menu }) => expect(menu.menu).toBeVisible());
+When("the menu hierarchy's surrounding direction is {string}", async ({ menu }, direction: string) => {
+  await setSurroundingDirection(menu.menu, direction);
+  await setSurroundingDirection(menu.submenu, direction);
+});
+When("the root menu trigger is centered for positioning", async ({ menu }) =>
+  menu.trigger.evaluate((trigger) => {
+    trigger.style.cssText = "position: fixed; left: 500px; top: 100px; width: 120px";
+  }),
+);
+Then("the root menu aligns with the {string} edge of its trigger", async ({ menu }, edge: string) => {
+  if (edge !== "left" && edge !== "right") throw new Error(`Unknown edge: ${edge}`);
+  await expect.poll(async () => {
+    const surface = await menu.menu.boundingBox();
+    const trigger = await menu.trigger.boundingBox();
+    if (!surface || !trigger) throw new Error("Menu or trigger is missing.");
+    return Math.abs(
+      (edge === "left" ? surface.x : surface.x + surface.width) -
+        (edge === "left" ? trigger.x : trigger.x + trigger.width),
+    );
+  }).toBeLessThan(3);
+});
+When("the application changes the menu direction to {string} while opening it", async ({ menu }, direction: string) =>
+  menu.menu.evaluate(async (element: M3eMenuElement, direction) => {
+    const trigger = document.querySelector<HTMLElement>("#trigger")!;
+    const opening = element.show(trigger);
+    element.dir = direction;
+    await opening;
+  }, direction),
+);
+When("the application interrupts the opening menu by {string}", async ({ menu }, action: string) =>
+  menu.menu.evaluate(async (element: M3eMenuElement, action) => {
+    const trigger = document.querySelector<HTMLElement>("#trigger")!;
+    const opening = element.show(trigger);
+    if (action === "hiding") element.hide();
+    else if (action === "disconnecting") element.remove();
+    else throw new Error(`Unknown interruption: ${action}`);
+    await opening;
+    document.body.append(element);
+  }, action),
+);
+Then("the interrupted menu stays closed", async ({ menu }) => {
+  await expect(menu.menu).toBeHidden();
+  await expect(menu.trigger).toHaveAttribute("aria-expanded", "false");
+});
 
 Given("a scrollable menu with a submenu", ({ menu }) => menu.scrollingMenu());
 When("the scrollable menu fixture renders", async ({ menu }) => menu.render());

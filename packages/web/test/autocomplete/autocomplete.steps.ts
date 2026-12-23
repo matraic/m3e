@@ -3,6 +3,7 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eAutocompleteElement } from "@m3e/web/autocomplete";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { AutocompleteHarness } from "./autocomplete.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -39,6 +40,39 @@ Then("the visible suggestions are {string}", async ({ autocomplete }, labels: st
     await expect(autocomplete.suggestion(label)).toBeVisible();
   }
 });
+
+When(
+  "the autocomplete context is {string} and {string}",
+  async ({ autocomplete }, language: string, direction: string) => {
+    await setSurroundingDirection(autocomplete.component, direction);
+    await autocomplete.component.evaluate((element, value) => element.parentElement?.setAttribute("lang", value), language);
+  },
+);
+When("the input context is {string} and {string}", async ({ autocomplete }, language: string, direction: string) => {
+  await autocomplete.input.evaluate((element, values) => {
+    element.setAttribute("lang", values.language);
+    element.setAttribute("dir", values.direction);
+  }, { language, direction });
+});
+Then(
+  "the autocomplete panel context is {string} and {string}",
+  async ({ autocomplete }, language: string, direction: string) => {
+    await expect(autocomplete.panel).toHaveAttribute("lang", language);
+    await expect(autocomplete.panel).toHaveCSS("direction", direction);
+  },
+);
+When("the autocomplete language is {string}", async ({ autocomplete }, language: string) =>
+  autocomplete.component.evaluate((element, value) => element.setAttribute("lang", value), language),
+);
+When("the autocomplete language is removed", async ({ autocomplete }) =>
+  autocomplete.component.evaluate((element) => element.removeAttribute("lang")),
+);
+When("the autocomplete surrounding language is removed", async ({ autocomplete }) =>
+  autocomplete.component.evaluate((element) => element.parentElement?.removeAttribute("lang")),
+);
+Then("the autocomplete panel has no language attribute", async ({ autocomplete }) =>
+  expect(autocomplete.panel).not.toHaveAttribute("lang", /.*/),
+);
 
 Given("an autocomplete with the fruit suggestions open", async ({ autocomplete }) => {
   await autocomplete.show();

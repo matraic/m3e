@@ -568,6 +568,9 @@ Then("the form field adornments align with the first textarea line", async ({ fo
     )
     .toBeLessThan(1);
 });
+When("the form field direction changes to {string}", async ({ formField }, direction: string) =>
+  formField.field.evaluate((field, value) => field.setAttribute("dir", value), direction),
+);
 Then("the native textarea has {int} pixels of vertical spacing", async ({ formField }, spacing: number) => {
   await expect
     .poll(() =>

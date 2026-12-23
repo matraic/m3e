@@ -1307,3 +1307,121 @@ When("the application sets the slider spacing token to {int} pixels", async ({ s
     value,
   ),
 );
+
+Given("two sliders in opposite direction scopes", async ({ render }) => {
+  await render(`
+    <div id="left-scope" dir="ltr">
+      <m3e-slider id="left-slider"><m3e-slider-thumb value="50" aria-label="Left"></m3e-slider-thumb></m3e-slider>
+    </div>
+    <div id="right-scope" dir="rtl">
+      <m3e-slider id="right-slider"><m3e-slider-thumb value="50" aria-label="Right"></m3e-slider-thumb></m3e-slider>
+    </div>
+  `);
+});
+When("the user presses {string} on the {string} scoped slider", async ({ page }, key: string, name: string) => {
+  await page.getByRole("slider", { name, exact: true }).focus();
+  await page.keyboard.press(key);
+});
+Then("the {string} scoped slider value is {int}", async ({ page }, name: string, value: number) =>
+  expect(page.getByRole("slider", { name, exact: true })).toHaveAttribute("aria-valuenow", String(value)),
+);
+When("the {string} slider scope changes to {string}", async ({ page }, name: string, direction: string) =>
+  page
+    .locator(`#${name.toLowerCase()}-scope`)
+    .evaluate((element, value) => element.setAttribute("dir", value), direction),
+);
+Then("the {string} scoped slider direction is {string}", async ({ page }, name: string, direction: string) =>
+  expect
+    .poll(() => page.locator(`#${name.toLowerCase()}-slider`).evaluate((element) => element.matches(":state(--rtl)")))
+    .toBe(direction === "rtl"),
+);
+
+Given("a slider in an automatic {string} direction scope", ({ slider }, tag: string) => {
+  if (tag !== "div" && tag !== "bdi") throw new Error(`Unknown automatic direction element: ${tag}`);
+  slider.single();
+  slider.html = `<div dir="rtl" lang="en"><${tag} id="slider-direction-scope" ${tag === "div" ? 'dir="auto"' : ""}><span id="direction-text">English</span>${slider.html}</${tag}></div>`;
+});
+Then("the scoped slider direction is {string}", async ({ slider }, direction: string) =>
+  expect.poll(() => slider.slider.evaluate((element) => element.matches(":state(--rtl)"))).toBe(direction === "rtl"),
+);
+When("the automatic slider direction text changes to {string}", async ({ page }, language: string) => {
+  if (language !== "Arabic" && language !== "English") throw new Error(`Unknown text language: ${language}`);
+  await page.locator("#direction-text").evaluate((element, value) => {
+    element.textContent = value === "Arabic" ? "\u05e9\u05dc\u05d5\u05dd" : "English";
+  }, language);
+});
+When("the slider scope's language changes to {string}", async ({ page }, language: string) =>
+  page.locator("#slider-direction-scope").evaluate((element, value) => element.setAttribute("lang", value), language),
+);
+When("the slider scope's direction attribute changes to {string}", async ({ page }, direction: string) =>
+  page.locator("#slider-direction-scope").evaluate((element, value) => element.setAttribute("dir", value), direction),
+);
+When("the browser language changes to {string}", async ({ page }, language: string) =>
+  page.evaluate((value) => {
+    Object.defineProperty(navigator, "language", { configurable: true, value });
+    window.dispatchEvent(new Event("languagechange"));
+  }, language),
+);
+
+Given("a slider in an Arabic-language direction scope", ({ slider }) => {
+  slider.single();
+  slider.html = `<div id="slider-direction-scope" lang="ar">${slider.html}</div>`;
+});
+When("the document direction is removed", async ({ page }) =>
+  page.evaluate(() => {
+    document.documentElement.removeAttribute("dir");
+    document.body.removeAttribute("dir");
+  }),
+);
+When("the slider reconnects", async ({ slider }) =>
+  slider.slider.evaluate((element) => {
+    const parent = element.parentNode;
+    if (!parent) throw new Error("Slider has no parent.");
+    element.remove();
+    parent.appendChild(element);
+  }),
+);
+When("the slider scope's direction attribute is removed", async ({ page }) =>
+  page.locator("#slider-direction-scope").evaluate((element) => element.removeAttribute("dir")),
+);
+When("the slider scope's CSS direction changes to {string}", async ({ page }, direction: string) =>
+  page.locator("#slider-direction-scope").evaluate((element: HTMLElement, value) => {
+    element.style.direction = value;
+  }, direction),
+);
+
+Given("a slider with an invalid direction inside a right-to-left scope", ({ slider }) => {
+  slider.single();
+  slider.html = `<div dir="rtl"><div id="slider-direction-scope" dir="invalid">${slider.html}</div></div>`;
+});
+
+When("the slider moves to a right-to-left scope", async ({ slider }) =>
+  slider.slider.evaluate((element) => {
+    const parent = document.createElement("div");
+    parent.dir = "rtl";
+    document.body.append(parent);
+    parent.append(element);
+  }),
+);
+
+Given("a slider in a shadow slot", ({ slider }) => {
+  slider.single();
+  slider.html = `<div id="slider-shadow-host">${slider.html}</div>`;
+});
+When("the application creates the slider shadow slot", async ({ page }) =>
+  page.locator("#slider-shadow-host").evaluate((element) => {
+    const parent = element.parentNode;
+    if (!parent) throw new Error("Slider shadow host has no parent.");
+    element.remove();
+    const root = element.attachShadow({ mode: "open" });
+    root.innerHTML = '<div id="direction-scope" dir="rtl"><slot></slot></div>';
+    parent.append(element);
+  }),
+);
+When("the slider shadow slot direction changes to {string}", async ({ page }, direction: string) =>
+  page.locator("#slider-shadow-host").evaluate((element, value) => {
+    const scope = element.shadowRoot?.querySelector("#direction-scope");
+    if (!scope) throw new Error("Slider shadow direction scope is missing.");
+    scope.setAttribute("dir", value);
+  }, direction),
+);

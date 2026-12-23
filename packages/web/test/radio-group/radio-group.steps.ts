@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { RadioGroupHarness } from "./radio-group.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ radioGroup: RadioGroupHarness }>({
@@ -78,6 +79,10 @@ When("the user focuses the {string} radio", async ({ radioGroup }, name: string)
 Given("the radio group is rendered right-to-left", ({ radioGroup }) => {
   radioGroup.direction = "rtl";
 });
+
+When("the surrounding radio group direction changes to {string}", async ({ radioGroup }, direction: string) =>
+  setSurroundingDirection(radioGroup.group, direction),
+);
 
 When("the user clicks the {string} radio without actionability checks", async ({ radioGroup }, name: string) =>
   radioGroup.radio(name).dispatchEvent("click"),

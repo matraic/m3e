@@ -54,6 +54,14 @@ Feature: Badge
 
   Rule: Badge position
 
+    Scenario: Attached positioning follows local direction changes
+      Given a badge attached to its target with position "above-after"
+      When the badge renders
+      And the badge's surrounding direction is "rtl"
+      Then the badge is positioned at "above-after"
+      When the badge's surrounding direction is "ltr"
+      Then the badge is positioned at "above-after"
+
     Scenario Outline: Accepts a supported position
       Given a badge attached to its target with position "<position>"
       When the badge renders

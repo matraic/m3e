@@ -594,10 +594,10 @@ export class CarouselMotionHarness {
     const host = page.locator("m3e-carousel");
     await host.getByRole("button", { name: "Item 1", exact: true }).focus();
     yield "a motion carousel with a local rtl attribute in an ltr document";
-    await page.keyboard.press("ArrowRight");
-    yield "the motion carousel receives ArrowRight on its first action";
+    await page.keyboard.press("ArrowLeft");
+    yield "the motion carousel receives ArrowLeft on its first action";
     await expect(host).toHaveAttribute("selected-index", "1");
-    yield "the motion carousel navigates according to document direction to item 1";
+    yield "the motion carousel navigates according to local direction to item 1";
   }
 
   async *realTouchDrag(): AsyncGenerator<string, void, unknown> {

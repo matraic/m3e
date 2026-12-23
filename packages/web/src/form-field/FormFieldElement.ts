@@ -35,7 +35,7 @@ import {
 } from "@m3e/web/core";
 
 import { M3eAriaDescriber, M3eInteractivityChecker } from "@m3e/web/core/a11y";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 import type { M3eAutofillElement } from "@m3e/web/autofill";
 import type { M3eSecretElement } from "@m3e/web/secret";
 
@@ -239,6 +239,8 @@ import { isFloatLabelType } from "./FloatLabelType";
  */
 @customElement("m3e-form-field")
 export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallback(AttachInternals(LitElement))) {
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   static {
     registerStyleSheet(FormFieldLightDomStyle);
   }
@@ -1389,7 +1391,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     setCustomState(this, "--with-chip-set", this.#control?.tagName === "M3E-INPUT-CHIP-SET");
 
     if (this.#control instanceof HTMLTextAreaElement) {
-      this.#directionalityUnsubscribe = M3eDirectionality.observe(() => this.#alignTextareaAdornments());
+      this.#directionalityUnsubscribe = this.#directionality.observe(() => this.#alignTextareaAdornments());
       this.#resizeController.observe(this.#control);
       this.#resizeController.observe(this._base);
       this.#resizeController.observe(this._content);

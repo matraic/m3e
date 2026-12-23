@@ -304,3 +304,32 @@ Then("the tabs indicator aligns with the selected tab", async ({ tabs }) => {
 Then("the tabs indicator has no transition", async ({ tabs }) =>
   expect(tabs.indicator).toHaveCSS("transition-duration", "0s"),
 );
+
+Given("two tab groups in opposite direction scopes", async ({ render }) => {
+  await render(`
+    <div dir="ltr">
+      <m3e-tabs>
+        <m3e-tab>Left first</m3e-tab><m3e-tab selected>Left second</m3e-tab><m3e-tab>Left third</m3e-tab>
+      </m3e-tabs>
+    </div>
+    <div id="right-tabs-scope" dir="rtl">
+      <m3e-tabs id="right-tabs">
+        <m3e-tab>Right first</m3e-tab><m3e-tab selected>Right second</m3e-tab><m3e-tab>Right third</m3e-tab>
+      </m3e-tabs>
+    </div>
+  `);
+});
+When("the user presses {string} on the {string} scoped tabs", async ({ page }, key: string, name: string) => {
+  await page.getByRole("tab", { name: `${name} second`, exact: true }).focus();
+  await page.keyboard.press(key);
+});
+Then("the {string} scoped tab has focus", async ({ page }, name: string) =>
+  expect(page.getByRole("tab", { name, exact: true })).toBeFocused(),
+);
+When("the user presses {string} on the focused scoped tab", async ({ page }, key: string) => page.keyboard.press(key));
+When("the right tabs scope changes to {string}", async ({ page }, direction: string) => {
+  await page.locator("#right-tabs-scope").evaluate((element, value) => element.setAttribute("dir", value), direction);
+  await expect
+    .poll(() => page.locator("#right-tabs").evaluate((element) => element.matches(":state(--rtl)")))
+    .toBe(direction === "rtl");
+});

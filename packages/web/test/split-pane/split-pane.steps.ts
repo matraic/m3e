@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { SplitPaneHarness } from "./split-pane.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ splitPane: SplitPaneHarness }>({
@@ -138,6 +139,9 @@ When("the user presses Enter three times on the split pane", async ({ splitPane 
 When("the user presses Enter on the split pane", async ({ splitPane }) => splitPane.press("Enter"));
 When("the user presses Space on the split pane", async ({ splitPane }) => splitPane.press("Space"));
 When("the user presses {string} on the split pane", async ({ splitPane }, key: string) => splitPane.press(key));
+When("the surrounding split pane direction changes to {string}", async ({ splitPane }, direction: string) =>
+  setSurroundingDirection(splitPane.pane, direction),
+);
 
 When("the user presses ArrowDown and ArrowUp on the split pane", async ({ splitPane }) =>
   splitPane.press("ArrowDown", "ArrowUp"),

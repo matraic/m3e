@@ -295,6 +295,14 @@ Feature: Drawer container
       Then the start drawer is at the right edge and the end drawer is at the left edge
       And the main content offsets match the drawer widths in right-to-left layout
 
+    Scenario: A side drawer follows local direction changes
+      Given an open start side drawer 180 pixels wide
+      When the drawer container renders
+      And the drawer container's surrounding direction is "rtl"
+      Then the main drawer content has a right offset of 180 pixels
+      When the drawer container's surrounding direction is "ltr"
+      Then the main drawer content has a left offset of 180 pixels
+
     Scenario: Moving an open toggle transfers its expanded and selected state
       Given a start over drawer with a toggle
       When the drawer container renders

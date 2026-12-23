@@ -9,6 +9,26 @@ Feature: Autocomplete
       Then the input is exposed as an expanded combobox linked to a listbox
       And the visible suggestions are "Apples, Oranges, Bananas"
 
+    Scenario: The detached suggestions follow the autocomplete's language and direction
+      Given an autocomplete with fruit suggestions
+      When the autocomplete context is "fr" and "rtl"
+      And the input context is "en" and "ltr"
+      And the user focuses the input
+      Then the autocomplete panel context is "fr" and "rtl"
+      When the autocomplete context is "" and "ltr"
+      Then the autocomplete panel context is "" and "ltr"
+
+    Scenario: The detached suggestions follow explicit and inherited language changes
+      Given an autocomplete with fruit suggestions
+      When the autocomplete context is "fr" and "ltr"
+      And the autocomplete language is "es"
+      And the user focuses the input
+      Then the autocomplete panel context is "es" and "ltr"
+      When the autocomplete language is removed
+      Then the autocomplete panel context is "fr" and "ltr"
+      When the autocomplete surrounding language is removed
+      Then the autocomplete panel has no language attribute
+
     Scenario: Arrow keys move the active suggestion without moving input focus
       Given an autocomplete with the fruit suggestions open
       When the user presses "ArrowDown"

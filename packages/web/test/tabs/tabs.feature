@@ -247,6 +247,18 @@ Feature: Tabs
       And the user presses "ArrowLeft" in the tabs
       Then the tab named "Audio" has focus
 
+    Scenario: Tabs in opposite scopes navigate independently
+      Given two tab groups in opposite direction scopes
+      When the user presses "ArrowRight" on the "Left" scoped tabs
+      Then the "Left third" scoped tab has focus
+      When the user presses "ArrowRight" on the "Right" scoped tabs
+      Then the "Right first" scoped tab has focus
+      When the user presses "ArrowLeft" on the focused scoped tab
+      Then the "Right second" scoped tab has focus
+      When the right tabs scope changes to "ltr"
+      And the user presses "ArrowRight" on the focused scoped tab
+      Then the "Right third" scoped tab has focus
+
   Rule: Runtime disabled states preserve selection and keyboard access
 
     Scenario: A disabled tab is skipped until it is re-enabled

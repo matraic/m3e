@@ -4,6 +4,7 @@ import type { M3eDateInputElement } from "@m3e/web/date-input";
 import type { M3eTimepickerElement } from "@m3e/web/timepicker";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { TimepickerHarness } from "./timepicker.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -56,6 +57,26 @@ Then("timepicker action {string} is visible", async ({ page }, name: string) =>
 Then("the timepicker header is {string}", async ({ page }, text: string) =>
   expect(page.getByText(text, { exact: true })).toBeVisible(),
 );
+When("the timepicker trigger is centered for positioning", async ({ timepicker }) =>
+  timepicker.trigger.evaluate((trigger) => {
+    trigger.style.cssText = "position: fixed; left: 500px; top: 100px; width: 120px";
+  }),
+);
+When("the timepicker's surrounding direction is {string}", async ({ timepicker }, direction: string) =>
+  setSurroundingDirection(timepicker.picker, direction),
+);
+Then("the timepicker aligns with the {string} edge of its trigger", async ({ timepicker }, edge: string) => {
+  if (edge !== "left" && edge !== "right") throw new Error(`Unknown edge: ${edge}`);
+  await expect.poll(async () => {
+    const picker = await timepicker.picker.boundingBox();
+    const trigger = await timepicker.trigger.boundingBox();
+    if (!picker || !trigger) throw new Error("Timepicker or trigger is missing.");
+    return Math.abs(
+      (edge === "left" ? picker.x : picker.x + picker.width) -
+        (edge === "left" ? trigger.x : trigger.x + trigger.width),
+    );
+  }).toBeLessThan(3);
+});
 Then(
   "timepicker field {string} has spinbutton range {string} to {string}",
   async ({ page }, name: string, min: string, max: string) => {
@@ -83,6 +104,10 @@ When("the application changes the timepicker period label", async ({ timepicker 
     element.periodToggleLabel = "Day period";
   });
 });
+When("the user focuses timepicker radio {string}", async ({ page }, name: string) =>
+  page.getByRole("radio", { name, exact: true }).focus(),
+);
+When("the user presses {string} in the timepicker", async ({ page }, key: string) => page.keyboard.press(key));
 
 Given("a timepicker with seconds", ({ timepicker }) => {
   timepicker.attributes = 'date="2026-01-15T14:30:00" format="24" mode="input" show-seconds';
@@ -332,7 +357,6 @@ Then("the timepicker is exposed as a modal dialog", async ({ timepicker }) => {
   await expect(timepicker.picker).toHaveAttribute("aria-modal", "true");
   await expect(timepicker.picker).toHaveAccessibleName("Choose a time");
 });
-When("the user presses {string} in the timepicker", async ({ page }, key: string) => page.keyboard.press(key));
 Then("the timepicker trigger has focus", async ({ timepicker }) => expect(timepicker.trigger).toBeFocused());
 When("the user tabs through the timepicker in both directions", async ({ page, timepicker }) => {
   const confirm = timepicker.picker.getByRole("button", {

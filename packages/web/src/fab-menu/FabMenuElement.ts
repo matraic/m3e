@@ -19,7 +19,7 @@ import {
 } from "@m3e/web/core";
 
 import { RovingTabIndexManager } from "@m3e/web/core/a11y";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 import { positionAnchor } from "@m3e/web/core/anchoring";
 
 import { M3eFabElement } from "@m3e/web/fab";
@@ -318,10 +318,12 @@ export class M3eFabMenuElement extends SuppressInitialAnimation(AttachInternals(
     }
   `;
 
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+
   /** @private */ #fabTabIndex?: number;
   /** @private */ #trigger?: HTMLElement;
   /** @private */ #pendingTrigger?: HTMLElement;
-  /** @private */ #anchoringCleanup?: () => void;
+  /** @private */ #anchoringCleanup?: Awaited<ReturnType<typeof positionAnchor>>;
   /** @private */ #clipFrame?: number;
   /** @private */ #focusTimer?: number;
   /** @private */ #closing = false;
@@ -390,6 +392,13 @@ export class M3eFabMenuElement extends SuppressInitialAnimation(AttachInternals(
     return this.#trigger !== undefined;
   }
 
+  constructor() {
+    super();
+    this.#directionality.observe(() => {
+      void this.#anchoringCleanup?.update();
+    });
+  }
+
   /**
    * Opens the menu.
    * @param {HTMLElement} trigger The element that triggered the menu.
@@ -433,15 +442,14 @@ export class M3eFabMenuElement extends SuppressInitialAnimation(AttachInternals(
         this.#lastY = y;
         this.#fit(trigger, y);
         const style = getComputedStyle(this);
-        if (M3eDirectionality.current === "rtl") {
+        if (this.#directionality.direction === "rtl") {
           const inset = parseFloat(style.paddingLeft) || 0;
-          this.style.right = `${window.innerWidth - x - this.clientWidth + inset}px`;
-          this.style.left = "";
+          this.style.left = `${x - inset}px`;
         } else {
           const inset = parseFloat(style.paddingRight) || 0;
           this.style.left = `${x + inset}px`;
-          this.style.right = "";
         }
+        this.style.right = "auto";
 
         if (this.#clipTrigger(trigger) && this.#clipFrame === undefined && this.#trigger) {
           this.#startClipping(trigger);
@@ -465,10 +473,13 @@ export class M3eFabMenuElement extends SuppressInitialAnimation(AttachInternals(
     this.#pendingTrigger = undefined;
     active = true;
 
-    this.#anchoringCleanup = () => {
-      cancelled = true;
-      cleanup();
-    };
+    this.#anchoringCleanup = Object.assign(
+      () => {
+        cancelled = true;
+        cleanup();
+      },
+      { update: cleanup.update },
+    );
 
     const items = this.#items();
     const animate = this.#animates();

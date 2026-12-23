@@ -5,7 +5,7 @@ import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, prefersReducedMotion, setCustomEnumState, SlotContentController } from "@m3e/web/core";
 
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 import { SwipeGestureDetail, SwipeGestureDirection } from "@m3e/web/gestures/swipe";
 
 import "@m3e/web/gestures/swipe";
@@ -238,6 +238,8 @@ export class M3eCarouselElement extends CarouselElementBase {
   /** The styles of the element. */
   static override styles: CSSResultGroup = CarouselStyle;
 
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+
   /** @private */ @query(".viewport") private _viewport!: HTMLElement;
   /** @private */ @query(".track") private _track!: HTMLElement;
   /** @private */ @query("slot") private _slot!: HTMLSlotElement;
@@ -466,7 +468,7 @@ export class M3eCarouselElement extends CarouselElementBase {
     super.connectedCallback();
 
     this.#applyVariant();
-    this.#directionalityUnsubscribe ??= M3eDirectionality.observe(() => this.requestUpdate());
+    this.#directionalityUnsubscribe ??= this.#directionality.observe(() => this.requestUpdate());
     this.#motionQuery = matchMedia("(prefers-reduced-motion)");
     this.#motionQuery.addEventListener("change", this.#handleMotionChange);
 
@@ -569,7 +571,7 @@ export class M3eCarouselElement extends CarouselElementBase {
   protected override updated(changedProperties: PropertyValues<this>): void {
     super.updated(changedProperties);
 
-    const direction = M3eDirectionality.current;
+    const direction = this.#directionality.direction;
 
     if (changedProperties.has("variant") || direction !== this.#renderedDirection) {
       if (this.#renderedDirection !== undefined && direction !== this.#renderedDirection) {

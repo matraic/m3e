@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { SegmentedButtonHarness } from "./segmented-button.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ segmented: SegmentedButtonHarness }>({
@@ -85,6 +86,10 @@ When("the user presses {string} in the segmented button", async ({ segmented }, 
 Given(/^the segmented button page reads right to left$/, ({ segmented }) => {
   segmented.direction = "rtl";
 });
+
+When("the surrounding segmented button direction changes to {string}", async ({ segmented }, direction: string) =>
+  setSurroundingDirection(segmented.group, direction),
+);
 
 When("the application clicks the {string} segment", async ({ segmented }, name: string) =>
   segmented.segment(name).dispatchEvent("click"),

@@ -12,7 +12,7 @@ import {
   setCustomState,
 } from "@m3e/web/core";
 
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { ExpansionTogglePosition, isExpansionTogglePosition } from "./ExpansionTogglePosition";
 import { ExpansionToggleDirection, isExpansionToggleDirection } from "./ExpansionToggleDirection";
@@ -149,6 +149,8 @@ export class M3eExpansionPanelElement extends Disabled(ReconnectedCallback(Attac
   static override styles: CSSResultGroup = ExpansionPanelStyle;
 
   /** @private */ private static __nextId = 0;
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   /** @private */ #id = M3eExpansionPanelElement.__nextId++;
   /** @private */ #contentId = `m3e-expansion-panel-${this.#id}-content`;
   /** @private */ #headerId = `m3e-expansion-panel-${this.#id}-header`;
@@ -204,7 +206,7 @@ export class M3eExpansionPanelElement extends Disabled(ReconnectedCallback(Attac
     this.#applyToggleDirection();
     this.#applyTogglePosition();
 
-    this.#directionalitySubscription = M3eDirectionality.observe(() => {
+    this.#directionalitySubscription = this.#directionality.observe(() => {
       this.requestUpdate();
       this.#updateHeaderToggleRotation();
     });
@@ -309,7 +311,7 @@ export class M3eExpansionPanelElement extends Disabled(ReconnectedCallback(Attac
       ? html`<svg viewBox="0 -960 960 960" fill="currentColor">
           <path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z" />
         </svg>`
-      : M3eDirectionality.current === "ltr"
+      : this.#directionality.direction === "ltr"
         ? html`<svg viewBox="0 -960 960 960" fill="currentColor">
             <path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" />
           </svg>`
@@ -380,7 +382,7 @@ export class M3eExpansionPanelElement extends Disabled(ReconnectedCallback(Attac
 
   /** @private */
   #updateHeaderToggleRotation(): void {
-    if (M3eDirectionality.current === "rtl") {
+    if (this.#directionality.direction === "rtl") {
       this._header?.style.setProperty("--_expansion-header-horizontal-expanded-toggle-rotation", "-90deg");
     } else {
       this._header?.style.removeProperty("--_expansion-header-horizontal-expanded-toggle-rotation");

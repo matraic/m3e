@@ -134,6 +134,17 @@ Feature: Input chips and input chip sets
       And the user presses "ArrowRight" in the input chip set
       Then the TypeScript chip remove button has focus
 
+    Scenario: Input chip navigation follows local direction changes
+      Given an input chip set with a removable TypeScript chip
+      When the input chips render
+      And the input chip set's surrounding direction is "rtl"
+      And the user focuses the TypeScript chip cell
+      And the user presses "ArrowLeft" in the input chip set
+      Then the TypeScript chip remove button has focus
+      When the input chip set's surrounding direction is "ltr"
+      And the user presses "ArrowLeft" in the input chip set
+      Then the TypeScript chip cell has focus
+
     Scenario: A disabled-interactive input chip remains focusable without removal
       Given an input chip set with a removable TypeScript chip
       When the input chips render

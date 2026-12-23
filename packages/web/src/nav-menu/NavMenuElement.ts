@@ -13,7 +13,7 @@ import {
 } from "@m3e/web/core";
 
 import { SelectionManager, selectionManager } from "@m3e/web/core/a11y";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { M3eNavMenuItemElement } from "./NavMenuItemElement";
 
@@ -120,6 +120,8 @@ import { M3eNavMenuItemElement } from "./NavMenuItemElement";
  */
 @customElement("m3e-nav-menu")
 export class M3eNavMenuElement extends Role(LitElement, "tree") {
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   static {
     registerStyleSheet(css`
       m3e-nav-menu > m3e-divider {
@@ -371,7 +373,7 @@ export class M3eNavMenuElement extends Role(LitElement, "tree") {
       case "Left":
       case "ArrowLeft":
         e.preventDefault();
-        if (M3eDirectionality.current === "ltr") {
+        if (this.#directionality.direction === "ltr") {
           if (item.hasChildItems && item.open) {
             requestAnimationFrame(() => item.collapse());
           } else {
@@ -389,7 +391,7 @@ export class M3eNavMenuElement extends Role(LitElement, "tree") {
       case "Right":
       case "ArrowRight":
         e.preventDefault();
-        if (M3eDirectionality.current === "rtl") {
+        if (this.#directionality.direction === "rtl") {
           if (item.hasChildItems && item.open) {
             requestAnimationFrame(() => item.collapse());
           } else {

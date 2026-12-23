@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { BadgeHarness } from "./badge.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ badge: BadgeHarness }>({
@@ -64,6 +65,9 @@ Given("a badge attached to its target with position {string}", ({ badge }, posit
   badge.options.attached = true;
   badge.options.position = position;
 });
+When("the badge's surrounding direction is {string}", async ({ badge }, direction: string) =>
+  setSurroundingDirection(badge.badge, direction),
+);
 
 Given("a badge with position {string}", ({ badge }, position: string) => {
   badge.options.position = position;

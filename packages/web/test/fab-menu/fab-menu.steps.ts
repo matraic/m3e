@@ -3,6 +3,7 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eFabMenuElement } from "@m3e/web/fab-menu";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { FabMenuHarness, ITEMS } from "./fab-menu.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -301,6 +302,27 @@ When("the user navigates the scrollable FAB menu", async ({ fabMenu, page }) => 
 Then("focus rings and FAB alignment remain visible for both ends of the menu", async ({ fabMenu }) =>
   fabMenu.assertFocusRingGeometry(),
 );
+Given("a FAB menu centered for local direction testing", ({ fabMenu }) => {
+  fabMenu.viewport = { width: 800, height: 600 };
+  fabMenu.html = fabMenu.markup(ITEMS.map((item) => `<m3e-fab-menu-item>${item}</m3e-fab-menu-item>`).join(""), {
+    fabStyle: "position: fixed; left: 350px; bottom: 16px",
+    menuStyle: "--m3e-focus-ring-thickness: 4px; --m3e-focus-ring-outward-offset: 3px",
+  });
+});
+When("the FAB menu's surrounding direction is {string}", async ({ fabMenu }, direction: string) =>
+  setSurroundingDirection(fabMenu.menu, direction),
+);
+Then("the FAB menu actions align with the trigger in {string}", async ({ fabMenu }, direction: string) => {
+  if (direction !== "ltr" && direction !== "rtl") throw new Error(`Unknown direction: ${direction}`);
+  await expect.poll(async () => {
+    const item = await fabMenu.menu.locator("m3e-fab-menu-item").last().boundingBox();
+    const trigger = await fabMenu.trigger.boundingBox();
+    if (!item || !trigger) throw new Error("FAB menu item or trigger is missing.");
+    return Math.abs(
+      direction === "rtl" ? item.x - trigger.x : item.x + item.width - trigger.x - trigger.width,
+    );
+  }).toBeLessThan(2);
+});
 
 Given("a scrollable FAB menu above a page action", ({ fabMenu }) => {
   fabMenu.viewport = { width: 390, height: 600 };

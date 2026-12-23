@@ -297,6 +297,15 @@ Feature: Form field
         | outlined | nested    | rtl       | -3      |
         | filled   | nested    | ltr       | 0       |
 
+    Scenario: Textarea adornments remain aligned when local direction changes
+      Given an "outlined" form field with a direct textarea and adornments in ltr at density 0
+      When the form field renders
+      Then the form field adornments align with the first textarea line
+      When the form field direction changes to "rtl"
+      Then the form field adornments align with the first textarea line
+      When the form field direction changes to "ltr"
+      Then the form field adornments align with the first textarea line
+
     Scenario Outline: Outlined native textareas use density-aware vertical spacing
       Given an "outlined" form field with a direct textarea and adornments in ltr at density <density>
       When the form field renders

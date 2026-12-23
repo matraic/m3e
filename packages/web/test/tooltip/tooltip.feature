@@ -112,6 +112,20 @@ Feature: Tooltips
         | before   |
         | after    |
 
+    Scenario Outline: Tooltip positioning follows local direction changes
+      Given a <kind> tooltip positioned before
+      When the tooltip renders
+      And the tooltip's surrounding direction is "rtl"
+      And the application shows the tooltip
+      Then the tooltip appears to the "right" of its control
+      When the tooltip's surrounding direction is "ltr"
+      Then the tooltip appears to the "left" of its control
+
+      Examples:
+        | kind     |
+        | standard |
+        | rich     |
+
   Rule: Rich tooltips offer non-interactive descriptions or interactive dialogs
 
     Scenario: A non-interactive rich tooltip behaves like a standard tooltip

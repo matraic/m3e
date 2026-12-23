@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { SlideGroupHarness } from "./slide-group.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ slideGroup: SlideGroupHarness }>({
@@ -103,6 +104,9 @@ Given("the slide-group document reads right to left", ({ slideGroup }) => {
 });
 When("the slide-group document changes to right to left", async ({ slideGroup }) =>
   slideGroup.page.locator("body").evaluate((body) => body.setAttribute("dir", "rtl")),
+);
+When("the slide group's surrounding direction is {string}", async ({ slideGroup }, direction: string) =>
+  setSurroundingDirection(slideGroup.group, direction),
 );
 
 When("the application changes the slide group to {int} items", async ({ slideGroup }, count: number) =>

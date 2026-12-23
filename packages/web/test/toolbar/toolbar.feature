@@ -91,6 +91,17 @@ Feature: Toolbar
       When the user presses "ArrowRight" in the toolbar
       Then toolbar action "One" is focused
 
+    Scenario: Horizontal navigation follows a changing local direction
+      Given a toolbar with three actions
+      When the toolbar renders
+      And the surrounding toolbar direction changes to "rtl"
+      And the user focuses toolbar action "One"
+      And the user presses "ArrowLeft" in the toolbar
+      Then toolbar action "Two" is focused
+      When the surrounding toolbar direction changes to "ltr"
+      And the user presses "ArrowLeft" in the toolbar
+      Then toolbar action "One" is focused
+
     Scenario: Clicking an action makes it the tab stop
       Given a toolbar with three actions
       When the toolbar renders

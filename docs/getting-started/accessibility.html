@@ -110,15 +110,32 @@
 
         <m3e-heading variant="headline" size="medium" level="2">Directionality and internationalization</m3e-heading>
         <p>
-          M3E determines directionality at the document level using the <code>dir</code> attribute on
-          <code>body</code> or <code>html</code>, with <code>body</code> taking precedence. Direction-aware components
-          adapt to left-to-right or right-to-left layouts and respond to changes in document direction. When direction
-          is not explicitly specified, M3E derives it from the user's language settings.
+          Direction-aware components follow the nearest <code>dir</code> attribute. Set <code>dir</code> on the
+          document, a section, or an individual component. Components respond to attribute changes. When no
+          <code>dir</code> is set, components use the browser language to determine direction.
         </p>
+        <m3e-callout>
+          <m3e-icon slot="icon" name="info"></m3e-icon>
+          <span slot="label">Direction limitations</span>
+          Component behavior does not follow CSS <code>direction</code>. For <code>dir="auto"</code>, including the
+          automatic direction of <code>bdi</code>, components use the nearest <code>lang</code> or the browser language
+          when it is missing or empty. This is an approximation and may differ from the browser's content-based
+          direction. The browser's default direction without <code>dir</code> may also differ from the component's
+          direction. Use an explicit <code>dir="ltr"</code> or <code>dir="rtl"</code> attribute to keep component
+          behavior and appearance aligned.
+        </m3e-callout>
         <p>
-          Components such as <a href="../components/calendar.html">Calendar</a> use the browser's language for date
-          formatting, and some components provide configurable labels for localization.
+          Locale-aware components follow the nearest <code>lang</code> attribute and respond to language changes.
+          Components such as <a href="../components/calendar.html">Calendar</a> use it to format dates. Set
+          <code>lang</code> on the document and on sections or components that use a different language to identify it
+          for assistive technologies. Language does not set the HTML direction, so set <code>dir</code> as appropriate.
         </p>
+        <m3e-callout>
+          <m3e-icon slot="icon" name="info"></m3e-icon>
+          <span slot="label">Localization</span>
+          A missing, empty, or invalid language uses the browser locale for formatting. Formatting does not translate
+          component labels or application content. Provide localized text and configure accessible labels where needed.
+        </m3e-callout>
 
         <m3e-heading variant="headline" size="medium" level="2">Touch targets and density</m3e-heading>
         <p>

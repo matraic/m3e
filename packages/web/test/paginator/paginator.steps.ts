@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { PaginatorHarness } from "./paginator.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ paginator: PaginatorHarness }>({
@@ -142,8 +143,11 @@ Given("the paginator is rendered {word}", ({ paginator }, direction: string) => 
   paginator.direction = direction === "right-to-left" ? "rtl" : "ltr";
 });
 Then("the {string} button icon is mirrored", async ({ paginator }, name: string) =>
-  expect(await paginator.iconTransform(name)).not.toBe("none"),
+  expect.poll(() => paginator.iconTransform(name)).not.toBe("none"),
 );
 Then("the {string} button icon is not mirrored", async ({ paginator }, name: string) =>
-  expect(await paginator.iconTransform(name)).toBe("none"),
+  expect.poll(() => paginator.iconTransform(name)).toBe("none"),
+);
+When("the paginator's surrounding direction is {string}", async ({ paginator }, direction: string) =>
+  setSurroundingDirection(paginator.paginator, direction),
 );

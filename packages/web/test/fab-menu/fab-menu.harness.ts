@@ -109,7 +109,9 @@ export class FabMenuHarness {
           bottom: menuRect.bottom - itemRect.bottom,
           fabGap: fabRect.top - itemRect.bottom,
           alignment:
-            document.documentElement.dir === "rtl" ? itemRect.left - fabRect.left : fabRect.right - itemRect.right,
+            getComputedStyle(el.parentElement!).direction === "rtl"
+              ? itemRect.left - fabRect.left
+              : fabRect.right - itemRect.right,
         };
       });
       expect(geometry.left).toBeGreaterThanOrEqual(10.9);

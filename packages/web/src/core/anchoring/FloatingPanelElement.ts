@@ -13,7 +13,7 @@ import {
   ClickOutsideController,
 } from "@m3e/web/core";
 
-import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { positionAnchor } from "./positionAnchor";
 import { FloatingPanelScrollStrategy } from "./FloatingPanelScrollStrategy";
@@ -154,10 +154,12 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
     }
   `;
 
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+
   /** @private */ #trigger?: HTMLElement;
   /** @private */ #anchor?: HTMLElement;
-  /** @private */ #anchorCleanup?: () => void;
-  /** @private */ #anchorLastPosition?: { x: number; y: number; dir: Direction };
+  /** @private */ #anchorCleanup?: Awaited<ReturnType<typeof positionAnchor>>;
+  /** @private */ #anchorLastPosition?: { x: number; y: number };
 
   /** @private */ readonly #clickOutsideController = new ClickOutsideController(this, {
     target: null,
@@ -215,6 +217,13 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
    * @default 0
    */
   @property({ attribute: "anchor-offset", type: Number }) anchorOffset = 0;
+
+  constructor() {
+    super();
+    this.#directionality.observe(() => {
+      void this.#anchorCleanup?.update();
+    });
+  }
 
   /** Whether the panel is open. */
   get isOpen() {
@@ -278,21 +287,16 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
         setCustomState(this, "--top", position.includes("top"));
         setCustomState(this, "--bottom", position.includes("bottom"));
 
-        if (this.#anchorLastPosition?.dir !== M3eDirectionality.current || this.#anchorLastPosition?.x !== x) {
-          if (M3eDirectionality.current === "rtl") {
-            this.style.right = `${window.innerWidth - x - this.clientWidth}px`;
-            this.style.left = "";
-          } else {
-            this.style.left = `${x}px`;
-            this.style.right = "";
-          }
+        if (this.#anchorLastPosition?.x !== x) {
+          this.style.left = `${x}px`;
+          this.style.right = "auto";
         }
 
         if (this.#anchorLastPosition?.y !== y) {
           this.style.top = `${y}px`;
         }
 
-        this.#anchorLastPosition = { x, y, dir: M3eDirectionality.current };
+        this.#anchorLastPosition = { x, y };
       },
     );
 

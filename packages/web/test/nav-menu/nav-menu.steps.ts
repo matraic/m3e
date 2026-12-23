@@ -7,6 +7,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { NavMenuHarness } from "./nav-menu.harness";
 
 class LinkNavMenuHarness extends NavMenuHarness {
@@ -656,6 +657,10 @@ When(
   "the user attempts to click the disabled slotted link",
   async ({ links }) =>
     links.item("home").locator('a[slot="label"]').click({ force: true }),
+);
+
+When("the navigation menu's surrounding direction is {string}", async ({ navMenu }, direction: string) =>
+  setSurroundingDirection(navMenu.menu, direction),
 );
 
 Given("a navigation menu with nested destinations in RTL", ({ navMenu }) => {

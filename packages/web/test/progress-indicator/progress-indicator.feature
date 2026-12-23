@@ -285,6 +285,14 @@ Feature: Progress indicators
         | query         | ltr       |
         | query         | rtl       |
 
+    Scenario: A query animation follows local direction changes
+      Given a linear progress indicator in "query" mode and "ltr" direction
+      When the progress indicator renders
+      And the progress indicator's surrounding direction is "rtl"
+      Then the "query" animation follows the "rtl" direction
+      When the progress indicator's surrounding direction is "ltr"
+      Then the "query" animation follows the "ltr" direction
+
   Rule: Wavy indicators adapt to resizing and reconnection
 
     Scenario Outline: Resizing before and after a DOM move updates the indicator geometry

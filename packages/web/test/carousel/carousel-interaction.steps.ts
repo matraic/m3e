@@ -248,7 +248,7 @@ Given("an interaction carousel grid with local rtl direction inside an ltr docum
   interactionCarousel.start(interactionCarousel.documentDirectionGridNavigation()),
 );
 
-When("the interaction carousel grid moves right from Coast", async ({ interactionCarousel }) =>
+When("the interaction carousel grid moves left from Coast", async ({ interactionCarousel }) =>
   interactionCarousel.advance(),
 );
 

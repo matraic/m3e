@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { ProgressIndicatorHarness } from "./progress-indicator.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -326,6 +327,9 @@ Then(
       )
       .toBeGreaterThan(1);
   },
+);
+When("the progress indicator's surrounding direction is {string}", async ({ progressIndicator }, direction: string) =>
+  setSurroundingDirection(progressIndicator.indicator, direction),
 );
 
 Given("a resizable wavy {string} indeterminate progress indicator", ({ progressIndicator }, kind: string) => {

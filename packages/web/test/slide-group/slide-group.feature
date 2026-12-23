@@ -186,6 +186,18 @@ Feature: Slide group
       When the user pages the slide group backward
       Then the slide group is at the start
 
+    Scenario: Local direction can change after rendering
+      Given a slide group with 10 items in a 300 pixel width
+      When the slide group renders
+      And the slide group's surrounding direction is "rtl"
+      And the user pages the slide group forward
+      Then the slide group has scrolled forward on its main axis only
+      When the user pages the slide group backward
+      Then the slide group is at the start
+      When the slide group's surrounding direction is "ltr"
+      And the user pages the slide group forward
+      Then the slide group has scrolled forward on its main axis only
+
     Scenario: Orientation can change after rendering
       Given a slide group with 2 items in a 300 pixel width
       When the slide group renders

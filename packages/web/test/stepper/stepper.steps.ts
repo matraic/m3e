@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { StepperHarness } from "./stepper.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -51,6 +52,20 @@ Then("the second step has display order {string}", async ({ stepper }, order: st
 When("the user focuses stepper step {string}", async ({ stepper }, name: string) => stepper.tab(name).focus());
 When("the user presses {string} in the stepper", async ({ stepper }, key: string) => stepper.page.keyboard.press(key));
 Then("stepper step {string} has focus", async ({ stepper }, name: string) => expect(stepper.tab(name)).toBeFocused());
+When("the surrounding stepper direction changes to {string}", async ({ stepper }, direction: string) =>
+  setSurroundingDirection(stepper.stepper, direction),
+);
+Then("stepper step {string} starts its divider on the {string}", async ({ stepper }, name: string, side: string) => {
+  if (side !== "left" && side !== "right") throw new Error(`Unknown divider side: ${side}`);
+  await expect
+    .poll(() =>
+      stepper.tab(name).locator(".base").evaluate((base) => {
+        const style = getComputedStyle(base, "::before");
+        return parseFloat(style.left) < parseFloat(style.right) ? "left" : "right";
+      }),
+    )
+    .toBe(side);
+});
 Then("the selected step index is {int}", async ({ stepper }, index: number) =>
   expect.poll(() => stepper.index()).toBe(index),
 );

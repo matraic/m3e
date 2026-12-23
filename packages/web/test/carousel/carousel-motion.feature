@@ -156,10 +156,10 @@ Feature: Carousel motion, gestures, focus recovery and reduced motion
     When the motion carousel navigates to item 4 and waits 600 milliseconds
     Then the motion carousel aligns the final item with the right-to-left leading edge
 
-  Scenario: m3e-carousel navigation follows document direction instead of a local dir attribute
+  Scenario: m3e-carousel navigation follows local direction instead of document direction
     Given a motion carousel with a local rtl attribute in an ltr document
-    When the motion carousel receives ArrowRight on its first action
-    Then the motion carousel navigates according to document direction to item 1
+    When the motion carousel receives ArrowLeft on its first action
+    Then the motion carousel navigates according to local direction to item 1
 
   Scenario: drags with touch input
     Given a motion carousel with five hero items for native touch dragging

@@ -16,7 +16,7 @@ import {
 } from "@m3e/web/core";
 
 import { SelectionManager, selectionManager } from "@m3e/web/core/a11y";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { M3eButtonSegmentElement } from "./ButtonSegmentElement";
 
@@ -155,13 +155,15 @@ export class M3eSegmentedButtonElement extends Labelled(
     }
   `;
 
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+
   /** @private */ #directionalitySubscription?: () => void;
   /** @private */ readonly #defaultChecked = new WeakMap<M3eButtonSegmentElement, boolean>();
 
   /** @internal */
   readonly [selectionManager] = new SelectionManager<M3eButtonSegmentElement>()
     .withWrap()
-    .withDirectionality(M3eDirectionality.current)
+    .withDirectionality(this.#directionality.direction)
     .onActiveItemChange(() => this[selectionManager].activeItem?.click());
 
   /**
@@ -218,8 +220,9 @@ export class M3eSegmentedButtonElement extends Labelled(
 
     this[selectionManager].multi = this.multi;
     this[selectionManager].disableRovingTabIndex(this.multi);
-    this.#directionalitySubscription = M3eDirectionality.observe(
-      () => (this[selectionManager].directionality = M3eDirectionality.current),
+    this[selectionManager].directionality = this.#directionality.direction;
+    this.#directionalitySubscription = this.#directionality.observe(
+      () => (this[selectionManager].directionality = this.#directionality.direction),
     );
   }
 

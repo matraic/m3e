@@ -12,7 +12,7 @@ import { classMap } from "lit/directives/class-map.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, DesignToken } from "@m3e/web/core";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { CalendarViewElementBase } from "./CalendarViewElementBase";
 import { addCalendarMonths, addCalendarYears, clampDate, MONTHS_PER_ROW } from "./utils";
@@ -48,6 +48,8 @@ export class M3eYearViewElement extends CalendarViewElementBase {
       }
     `,
   ];
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
 
   /** @inheritdoc */
   protected override render(): unknown {
@@ -169,12 +171,12 @@ export class M3eYearViewElement extends CalendarViewElementBase {
 
       case "ArrowLeft":
       case "Left":
-        activeDate = addCalendarMonths(activeDate, M3eDirectionality.current === "rtl" ? 1 : -1);
+        activeDate = addCalendarMonths(activeDate, this.#directionality.direction === "rtl" ? 1 : -1);
         break;
 
       case "ArrowRight":
       case "Right":
-        activeDate = addCalendarMonths(activeDate, M3eDirectionality.current === "rtl" ? -1 : 1);
+        activeDate = addCalendarMonths(activeDate, this.#directionality.direction === "rtl" ? -1 : 1);
         break;
 
       case "ArrowUp":

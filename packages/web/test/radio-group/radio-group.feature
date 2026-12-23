@@ -178,6 +178,19 @@ Feature: Radio group
         | ArrowLeft  | Medium |
         | ArrowRight | Large  |
 
+    Scenario: Horizontal navigation follows a changing local direction
+
+      Given a "Size" radio group with Small, Medium, and Large radios
+      And the "Small" radio starts checked
+      When the radio group renders
+      And the surrounding radio group direction changes to "rtl"
+      And the user focuses the "Small" radio
+      And the user presses "ArrowLeft" in the radio group
+      Then the "Medium" radio is checked
+      When the surrounding radio group direction changes to "ltr"
+      And the user presses "ArrowLeft" in the radio group
+      Then the "Small" radio is checked
+
     Scenario: Arrow keys skip disabled radios
 
       Given a "Size" radio group with Small, Medium, and Large radios

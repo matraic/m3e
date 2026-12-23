@@ -336,6 +336,16 @@ Feature: Search
         | left to right |
         | right to left |
 
+    Scenario: Results stay aligned when local direction changes
+
+      Given a search view that is open in local right-to-left direction
+      When the search renders
+      Then the search results panel is aligned with the bar
+      When the search view direction changes to "ltr"
+      Then the search results panel is aligned with the bar
+      When the search view direction changes to "rtl"
+      Then the search results panel is aligned with the bar
+
     Scenario: Page scrolling is locked while open
 
       Given a search view that is open

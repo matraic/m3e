@@ -169,6 +169,18 @@ Feature: Segmented button
         | ArrowLeft  | Medium |
         | ArrowRight | Large  |
 
+    Scenario: Segment navigation follows a changing local direction
+
+      Given a single-select segmented button labelled "Size"
+      When the segmented button renders
+      And the surrounding segmented button direction changes to "rtl"
+      And the user clicks the "Small" segment
+      And the user presses "ArrowLeft" in the segmented button
+      Then the "Medium" segment is selected
+      When the surrounding segmented button direction changes to "ltr"
+      And the user presses "ArrowLeft" in the segmented button
+      Then the "Small" segment is selected
+
     Scenario: Arrow keys skip disabled segments
 
       Given a single-select segmented button labelled "Size"

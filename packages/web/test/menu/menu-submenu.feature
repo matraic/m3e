@@ -28,6 +28,52 @@ Feature: Menu submenus
       Then the submenu is hidden and focus returns to "Fruits"
       And the root menu remains visible
 
+    Scenario: Submenu arrows follow local direction changes
+
+      Given a menu with a Fruits submenu
+      When the submenu fixture renders
+      And the menu hierarchy's surrounding direction is "rtl"
+      And the user opens the root menu
+      And the user focuses submenu action "Fruits"
+      And the user presses "ArrowLeft" in the submenu parent
+      Then the submenu is visible
+      When the user focuses submenu action "Apricot"
+      And the menu hierarchy's surrounding direction is "ltr"
+      And the user presses "ArrowLeft" in the submenu
+      Then the submenu is hidden and focus returns to "Fruits"
+      And the root menu remains visible
+
+    Scenario: A root menu follows local direction changes
+
+      Given a menu with a Fruits submenu
+      When the submenu fixture renders
+      And the root menu trigger is centered for positioning
+      And the menu hierarchy's surrounding direction is "rtl"
+      And the user opens the root menu
+      Then the root menu aligns with the "right" edge of its trigger
+      When the menu hierarchy's surrounding direction is "ltr"
+      Then the root menu aligns with the "left" edge of its trigger
+
+    Scenario: A menu follows a direction change while opening
+
+      Given a menu with a Fruits submenu
+      When the submenu fixture renders
+      And the root menu trigger is centered for positioning
+      And the application changes the menu direction to "rtl" while opening it
+      Then the root menu aligns with the "right" edge of its trigger
+
+    Scenario Outline: An interrupted menu opening stays closed
+
+      Given a menu with a Fruits submenu
+      When the submenu fixture renders
+      And the application interrupts the opening menu by "<action>"
+      Then the interrupted menu stays closed
+
+      Examples:
+        | action        |
+        | hiding        |
+        | disconnecting |
+
     Scenario: Open menus reposition when an ancestor or parent menu scrolls
 
       Given a scrollable menu with a submenu

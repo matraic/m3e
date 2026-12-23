@@ -3,6 +3,7 @@ import type { M3eNavBarElement } from "@m3e/web/nav-bar";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { NavBarHarness } from "./nav-bar.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ navBar: NavBarHarness }>({
@@ -105,6 +106,24 @@ Then("every destination is laid out {string}", async ({ navBar }, orientation: s
 When("the application sets the bar mode to {string}", async ({ navBar }, mode: string) =>
   navBar.bar.evaluate((bar, mode) => bar.setAttribute("mode", mode), mode),
 );
+
+Given("a navigation bar layout fixture with a wide destination", ({ navBar }) =>
+  navBar.layout('style="--_vertical-nav-item-inset-start: 4px; --_vertical-nav-item-width: 180px"'),
+);
+When("the navigation bar's surrounding direction is {string}", async ({ navBar }, direction: string) =>
+  setSurroundingDirection(navBar.bar, direction),
+);
+Then("the first destination indicator is inset from the {string}", async ({ navBar }, side: string) => {
+  if (side !== "left" && side !== "right") throw new Error(`Unknown indicator side: ${side}`);
+  await expect
+    .poll(() =>
+      navBar.items.first().locator("m3e-selection-indicator.indicator").evaluate((indicator, side) => {
+        const style = getComputedStyle(indicator);
+        return parseFloat(side === "left" ? style.left : style.right);
+      }, side),
+    )
+    .toBeCloseTo(4, 0);
+});
 
 Given("a navigation bar layout fixture in mode {string}", ({ navBar }, mode: string) =>
   navBar.layout(`mode="${mode}"`),

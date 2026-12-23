@@ -21,6 +21,16 @@ Feature: Datepicker
       And the datepicker action "Cancel" is visible
       And the datepicker action "OK" is visible
 
+    Scenario: A docked datepicker follows local direction changes
+      Given a datepicker starting at "2026-01-15"
+      When the datepicker renders
+      And the datepicker trigger is centered for positioning
+      And the datepicker's surrounding direction is "rtl"
+      And the application opens the datepicker
+      Then the datepicker aligns with the "right" edge of its trigger
+      When the datepicker's surrounding direction is "ltr"
+      Then the datepicker aligns with the "left" edge of its trigger
+
     Scenario: Confirming commits a pending date and emits change
       Given a datepicker with date "2026-01-15" starting at "2026-01-15"
       When the datepicker renders

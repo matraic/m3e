@@ -11,6 +11,16 @@
 const RTL_LOCALES =
   /^(ar|ckb|dv|he|iw|fa|nqo|ps|sd|ug|ur|yi|.*[-_](Adlm|Arab|Hebr|Nkoo|Rohg|Thaa))(?!.*[-_](Latn|Cyrl)($|-|_))($|-|_)/i;
 
+/**
+ * Whether a language commonly uses a right-to-left script.
+ * @param {string} language The language tag to check.
+ * @returns {boolean} Whether the language uses a right-to-left script.
+ * @internal
+ */
+export function isRtlLanguage(language: string): boolean {
+  return RTL_LOCALES.test(language);
+}
+
 /** Specifies the directionalities for a document. */
 export type Direction = "ltr" | "rtl";
 
@@ -63,7 +73,7 @@ export class M3eDirectionality {
     const _dir = (document.body?.dir || document.documentElement?.dir)?.toLowerCase() || "auto";
     this.#current =
       _dir === "auto" && navigator?.language
-        ? RTL_LOCALES.test(navigator.language)
+        ? isRtlLanguage(navigator.language)
           ? "rtl"
           : "ltr"
         : _dir === "rtl"

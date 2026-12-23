@@ -51,6 +51,17 @@ Feature: Switch
       When the switch renders
       Then the switch exposes checked state "true"
 
+    Scenario: The switch handle follows local direction changes
+      Given an unchecked switch
+      And switch icon motion is disabled
+      When the switch renders
+      And the switch's surrounding direction is "rtl"
+      Then the switch handle is on the "right"
+      When the application sets the switch checked property to "true"
+      Then the switch handle is on the "left"
+      When the switch's surrounding direction is "ltr"
+      Then the switch handle is on the "right"
+
     Scenario: A disabled switch is not focusable and does not toggle
       Given a disabled switch
       When the switch renders

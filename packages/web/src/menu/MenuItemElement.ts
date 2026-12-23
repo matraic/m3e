@@ -2,7 +2,7 @@ import { html } from "lit";
 import { state } from "lit/decorators.js";
 
 import { customElement, hasAssignedNodes, HoverController, LinkButton, Role, setCustomState } from "@m3e/web/core";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import type { M3eMenuElement } from "./MenuElement";
 import { MenuItemElementBase } from "./MenuItemElementBase";
@@ -100,6 +100,8 @@ import { M3eMenuTriggerElement } from "./MenuTriggerElement";
  */
 @customElement("m3e-menu-item")
 export class M3eMenuItemElement extends LinkButton(Role(MenuItemElementBase, "menuitem")) {
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   /** @private */ readonly #clickHandler = (e: Event) => this.#handleClick(e);
   /** @private */ readonly #keyDownHandler = (e: KeyboardEvent) => this.#handleKeyDown(e);
   /** @private */ readonly #mouseEnterHandler = () => this.#handleMouseEnter();
@@ -149,7 +151,7 @@ export class M3eMenuItemElement extends LinkButton(Role(MenuItemElementBase, "me
     return html`<slot name="icon" aria-hidden="true" @slotchange=${this.#iconSlotChangeHandler}></slot>
       <span class="content"><slot @slotchange=${this.#defaultSlotChangeHandler}></slot></span>
       ${this._hasSubmenu
-        ? M3eDirectionality.current === "ltr"
+        ? this.#directionality.direction === "ltr"
           ? html`<svg class="trailing-icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor">
               <path d="M400-280v-400l200 200-200 200Z" />
             </svg>`
@@ -192,7 +194,7 @@ export class M3eMenuItemElement extends LinkButton(Role(MenuItemElementBase, "me
     switch (e.key) {
       case "Right":
       case "ArrowRight":
-        if (M3eDirectionality.current === "ltr") {
+        if (this.#directionality.direction === "ltr") {
           e.preventDefault();
           this.submenu?.show(this);
         }
@@ -201,7 +203,7 @@ export class M3eMenuItemElement extends LinkButton(Role(MenuItemElementBase, "me
 
       case "Left":
       case "ArrowLeft":
-        if (M3eDirectionality.current === "rtl") {
+        if (this.#directionality.direction === "rtl") {
           e.preventDefault();
           this.submenu?.show(this);
         }

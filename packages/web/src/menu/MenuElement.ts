@@ -20,7 +20,7 @@ import {
 
 import { RovingTabIndexManager } from "@m3e/web/core/a11y";
 import { positionAnchor } from "@m3e/web/core/anchoring";
-import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { M3eMenuItemElement } from "./MenuItemElement";
 import { isMenuPositionX, MenuPositionX, MenuPositionY } from "./MenuPosition";
@@ -239,6 +239,7 @@ import { isMenuVariant, MenuVariant } from "./MenuVariant";
  */
 @customElement("m3e-menu")
 export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Role(LitElement, "menu"))) {
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   static {
     registerStyleSheet(css`
       m3e-menu > m3e-divider {
@@ -479,10 +480,11 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
 
   /** @private */ #trigger?: HTMLElement;
   /** @private */ #anchorCleanup?: () => void;
+  /** @private */ #positionVersion = 0;
+  /** @private */ #showVersion = 0;
   /** @private */ #anchorLastPosition?: {
     x: number;
     y: number;
-    dir: Direction;
   };
 
   /** @private */ @query(".base") private readonly _base?: HTMLElement;
@@ -525,6 +527,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
 
       case "closed":
         this.#clickOutsideController.unobserveAll();
+        this.#positionVersion++;
         this.#anchorCleanup?.();
         this.#anchorCleanup = undefined;
         this.#anchorLastPosition = undefined;
@@ -566,6 +569,9 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
   constructor() {
     super();
 
+    this.#directionality.observe(() => {
+      if (this.#trigger) void this.#positionMenu(this.#trigger);
+    });
     new MutationController(this, {
       skipInitial: true,
       config: {
@@ -616,6 +622,12 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
       this.#gapFrame = undefined;
     }
 
+    this.#showVersion++;
+    this.#stopPositioning();
+    if (this.#trigger) {
+      this.#trigger.ariaExpanded = "false";
+      this.#trigger = undefined;
+    }
     this.#deactivate();
   }
 
@@ -629,12 +641,42 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
       this.hide();
     }
 
+    const showVersion = ++this.#showVersion;
+    let direction;
+    do {
+      direction = this.#directionality.direction;
+      await this.#positionMenu(trigger);
+      if (showVersion !== this.#showVersion || !this.isConnected) return;
+    } while (direction !== this.#directionality.direction);
+
+    const parent = trigger.closest("m3e-menu");
+    if (parent) {
+      this.variant = parent.variant;
+    } else {
+      this._activate();
+    }
+
+    this.showPopover();
+
+    this.#trigger = trigger;
+    this.#trigger.ariaExpanded = "true";
+  }
+
+  /**
+   * Positions the menu relative to its trigger.
+   * @param {HTMLElement} trigger The element used to anchor the menu.
+   * @private
+   */
+  async #positionMenu(trigger: HTMLElement): Promise<void> {
+    const version = ++this.#positionVersion;
+    this.#anchorCleanup?.();
+    this.#anchorCleanup = undefined;
     let positionX = this.positionX;
-    if (M3eDirectionality.current === "rtl") {
+    if (this.submenu && this.#directionality.direction === "rtl") {
       positionX = positionX === "before" ? "after" : "before";
     }
 
-    this.#anchorCleanup = await positionAnchor(
+    const cleanup = await positionAnchor(
       this,
       trigger,
       {
@@ -655,6 +697,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
         offset: !this.submenu ? 4 : undefined,
       },
       (x, y, position) => {
+        if (version !== this.#positionVersion) return;
         if (!this.submenu) {
           setCustomState(this, "--top", position.includes("top"));
           setCustomState(this, "--bottom", position.includes("bottom"));
@@ -663,33 +706,23 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
           setCustomState(this, "--shift-up", Math.round(y) !== Math.round(top));
         }
 
-        if (this.#anchorLastPosition?.dir !== M3eDirectionality.current || this.#anchorLastPosition?.x !== x) {
-          if (M3eDirectionality.current === "rtl") {
-            this.style.right = `${window.innerWidth - x - this.clientWidth}px`;
-          } else {
-            this.style.left = `${x}px`;
-          }
+        if (this.#anchorLastPosition?.x !== x) {
+          this.style.left = `${x}px`;
+          this.style.right = "auto";
         }
 
         if (this.#anchorLastPosition?.y !== y) {
           this.style.top = `${y}px`;
         }
 
-        this.#anchorLastPosition = { x, y, dir: M3eDirectionality.current };
+        this.#anchorLastPosition = { x, y };
       },
     );
-
-    const parent = trigger.closest("m3e-menu");
-    if (parent) {
-      this.variant = parent.variant;
+    if (version !== this.#positionVersion) {
+      cleanup();
     } else {
-      this._activate();
+      this.#anchorCleanup = cleanup;
     }
-
-    this.showPopover();
-
-    this.#trigger = trigger;
-    this.#trigger.ariaExpanded = "true";
   }
 
   /**
@@ -697,6 +730,8 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
    * @param {boolean} [restoreFocus=false] Whether to restore focus to the menu's trigger.
    */
   hide(restoreFocus: boolean = false): void {
+    this.#showVersion++;
+    this.#stopPositioning();
     if (this.isOpen) {
       setCustomState(
         this,
@@ -704,6 +739,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
         this.#listManager.items.some((item) => (<M3eMenuItemElement>item).submenu?.isOpen),
       );
     }
+
     for (const item of this.#listManager.items) {
       const submenu = (<M3eMenuItemElement>item).submenu;
       if (submenu && submenu.isOpen) {
@@ -721,6 +757,14 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
       }
       this.#trigger = undefined;
     }
+  }
+
+  /** Stops pending and active position updates. @private */
+  #stopPositioning(): void {
+    this.#positionVersion++;
+    this.#anchorCleanup?.();
+    this.#anchorCleanup = undefined;
+    this.#anchorLastPosition = undefined;
   }
 
   /**
@@ -944,7 +988,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
     switch (e.key) {
       case "Right":
       case "ArrowRight":
-        if (M3eDirectionality.current === "rtl") {
+        if (this.#directionality.direction === "rtl") {
           e.preventDefault();
           this.hide(true);
         } else {
@@ -954,7 +998,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
         break;
       case "Left":
       case "ArrowLeft":
-        if (M3eDirectionality.current === "ltr") {
+        if (this.#directionality.direction === "ltr") {
           e.preventDefault();
           this.hide(true);
         } else {

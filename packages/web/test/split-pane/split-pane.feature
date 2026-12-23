@@ -148,6 +148,17 @@ Feature: Split pane
       And the user presses "ArrowRight" on the split pane
       Then the split pane value is 49
 
+    Scenario: Horizontal resizing follows a changing local direction
+
+      Given a split pane with value 50
+      When the split pane renders
+      And the surrounding split pane direction changes to "rtl"
+      And the user presses "ArrowRight" on the split pane
+      Then the split pane value is 49
+      When the surrounding split pane direction changes to "ltr"
+      And the user presses "ArrowRight" on the split pane
+      Then the split pane value is 50
+
     Scenario: Vertical arrow keys resize along the vertical axis
 
       Given a vertical split pane with value 50

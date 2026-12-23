@@ -15,7 +15,7 @@ import {
 } from "@m3e/web/core";
 
 import { SelectionManager, selectionManager } from "@m3e/web/core/a11y";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { M3eChipSetElement } from "./ChipSetElement";
 import { M3eFilterChipElement } from "./FilterChipElement";
@@ -123,6 +123,8 @@ import { M3eFilterChipElement } from "./FilterChipElement";
 export class M3eFilterChipSetElement extends Labelled(
   Dirty(Touched(FormAssociated(Disabled(AttachInternals(Role(M3eChipSetElement, "radiogroup")))))),
 ) {
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   /** @private */ #directionalitySubscription?: () => void;
   /** @private */ #defaultSelectedChips?: readonly M3eFilterChipElement[];
 
@@ -131,7 +133,7 @@ export class M3eFilterChipSetElement extends Labelled(
     .onActiveItemChange(() => this[selectionManager].activeItem?.focus())
     .onSelectedItemsChange(() => this.requestUpdate())
     .withWrap()
-    .withDirectionality(M3eDirectionality.current);
+    .withDirectionality(this.#directionality.direction);
 
   /**
    * Whether multiple chips can be selected.
@@ -184,8 +186,9 @@ export class M3eFilterChipSetElement extends Labelled(
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
-    this.#directionalitySubscription = M3eDirectionality.observe(
-      () => (this[selectionManager].directionality = M3eDirectionality.current),
+    this[selectionManager].directionality = this.#directionality.direction;
+    this.#directionalitySubscription = this.#directionality.observe(
+      () => (this[selectionManager].directionality = this.#directionality.direction),
     );
   }
 

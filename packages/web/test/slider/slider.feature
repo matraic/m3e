@@ -1225,3 +1225,98 @@ Feature: Slider
         | orientation |
         | horizontal  |
         | vertical    |
+
+  Rule: Slider direction follows its local context
+
+    Scenario: Sliders in different direction scopes respond independently
+      Given two sliders in opposite direction scopes
+      When the user presses "ArrowRight" on the "Left" scoped slider
+      Then the "Left" scoped slider value is 51
+      When the user presses "ArrowRight" on the "Right" scoped slider
+      Then the "Right" scoped slider value is 49
+      When the "Left" slider scope changes to "rtl"
+      And the "Right" slider scope changes to "ltr"
+      Then the "Left" scoped slider direction is "rtl"
+      And the "Right" scoped slider direction is "ltr"
+
+    Scenario Outline: Automatic direction follows the nearest language instead of content
+      Given a slider in an automatic "<element>" direction scope
+      When the slider renders
+      Then the scoped slider direction is "ltr"
+      When the automatic slider direction text changes to "Arabic"
+      Then the scoped slider direction is "ltr"
+      When the slider scope's language changes to "ar"
+      Then the scoped slider direction is "rtl"
+      When the slider scope's language changes to "en"
+      Then the scoped slider direction is "ltr"
+      When the slider scope's direction attribute changes to "rtl"
+      Then the scoped slider direction is "rtl"
+      When the slider scope's language changes to "en"
+      Then the scoped slider direction is "rtl"
+
+      Examples:
+        | element |
+        | div     |
+        | bdi     |
+
+    Scenario: Automatic direction falls back to the browser language for an empty language
+      Given a slider in an automatic "div" direction scope
+      When the slider renders
+      And the slider scope's language changes to ""
+      And the browser language changes to "ar"
+      Then the scoped slider direction is "rtl"
+      When the browser language changes to "en"
+      Then the scoped slider direction is "ltr"
+
+    Scenario: Missing direction falls back to the browser language
+      Given a slider in an Arabic-language direction scope
+      When the slider renders
+      And the document direction is removed
+      And the browser language changes to "en"
+      Then the scoped slider direction is "ltr"
+      When the browser language changes to "ar"
+      Then the scoped slider direction is "rtl"
+      When the slider reconnects
+      Then the scoped slider direction is "rtl"
+      When the slider scope's direction attribute changes to "ltr"
+      Then the scoped slider direction is "ltr"
+      When the browser language changes to "en"
+      And the browser language changes to "ar"
+      Then the scoped slider direction is "ltr"
+      When the slider scope's direction attribute is removed
+      Then the scoped slider direction is "rtl"
+
+    Scenario: Direction follows attributes rather than language or CSS
+      Given a slider in an Arabic-language direction scope
+      When the slider renders
+      Then the scoped slider direction is "ltr"
+      When the slider scope's CSS direction changes to "rtl"
+      Then the scoped slider direction is "ltr"
+      When the slider scope's direction attribute changes to "rtl"
+      Then the scoped slider direction is "rtl"
+      When the slider scope's CSS direction changes to "ltr"
+      Then the scoped slider direction is "rtl"
+
+    Scenario: Invalid direction attributes inherit from the nearest valid ancestor
+      Given a slider with an invalid direction inside a right-to-left scope
+      When the slider renders
+      Then the scoped slider direction is "rtl"
+      When the slider scope's direction attribute changes to "LtR"
+      Then the scoped slider direction is "ltr"
+      When the slider scope's direction attribute changes to "invalid"
+      Then the scoped slider direction is "rtl"
+
+    Scenario: A moved slider adopts its new ancestor's direction
+      Given a single slider
+      When the slider renders
+      Then the scoped slider direction is "ltr"
+      When the slider moves to a right-to-left scope
+      Then the scoped slider direction is "rtl"
+
+    Scenario: A slider follows the direction of its shadow slot
+      Given a slider in a shadow slot
+      When the slider renders
+      And the application creates the slider shadow slot
+      Then the scoped slider direction is "rtl"
+      When the slider shadow slot direction changes to "ltr"
+      Then the scoped slider direction is "ltr"

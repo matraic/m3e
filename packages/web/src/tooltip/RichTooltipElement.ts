@@ -14,7 +14,6 @@ import {
 
 import { M3eAriaDescriber, M3eInteractivityChecker } from "@m3e/web/core/a11y";
 import { AnchorPosition } from "@m3e/web/core/anchoring";
-import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
 
 import { isRichTooltipPosition, RichTooltipPosition } from "./RichTooltipPosition";
 import { TooltipElementBase } from "./TooltipElementBase";
@@ -243,6 +242,7 @@ export class M3eRichTooltipElement extends TooltipElementBase {
   `;
 
   /** @private */ private static __nextId = 0;
+
   /** @private */ #id = M3eRichTooltipElement.__nextId++;
   /** @private */ #subheadText = "";
   /** @private */ #contentText = "";
@@ -251,7 +251,7 @@ export class M3eRichTooltipElement extends TooltipElementBase {
   /** @private */ #descriptionRoot?: Document | ShadowRoot;
   /** @private */ #popupControl?: HTMLElement;
   /** @private */ #previousPopup: string | null = null;
-  /** @private */ #anchorLastPosition?: { x: number; y: number; dir: Direction };
+  /** @private */ #anchorLastPosition?: { x: number; y: number };
 
   /** @private */ @state() private _hasSubhead = false;
   /** @private */ @state() private _interactive = false;
@@ -305,19 +305,19 @@ export class M3eRichTooltipElement extends TooltipElementBase {
       case "above":
         return "top";
       case "above-after":
-        return M3eDirectionality.current === "rtl" ? "top-start" : "top-end";
+        return this._directionality.direction === "rtl" ? "top-start" : "top-end";
       case "above-before":
-        return M3eDirectionality.current === "rtl" ? "top-end" : "top-start";
+        return this._directionality.direction === "rtl" ? "top-end" : "top-start";
       case "after":
-        return M3eDirectionality.current === "rtl" ? "left" : "right";
+        return this._directionality.direction === "rtl" ? "left" : "right";
       case "before":
-        return M3eDirectionality.current === "rtl" ? "right" : "left";
+        return this._directionality.direction === "rtl" ? "right" : "left";
       case "below":
         return "bottom";
       case "below-after":
-        return M3eDirectionality.current === "rtl" ? "bottom-start" : "bottom-end";
+        return this._directionality.direction === "rtl" ? "bottom-start" : "bottom-end";
       case "below-before":
-        return M3eDirectionality.current === "rtl" ? "bottom-end" : "bottom-start";
+        return this._directionality.direction === "rtl" ? "bottom-end" : "bottom-start";
     }
   }
 
@@ -423,35 +423,30 @@ export class M3eRichTooltipElement extends TooltipElementBase {
   /** @inheritdoc */
   protected override _updatePosition(base: HTMLElement, x: number, y: number): void {
     if (this.position.includes("before") && this.position !== "before") {
-      if (M3eDirectionality.current === "rtl") {
+      if (this._directionality.direction === "rtl") {
         x += this.control?.clientWidth ?? 0;
       } else {
         x -= this.control?.clientWidth ?? 0;
       }
     }
     if (this.position.includes("after") && this.position !== "after") {
-      if (M3eDirectionality.current === "rtl") {
+      if (this._directionality.direction === "rtl") {
         x -= this.control?.clientWidth ?? 0;
       } else {
         x += this.control?.clientWidth ?? 0;
       }
     }
 
-    if (this.#anchorLastPosition?.dir !== M3eDirectionality.current || this.#anchorLastPosition.x !== x) {
-      if (M3eDirectionality.current === "rtl") {
-        base.style.right = `${window.innerWidth - x - base.clientWidth}px`;
-        base.style.left = "";
-      } else {
-        base.style.left = `${x}px`;
-        base.style.right = "";
-      }
+    if (this.#anchorLastPosition?.x !== x) {
+      base.style.left = `${x}px`;
+      base.style.right = "auto";
     }
 
     if (this.#anchorLastPosition?.y !== y) {
       base.style.top = `${y}px`;
     }
 
-    this.#anchorLastPosition = { x, y, dir: M3eDirectionality.current };
+    this.#anchorLastPosition = { x, y };
   }
 
   /** @private */

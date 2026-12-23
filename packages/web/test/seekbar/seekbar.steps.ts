@@ -5,6 +5,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { SeekbarHarness } from "./seekbar.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ seekbar: SeekbarHarness }>({
@@ -16,6 +17,9 @@ Given("a seekbar with attributes {string}", ({ seekbar }, attributes: string) =>
   seekbar.attributes = attributes;
 });
 When("the seekbar renders", ({ seekbar }) => seekbar.render());
+When("the seekbar's surrounding direction is {string}", async ({ seekbar }, direction: string) =>
+  setSurroundingDirection(seekbar.seekbar, direction),
+);
 Then(
   "the seekbar exposes minimum {int}, maximum {int}, and value {int}",
   async ({ seekbar }, min: number, max: number, value: number) => {

@@ -4,6 +4,7 @@ import { property, query } from "lit/decorators.js";
 import { AttachInternals, HoverController, HtmlFor, isDisabledMixin, ReconnectedCallback } from "@m3e/web/core";
 import { M3ePlatform } from "@m3e/web/core/platform";
 import { AnchorPosition, positionAnchor } from "@m3e/web/core/anchoring";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 import { detectGesture, GestureController, phase } from "@m3e/web/gestures";
 import { longPress } from "@m3e/web/gestures/long-press";
 
@@ -20,8 +21,10 @@ export abstract class TooltipElementBase extends HtmlFor(ReconnectedCallback(Att
   /** @private */ private static __openTooltips = new Array<TooltipElementBase>();
 
   /** @internal */ @query(".base") protected readonly _base!: HTMLElement;
+  /** @internal */ protected readonly _directionality = new DirectionalityController(this);
   /** @private */ #for: HTMLElement | null = null;
   /** @private */ #anchorCleanup?: () => void;
+  /** @private */ #positionVersion = 0;
   /** @private */ #tooltipHovering = false;
   /** @private */ #controlFocused = false;
   /** @private */ #focusDelay?: number;
@@ -53,6 +56,15 @@ export abstract class TooltipElementBase extends HtmlFor(ReconnectedCallback(Att
   });
 
   /** @private */ #longPressController?: GestureController;
+
+  constructor() {
+    super();
+    this._directionality.observe(() => {
+      if (this._base?.matches(":popover-open")) {
+        void this.#positionTooltip();
+      }
+    });
+  }
 
   /**
    * Whether the element is disabled.
@@ -199,7 +211,24 @@ export abstract class TooltipElementBase extends HtmlFor(ReconnectedCallback(Att
 
     this._base.showPopover();
 
-    this.#anchorCleanup = await positionAnchor(
+    await this.#positionTooltip();
+
+    if (!this._base.matches(":popover-open")) return;
+
+    if (!TooltipElementBase.__openTooltips.includes(this)) {
+      TooltipElementBase.__openTooltips.push(this);
+    }
+
+    document.addEventListener("keydown", this.#documentKeyDownHandler);
+  }
+
+  /** Positions the open tooltip against its control. @private */
+  async #positionTooltip(): Promise<void> {
+    if (!this.control) return;
+    const version = ++this.#positionVersion;
+    this.#anchorCleanup?.();
+    this.#anchorCleanup = undefined;
+    const cleanup = await positionAnchor(
       this._base,
       this.control,
       {
@@ -209,19 +238,23 @@ export abstract class TooltipElementBase extends HtmlFor(ReconnectedCallback(Att
         shift: "main",
         offset: TOOLTIP_OFFSET,
       },
-      (x, y) => this._updatePosition(this._base, x, y),
+      (x, y) => {
+        if (version === this.#positionVersion) {
+          this._updatePosition(this._base, x, y);
+        }
+      },
     );
-
-    if (!TooltipElementBase.__openTooltips.includes(this)) {
-      TooltipElementBase.__openTooltips.push(this);
+    if (version !== this.#positionVersion) {
+      cleanup();
+    } else {
+      this.#anchorCleanup = cleanup;
     }
-
-    document.addEventListener("keydown", this.#documentKeyDownHandler);
   }
 
   /** Manually hides the tooltip. */
   hide(): void {
     this._base.hidePopover();
+    this.#positionVersion++;
     this.#anchorCleanup?.();
     this.#anchorCleanup = undefined;
     this.#hoverController.clearDelays();

@@ -394,7 +394,7 @@ export class InteractionCarouselHarness {
     const host = page.locator("m3e-carousel-grid");
     yield;
     await host.getByRole("button", { name: "Coast", exact: true }).focus();
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
     yield;
     await expect(host).toHaveAttribute("selected-index", "1");
     yield;

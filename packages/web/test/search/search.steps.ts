@@ -131,6 +131,12 @@ Then("the search results panel is aligned with the bar", async ({ search }) => {
   await expect.poll(async () => (await search.readPanelAlignment()).start).toBeLessThanOrEqual(2);
   await expect.poll(async () => (await search.readPanelAlignment()).end).toBeLessThanOrEqual(2);
 });
+Given("a search view that is open in local right-to-left direction", ({ search }) =>
+  search.prepareView('open dir="rtl"'),
+);
+When("the search view direction changes to {string}", async ({ search }, direction: string) =>
+  search.host.evaluate((host, value) => host.setAttribute("dir", value), direction),
+);
 
 Then("the page scrolling is locked", async ({ search }) => expect.poll(() => search.readOverflow()).toBe("hidden"));
 

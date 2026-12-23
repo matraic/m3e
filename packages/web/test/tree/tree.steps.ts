@@ -3,6 +3,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { TreeHarness } from "./tree.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -190,6 +191,9 @@ When("the user focuses the tree", async ({ tree }) => tree.focus());
 When("the user presses tree key {string}", async ({ tree }, key: string) => tree.press(key));
 Then("the active tree item is {string}", async ({ tree }, id: string) => expect.poll(() => tree.activeId()).toBe(id));
 When("the application sets the tree direction to right-to-left", async ({ tree }) => tree.setRightToLeft());
+When("the surrounding tree direction changes to {string}", async ({ tree }, direction: string) =>
+  setSurroundingDirection(tree.tree, direction),
+);
 When("the user types {string} in the tree", async ({ tree }, text: string) => tree.type(text));
 When("the application changes item {string} label text to {string}", async ({ tree }, id: string, text: string) =>
   tree

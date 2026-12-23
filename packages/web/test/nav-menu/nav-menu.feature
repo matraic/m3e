@@ -527,6 +527,19 @@ Feature: Navigation menu
 
   Rule: Horizontal tree navigation follows directionality
 
+    Scenario: Navigation follows local direction changes
+
+      Given a navigation menu with nested destinations
+      When the navigation menu renders
+      And the navigation menu's surrounding direction is "rtl"
+      And the user focuses the navigation menu
+      And the user presses "ArrowDown" in the navigation menu
+      And the user presses "ArrowLeft" in the navigation menu
+      Then item "guides" is expanded
+      When the navigation menu's surrounding direction is "ltr"
+      And the user presses "ArrowLeft" in the navigation menu
+      Then item "guides" is collapsed
+
     Scenario: RTL arrows expand, return to the parent, and collapse
 
       Given a navigation menu with nested destinations in RTL

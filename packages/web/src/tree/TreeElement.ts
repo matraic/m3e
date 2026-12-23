@@ -14,7 +14,7 @@ import {
 } from "@m3e/web/core";
 
 import { SelectionManager, selectionManager } from "@m3e/web/core/a11y";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { M3eTreeItemElement } from "./TreeItemElement";
 
@@ -166,6 +166,8 @@ import { M3eTreeItemElement } from "./TreeItemElement";
  */
 @customElement("m3e-tree")
 export class M3eTreeElement extends Role(LitElement, "tree") {
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   static {
     // NOTE: unsafeCSS used here due to linting error with use of '>'.
     registerStyleSheet(css`
@@ -476,7 +478,7 @@ export class M3eTreeElement extends Role(LitElement, "tree") {
       case "Left":
       case "ArrowLeft":
         e.preventDefault();
-        if (M3eDirectionality.current === "ltr") {
+        if (this.#directionality.direction === "ltr") {
           if (item.hasChildItems && item.open) {
             requestAnimationFrame(() => item.collapse());
           } else {
@@ -496,7 +498,7 @@ export class M3eTreeElement extends Role(LitElement, "tree") {
       case "Right":
       case "ArrowRight":
         e.preventDefault();
-        if (M3eDirectionality.current === "rtl") {
+        if (this.#directionality.direction === "rtl") {
           if (item.hasChildItems && item.open) {
             requestAnimationFrame(() => item.collapse());
           } else {

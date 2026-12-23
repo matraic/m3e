@@ -61,7 +61,7 @@ export class BadgeHarness {
         const targetBounds = target.getBoundingClientRect();
         const badgeCenterX = badgeBounds.left + badgeBounds.width / 2;
         const badgeCenterY = badgeBounds.top + badgeBounds.height / 2;
-        const rtl = document.body.dir.toLowerCase() === "rtl";
+        const rtl = getComputedStyle(surface).direction === "rtl";
         const logicalBefore = position.includes("before") && position !== "before";
         const logicalAfter = position.includes("after") && position !== "after";
         return {

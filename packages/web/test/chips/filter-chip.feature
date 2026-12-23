@@ -52,6 +52,17 @@ Feature: Filter chips and filter chip sets
     Then filter chip "Design" has focus
     And filter chip "Design" is not selected
 
+  Scenario: Filter chip navigation follows local direction changes
+    Given a filter chip set with a disabled middle chip
+    When the filter chips render
+    And the filter set's surrounding direction is "rtl"
+    And the user focuses filter chip "Design"
+    And the user presses "ArrowLeft" in the filter set
+    Then filter chip "Motion" has focus
+    When the filter set's surrounding direction is "ltr"
+    And the user presses "ArrowLeft" in the filter set
+    Then filter chip "Design" has focus
+
   Scenario: Space toggles a filter chip
     Given a filter chip set with one Design chip
     When the filter chips render

@@ -13,7 +13,7 @@ import { classMap } from "lit/directives/class-map.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, dateConverter, DesignToken, prefersReducedMotion, waitForUpdate } from "@m3e/web/core";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 import { LocaleController } from "@m3e/web/core/i18n";
 
 import "@m3e/web/button";
@@ -287,6 +287,8 @@ export class M3eCalendarElement extends LitElement {
       }
     }
   `;
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
 
   /** @private */ #transitionComplete?: Promise<void>;
   /** @private */ readonly #locale = new LocaleController(this);
@@ -656,7 +658,7 @@ export class M3eCalendarElement extends LitElement {
             ? this.previousYearLabel
             : this.previousMultiYearLabel}"
       >
-        ${M3eDirectionality.current === "ltr"
+        ${this.#directionality.direction === "ltr"
           ? html`<svg viewBox="0 -960 960 960" fill="currentColor">
               <path d="M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z" />
             </svg>`
@@ -673,7 +675,7 @@ export class M3eCalendarElement extends LitElement {
             ? this.nextYearLabel
             : this.nextMultiYearLabel}"
       >
-        ${M3eDirectionality.current === "ltr"
+        ${this.#directionality.direction === "ltr"
           ? html`<svg viewBox="0 -960 960 960" fill="currentColor">
               <path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" />
             </svg>`

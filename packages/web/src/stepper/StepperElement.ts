@@ -16,7 +16,7 @@ import {
 
 import { SelectionManager, selectionManager } from "@m3e/web/core/a11y";
 import { Breakpoint, M3eBreakpointObserver } from "@m3e/web/core/layout";
-import { M3eDirectionality, SupportsDirectionality } from "@m3e/web/core/bidi";
+import { directionality, SupportsDirectionality } from "@m3e/web/core/bidi";
 
 import { M3eStepElement } from "./StepElement";
 import { isStepLabelPosition, StepLabelPosition } from "./StepLabelPosition";
@@ -212,7 +212,7 @@ export class M3eStepperElement extends SupportsDirectionality(ReconnectedCallbac
     .withHomeAndEnd()
     .withWrap()
     .onSelectedItemsChange(() => this.#handleSelectedChange())
-    .withDirectionality(M3eDirectionality.current);
+    .withDirectionality(this[directionality].direction);
 
   /**
    * The position of the step header, when oriented horizontally.
@@ -344,8 +344,9 @@ export class M3eStepperElement extends SupportsDirectionality(ReconnectedCallbac
     this.#applyLabelPosition();
 
     addCustomState(this, "--no-animate");
-    this.#directionalitySubscription = M3eDirectionality.observe(
-      () => (this[selectionManager].directionality = M3eDirectionality.current),
+    this[selectionManager].directionality = this[directionality].direction;
+    this.#directionalitySubscription = this[directionality].observe(
+      () => (this[selectionManager].directionality = this[directionality].direction),
     );
   }
 

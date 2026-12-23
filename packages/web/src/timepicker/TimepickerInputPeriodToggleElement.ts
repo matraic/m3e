@@ -2,7 +2,7 @@ import { css, CSSResultGroup, html, LitElement, unsafeCSS } from "lit";
 import { property } from "lit/decorators.js";
 
 import { customElement, DesignToken, Role } from "@m3e/web/core";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 import { LocaleController } from "@m3e/web/core/i18n";
 
 import { TimepickerOrientation } from "./TimepickerOrientation";
@@ -167,6 +167,8 @@ export class M3eTimepickerInputPeriodToggleElement extends Role(LitElement, "rad
     }
   `;
 
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+
   /** @private */ readonly #locale = new LocaleController(this);
 
   /** The 12-hour time period. */
@@ -231,7 +233,7 @@ export class M3eTimepickerInputPeriodToggleElement extends Role(LitElement, "rad
       case "ArrowLeft":
         e.preventDefault();
         if (this.orientation === "horizontal") {
-          if (M3eDirectionality.current === "rtl") {
+          if (this.#directionality.direction === "rtl") {
             changePeriod("am", "pm");
           } else {
             changePeriod("pm", "am");
@@ -243,7 +245,7 @@ export class M3eTimepickerInputPeriodToggleElement extends Role(LitElement, "rad
       case "ArrowRight":
         e.preventDefault();
         if (this.orientation === "horizontal") {
-          if (M3eDirectionality.current === "rtl") {
+          if (this.#directionality.direction === "rtl") {
             changePeriod("pm", "am");
           } else {
             changePeriod("am", "pm");

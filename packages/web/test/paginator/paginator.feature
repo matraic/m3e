@@ -230,3 +230,12 @@ Feature: Paginator
         | direction     | mirroring    |
         | left-to-right | not mirrored |
         | right-to-left | mirrored     |
+
+    Scenario: Navigation icons follow local direction changes
+
+      Given a paginator of 95 items in pages of 10
+      When the paginator renders
+      And the paginator's surrounding direction is "rtl"
+      Then the "Next page" button icon is mirrored
+      When the paginator's surrounding direction is "ltr"
+      Then the "Next page" button icon is not mirrored

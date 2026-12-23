@@ -3,6 +3,7 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eSwitchElement } from "@m3e/web/switch";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { SwitchHarness } from "./switch.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -45,6 +46,29 @@ Given("a checked switch", ({ switchControl }) => {
   switchControl.markup = '<m3e-switch checked aria-label="Wi-Fi"></m3e-switch>';
 });
 
+Given("switch icon motion is disabled", async ({ page }) => page.emulateMedia({ reducedMotion: "reduce" }));
+When("the switch's surrounding direction is {string}", async ({ switchControl }, direction: string) =>
+  setSurroundingDirection(switchControl.switch, direction),
+);
+Then("the switch handle is on the {string}", async ({ switchControl }, side: string) => {
+  if (side !== "left" && side !== "right") throw new Error(`Unknown switch handle side: ${side}`);
+  await expect
+    .poll(() =>
+      switchControl.switch.locator(".handle").evaluate((handle) => {
+        const base = handle.querySelector(".base")!;
+        const trackRect = handle.getBoundingClientRect();
+        const baseRect = base.getBoundingClientRect();
+        return baseRect.left + baseRect.width / 2 < trackRect.left + trackRect.width / 2 ? "left" : "right";
+      }),
+    )
+    .toBe(side);
+});
+When("the application sets the switch checked property to {string}", async ({ switchControl }, value: string) =>
+  switchControl.switch.evaluate((element: M3eSwitchElement, checked) => {
+    element.checked = checked;
+  }, value === "true"),
+);
+
 Given("a disabled switch", ({ switchControl }) => {
   switchControl.markup = '<m3e-switch disabled aria-label="Wi-Fi"></m3e-switch>';
 });
@@ -69,12 +93,6 @@ Given("a switch with a native {string} Wi-Fi label", ({ switchControl }, associa
 });
 Then("the switch has native accessible name {string}", async ({ switchControl }, name: string) =>
   expect.poll(() => switchControl.nativeAccessibleNames()).toEqual([name]),
-);
-
-When("the application sets the switch checked property to {string}", async ({ switchControl }, value: string) =>
-  switchControl.switch.evaluate((element: M3eSwitchElement, checked) => {
-    element.checked = checked;
-  }, value === "true"),
 );
 
 When("the application enables the switch", async ({ switchControl }) =>
@@ -133,7 +151,6 @@ Then("the switch has icons {string}", async ({ switchControl }, icons: string) =
   expect(await switchControl.icons()).toBe(icons),
 );
 
-Given("switch icon motion is disabled", async ({ page }) => page.emulateMedia({ reducedMotion: "reduce" }));
 Then("the visible switch icon is {string}", async ({ switchControl }, expected: string) => {
   for (const icon of ["selected", "unselected"]) {
     const locator = switchControl.switch.locator(`.icon.${icon}`);

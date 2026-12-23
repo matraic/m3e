@@ -1,5 +1,15 @@
 Feature: Seekbar
 
+  Scenario: Keyboard seeking follows local direction changes
+    Given a seekbar with attributes "value='50' max='100'"
+    When the seekbar renders
+    And the seekbar's surrounding direction is "rtl"
+    And the user presses seekbar key "ArrowRight"
+    Then the seekbar value is 49
+    When the seekbar's surrounding direction is "ltr"
+    And the user presses seekbar key "ArrowRight"
+    Then the seekbar value is 50
+
   Scenario: Accessible buffered timeline geometry
     Given a seekbar with attributes "value='28' buffer-value='70' max='100'"
     When the seekbar renders

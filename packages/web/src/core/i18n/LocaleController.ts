@@ -163,8 +163,10 @@ class LocaleObserver {
  */
 export class LocaleController implements ReactiveController {
   /** @private */ readonly #host: LocaleHost;
+  /** @private */ readonly #callbacks = new Set<() => void>();
   /** @private */ #observer?: LocaleObserver;
   /** @private */ #locale = "";
+  /** @private */ #language: string | null = null;
 
   /**
    * Initializes a new instance of the `LocaleController` class.
@@ -178,6 +180,21 @@ export class LocaleController implements ReactiveController {
   /** The current locale. */
   get locale(): string {
     return this.#locale || this.#browserLocale;
+  }
+
+  /** The nearest language attribute, including an empty value, or `null` when none exists. */
+  get language(): string | null {
+    return this.#language;
+  }
+
+  /**
+   * Observes changes to the inherited language or resolved locale.
+   * @param {()=>void} callback Function invoked when language or locale changes.
+   * @returns {()=>void} A function used to stop observing changes.
+   */
+  observe(callback: () => void): () => void {
+    this.#callbacks.add(callback);
+    return () => this.#callbacks.delete(callback);
   }
 
   /** @inheritdoc */
@@ -247,9 +264,11 @@ export class LocaleController implements ReactiveController {
         console.warn(`LocaleController: invalid language "${language}"; using the browser locale.`);
       }
     }
-    if (locale !== this.#locale) {
+    if (locale !== this.#locale || language !== this.#language) {
       this.#locale = locale;
+      this.#language = language;
       this.#host.requestUpdate();
+      this.#callbacks.forEach((callback) => callback());
     }
   }
 

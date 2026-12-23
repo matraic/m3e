@@ -154,6 +154,15 @@ Feature: Navigation bar
       When the application sets the bar mode to "compact"
       Then every destination is laid out "vertical"
 
+    Scenario: A vertical destination indicator follows local direction changes
+
+      Given a navigation bar layout fixture with a wide destination
+      When the navigation bar layout renders
+      And the navigation bar's surrounding direction is "rtl"
+      Then the first destination indicator is inset from the "right"
+      When the navigation bar's surrounding direction is "ltr"
+      Then the first destination indicator is inset from the "left"
+
     Scenario: An invalid mode falls back to compact
 
       Given a navigation bar layout fixture in mode "bogus"

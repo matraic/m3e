@@ -350,6 +350,13 @@ Feature: Swipe reveal
       And the user drags item "a" by 120 pixels at "fast" speed
       Then item "a" has state "revealed" on the "trailing" side
 
+    Scenario: Swipe direction follows a local right-to-left scope
+      Given a swipe-reveal item "a"
+      When the swipe-reveal fixture renders
+      And the swipe-reveal item's surrounding direction is "rtl"
+      And the user drags item "a" by 120 pixels at "fast" speed
+      Then item "a" has state "revealed" on the "trailing" side
+
   Rule: Dismissal is configurable and recoverable
 
     Scenario: A large drag does not dismiss an item that is not dismissible

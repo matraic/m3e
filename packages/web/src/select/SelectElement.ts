@@ -33,6 +33,8 @@ import {
 } from "@m3e/web/core";
 
 import { ListKeyManager, M3eLiveAnnouncer } from "@m3e/web/core/a11y";
+import { DirectionalityController } from "@m3e/web/core/bidi";
+import { LocaleController } from "@m3e/web/core/i18n";
 
 import type { M3eFormFieldElement, FormFieldControl } from "@m3e/web/form-field";
 import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
@@ -356,6 +358,8 @@ export class M3eSelectElement
   /** @private */ #reopenMenuOnClose = false;
   /** @private */ #ignoreKeyUp = false;
   /** @private */ #ignoreFocusVisible = false;
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+  /** @private */ readonly #locale = new LocaleController(this);
 
   /** @private */ readonly #id = `m3e-select-${M3eSelectElement.__nextId++}`;
   /** @private */ readonly #listId = `${this.#id}-list`;
@@ -407,6 +411,12 @@ export class M3eSelectElement
       }
     },
   });
+
+  constructor() {
+    super();
+    this.#directionality.observe(() => this.#syncMenuContext());
+    this.#locale.observe(() => this.#syncMenuContext());
+  }
 
   /** The selected (enabled) value(s). */
   @property({ converter: commaSeparatedStringConverter, reflect: false })
@@ -1006,7 +1016,9 @@ export class M3eSelectElement
 
     if (!this.#shouldShowMenu) return;
 
+    this.#locale.refresh();
     this.#menu = document.createElement("m3e-option-panel");
+    this.#syncMenuContext();
     if (this.multi) {
       this.#menu.ariaMultiSelectable = "true";
     }
@@ -1055,6 +1067,11 @@ export class M3eSelectElement
         addCustomState(this, "--open");
       }
     });
+  }
+
+  /** Synchronizes the detached panel's language and direction with the select. @private */
+  #syncMenuContext(): void {
+    this.#menu?.setInheritedContext(this.#locale.language, this.#directionality.direction);
   }
 
   /** @private */

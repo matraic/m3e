@@ -16,7 +16,7 @@ import {
   spaceSeparatedStringConverter,
 } from "@m3e/web/core";
 
-import { M3eDirectionality, SupportsDirectionality } from "@m3e/web/core/bidi";
+import { directionality, SupportsDirectionality } from "@m3e/web/core/bidi";
 
 import { GestureDetail } from "@m3e/web/gestures";
 import { SwipeGestureDetail, SwipeGestureDirection } from "@m3e/web/gestures/swipe";
@@ -371,6 +371,7 @@ export class M3eSwipeRevealElement extends SupportsDirectionality(AttachInternal
     }
   `;
 
+
   /** @private */ #group: M3eSwipeRevealGroupElement | null = null;
   /** @private */ #stagger?: number;
   /** @private */ #staggerCount?: number;
@@ -706,7 +707,7 @@ export class M3eSwipeRevealElement extends SupportsDirectionality(AttachInternal
     this.#group = this.closest("m3e-swipe-reveal-group");
 
     this.#directionalitySubscription?.();
-    this.#directionalitySubscription = M3eDirectionality.observe(() => this.#handleDirectionChange());
+    this.#directionalitySubscription = this[directionality].observe(() => this.#handleDirectionChange());
   }
 
   /** @inheritdoc */
@@ -766,7 +767,7 @@ export class M3eSwipeRevealElement extends SupportsDirectionality(AttachInternal
 
   /** @private */
   get #dir(): 1 | -1 {
-    return M3eDirectionality.current === "rtl" ? -1 : 1;
+    return this[directionality].direction === "rtl" ? -1 : 1;
   }
 
   /** @private */

@@ -2,6 +2,7 @@ import type { M3eFilterChipSetElement } from "@m3e/web/chips";
 import { createBdd } from "playwright-bdd";
 
 import { expect } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { test } from "./chips.steps";
 
 const { Given, When, Then } = createBdd(test);
@@ -60,6 +61,9 @@ Then("the Topics filter set is a radiogroup", async ({ page }) =>
 When("the user focuses filter chip {string}", async ({ chips }, name: string) => chips.filterChip(name).focus());
 When("the user presses {string} in the filter set", async ({ page }, key: string) => page.keyboard.press(key));
 Then("filter chip {string} has focus", async ({ chips }, name: string) => expect(chips.filterChip(name)).toBeFocused());
+When("the filter set's surrounding direction is {string}", async ({ chips }, direction: string) =>
+  setSurroundingDirection(chips.filterSet, direction),
+);
 Then("filter chip {string} has no radio state", async ({ page }, name: string) =>
   expect(page.getByRole("button", { name, exact: true })).not.toHaveAttribute("aria-checked"),
 );

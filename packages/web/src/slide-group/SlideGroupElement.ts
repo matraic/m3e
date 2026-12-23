@@ -2,7 +2,7 @@ import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "
 import { property, query, state } from "lit/decorators.js";
 
 import { customElement, debounce, ReconnectedCallback, ResizeController } from "@m3e/web/core";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import "@m3e/web/icon-button";
 
@@ -119,6 +119,8 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
   `;
 
   /** @private */ private static __rtlScrollType?: "default" | "negative" | "reverse";
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   /** @private */ #directionalitySubscription?: () => void;
 
   /** @private */
@@ -167,7 +169,7 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
-    this.#directionalitySubscription = M3eDirectionality.observe(() => {
+    this.#directionalitySubscription = this.#directionality.observe(() => {
       this.requestUpdate();
       this._updatePaging();
     });
@@ -209,7 +211,7 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
       @click=${this.#pageStart}
     >
       <slot name="prev-icon">
-        ${M3eDirectionality.current === "ltr" || this.vertical
+        ${this.#directionality.direction === "ltr" || this.vertical
           ? html`<svg class="icon" viewBox="0 -960 960 960" fill="currentColor">
               <path d="M640-80 240-480l400-400 71 71-329 329 329 329-71 71Z" />
             </svg>`
@@ -227,7 +229,7 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
       @click=${this.#pageEnd}
     >
       <slot name="next-icon">
-        ${M3eDirectionality.current === "ltr" || this.vertical
+        ${this.#directionality.direction === "ltr" || this.vertical
           ? html`<svg class="icon" viewBox="0 -960 960 960" fill="currentColor">
               <path d="m321-80-71-71 329-329-329-329 71-71 400 400L321-80Z" />
             </svg>`
@@ -316,7 +318,7 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
   /** @private */
   #horizontalScrollPosition(): number {
     const scrollLeft = this.scrollContainer.scrollLeft;
-    if (M3eDirectionality.current !== "rtl") {
+    if (this.#directionality.direction !== "rtl") {
       return scrollLeft;
     }
 
@@ -333,7 +335,7 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
 
   /** @private */
   #scrollToHorizontalPosition(left: number): void {
-    if (M3eDirectionality.current === "rtl") {
+    if (this.#directionality.direction === "rtl") {
       const max = this.scrollContainer.scrollWidth - this.scrollContainer.clientWidth;
       switch (this.#rtlScrollType()) {
         case "negative":

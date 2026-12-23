@@ -2,6 +2,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { TooltipHarness, type Tooltip } from "./tooltip.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ tooltip: TooltipHarness }>({
@@ -116,6 +117,21 @@ Then("the tooltip is positioned {string} its control", async ({ tooltip }, posit
     default:
       throw new Error(`Unknown tooltip position: ${position}`);
   }
+});
+Given("a {word} tooltip positioned before", ({ tooltip }, kind: string) => {
+  tooltip.html = tooltip.markup(kind, 'position="before"');
+});
+When("the tooltip's surrounding direction is {string}", async ({ tooltip }, direction: string) =>
+  setSurroundingDirection(tooltip.tooltip, direction),
+);
+Then("the tooltip appears to the {string} of its control", async ({ tooltip }, side: string) => {
+  if (side !== "left" && side !== "right") throw new Error(`Unknown side: ${side}`);
+  await expect.poll(async () => {
+    const popover = await tooltip.tooltip.locator(".base").boundingBox();
+    const control = await tooltip.control.boundingBox();
+    if (!popover || !control) throw new Error("Missing tooltip or control bounds");
+    return side === "left" ? popover.x + popover.width <= control.x + 1 : popover.x >= control.x + control.width - 1;
+  }).toBe(true);
 });
 
 Given("a non-interactive rich tooltip", ({ tooltip }) => {

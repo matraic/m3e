@@ -277,6 +277,16 @@ Feature: Expansion panels
       Then the indicator appears before the "Details" header text
       And the indicator rotates clockwise
 
+    Scenario: A horizontal indicator follows its local direction
+      Given an open horizontal expansion panel named "Details"
+      When the expansion panel renders
+      And the expansion panel's surrounding direction is "rtl"
+      Then the indicator appears after the "Details" header text
+      And the indicator rotates counterclockwise
+      When the expansion panel's surrounding direction is "ltr"
+      Then the indicator appears before the "Details" header text
+      And the indicator rotates clockwise
+
     Scenario: Actions can be added and removed while the panel is open
       Given an open expansion panel named "Details"
       When the expansion panel renders

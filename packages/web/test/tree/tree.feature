@@ -299,6 +299,20 @@ Feature: Tree
       When the user presses tree key "ArrowLeft"
       Then the active tree item is "a1"
 
+    Scenario: Horizontal navigation follows a local direction
+
+      Given an M3E tree
+      When the tree renders
+      And the surrounding tree direction changes to "rtl"
+      And the user clicks the label of item "c"
+      And the user focuses the tree
+      And the user presses tree key "Home"
+      And the user presses tree key "ArrowLeft"
+      Then tree item "a" is open
+      When the surrounding tree direction changes to "ltr"
+      And the user presses tree key "ArrowRight"
+      Then the active tree item is "a1"
+
     Scenario: Keyboard navigation skips collapsed and disabled items
 
       Given an M3E tree with item "b" disabled

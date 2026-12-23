@@ -16,7 +16,7 @@ import {
 } from "@m3e/web/core";
 
 import { SelectionManager, selectionManager, M3eInteractivityChecker } from "@m3e/web/core/a11y";
-import { M3eDirectionality, SupportsDirectionality } from "@m3e/web/core/bidi";
+import { directionality, SupportsDirectionality } from "@m3e/web/core/bidi";
 import { M3eSlideGroupElement } from "@m3e/web/slide-group";
 import { GestureInput } from "@m3e/web/gestures";
 import { SwipeGestureDetail } from "@m3e/web/gestures/swipe";
@@ -342,6 +342,7 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
     }
   `;
 
+
   /** @private */ #directionalitySubscription?: () => void;
   /** @private */ @query(".tablist") private readonly _tablist!: M3eSlideGroupElement;
   /** @private */ @state() _selectedIndex: number | null = null;
@@ -354,7 +355,7 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
     .onActiveItemChange(() => this.#handleActiveItemChange())
     .withHomeAndEnd()
     .withWrap()
-    .withDirectionality(M3eDirectionality.current);
+    .withDirectionality(this[directionality].direction);
 
   constructor() {
     super();
@@ -471,9 +472,10 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
     this.#applyHeaderPosition();
 
     addCustomState(this, "--no-animate");
-    this.#directionalitySubscription = M3eDirectionality.observe(() => {
+    this[selectionManager].directionality = this[directionality].direction;
+    this.#directionalitySubscription = this[directionality].observe(() => {
       this.requestUpdate();
-      this[selectionManager].directionality = M3eDirectionality.current;
+      this[selectionManager].directionality = this[directionality].direction;
     });
   }
 
@@ -573,7 +575,7 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
       @pagination-changed=${this.#handleTabsPaginationChange}
     >
       <slot name="prev-icon" slot="prev-icon">
-        ${M3eDirectionality.current === "ltr"
+        ${this[directionality].direction === "ltr"
           ? html`<svg class="prev icon" viewBox="0 -960 960 960" fill="currentColor">
               <path d="M640-80 240-480l400-400 71 71-329 329 329 329-71 71Z" />
             </svg>`
@@ -582,7 +584,7 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
             </svg>`}
       </slot>
       <slot name="next-icon" slot="next-icon">
-        ${M3eDirectionality.current === "ltr"
+        ${this[directionality].direction === "ltr"
           ? html`<svg class="next icon" viewBox="0 -960 960 960" fill="currentColor">
               <path d="m321-80-71-71 329-329-329-329 71-71 400 400L321-80Z" />
             </svg>`
@@ -665,7 +667,7 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
         {
           let dx = e.detail.translationX;
           let dir = e.detail.direction;
-          if (M3eDirectionality.current === "rtl") {
+          if (this[directionality].direction === "rtl") {
             dir = dir === "left" ? "right" : "left";
           }
 
@@ -694,7 +696,7 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
           this.#endSwipeGesture();
 
           let dir = e.detail.direction;
-          if (M3eDirectionality.current === "rtl") {
+          if (this[directionality].direction === "rtl") {
             dir = dir === "left" ? "right" : "left";
           }
 
@@ -795,7 +797,7 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
 
     if (indicator) {
       let dir = previousIndex < this._selectedIndex! ? "end" : "start";
-      if (M3eDirectionality.current === "rtl") {
+      if (this[directionality].direction === "rtl") {
         dir = dir === "start" ? "end" : "start";
       }
 

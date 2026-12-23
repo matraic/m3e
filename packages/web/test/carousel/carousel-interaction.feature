@@ -104,10 +104,10 @@ Feature: Carousel interaction
     When the document-paged interaction carousel grid pages up
     Then the document-paged interaction carousel grid restores its second action
 
-  Scenario: Grid arrow navigation follows document direction rather than a local dir attribute
+  Scenario: Grid arrow navigation follows local direction rather than document direction
 
     Given an interaction carousel grid with local rtl direction inside an ltr document
-    When the interaction carousel grid moves right from Coast
+    When the interaction carousel grid moves left from Coast
     Then the interaction carousel grid selects Forest at index one
 
   Scenario: Grid hidden items update row counts and removed items lose managed attributes

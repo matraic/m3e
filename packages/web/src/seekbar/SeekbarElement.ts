@@ -17,7 +17,7 @@ import {
   safeStyleMap,
 } from "@m3e/web/core";
 
-import { M3eDirectionality, SupportsDirectionality } from "@m3e/web/core/bidi";
+import { directionality, SupportsDirectionality } from "@m3e/web/core/bidi";
 import { linearWavyPath, WavyAmplitude } from "@m3e/web/progress-indicator";
 
 import { isSeekbarVariant, SeekbarVariant } from "./SeekbarVariant";
@@ -909,7 +909,7 @@ export class M3eSeekbarElement extends SupportsDirectionality(
     const bounds = this._track!.getBoundingClientRect();
     let fraction = bounds.width > 0 ? (e.clientX - bounds.left) / bounds.width : 0;
 
-    if (M3eDirectionality.current === "rtl") {
+    if (this[directionality].direction === "rtl") {
       fraction = 1 - fraction;
     }
 
@@ -1051,7 +1051,7 @@ export class M3eSeekbarElement extends SupportsDirectionality(
     if (this.max <= this.min) return;
 
     const step = this.step > 0 ? this.step : 1;
-    const ascending = M3eDirectionality.current === "ltr";
+    const ascending = this[directionality].direction === "ltr";
 
     let value = this.#clamp(this.value);
     let increment = 0;

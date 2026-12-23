@@ -2,6 +2,7 @@ import { mergeTests, type Page } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { CalendarHarness } from "./calendar.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ calendar: CalendarHarness }>({
@@ -109,6 +110,21 @@ When("the user focuses the active date", async ({ calendar }) => calendar.focusA
 When("the user presses {string} in the calendar", async ({ page }, key: string) => page.keyboard.press(key));
 Then("the calendar grid focuses {string}", async ({ calendar }, name: string) =>
   expect(calendar.gridItem(name)).toBeFocused(),
+);
+When("the calendar's surrounding direction is {string}", async ({ calendar }, direction: string) =>
+  setSurroundingDirection(calendar.calendar, direction),
+);
+
+When("the application moves the calendar between opposite direction scopes", async ({ calendar }) =>
+  calendar.calendar.evaluate((element) => {
+    const ltr = document.createElement("div");
+    const rtl = document.createElement("div");
+    ltr.dir = "ltr";
+    rtl.dir = "rtl";
+    document.body.append(ltr, rtl);
+    ltr.append(element);
+    rtl.append(element);
+  }),
 );
 
 Given(

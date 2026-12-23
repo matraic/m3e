@@ -17,7 +17,7 @@ import {
 } from "@m3e/web/core";
 
 import { SelectionManager, selectionManager } from "@m3e/web/core/a11y";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { M3eRadioElement } from "./RadioElement";
 
@@ -126,13 +126,15 @@ export class M3eRadioGroupElement extends Labelled(
     }
   `;
 
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+
   /** @private */ #directionalitySubscription?: () => void;
   /** @private */ readonly #focusOutHandler = () => this.#handleChange();
 
   /** @internal */
   readonly [selectionManager] = new SelectionManager<M3eRadioElement>()
     .withWrap()
-    .withDirectionality(M3eDirectionality.current)
+    .withDirectionality(this.#directionality.direction)
     .onActiveItemChange(() => {
       this[selectionManager].activeItem?.click();
     });
@@ -199,8 +201,9 @@ export class M3eRadioGroupElement extends Labelled(
     super.connectedCallback();
 
     this.addEventListener("focusout", this.#focusOutHandler);
-    this.#directionalitySubscription = M3eDirectionality.observe(
-      () => (this[selectionManager].directionality = M3eDirectionality.current),
+    this[selectionManager].directionality = this.#directionality.direction;
+    this.#directionalitySubscription = this.#directionality.observe(
+      () => (this[selectionManager].directionality = this.#directionality.direction),
     );
   }
 

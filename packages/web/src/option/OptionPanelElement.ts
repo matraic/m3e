@@ -13,6 +13,7 @@ import {
 } from "@m3e/web/core";
 
 import { M3eFloatingPanelElement } from "@m3e/web/core/anchoring";
+import type { Direction } from "@m3e/web/core/bidi";
 
 import { M3eOptGroupElement } from "./OptGroupElement";
 import { M3eOptionElement } from "./OptionElement";
@@ -242,6 +243,22 @@ export class M3eOptionPanelElement extends Role(M3eFloatingPanelElement, "listbo
       },
       callback: () => this.#handleMutation(),
     });
+  }
+
+  /**
+   * Applies the context of the component that created the panel.
+   * @param {string | null} language The inherited language attribute, if present.
+   * @param {Direction} direction The component's inherited direction.
+   * @internal
+   */
+  setInheritedContext(language: string | null, direction: Direction): void {
+    if (language === null) {
+      this.removeAttribute("lang");
+    } else if (this.getAttribute("lang") !== language) {
+      this.setAttribute("lang", language);
+    }
+
+    if (this.dir !== direction) this.dir = direction;
   }
 
   /** @inheritdoc */

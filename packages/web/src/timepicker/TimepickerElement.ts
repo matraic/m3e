@@ -25,7 +25,7 @@ import {
 } from "@m3e/web/core";
 
 import { positionAnchor } from "@m3e/web/core/anchoring";
-import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 import { Breakpoint, M3eBreakpointObserver } from "@m3e/web/core/layout";
 import type { M3eDateInputElement } from "@m3e/web/date-input";
 
@@ -446,6 +446,8 @@ export class M3eTimepickerElement extends HtmlFor(
     }
   `;
 
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+
   /** @private */ #closeTimeout = -1;
   /** @private */ #date?: Date | null;
 
@@ -461,8 +463,8 @@ export class M3eTimepickerElement extends HtmlFor(
 
   /** @private */ #trigger?: HTMLElement;
   /** @private */ #anchor?: HTMLElement;
-  /** @private */ #anchorCleanup?: () => void;
-  /** @private */ #anchorLastPosition?: { x: number; y: number; dir: Direction };
+  /** @private */ #anchorCleanup?: Awaited<ReturnType<typeof positionAnchor>>;
+  /** @private */ #anchorLastPosition?: { x: number; y: number };
 
   /** @private */ readonly #scrollLockController = new ScrollLockController(this);
   /** @private */ readonly #inertController = new InertController(this);
@@ -606,6 +608,13 @@ export class M3eTimepickerElement extends HtmlFor(
     if (control.tagName === "M3E-DATE-INPUT") {
       super.attach(control);
     }
+  }
+
+  constructor() {
+    super();
+    this.#directionality.observe(() => {
+      void this.#anchorCleanup?.update();
+    });
   }
 
   /** @inheritdoc */
@@ -1008,21 +1017,16 @@ export class M3eTimepickerElement extends HtmlFor(
           setCustomState(this, "--top", position.includes("top"));
           setCustomState(this, "--bottom", position.includes("bottom"));
 
-          if (this.#anchorLastPosition?.dir !== M3eDirectionality.current || this.#anchorLastPosition?.x !== x) {
-            if (M3eDirectionality.current === "rtl") {
-              this.style.right = `${window.innerWidth - x - this.clientWidth}px`;
-              this.style.left = "";
-            } else {
-              this.style.left = `${x}px`;
-              this.style.right = "";
-            }
+          if (this.#anchorLastPosition?.x !== x) {
+            this.style.left = `${x}px`;
+            this.style.right = "auto";
           }
 
           if (this.#anchorLastPosition?.y !== y) {
             this.style.top = `${y}px`;
           }
 
-          this.#anchorLastPosition = { x, y, dir: M3eDirectionality.current };
+          this.#anchorLastPosition = { x, y };
         },
       );
     } else {

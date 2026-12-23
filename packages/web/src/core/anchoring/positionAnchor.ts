@@ -22,21 +22,21 @@ import { AnchorPosition } from "./AnchorPosition";
  * @param {HTMLElement} anchor The element in which to anchor `target`.
  * @param {AnchorOptions} options Options that control positioning relative to the anchor.
  * @param {((x: number, y: number, position: AnchorPosition) => void)} update Callback used to position `target`.
- * @returns {Promise<() => void>} Promise that resolves to a function used to stop updating target when the position of the anchor element changes.
+ * @returns {Promise<(() => void) & { update: () => Promise<void> }>} A cleanup function with an explicit position update method.
  */
 export async function positionAnchor(
   target: HTMLElement,
   anchor: HTMLElement,
   options: AnchorOptions,
   update: (x: number, y: number, position: AnchorPosition) => void,
-): Promise<() => void> {
+): Promise<(() => void) & { update: () => Promise<void> }> {
   const lastResult: Omit<ComputePositionReturn, "strategy" | "middlewareData"> = {
     x: Number.MIN_SAFE_INTEGER,
     y: Number.MIN_SAFE_INTEGER,
     placement: "bottom",
   };
 
-  async function computeAnchorPosition() {
+  async function computeAnchorPosition(force = false) {
     const middleware = new Array<Middleware>();
 
     if (options?.inline) {
@@ -65,7 +65,7 @@ export async function positionAnchor(
     });
 
     const { x, y, placement } = result;
-    if (lastResult.x !== x || lastResult.y !== y || lastResult.placement !== placement) {
+    if (force || lastResult.x !== x || lastResult.y !== y || lastResult.placement !== placement) {
       update(x, y, placement);
     }
 
@@ -73,5 +73,6 @@ export async function positionAnchor(
   }
 
   await computeAnchorPosition();
-  return autoUpdate(anchor, target, async () => await computeAnchorPosition());
+  const cleanup = autoUpdate(anchor, target, async () => await computeAnchorPosition());
+  return Object.assign(cleanup, { update: async () => await computeAnchorPosition(true) });
 }

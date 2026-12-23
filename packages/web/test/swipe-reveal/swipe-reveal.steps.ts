@@ -3,6 +3,7 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eSwipeRevealElement, M3eSwipeRevealGroupElement } from "@m3e/web/swipe-reveal";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { SwipeRevealHarness, swipeItem, type SwipeSide } from "./swipe-reveal.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -423,6 +424,9 @@ Then("the content follows the pointer from its current position", async ({ swipe
 );
 When("the application sets the document direction to right-to-left", async ({ page }) =>
   page.evaluate(() => (document.documentElement.dir = "rtl")),
+);
+When("the swipe-reveal item's surrounding direction is {string}", async ({ page }, direction: string) =>
+  setSurroundingDirection(page.locator("#a"), direction),
 );
 When(
   "the application dismisses item {string} on the {string} side",

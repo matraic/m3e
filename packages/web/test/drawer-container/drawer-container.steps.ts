@@ -3,6 +3,7 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eDrawerContainerElement } from "@m3e/web/drawer-container";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { DrawerContainerHarness } from "./drawer-container.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ drawer: DrawerContainerHarness }>({
@@ -305,6 +306,12 @@ Then("the main content offsets match the drawer widths in right-to-left layout",
     )
     .toEqual({ start: 0, end: 0 });
 });
+When("the drawer container's surrounding direction is {string}", async ({ drawer }, direction: string) =>
+  setSurroundingDirection(drawer.container, direction),
+);
+Then("the main drawer content has a right offset of {int} pixels", async ({ drawer }, offset: number) =>
+  expect(drawer.container.locator(".content")).toHaveCSS("margin-right", `${offset}px`),
+);
 Then("the new drawer toggle is selected", async ({ page }) =>
   expect(page.locator("#drawer-other-trigger")).toHaveAttribute("selected", ""),
 );

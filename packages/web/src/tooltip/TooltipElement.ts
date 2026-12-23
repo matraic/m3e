@@ -4,7 +4,6 @@ import { property } from "lit/decorators.js";
 import { customElement, DesignToken, getTextContent, setCustomState, SlotContentController } from "@m3e/web/core";
 import { M3eAriaDescriber } from "@m3e/web/core/a11y";
 import { AnchorPosition } from "@m3e/web/core/anchoring";
-import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
 
 import { isTooltipPosition, TooltipPosition } from "./TooltipPosition";
 import { TooltipElementBase } from "./TooltipElementBase";
@@ -179,7 +178,7 @@ export class M3eTooltipElement extends TooltipElementBase {
   /** @private */ #message?: string | null;
   /** @private */ #attached = false;
   /** @private */ #descriptionRoot?: Document | ShadowRoot;
-  /** @private */ #anchorLastPosition?: { x: number; y: number; dir: Direction };
+  /** @private */ #anchorLastPosition?: { x: number; y: number };
 
   constructor() {
     super();
@@ -203,10 +202,10 @@ export class M3eTooltipElement extends TooltipElementBase {
       : this.position === "below"
         ? "bottom"
         : this.position === "before"
-          ? M3eDirectionality.current === "ltr"
+          ? this._directionality.direction === "ltr"
             ? "left"
             : "right"
-          : M3eDirectionality.current === "ltr"
+          : this._directionality.direction === "ltr"
             ? "right"
             : "left";
   }
@@ -269,21 +268,16 @@ export class M3eTooltipElement extends TooltipElementBase {
 
   /** @inheritdoc */
   protected _updatePosition(base: HTMLElement, x: number, y: number): void {
-    if (this.#anchorLastPosition?.dir !== M3eDirectionality.current || this.#anchorLastPosition?.x !== x) {
-      if (M3eDirectionality.current === "rtl") {
-        base.style.right = `${window.innerWidth - x - base.clientWidth}px`;
-        base.style.left = "";
-      } else {
-        base.style.left = `${x}px`;
-        base.style.right = "";
-      }
+    if (this.#anchorLastPosition?.x !== x) {
+      base.style.left = `${x}px`;
+      base.style.right = "auto";
     }
 
     if (this.#anchorLastPosition?.y !== y) {
       base.style.top = `${y}px`;
     }
 
-    this.#anchorLastPosition = { x, y, dir: M3eDirectionality.current };
+    this.#anchorLastPosition = { x, y };
   }
 
   /** @private */

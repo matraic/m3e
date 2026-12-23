@@ -16,7 +16,7 @@ import {
   setCustomEnumState,
 } from "@m3e/web/core";
 
-import { M3eDirectionality, SupportsDirectionality } from "@m3e/web/core/bidi";
+import { directionality, SupportsDirectionality } from "@m3e/web/core/bidi";
 
 import { M3eSliderThumbElement } from "./SliderThumbElement";
 import { isSliderOrientation, SliderOrientation } from "./SliderOrientation";
@@ -932,7 +932,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     this.#syncInsetIcons();
     this.#applySize();
     this.#applyOrientation();
-    this.#directionalitySubscription = M3eDirectionality.observe(() => {
+    this.#directionalitySubscription = this[directionality].observe(() => {
       this.#updateDimensions();
       this.requestUpdate();
     });
@@ -1082,7 +1082,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     if (!track || !this.thumb) return;
 
     const bounds = track.getBoundingClientRect();
-    const reverse = this.#vertical || M3eDirectionality.current === "rtl";
+    const reverse = this.#vertical || this[directionality].direction === "rtl";
     const size = this.#vertical ? bounds.height : bounds.width;
     const extent = (rect: DOMRect): [number, number] => {
       if (this.#vertical) return [bounds.bottom - rect.bottom, bounds.bottom - rect.top];
@@ -1191,7 +1191,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   #translate(pos: number): string {
     return this.#vertical
       ? `translate(0, ${-pos}px)`
-      : `translate(${M3eDirectionality.current === "rtl" ? -pos : pos}px, 0)`;
+      : `translate(${this[directionality].direction === "rtl" ? -pos : pos}px, 0)`;
   }
 
   /** @private */
@@ -1203,7 +1203,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   #valueFromPoint(e: PointerEvent): number {
     // The axis end holds `min` for a vertical slider, as it does in rtl.
     const pos =
-      this.#vertical || M3eDirectionality.current === "rtl"
+      this.#vertical || this[directionality].direction === "rtl"
         ? this.#cachedClientEnd - (this.#vertical ? e.clientY : e.clientX)
         : e.clientX - this.#cachedClientStart;
 
@@ -1454,7 +1454,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
 
     // A vertical slider runs bottom-to-top, so ArrowUp always increases and
     // directionality — an inline-axis concern — does not apply.
-    const ascending = this.#vertical || M3eDirectionality.current === "ltr";
+    const ascending = this.#vertical || this[directionality].direction === "ltr";
 
     switch (e.key) {
       case "Home":

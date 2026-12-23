@@ -2,6 +2,7 @@ import type { M3eInputChipElement, M3eInputChipSetElement } from "@m3e/web/chips
 import { createBdd } from "playwright-bdd";
 
 import { expect } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { test } from "./chips.steps";
 
 const { Given, When, Then } = createBdd(test);
@@ -167,6 +168,9 @@ Then("the Remove TypeScript button is accessible", async ({ page }) =>
 );
 Then("the TypeScript chip remove button has focus", async ({ page }) =>
   expect(page.getByRole("button", { name: "Remove", exact: true })).toBeFocused(),
+);
+When("the input chip set's surrounding direction is {string}", async ({ chips }, direction: string) =>
+  setSurroundingDirection(chips.inputSet, direction),
 );
 When("the application sets input chip attribute {string}", async ({ chips, page }, name: string) =>
   chips.setAttribute(page.locator("m3e-input-chip"), name),

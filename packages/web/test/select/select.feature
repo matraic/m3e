@@ -17,6 +17,30 @@ Feature: Select
       Then the select is expanded
       And the select listbox contains 3 options
 
+    Scenario: The detached listbox follows the select's language and direction
+      Given a single-select labelled "Fruit"
+      When the select renders
+      And the select context is "fr" and "rtl"
+      And the select listbox is wider than its anchor
+      And the user opens the select
+      Then the select listbox context is "fr" and "rtl"
+      And the select listbox aligns with the "right" edge of its anchor
+      When the select context is "" and "ltr"
+      Then the select listbox context is "" and "ltr"
+      And the select listbox aligns with the "left" edge of its anchor
+
+    Scenario: The detached listbox follows explicit and inherited language changes
+      Given a single-select labelled "Fruit"
+      When the select renders
+      And the select context is "fr" and "ltr"
+      And the select language is "es"
+      And the user opens the select
+      Then the select listbox context is "es" and "ltr"
+      When the select language is removed
+      Then the select listbox context is "fr" and "ltr"
+      When the select surrounding language is removed
+      Then the select listbox has no language attribute
+
     Scenario Outline: The listbox follows its scrolling container
       Given a <mode> labelled "<label>"
       And the select is inside a scrolling container

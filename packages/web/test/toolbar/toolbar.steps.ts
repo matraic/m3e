@@ -3,6 +3,7 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { floatingToolbarFixture, ToolbarEdge, ToolbarHarness, toolbarFixture } from "./toolbar.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ toolbar: ToolbarHarness }>({
@@ -85,6 +86,9 @@ Given("a toolbar with direction {string}", ({ toolbar }, direction: string) => {
   toolbar.markup = toolbarFixture();
   toolbar.direction = direction;
 });
+When("the surrounding toolbar direction changes to {string}", async ({ toolbar }, direction: string) =>
+  setSurroundingDirection(toolbar.toolbar, direction),
+);
 When("the user clicks toolbar action {string}", async ({ toolbar }, name: string) => toolbar.action(name).click());
 
 Given("a toolbar with its first action disabled", ({ toolbar }) => {

@@ -3,7 +3,7 @@ import { CSSResultGroup, html, PropertyValues } from "lit";
 import { query } from "lit/decorators.js";
 
 import { customElement, MutationController } from "@m3e/web/core";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { CarouselChangeDetail, CarouselElementBase } from "./CarouselElementBase";
 import { M3eCarouselItemActionElement } from "./CarouselItemActionElement";
@@ -65,6 +65,8 @@ import { CarouselGridStyle } from "./styles";
 export class M3eCarouselGridElement extends CarouselElementBase {
   /** The styles of the element. */
   static override styles: CSSResultGroup = CarouselGridStyle;
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
 
   /** @private */ @query(".column-probe") private _columnProbe!: HTMLElement;
   /** @private */ @query(".item-width-probe") private _itemWidthProbe!: HTMLElement;
@@ -423,7 +425,7 @@ export class M3eCarouselGridElement extends CarouselElementBase {
     const rowStart = Math.floor(index / this.#columns) * this.#columns;
     const rowEnd = Math.min(rowStart + this.#columns, this.#items.length) - 1;
     let targetIndex = index;
-    const rtl = M3eDirectionality.current === "rtl";
+    const rtl = this.#directionality.direction === "rtl";
 
     if (key === "Home") targetIndex = event.ctrlKey || event.metaKey ? 0 : rowStart;
     else if (key === "End") targetIndex = event.ctrlKey || event.metaKey ? this.#items.length - 1 : rowEnd;

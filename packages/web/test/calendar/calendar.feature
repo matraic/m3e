@@ -72,6 +72,26 @@ Feature: Calendar
         | PageDown     | February 15, 2026 |
         | Alt+PageDown | January 15, 2027  |
 
+    Scenario: Horizontal navigation follows local direction changes
+      Given a calendar starting at "2026-01-15"
+      When the calendar renders
+      And the calendar's surrounding direction is "rtl"
+      And the user focuses the active date
+      And the user presses "ArrowRight" in the calendar
+      Then the calendar grid focuses "January 14, 2026"
+      When the calendar's surrounding direction is "ltr"
+      And the user presses "ArrowRight" in the calendar
+      Then the calendar grid focuses "January 15, 2026"
+
+    Scenario: A calendar uses its final direction after rapid moves
+
+      Given a calendar starting at "2026-01-15"
+      When the calendar renders
+      And the application moves the calendar between opposite direction scopes
+      And the user focuses the active date
+      And the user presses "ArrowRight" in the calendar
+      Then the calendar grid focuses "January 14, 2026"
+
   Rule: Calendars support different views and navigation labels
 
     Scenario: An invalid start view falls back to month
@@ -91,6 +111,22 @@ Feature: Calendar
       When the calendar renders
       Then the "Next 24 years" navigation button is visible
       And the "Previous 24 years" navigation button is visible
+
+    Scenario Outline: Year and multi-year navigation follow local direction changes
+      Given a calendar starting at "2026-01-15" with start view "<view>"
+      When the calendar renders
+      And the calendar's surrounding direction is "rtl"
+      And the user focuses the active date
+      And the user presses "ArrowLeft" in the calendar
+      Then the calendar grid focuses "<next>"
+      When the calendar's surrounding direction is "ltr"
+      And the user presses "ArrowLeft" in the calendar
+      Then the calendar grid focuses "<initial>"
+
+      Examples:
+        | view       | next     | initial |
+        | year       | February | January |
+        | multi-year | 2027     | 2026    |
 
     Scenario: Navigate years in year view
       Given a calendar starting at "2026-01-15" with start view "year"

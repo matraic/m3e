@@ -13,7 +13,7 @@ import { classMap } from "lit/directives/class-map.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, dateConverter, DesignToken } from "@m3e/web/core";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import "@m3e/web/tooltip";
 
@@ -157,6 +157,8 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
       }
     `,
   ];
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
 
   /** @internal */ _suppressFocusHighlight = true;
 
@@ -399,12 +401,12 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
 
       case "ArrowLeft":
       case "Left":
-        activeDate = addCalendarDays(activeDate, M3eDirectionality.current === "rtl" ? 1 : -1);
+        activeDate = addCalendarDays(activeDate, this.#directionality.direction === "rtl" ? 1 : -1);
         break;
 
       case "ArrowRight":
       case "Right":
-        activeDate = addCalendarDays(activeDate, M3eDirectionality.current === "rtl" ? -1 : 1);
+        activeDate = addCalendarDays(activeDate, this.#directionality.direction === "rtl" ? -1 : 1);
         break;
 
       case "ArrowUp":

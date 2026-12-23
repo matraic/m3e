@@ -50,6 +50,27 @@ Feature: Stepper
       And the user presses "ArrowRight" in the stepper
       Then stepper step "One" has focus
 
+    Scenario: Step navigation follows a changing local direction
+
+      Given a stepper
+      When the stepper renders
+      And the surrounding stepper direction changes to "rtl"
+      And the user focuses stepper step "One"
+      And the user presses "ArrowLeft" in the stepper
+      Then stepper step "Two" has focus
+      When the surrounding stepper direction changes to "ltr"
+      And the user presses "ArrowLeft" in the stepper
+      Then stepper step "One" has focus
+
+    Scenario: Step dividers follow a changing local direction
+
+      Given a stepper
+      When the stepper renders
+      And the surrounding stepper direction changes to "rtl"
+      Then stepper step "Two" starts its divider on the "right"
+      When the surrounding stepper direction changes to "ltr"
+      Then stepper step "Two" starts its divider on the "left"
+
   Rule: Steps can be selected and navigation can be cancelled
 
     Scenario: Clicking a step changes the panel and emits selection events

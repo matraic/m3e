@@ -2,8 +2,10 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eSelectElement } from "@m3e/web/select";
 import type { M3eOptionElement } from "@m3e/web/option";
+import type { M3eFormFieldElement } from "@m3e/web/form-field";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { SelectHarness } from "./select.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ selects: SelectHarness }>({
@@ -33,6 +35,50 @@ Then("the select is expanded", async ({ selects }) =>
 );
 Then("the select listbox contains {int} options", async ({ page }, count: number) =>
   expect(page.getByRole("option")).toHaveCount(count),
+);
+When("the select context is {string} and {string}", async ({ selects }, language: string, direction: string) => {
+  await setSurroundingDirection(selects.select, direction);
+  await selects.select.evaluate((element, value) => element.parentElement?.setAttribute("lang", value), language);
+});
+When("the select listbox is wider than its anchor", async ({ selects, page }) => {
+  await selects.select.evaluate((element) => {
+    const field = element.closest<HTMLElement>("m3e-form-field");
+    if (!field) throw new Error("Select form field is missing.");
+    field.style.width = "120px";
+    field.style.marginInlineStart = "300px";
+  });
+  await page.addStyleTag({ content: "m3e-option-panel { width: 240px; }" });
+});
+Then("the select listbox context is {string} and {string}", async ({ selects }, language: string, direction: string) => {
+  await expect(selects.listbox).toHaveAttribute("lang", language);
+  await expect(selects.listbox).toHaveCSS("direction", direction);
+});
+Then("the select listbox aligns with the {string} edge of its anchor", async ({ selects }, edge: string) => {
+  if (edge !== "left" && edge !== "right") throw new Error(`Unknown anchor edge: ${edge}`);
+  await expect
+    .poll(() =>
+      selects.select.evaluate((element, edge) => {
+        const field = element.closest<M3eFormFieldElement>("m3e-form-field");
+        const panel = element.ownerDocument.querySelector("m3e-option-panel");
+        if (!field?.menuAnchor || !panel) throw new Error("Select anchor or panel is missing.");
+        const anchorBounds = field.menuAnchor.getBoundingClientRect();
+        const panelBounds = panel.getBoundingClientRect();
+        return Math.abs(panelBounds[edge] - anchorBounds[edge]);
+      }, edge),
+    )
+    .toBeLessThan(3);
+});
+When("the select language is {string}", async ({ selects }, language: string) =>
+  selects.select.evaluate((element, value) => element.setAttribute("lang", value), language),
+);
+When("the select language is removed", async ({ selects }) =>
+  selects.select.evaluate((element) => element.removeAttribute("lang")),
+);
+When("the select surrounding language is removed", async ({ selects }) =>
+  selects.select.evaluate((element) => element.parentElement?.removeAttribute("lang")),
+);
+Then("the select listbox has no language attribute", async ({ selects }) =>
+  expect(selects.listbox).not.toHaveAttribute("lang", /.*/),
 );
 
 Given("a multi-select labelled {string}", ({ selects }, label: string) => {

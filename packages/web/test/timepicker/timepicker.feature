@@ -31,6 +31,16 @@ Feature: Timepicker
       And timepicker action "Cancel" is visible
       And the timepicker header is "Edit time"
 
+    Scenario: A docked timepicker follows local direction changes
+      Given a standard timepicker
+      When the timepicker renders
+      And the timepicker trigger is centered for positioning
+      And the timepicker's surrounding direction is "rtl"
+      And the application opens the timepicker
+      Then the timepicker aligns with the "right" edge of its trigger
+      When the timepicker's surrounding direction is "ltr"
+      Then the timepicker aligns with the "left" edge of its trigger
+
     Scenario: Input fields have accessible names, values, and ranges
       Given a standard timepicker
       When the timepicker renders
@@ -62,6 +72,18 @@ Feature: Timepicker
         | orientation |
         | vertical    |
         | horizontal  |
+
+    Scenario: Horizontal period navigation follows local direction changes
+      Given a 12-hour timepicker with "horizontal" orientation and a custom period label
+      When the timepicker renders
+      And the timepicker's surrounding direction is "rtl"
+      And the application opens the timepicker
+      And the user focuses timepicker radio "PM"
+      And the user presses "ArrowRight" in the timepicker
+      Then the timepicker radio "AM" is checked
+      When the timepicker's surrounding direction is "ltr"
+      And the user presses "ArrowRight" in the timepicker
+      Then the timepicker radio "PM" is checked
 
     Scenario: Seconds are exposed when requested
       Given a timepicker with seconds

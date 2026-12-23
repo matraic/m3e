@@ -17,7 +17,7 @@ import {
 } from "@m3e/web/core";
 
 import { positionAnchor } from "@m3e/web/core/anchoring";
-import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 import { Breakpoint, M3eBreakpointObserver } from "@m3e/web/core/layout";
 
 import "@m3e/web/core/a11y";
@@ -147,6 +147,8 @@ import "./SearchBarElement";
  */
 @customElement("m3e-search-view")
 export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(LitElement)) {
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   static {
     registerStyleSheet(SearchViewLightDomStyle);
   }
@@ -168,8 +170,8 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
   /** @private */ @state() private _mode?: Exclude<SearchViewMode, "auto">;
   /** @private */ #openMode?: Exclude<SearchViewMode, "auto">;
 
-  /** @private */ #anchorCleanup?: () => void;
-  /** @private */ #anchorLastPosition?: { x: number; y: number; width: number; dir: Direction };
+  /** @private */ #anchorCleanup?: Awaited<ReturnType<typeof positionAnchor>>;
+  /** @private */ #anchorLastPosition?: { x: number; y: number; width: number };
   /** @private */ #breakpointUnobserve?: () => void;
   /** @private */ @query(".anchor") private readonly _anchor!: HTMLElement;
   /** @private */ @query(".view") private readonly _view!: HTMLElement;
@@ -177,6 +179,9 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
   constructor() {
     super();
 
+    this.#directionality.observe(() => {
+      void this.#anchorCleanup?.update();
+    });
     new FocusController(this, {
       callback: (focused) => this._handleFocusChange(focused),
     });
@@ -594,17 +599,12 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
           view.style.width = `${width}px`;
         }
 
-        if (this.#anchorLastPosition?.dir !== M3eDirectionality.current || this.#anchorLastPosition?.x !== x) {
-          if (M3eDirectionality.current === "rtl") {
-            view.style.right = `${window.innerWidth - x - this.clientWidth}px`;
-            view.style.left = "";
-          } else {
-            view.style.left = `${x}px`;
-            view.style.right = "";
-          }
+        if (this.#anchorLastPosition?.x !== x) {
+          view.style.left = `${x}px`;
+          view.style.right = "auto";
         }
 
-        this.#anchorLastPosition = { x, y, width, dir: M3eDirectionality.current };
+        this.#anchorLastPosition = { x, y, width };
       },
     );
 
@@ -688,7 +688,7 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
 
     if (!prefersReducedMotion()) {
       const rect = view.getBoundingClientRect();
-      const startInline = M3eDirectionality.current === "rtl" ? window.innerWidth - rect.right : rect.left;
+      const startInline = this.#directionality.direction === "rtl" ? window.innerWidth - rect.right : rect.left;
 
       view.style.position = "fixed";
       view.popover = "manual";
@@ -750,9 +750,9 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
       const start = view.getBoundingClientRect();
       const end = anchor.getBoundingClientRect();
 
-      const startInline = M3eDirectionality.current === "rtl" ? window.innerWidth - start.right : start.left;
-      const endInline = M3eDirectionality.current === "rtl" ? window.innerWidth - end.right : end.left;
-      const dx = M3eDirectionality.current === "rtl" ? startInline - endInline : endInline - startInline;
+      const startInline = this.#directionality.direction === "rtl" ? window.innerWidth - start.right : start.left;
+      const endInline = this.#directionality.direction === "rtl" ? window.innerWidth - end.right : end.left;
+      const dx = this.#directionality.direction === "rtl" ? startInline - endInline : endInline - startInline;
 
       view.classList.add("closing");
       await view.animate(

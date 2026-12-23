@@ -21,7 +21,7 @@ import {
 } from "@m3e/web/core";
 
 import { Breakpoint, M3eBreakpointObserver } from "@m3e/web/core/layout";
-import { Direction, M3eDirectionality } from "@m3e/web/core/bidi";
+import { Direction, DirectionalityController } from "@m3e/web/core/bidi";
 import { PanGestureDetail } from "@m3e/web/gestures/pan";
 import { RepeatGestureDetail } from "@m3e/web/gestures/repeat";
 
@@ -157,6 +157,8 @@ import { isSplitPaneOrientation, SplitPaneOrientation } from "./SplitPaneOrienta
  */
 @customElement("m3e-split-pane")
 export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCallback(AttachInternals(LitElement)))) {
+
+  /** @private */ readonly #directionality = new DirectionalityController(this);
   static {
     registerStyleSheet(css`
       @property --_split-pane-value {
@@ -543,7 +545,7 @@ export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCall
         aria-valuemax="${this.max}"
         aria-valuenow="${this.value}"
         aria-valuetext="${ifDefined(
-          this.valueFormatter?.(this.value, this.currentOrientation, M3eDirectionality.current),
+          this.valueFormatter?.(this.value, this.currentOrientation, this.#directionality.direction),
         )}"
         @keydown=${this.#handleKeyDown}
       >
@@ -642,7 +644,7 @@ export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCall
 
           const displacement = this.currentOrientation === "vertical" ? e.detail.totalDeltaY : e.detail.totalDeltaX;
           let delta = this.#dragState.cachedSize > 0 ? (displacement / this.#dragState.cachedSize) * 100 : 0;
-          if (M3eDirectionality.current === "rtl" && this.currentOrientation !== "vertical") {
+          if (this.#directionality.direction === "rtl" && this.currentOrientation !== "vertical") {
             delta = -delta;
           }
 
@@ -693,7 +695,7 @@ export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCall
 
   /** @private */
   #handleKeyDown(e: KeyboardEvent): void {
-    const ltr = M3eDirectionality.current === "ltr" || this.currentOrientation === "vertical";
+    const ltr = this.#directionality.direction === "ltr" || this.currentOrientation === "vertical";
     switch (e.key) {
       case "Up":
       case "ArrowUp":

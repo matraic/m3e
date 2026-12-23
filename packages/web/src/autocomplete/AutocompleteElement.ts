@@ -17,6 +17,8 @@ import {
 } from "@m3e/web/core";
 
 import { ListKeyManager, M3eLiveAnnouncer } from "@m3e/web/core/a11y";
+import { DirectionalityController } from "@m3e/web/core/bidi";
+import { LocaleController } from "@m3e/web/core/i18n";
 import { M3eOptGroupElement, M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
 import type { M3eFormFieldElement } from "@m3e/web/form-field";
 
@@ -311,6 +313,8 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */ #clone?: HTMLElement;
   /** @private */ #ignoreFocusVisible = false;
   /** @private */ #menu?: M3eOptionPanelElement;
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+  /** @private */ readonly #locale = new LocaleController(this);
   /** @private */ #noDataFallback?: HTMLElement;
   /** @private */ #reopenMenuOnClose = false;
   /** @private */ #ignoreHideMenuOnBlur = false;
@@ -361,6 +365,12 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
       if (this.#input?.disabled || this.#input?.readOnly) this.#hideMenu();
     },
   });
+
+  constructor() {
+    super();
+    this.#directionality.observe(() => this.#syncMenuContext());
+    this.#locale.observe(() => this.#syncMenuContext());
+  }
 
   /**
    * Whether to hide the selection indicator.
@@ -1058,7 +1068,9 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
 
     if (!this.#shouldShowMenu) return;
 
+    this.#locale.refresh();
     this.#menu = document.createElement("m3e-option-panel");
+    this.#syncMenuContext();
     this.#menu.id = this.#menuId;
 
     if (this.panelClass) {
@@ -1106,6 +1118,11 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
         menu.show(input, this.#formField?.menuAnchor);
       }
     });
+  }
+
+  /** Synchronizes the detached panel's language and direction with the autocomplete. @private */
+  #syncMenuContext(): void {
+    this.#menu?.setInheritedContext(this.#locale.language, this.#directionality.direction);
   }
 
   /** @private */

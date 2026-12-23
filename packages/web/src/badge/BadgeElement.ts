@@ -11,7 +11,7 @@ import {
   setCustomEnumState,
 } from "@m3e/web/core";
 
-import { M3eDirectionality, SupportsDirectionality } from "@m3e/web/core/bidi";
+import { directionality, SupportsDirectionality } from "@m3e/web/core/bidi";
 import { AnchorPosition, positionAnchor } from "@m3e/web/core/anchoring";
 
 import { BadgeSize, isBadgeSize } from "./BadgeSize";
@@ -264,7 +264,7 @@ export class M3eBadgeElement extends ReconnectedCallback(HtmlFor(SupportsDirecti
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
-    this.#directionalitySubscription = M3eDirectionality.observe(() => this.#attach());
+    this.#directionalitySubscription = this[directionality].observe(() => this.#attach());
 
     this.#applySize();
     this.#applyPosition();
@@ -407,14 +407,14 @@ export class M3eBadgeElement extends ReconnectedCallback(HtmlFor(SupportsDirecti
 
     this.#anchorCleanup = await positionAnchor(outer, this.control, { position }, (x, y) => {
       if (this.position.includes("before") && this.position !== "before") {
-        if (M3eDirectionality.current === "rtl") {
+        if (this[directionality].direction === "rtl") {
           x += outer.clientWidth;
         } else {
           x -= outer.clientWidth;
         }
       }
       if (this.position.includes("after") && this.position !== "after") {
-        if (M3eDirectionality.current === "rtl") {
+        if (this[directionality].direction === "rtl") {
           x -= outer.clientWidth;
         } else {
           x += outer.clientWidth;

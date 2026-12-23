@@ -385,11 +385,11 @@ Given("a motion carousel with a local rtl attribute in an ltr document", async (
     `a motion carousel with a local rtl attribute in an ltr document`,
   );
 });
-When("the motion carousel receives ArrowRight on its first action", async ({ motionCarousel }) => {
-  await motionCarousel.advance("the motion carousel receives ArrowRight on its first action");
+When("the motion carousel receives ArrowLeft on its first action", async ({ motionCarousel }) => {
+  await motionCarousel.advance("the motion carousel receives ArrowLeft on its first action");
 });
-Then("the motion carousel navigates according to document direction to item 1", async ({ motionCarousel }) => {
-  await motionCarousel.advance("the motion carousel navigates according to document direction to item 1");
+Then("the motion carousel navigates according to local direction to item 1", async ({ motionCarousel }) => {
+  await motionCarousel.advance("the motion carousel navigates according to local direction to item 1");
 });
 
 Given("a motion carousel with five hero items for native touch dragging", async ({ motionCarousel }) => {

@@ -19,7 +19,7 @@ import {
 } from "@m3e/web/core";
 
 import { ListKeyManager, ListManager } from "@m3e/web/core/a11y";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 import { FormFieldControl } from "@m3e/web/form-field";
 import type { M3eOptionElement } from "@m3e/web/option";
 import type { M3eAutocompleteElement } from "@m3e/web/autocomplete";
@@ -195,6 +195,8 @@ export class M3eInputChipSetElement
     `,
   ];
 
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+
   /** @private */ #directionalitySubscription?: () => void;
   /** @private */ readonly #inputChangeHandler = () => this.#handleInputChange();
   /** @private */ readonly #inputKeyDownHandler = (e: KeyboardEvent) => this.#handleInputKeyDown(e);
@@ -209,7 +211,7 @@ export class M3eInputChipSetElement
     .onActiveItemChange(() => this.#listKeyManager.activeItem?.focus())
     .withHomeAndEnd()
     .withSkipPredicate((x) => !x.hasAttribute("tabindex"))
-    .withDirectionality(M3eDirectionality.current);
+    .withDirectionality(this.#directionality.direction);
 
   /** @private */ #ignoreInputChange = false;
   /** @private */ #input: HTMLInputElement | null = null;
@@ -275,8 +277,9 @@ export class M3eInputChipSetElement
     this.addEventListener("focusin", this.#focusInHandler);
     this.addEventListener("focusout", this.#focusOutHandler);
 
-    this.#directionalitySubscription = M3eDirectionality.observe(
-      () => (this.#listKeyManager.directionality = M3eDirectionality.current),
+    this.#listKeyManager.directionality = this.#directionality.direction;
+    this.#directionalitySubscription = this.#directionality.observe(
+      () => (this.#listKeyManager.directionality = this.#directionality.direction),
     );
   }
 

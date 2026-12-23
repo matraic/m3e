@@ -12,7 +12,7 @@ import {
   waitForUpdate,
 } from "@m3e/web/core";
 import { RovingTabIndexManager, M3eInteractivityChecker } from "@m3e/web/core/a11y";
-import { M3eDirectionality } from "@m3e/web/core/bidi";
+import { DirectionalityController } from "@m3e/web/core/bidi";
 
 import { isToolbarExitDirection, ToolbarExitDirection } from "./ToolbarExitDirection";
 import { isToolbarScrollBehavior, ToolbarScrollBehavior } from "./ToolbarScrollBehavior";
@@ -264,6 +264,8 @@ export class M3eToolbarElement extends HtmlFor(Vertical(Role(AttachInternals(Lit
   /** The styles of the element. */
   static override styles: CSSResultGroup = [ToolbarStyle, ToolbarShapeStyle, ToolbarVariantStyle];
 
+  /** @private */ readonly #directionality = new DirectionalityController(this);
+
   /** @private */ readonly #scrollHandler = () => this.#handleScroll();
   /** @private */ readonly #scrollEndHandler = () => this.#settle();
 
@@ -278,7 +280,7 @@ export class M3eToolbarElement extends HtmlFor(Vertical(Role(AttachInternals(Lit
   /** @private */ #focusKeyManager = new RovingTabIndexManager()
     .withHomeAndEnd()
     .withWrap()
-    .withDirectionality(M3eDirectionality.current);
+    .withDirectionality(this.#directionality.direction);
 
   /**
    * The appearance variant of the toolbar.
@@ -336,8 +338,9 @@ export class M3eToolbarElement extends HtmlFor(Vertical(Role(AttachInternals(Lit
     this.#applyVariant();
     this.#applyShape();
 
-    this.#directionalitySubscription = M3eDirectionality.observe(() => {
-      this.#focusKeyManager.directionality = M3eDirectionality.current;
+    this.#focusKeyManager.directionality = this.#directionality.direction;
+    this.#directionalitySubscription = this.#directionality.observe(() => {
+      this.#focusKeyManager.directionality = this.#directionality.direction;
 
       // The physical edge of a start or end exit flips with the direction.
       if (this.exitDirection === "start" || this.exitDirection === "end") {
@@ -551,7 +554,7 @@ export class M3eToolbarElement extends HtmlFor(Vertical(Role(AttachInternals(Lit
 
   /** @private */
   #getExitEdge(): ExitEdge {
-    const rtl = M3eDirectionality.current === "rtl";
+    const rtl = this.#directionality.direction === "rtl";
     switch (this.exitDirection) {
       case "start":
         return rtl ? "right" : "left";

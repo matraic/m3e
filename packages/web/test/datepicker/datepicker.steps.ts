@@ -5,6 +5,7 @@ import type { M3eDateInputElement } from "@m3e/web/date-input";
 import type { M3eDatepickerElement } from "@m3e/web/datepicker";
 
 import { expect, test as componentTest } from "../fixtures";
+import { setSurroundingDirection } from "../directionality";
 import { DatepickerHarness } from "./datepicker.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ datepicker: DatepickerHarness }>({
@@ -46,6 +47,26 @@ Then("the datepicker shows the period {string}", async ({ page }, period: string
 Then("the datepicker action {string} is visible", async ({ page }, name: string) =>
   expect(page.getByRole("button", { name, exact: true })).toBeVisible(),
 );
+When("the datepicker trigger is centered for positioning", async ({ datepicker }) =>
+  datepicker.trigger.evaluate((trigger) => {
+    trigger.style.cssText = "position: fixed; left: 500px; top: 100px; width: 120px";
+  }),
+);
+When("the datepicker's surrounding direction is {string}", async ({ datepicker }, direction: string) =>
+  setSurroundingDirection(datepicker.picker, direction),
+);
+Then("the datepicker aligns with the {string} edge of its trigger", async ({ datepicker }, edge: string) => {
+  if (edge !== "left" && edge !== "right") throw new Error(`Unknown edge: ${edge}`);
+  await expect.poll(async () => {
+    const picker = await datepicker.picker.boundingBox();
+    const trigger = await datepicker.trigger.boundingBox();
+    if (!picker || !trigger) throw new Error("Datepicker or trigger is missing.");
+    return Math.abs(
+      (edge === "left" ? picker.x : picker.x + picker.width) -
+        (edge === "left" ? trigger.x : trigger.x + trigger.width),
+    );
+  }).toBeLessThan(3);
+});
 
 Given("a datepicker with date {string} starting at {string}", ({ datepicker }, date: string, start: string) => {
   datepicker.attributes = `date="${date}" start-at="${start}"`;
