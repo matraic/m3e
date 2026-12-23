@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import {
   AttachInternals,
@@ -661,7 +662,8 @@ export class M3eSelectElement
                   html`${i > 0 ? html`<span class="value-label">,&#32;</span>` : nothing}${this.#renderValueIcon(
                       x,
                       "icon",
-                    )}<span class="value-label" lang="${x.getAttribute("lang") ?? nothing}">${x.label.trim()}</span
+                    )}<span class="value-label" lang="${ifDefined(x.getAttribute("lang") ?? undefined)}"
+                      >${x.label.trim()}</span
                     >${this.#renderValueIcon(x, "trailing-icon")}`,
               )}
           </slot>
