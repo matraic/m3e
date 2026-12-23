@@ -403,7 +403,8 @@ export class M3eSelectElement
           return (
             target instanceof Element &&
             (target.closest('m3e-option > [slot="icon"], m3e-option > [slot="trailing-icon"]') !== null ||
-              (record.attributeName === "slot" && target.parentElement instanceof M3eOptionElement))
+              (record.attributeName === "slot" && target.parentElement instanceof M3eOptionElement) ||
+              (record.attributeName === "lang" && target instanceof M3eOptionElement))
           );
         })
       ) {
@@ -657,9 +658,10 @@ export class M3eSelectElement
               .filter((x) => !x.isEmpty)
               .map(
                 (x, i) =>
-                  html`${i > 0 ? html`<span class="value-label">,&#32;</span>` : nothing}${this.#renderValueIcon(x, "icon")}<span
-                      class="value-label"
-                      >${x.label.trim()}</span
+                  html`${i > 0 ? html`<span class="value-label">,&#32;</span>` : nothing}${this.#renderValueIcon(
+                      x,
+                      "icon",
+                    )}<span class="value-label" lang="${x.getAttribute("lang") ?? nothing}">${x.label.trim()}</span
                     >${this.#renderValueIcon(x, "trailing-icon")}`,
               )}
           </slot>

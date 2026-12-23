@@ -49,10 +49,13 @@ When("the select listbox is wider than its anchor", async ({ selects, page }) =>
   });
   await page.addStyleTag({ content: "m3e-option-panel { width: 240px; }" });
 });
-Then("the select listbox context is {string} and {string}", async ({ selects }, language: string, direction: string) => {
-  await expect(selects.listbox).toHaveAttribute("lang", language);
-  await expect(selects.listbox).toHaveCSS("direction", direction);
-});
+Then(
+  "the select listbox context is {string} and {string}",
+  async ({ selects }, language: string, direction: string) => {
+    await expect(selects.listbox).toHaveAttribute("lang", language);
+    await expect(selects.listbox).toHaveCSS("direction", direction);
+  },
+);
 Then("the select listbox aligns with the {string} edge of its anchor", async ({ selects }, edge: string) => {
   if (edge !== "left" && edge !== "right") throw new Error(`Unknown anchor edge: ${edge}`);
   await expect
@@ -120,6 +123,23 @@ When("the user attempts to choose disabled option {string} in the select", async
 Given("the select starts with value {string}", ({ selects }, value: string) => {
   selects.attributes.set("value", value);
 });
+When("the selected option language changes to {string}", async ({ selects }, language: string) =>
+  selects.select
+    .locator('m3e-option[value="apple"]')
+    .evaluate((element, value) => element.setAttribute("lang", value), language),
+);
+Then("the selected option display has language {string}", async ({ selects }, language: string) =>
+  expect(selects.select.locator(".value-label")).toHaveAttribute("lang", language),
+);
+Then("the {string} option has language {string}", async ({ selects }, name: string, language: string) =>
+  expect(selects.option(name)).toHaveAttribute("lang", language),
+);
+When("the selected option language is removed", async ({ selects }) =>
+  selects.select.locator('m3e-option[value="apple"]').evaluate((element) => element.removeAttribute("lang")),
+);
+Then("the selected option display has no language attribute", async ({ selects }) =>
+  expect(selects.select.locator(".value-label")).not.toHaveAttribute("lang", /.*/),
+);
 Given("a {word} labelled {string} with icon options", ({ selects }, mode: string, label: string) => {
   selects.label = label;
   selects.multi = mode === "multi-select";
@@ -179,7 +199,10 @@ Given("the selected option label has surrounding whitespace", ({ selects }) => {
   selects.optionsHtml = selects.optionsHtml.replace(">Apples<m3e-icon", ">  Gala  Apples \n  <m3e-icon");
 });
 Then("the selected display trims the label without changing the option", async ({ selects }) => {
-  await expect(selects.select.locator('slot[name="value"] .value-label')).toHaveJSProperty("textContent", "Gala  Apples");
+  await expect(selects.select.locator('slot[name="value"] .value-label')).toHaveJSProperty(
+    "textContent",
+    "Gala  Apples",
+  );
   await expect
     .poll(() =>
       selects.select.locator('m3e-option[value="apple"]').evaluate((option) => (option as M3eOptionElement).label),

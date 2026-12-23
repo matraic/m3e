@@ -88,6 +88,19 @@ Feature: Select
       When the select renders
       Then the select value is "banana"
 
+    Scenario: Selected option language follows changes
+      Given a single-select labelled "Fruit"
+      And the select starts with value "apple"
+      When the select renders
+      And the selected option language changes to "fr"
+      Then the selected option display has language "fr"
+      When the user opens the select
+      And the selected option language changes to "en"
+      Then the selected option display has language "en"
+      And the "Apples" option has language "en"
+      When the selected option language is removed
+      Then the selected option display has no language attribute
+
     Scenario: Selected option icons follow changes to the selection
       Given a single-select labelled "Fruit" with icon options
       And the select starts with value "apple"
