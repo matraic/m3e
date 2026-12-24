@@ -53,3 +53,45 @@ Feature: Expandable list items
       Then the fruit group is expanded and its nested list is visible
       When the user collapses the fruit group
       Then the fruit group is collapsed and its nested list is hidden
+
+  Rule: Expandable items cooperate with touch gestures
+
+    @expandable-touch
+    Scenario: Horizontal swipes reach an ancestor without blocking vertical scrolling
+
+      Given an expandable list in a vertically scrollable touch area
+      When the expandable list fixture renders
+      And the application observes touch area pointer events
+      And the user swipes horizontally on the "plain" list item
+      Then the touch area receives "pointerdown,pointerup"
+      When the user swipes horizontally on the "header" list item
+      Then the touch area receives "pointerdown,pointerup"
+      When the application expands the touch list group
+      And the touch list group finishes opening
+      And the user swipes horizontally on the "nested" list item
+      Then the touch area receives "pointerdown,pointerup"
+      When the user swipes vertically on the "header" list item
+      Then the touch area scrolls vertically
+
+    @expandable-touch
+    Scenario: Nested items allow horizontal swipes while opening
+
+      Given an expandable list in a vertically scrollable touch area
+      When the expandable list fixture renders
+      And the application observes touch area pointer events
+      And the application pauses the touch list group while opening
+      And the user swipes horizontally on the "nested" list item
+      Then the touch area receives "pointerdown,pointerup"
+
+    @expandable-touch
+    Scenario Outline: Swiping an expandable list item changes the tab
+
+      Given an expanded list in the first tab panel
+      When the expandable list fixture renders
+      And the user swipes horizontally on the "<item>" list item
+      Then the second tab is selected
+
+      Examples:
+        | item   |
+        | header |
+        | nested |

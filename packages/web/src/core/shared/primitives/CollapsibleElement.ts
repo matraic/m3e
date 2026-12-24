@@ -44,6 +44,7 @@ export class M3eCollapsibleElement extends AttachInternals(LitElement) {
     :host {
       display: block;
       overflow: hidden;
+      --_collapsible-transition-overflow: hidden;
       --_collapsible-animation: var(
         --m3e-collapsible-animation,
         var(--m3e-collapsible-animation-duration, ${DesignToken.motion.duration.medium1})
@@ -123,16 +124,16 @@ export class M3eCollapsibleElement extends AttachInternals(LitElement) {
     }
     :host(:is(:state(--vertical), :--vertical):is(:state(--opening), :--opening)),
     :host(:is(:state(--vertical), :--vertical):is(:state(--closing), :--closing)) {
-      overflow-y: hidden !important;
+      overflow-y: var(--_collapsible-transition-overflow) !important;
     }
     :host(:is(:state(--horizontal), :--horizontal):is(:state(--opening), :--opening)),
     :host(:is(:state(--horizontal), :--horizontal):is(:state(--closing), :--closing)) {
-      overflow-x: hidden !important;
+      overflow-x: var(--_collapsible-transition-overflow) !important;
     }
     :host(:is(:state(--both), :--both):is(:state(--opening), :--opening)),
     :host(:is(:state(--both), :--both):is(:state(--closing), :--closing)) {
-      overflow-y: hidden !important;
-      overflow-x: hidden !important;
+      overflow-y: var(--_collapsible-transition-overflow) !important;
+      overflow-x: var(--_collapsible-transition-overflow) !important;
     }
     :host(:is(:state(--overflows), :--overflows)) {
       scrollbar-gutter: stable;

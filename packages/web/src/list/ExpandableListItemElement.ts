@@ -241,7 +241,7 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
       );
     }
     .base {
-      overflow-y: hidden;
+      overflow-y: clip;
     }
     .base,
     ::slotted([slot="items"]) {
@@ -260,6 +260,8 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
       row-gap: var(--_expandable-list-item-items-segment-gap, 0px);
     }
     .items {
+      overflow: clip;
+      --_collapsible-transition-overflow: clip;
       --m3e-collapsible-animation: var(--_expandable-list-item-animation);
       --m3e-collapsible-slide-dock: var(--_expandable-list-item-slide-dock, flex-end);
     }

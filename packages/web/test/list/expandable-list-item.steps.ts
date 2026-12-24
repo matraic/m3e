@@ -7,6 +7,7 @@ import { expect, test as componentTest } from "../fixtures";
 import { ListHarness } from "./list.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ list: ListHarness }>({
+  hasTouch: async ({ $tags }, use) => use($tags.includes("@expandable-touch")),
   list: async ({ page, render }, use) => use(new ListHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
@@ -198,3 +199,118 @@ Then("the fruit group is expanded and its nested list is visible", async ({ page
   await expect(page.locator("m3e-list-item").filter({ hasText: "Apples" })).toBeVisible();
 });
 When("the user collapses the fruit group", async ({ page }) => page.getByRole("button", { name: "Fruits" }).click());
+
+Given("an expandable list in a vertically scrollable touch area", ({ list }) => {
+  list.html = `<div id="touch-area" style="touch-action: pan-y; overflow-y: auto; height: 300px; width: 400px">
+    <m3e-action-list>
+      <m3e-list-action id="plain">Plain row</m3e-list-action>
+      <m3e-expandable-list-item>
+        Expandable row
+        <div slot="items"><m3e-list-action id="nested">Nested row</m3e-list-action></div>
+      </m3e-expandable-list-item>
+    </m3e-action-list>
+    <div style="height: 800px"></div>
+  </div>`;
+});
+When("the application observes touch area pointer events", async ({ page }) =>
+  page.locator("#touch-area").evaluate((area) => {
+    for (const type of ["pointerdown", "pointerup", "pointercancel"]) {
+      area.addEventListener(type, (e) => {
+        area.dataset.pointerEvents = [area.dataset.pointerEvents, e.type].filter(Boolean).join(",");
+      });
+    }
+  }),
+);
+When("the user swipes {word} on the {string} list item", async ({ page }, direction: string, item: string) => {
+  const selectors: Record<string, string> = {
+    plain: "#plain",
+    header: "m3e-expandable-list-item .header",
+    nested: "#nested",
+  };
+  const selector = selectors[item];
+  if (!selector || !["horizontally", "vertically"].includes(direction)) {
+    throw new Error(`Unknown swipe target or direction: ${item}, ${direction}`);
+  }
+  const target = page.locator(selector);
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  if (!box) throw new Error(`Missing bounds for ${item}`);
+  await page.locator("#touch-area").evaluate((area) => (area.dataset.pointerEvents = ""));
+  const x = box.x + box.width * 0.75;
+  const y = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 5; i++) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [
+          {
+            x: x - (direction === "horizontally" ? i * 35 : 0),
+            y: y - (direction === "vertically" ? i * 15 : 0),
+          },
+        ],
+      });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } finally {
+    await cdp.detach();
+  }
+});
+Then("the touch area receives {string}", async ({ page }, events: string) =>
+  expect(page.locator("#touch-area")).toHaveAttribute("data-pointer-events", events),
+);
+When("the application expands the touch list group", async ({ page }) =>
+  page.locator("m3e-expandable-list-item").evaluate((item: M3eExpandableListItemElement) => (item.open = true)),
+);
+When("the touch list group finishes opening", async ({ page }) =>
+  expect
+    .poll(() =>
+      page
+        .locator("m3e-expandable-list-item m3e-collapsible")
+        .evaluate((element) => element.matches(":state(--opening)")),
+    )
+    .toBe(false),
+);
+Then("the touch area scrolls vertically", async ({ page }) =>
+  expect.poll(() => page.locator("#touch-area").evaluate((area) => area.scrollTop)).toBeGreaterThan(0),
+);
+
+When("the application pauses the touch list group while opening", async ({ page }) => {
+  await page.locator("m3e-expandable-list-item").evaluate(async (item: M3eExpandableListItemElement) => {
+    item.style.setProperty("--_expandable-list-item-animation", "4s linear");
+    item.open = true;
+    await item.updateComplete;
+  });
+  const collapsible = page.locator("m3e-expandable-list-item m3e-collapsible");
+  await expect.poll(() => collapsible.evaluate((element) => element.matches(":state(--opening)"))).toBe(true);
+  await expect.poll(() => collapsible.evaluate((element) => element.getAnimations().length)).toBeGreaterThan(0);
+  await collapsible.evaluate((element) => {
+    for (const animation of element.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 3000;
+    }
+  });
+});
+
+Given("an expanded list in the first tab panel", async ({ list }) => {
+  await list.page.emulateMedia({ reducedMotion: "reduce" });
+  list.html = `<m3e-tabs style="width: 400px">
+    <m3e-tab for="first-panel" selected>First</m3e-tab>
+    <m3e-tab for="second-panel">Second</m3e-tab>
+    <m3e-tab-panel id="first-panel">
+      <div id="touch-area" style="touch-action: pan-y">
+        <m3e-action-list>
+          <m3e-expandable-list-item open>
+            Expandable row
+            <div slot="items"><m3e-list-action id="nested">Nested row</m3e-list-action></div>
+          </m3e-expandable-list-item>
+        </m3e-action-list>
+      </div>
+    </m3e-tab-panel>
+    <m3e-tab-panel id="second-panel">Second panel</m3e-tab-panel>
+  </m3e-tabs>`;
+});
+Then("the second tab is selected", async ({ page }) =>
+  expect(page.locator("m3e-tabs")).toHaveJSProperty("selectedIndex", 1),
+);
