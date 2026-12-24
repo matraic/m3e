@@ -13,4 +13,5 @@ export const defaultCalendarMessages = {
   nextMultiYear: "Next 24 years",
   rangeStart: "Range start",
   rangeEnd: "Range end",
+  specialDate: "Special date",
 } satisfies CalendarMessages;

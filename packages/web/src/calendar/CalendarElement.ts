@@ -99,14 +99,16 @@ import "./YearViewElement";
  * ```
  *
  * @example
- * Set the `specialDates` property to highlight dates. Provide an `isHoliday(date)`
- * function that returns a boolean and run the script after the element is available
- * and upgraded.
+ * Set `specialDates` to identify dates to highlight and `specialDateLabel` to
+ * provide date-specific accessible descriptions. Dates without a custom
+ * description use the localized "Special date" fallback.
  * ```html
  * <m3e-calendar id="special-dates" start-at="2026-04-01"></m3e-calendar>
  * ```
  * ```js
- * document.querySelector("#special-dates").specialDates = (date) => isHoliday(date);
+ * const calendar = document.querySelector("#special-dates");
+ * calendar.specialDates = (date) => isHoliday(date);
+ * calendar.specialDateLabel = (date) => isHoliday(date) ? "Public holiday" : null;
  * ```
  *
  * @tag m3e-calendar
@@ -382,6 +384,13 @@ export class M3eCalendarElement extends LitElement {
    * @default null
    */
   @property({ attribute: false }) specialDates: ((date: Date) => boolean) | null = null;
+
+  /**
+   * A function that returns an accessible description for a special date.
+   * Return `null` to use the localized generic description.
+   * @default null
+   */
+  @property({ attribute: false }) specialDateLabel: ((date: Date) => string | null) | null = null;
 
   /**
    * The accessible label given to the button used to move to the previous month.
@@ -674,10 +683,15 @@ export class M3eCalendarElement extends LitElement {
     super.updated(_changedProperties);
 
     if (this._view instanceof M3eMonthViewElement) {
-      if (_changedProperties.has("specialDates") || _changedProperties.has("blackoutDates")) {
+      if (
+        _changedProperties.has("specialDates") ||
+        _changedProperties.has("blackoutDates") ||
+        _changedProperties.has("specialDateLabel")
+      ) {
         this.shadowRoot?.querySelectorAll("m3e-month-view").forEach((x) => {
           x.specialDates = this.specialDates;
           x.blackoutDates = this.blackoutDates;
+          x.specialDateLabel = this.specialDateLabel;
         });
       }
     }

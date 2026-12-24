@@ -137,6 +137,13 @@ Feature: Datepicker
       And the datepicker grid item "January 10, 2026" has description "Arrival date"
       And the datepicker grid item "January 15, 2026" has description "Departure date"
 
+    Scenario: Special-date descriptions are exposed to assistive technology
+      Given a datepicker starting at "2026-01-15"
+      When the datepicker renders
+      And the application marks "2026-01-20" as special with label "Public holiday"
+      And the application opens the datepicker
+      Then the datepicker grid item "January 20, 2026" has description "Public holiday"
+
     Scenario Outline: Custom navigation labels are exposed in each calendar view
       Given a datepicker with custom navigation labels in "<view>" view
       When the datepicker renders

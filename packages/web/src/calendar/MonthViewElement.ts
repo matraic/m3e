@@ -199,6 +199,9 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
   /** A function used to determine whether a date is special. */
   @property({ attribute: false }) specialDates: ((date: Date) => boolean) | null = null;
 
+  /** A function that returns an accessible description for a special date. */
+  @property({ attribute: false }) specialDateLabel: ((date: Date) => string | null) | null = null;
+
   /** @inheritdoc */
   protected override render(): unknown {
     const date = new Date(this.today);
@@ -332,6 +335,21 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
           : this.#translation.value.language
       : undefined;
     const rangeDescriptionId = rangeMessageKey ? `${id}-range-description` : undefined;
+    const specialDescriptionId = special ? `${id}-special-description` : undefined;
+    const customSpecialDescription = special ? this.specialDateLabel?.(value) : undefined;
+    const hasCustomSpecialDescription = Boolean(customSpecialDescription?.trim());
+    const specialDescription = special
+      ? hasCustomSpecialDescription
+        ? customSpecialDescription
+        : (this.#translation.message("specialDate") ?? defaultCalendarMessages.specialDate)
+      : undefined;
+    const translatedSpecialDescription = this.#translation.value.messages.specialDate;
+    const specialDescriptionLanguage = hasCustomSpecialDescription
+      ? undefined
+      : translatedSpecialDescription === undefined
+        ? "en"
+        : this.#translation.value.language;
+    const descriptionIds = [rangeDescriptionId, specialDescriptionId].filter((id) => id !== undefined).join(" ");
 
     if (!this.active) {
       return html`<td
@@ -355,7 +373,7 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
           tabindex="${active ? "0" : "-1"}"
           aria-disabled="${ifDefined(disabled || undefined)}"
           aria-current="${ifDefined(current ? "date" : undefined)}"
-          aria-describedby="${ifDefined(rangeDescriptionId)}"
+          aria-describedby="${ifDefined(descriptionIds || undefined)}"
           aria-pressed="${selected || range || rangeStart || rangeEnd}"
         >
           <m3e-state-layer class="state-layer" disabled disable-hover></m3e-state-layer>
@@ -364,6 +382,14 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
         ${rangeDescriptionId
           ? html`<span id="${rangeDescriptionId}" class="visually-hidden" lang="${ifDefined(rangeDescriptionLanguage)}"
               >${rangeDescription}</span
+            >`
+          : nothing}
+        ${specialDescriptionId
+          ? html`<span
+              id="${specialDescriptionId}"
+              class="visually-hidden"
+              lang="${ifDefined(specialDescriptionLanguage)}"
+              >${specialDescription}</span
             >`
           : nothing}
       </td>`;
@@ -390,7 +416,7 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
         tabindex="${active ? "0" : "-1"}"
         aria-disabled="${ifDefined(disabled || undefined)}"
         aria-current="${ifDefined(current ? "date" : undefined)}"
-        aria-describedby="${ifDefined(rangeDescriptionId)}"
+        aria-describedby="${ifDefined(descriptionIds || undefined)}"
         aria-pressed="${selected || range || rangeStart || rangeEnd}"
         @click=${this.#handleItemClick}
         @mouseenter=${this.#handleItemMouseEnter}
@@ -409,6 +435,14 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
       ${rangeDescriptionId
         ? html`<span id="${rangeDescriptionId}" class="visually-hidden" lang="${ifDefined(rangeDescriptionLanguage)}"
             >${rangeDescription}</span
+          >`
+        : nothing}
+      ${specialDescriptionId
+        ? html`<span
+            id="${specialDescriptionId}"
+            class="visually-hidden"
+            lang="${ifDefined(specialDescriptionLanguage)}"
+            >${specialDescription}</span
           >`
         : nothing}
     </td>`;

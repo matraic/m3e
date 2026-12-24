@@ -195,6 +195,10 @@ Then("the calendar displays its localized labels", async ({ dateField }) => {
   await expect(picker).toHaveAttribute("label", "Choose date");
   await picker.getByRole("button", { name: "Discard", exact: true }).click();
 });
+Given("a datetime field with special dates", ({ dateField }) => {
+  dateField.markup = `<m3e-date-field label="Appointment" type="datetime" value="2026-01-15"
+    datepicker-start-at="2026-01-15"></m3e-date-field>`;
+});
 When("the user opens the localized date field timepicker", async ({ dateField }) => {
   await dateField.field.getByRole("button", { name: "Open time picker" }).click();
 });
@@ -230,13 +234,37 @@ Then("the modal calendar displays its localized header", async ({ dateField }) =
   await expect(dateField.field.locator("m3e-datepicker").getByText("Choose date", { exact: true })).toBeVisible();
 });
 
+When(
+  "the date field marks {string} as special with label {string}",
+  async ({ dateField }, date: string, label: string) => {
+    const [year, month, day] = date.split("-").map(Number);
+    await dateField.field.evaluate(
+      (field: M3eDateFieldElement, value) => {
+        const matches = (candidate: Date) =>
+          candidate.getFullYear() === value.year &&
+          candidate.getMonth() === value.month - 1 &&
+          candidate.getDate() === value.day;
+        field.specialDates = matches;
+        field.specialDateLabel = (candidate) => (matches(candidate) ? value.label : null);
+      },
+      { year, month, day, label },
+    );
+  },
+);
+When("the user opens the date field calendar", async ({ dateField }) =>
+  dateField.field.getByRole("button", { name: "Open calendar" }).click(),
+);
+Then(
+  "the date field calendar item {string} has description {string}",
+  async ({ dateField }, name: string, description: string) =>
+    expect(
+      dateField.field.locator("m3e-datepicker m3e-calendar").getByRole("button", { name, exact: true }),
+    ).toHaveAccessibleDescription(description),
+);
 Given("a datetime field with calendar configuration", ({ dateField }) => {
   dateField.markup = `<m3e-date-field label="Appointment" type="datetime" picker-variant="modal"
     datepicker-start-view="year" datepicker-start-at="2026-01-15"></m3e-date-field>`;
 });
-When("the user opens the date field calendar", async ({ dateField }) =>
-  dateField.field.getByRole("button", { name: "Open calendar" }).click(),
-);
 Then("the calendar opens in the configured year view", async ({ dateField }) => {
   const picker = dateField.field.locator("m3e-datepicker");
   await expect.poll(() => picker.evaluate((element: M3eDatepickerElement) => element.currentVariant)).toBe("modal");

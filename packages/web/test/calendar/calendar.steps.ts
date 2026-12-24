@@ -1,5 +1,6 @@
 import { mergeTests, type Page } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
+import type { M3eCalendarElement } from "@m3e/web/calendar";
 
 import { expect, test as componentTest } from "../fixtures";
 import { setSurroundingDirection } from "../directionality";
@@ -50,6 +51,7 @@ When("French calendar translations are registered", async ({ page }) =>
               nextMultiYear: string;
               rangeStart?: string;
               rangeEnd?: string;
+              specialDate?: string;
             };
           },
         ) => void;
@@ -65,6 +67,7 @@ When("French calendar translations are registered", async ({ page }) =>
         nextMultiYear: "24 années suivantes",
         rangeStart: "Début de la plage",
         rangeEnd: "Fin de la plage",
+        specialDate: "Date spéciale",
       },
     });
   }),
@@ -188,6 +191,32 @@ Then(
 Then("the calendar grid item {string} has no description", async ({ calendar }, name: string) =>
   expect(calendar.gridItem(name)).not.toHaveAttribute("aria-describedby"),
 );
+When("the application marks {string} as special", async ({ calendar }, date: string) => {
+  const [year, month, day] = date.split("-").map(Number);
+  await calendar.calendar.evaluate(
+    (element: M3eCalendarElement, value) => {
+      element.specialDates = (candidate) =>
+        candidate.getFullYear() === value.year &&
+        candidate.getMonth() === value.month - 1 &&
+        candidate.getDate() === value.day;
+    },
+    { year, month, day },
+  );
+});
+When("the application provides a label for {string} as {string}", async ({ calendar }, date: string, label: string) => {
+  const [year, month, day] = date.split("-").map(Number);
+  await calendar.calendar.evaluate(
+    (element: M3eCalendarElement, value) => {
+      element.specialDateLabel = (candidate) =>
+        candidate.getFullYear() === value.year &&
+        candidate.getMonth() === value.month - 1 &&
+        candidate.getDate() === value.day
+          ? value.label
+          : null;
+    },
+    { year, month, day, label },
+  );
+});
 Given(
   "a calendar with range {string} through {string} and labels {string} and {string}",
   ({ calendar }, rangeStart: string, rangeEnd: string, rangeStartLabel: string, rangeEndLabel: string) => {

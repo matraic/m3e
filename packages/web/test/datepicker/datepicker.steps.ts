@@ -203,12 +203,28 @@ Then(
       description,
     ),
 );
-
 Given("a datepicker with custom labels", ({ datepicker }) => {
   datepicker.attributes = `start-at="2026-01-15" clearable confirm-label="Apply date" dismiss-label="Discard date"
     clear-label="Remove date" previous-month-label="Earlier month" next-month-label="Later month"
     range-start="2026-01-10" range-end="2026-01-15" range-start-label="Arrival date" range-end-label="Departure date"`;
 });
+When(
+  "the application marks {string} as special with label {string}",
+  async ({ datepicker }, date: string, label: string) => {
+    const [year, month, day] = date.split("-").map(Number);
+    await datepicker.picker.evaluate(
+      (picker: M3eDatepickerElement, value) => {
+        const matches = (candidate: Date) =>
+          candidate.getFullYear() === value.year &&
+          candidate.getMonth() === value.month - 1 &&
+          candidate.getDate() === value.day;
+        picker.specialDates = matches;
+        picker.specialDateLabel = (candidate) => (matches(candidate) ? value.label : null);
+      },
+      { year, month, day, label },
+    );
+  },
+);
 
 Given("a datepicker with custom navigation labels in {string} view", ({ datepicker }, view: string) => {
   datepicker.attributes = `start-at="2026-01-15" start-view="${view}"

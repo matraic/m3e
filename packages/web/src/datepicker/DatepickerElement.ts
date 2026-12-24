@@ -181,10 +181,12 @@ import { defaultDatepickerMessages } from "./DatepickerMessages";
  * ```
  *
  * @example
- * Set `specialDates` to a predicate that highlights dates. Provide a picker with id `special-dates` and an `isHoliday(date)` function that returns a boolean. Run the script after the element is available and upgraded.
+ * Set `specialDates` to identify dates to highlight and `specialDateLabel` to provide date-specific accessible descriptions. Dates without a custom description use the localized "Special date" fallback.
  *
  * ```js
- * document.querySelector("#special-dates").specialDates = (date) => isHoliday(date);
+ * const picker = document.querySelector("#special-dates");
+ * picker.specialDates = (date) => isHoliday(date);
+ * picker.specialDateLabel = (date) => isHoliday(date) ? "Public holiday" : null;
  * ```
  *
  * @tag m3e-datepicker
@@ -580,6 +582,13 @@ export class M3eDatepickerElement extends HtmlFor(
   @property({ attribute: false }) specialDates: ((date: Date) => boolean) | null = null;
 
   /**
+   * A function that returns an accessible description for a special date.
+   * Return `null` to use the localized generic description.
+   * @default null
+   */
+  @property({ attribute: false }) specialDateLabel: ((date: Date) => string | null) | null = null;
+
+  /**
    * The accessible label given to the button used to move to the previous month.
    * @default "Previous month"
    */
@@ -813,6 +822,7 @@ export class M3eDatepickerElement extends HtmlFor(
     calendar.rangeStart = this.rangeStart;
     calendar.rangeEnd = this.rangeEnd;
     calendar.specialDates = this.specialDates;
+    calendar.specialDateLabel = this.specialDateLabel;
     calendar.blackoutDates = (<M3eDateInputElement>this.control)?.blackoutDates ?? this.blackoutDates;
 
     await waitForUpdate(calendar);

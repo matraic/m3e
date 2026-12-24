@@ -68,16 +68,18 @@ and upgraded.
 document.querySelector("#blackout-dates").blackoutDates = (date) => isWeekend(date);
 ```
 
-Set the `specialDates` property to highlight dates. Provide an `isHoliday(date)`
-function that returns a boolean and run the script after the element is available
-and upgraded.
+Set `specialDates` to identify dates to highlight and `specialDateLabel` to
+provide date-specific accessible descriptions. Dates without a custom
+description use the localized generic description.
 
 ```html
 <m3e-calendar id="special-dates" start-at="2026-04-01"></m3e-calendar>
 ```
 
 ```js
-document.querySelector("#special-dates").specialDates = (date) => isHoliday(date);
+const calendar = document.querySelector("#special-dates");
+calendar.specialDates = (date) => isHoliday(date);
+calendar.specialDateLabel = (date) => (isHoliday(date) ? "Public holiday" : null);
 ```
 
 ## 📖 API Reference

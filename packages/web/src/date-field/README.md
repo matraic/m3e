@@ -124,15 +124,19 @@ Set `blackoutDates` to identify unavailable dates.
 document.querySelector("#blackout-dates").blackoutDates = (date) => date.getDay() === 0 || date.getDay() === 6;
 ```
 
-Set `specialDates` to highlight dates in the calendar.
+Set `specialDates` to identify dates to highlight and `specialDateLabel` to
+provide date-specific accessible descriptions. Dates without a custom
+description use the localized generic description.
 
 ```html
 <m3e-date-field id="special-dates" label="Date" datepicker-start-at="2026-01-15"></m3e-date-field>
 ```
 
 ```js
-document.querySelector("#special-dates").specialDates = (date) =>
-  date.getFullYear() === 2026 && date.getMonth() === 0 && date.getDate() === 20;
+const dateField = document.querySelector("#special-dates");
+dateField.specialDates = (date) => date.getFullYear() === 2026 && date.getMonth() === 0 && date.getDate() === 20;
+dateField.specialDateLabel = (date) =>
+  date.getFullYear() === 2026 && date.getMonth() === 0 && date.getDate() === 20 ? "Public holiday" : null;
 ```
 
 Use `min-time` and `max-time` to restrict times.

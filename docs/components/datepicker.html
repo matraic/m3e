@@ -378,6 +378,8 @@ document.querySelector(&quot;#blackout-dates&quot;).blackoutDates = (date) =&gt;
           <code>--m3e-calendar-item-special-color</code>, <code>--m3e-calendar-item-special-ripple-color</code>,
           <code>--m3e-calendar-item-special-hover-color</code>, and
           <code>--m3e-calendar-item-special-focus-color</code> CSS properties to style special dates.
+          Set <code>specialDateLabel</code> to provide a spoken description for each highlighted date. Return
+          <code>null</code> to use the localized generic description.
         </p>
 
         <m3e-card variant="outlined" class="showcase">
@@ -396,7 +398,9 @@ document.querySelector(&quot;#blackout-dates&quot;).blackoutDates = (date) =&gt;
         </m3e-card>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
-document.querySelector(&quot;#special-dates&quot;).specialDates = (date) =&gt; isHoliday(date);</pre
+const picker = document.querySelector(&quot;#special-dates&quot;);
+picker.specialDates = (date) =&gt; isHoliday(date);
+picker.specialDateLabel = (date) =&gt; isHoliday(date) ? &quot;Public holiday&quot; : null;</pre
           >
         </m3e-card>
 
@@ -417,11 +421,14 @@ document.querySelector(&quot;#special-dates&quot;).specialDates = (date) =&gt; i
           The calendar is fully accessible and exposes clear semantics for assistive technologies. The header contains
           navigation controls, each with an accessible label that can be customized through attributes. The calendar
           grid is implemented using <code>role="grid"</code>, with each date cell using <code>role="gridcell"</code> and
-          containing a focusable element with <code>role="button"</code>. Selected dates and range boundaries are
-          indicated using <code>aria-pressed</code>, while today's date is marked with <code>aria-current="date"</code>.
-          Each cell includes a visually hidden, locale-aware full date string for screen readers, while the visible text
-          shows only the day number. Day-of-week headers use abbreviated labels but include visually hidden full names
-          (such as “Monday”) to ensure clear, unambiguous announcements.
+          containing a focusable element with <code>role="button"</code>. The selected date and every date in a selected
+          range are indicated using <code>aria-pressed</code>, while today's date is marked with
+          <code>aria-current="date"</code>. Range endpoints and highlighted special dates have accessible descriptions
+          associated with the date button. Use <code>specialDateLabel</code> to provide specific context, such as a
+          holiday or event. Special-date highlighting alone does not affect selection or availability. Each cell includes
+          a visually hidden, locale-aware full date string for screen readers, while the visible text shows only the day
+          number. Day-of-week headers use abbreviated labels but include visually hidden full names (such as “Monday”)
+          to ensure clear, unambiguous announcements.
         </p>
         <ul>
           <li>
@@ -449,9 +456,10 @@ document.querySelector(&quot;#special-dates&quot;).specialDates = (date) =&gt; i
         </p>
         <p>
           Register datepicker messages to translate its heading and action labels. The nested calendar uses registered
-          <a href="calendar.html">Calendar</a> messages for its navigation labels. Explicit label attributes and
-          properties take precedence. Remove an attribute or set its property to <code>null</code> to restore its
-          translated label.
+          <a href="calendar.html">Calendar</a> messages for its navigation labels, range endpoint descriptions, and
+          generic special-date description. Descriptions returned by <code>specialDateLabel</code> are supplied by the
+          application, so localize those values there. Explicit label attributes and properties take precedence. Remove
+          an attribute or set its property to <code>null</code> to restore its translated label.
         </p>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">

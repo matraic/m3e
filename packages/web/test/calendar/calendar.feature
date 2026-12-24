@@ -93,6 +93,35 @@ Feature: Calendar
       Then the calendar grid item "January 10, 2026" has description "Arrival date"
       And the calendar grid item "January 15, 2026" has description "Departure date"
 
+    Scenario: Special dates have a generic accessible description
+      Given a calendar starting at "2026-01-15"
+      When the calendar renders
+      And the application marks "2026-01-20" as special
+      Then the calendar grid item "January 20, 2026" has description "Special date"
+      And the calendar grid item "January 21, 2026" has no description
+
+    Scenario: Special dates can provide a specific accessible description
+      Given a calendar with range "2026-01-10" through "2026-01-15"
+      When the calendar renders
+      And the application marks "2026-01-10" as special
+      And the application provides a label for "2026-01-10" as "Public holiday"
+      Then the calendar grid item "January 10, 2026" has description "Range start Public holiday"
+
+    Scenario: The generic special-date description uses registered translations
+      Given a calendar starting at "2026-01-15"
+      And a calendar using language "fr"
+      When the localized calendar renders
+      And French calendar translations are registered
+      And the application marks "2026-01-20" as special
+      Then the calendar grid item "20 janvier 2026" has description "Date spéciale"
+
+    Scenario: The generic special-date description can be overridden
+      Given a calendar starting at "2026-01-15"
+      When the calendar renders
+      And the application marks "2026-01-20" as special
+      And the application provides a label for "2026-01-20" as "Holiday"
+      Then the calendar grid item "January 20, 2026" has description "Holiday"
+
     Scenario Outline: Keyboard navigation moves focus without selecting a date
       Given a calendar starting at "2026-01-15"
       When the calendar renders

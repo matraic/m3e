@@ -303,7 +303,8 @@ document.querySelector("#blackout-dates").blackoutDates = (date) =&gt; date.getD
           Set the <code>specialDates</code> property to a function that returns <code>true</code> for dates to highlight
           in the calendar. Highlighting is visual and does not by itself make a date unavailable. Use it to draw
           attention to dates of interest, such as an event or an appointment. Set the property after the element has
-          been defined and is available in the document.
+          been defined and is available in the document. Set <code>specialDateLabel</code> to provide a spoken
+          description for each highlighted date. Return <code>null</code> to use the localized generic description.
         </p>
         <p>In the following example, January 20, 2026 is highlighted.</p>
         <m3e-card variant="outlined" class="showcase">
@@ -318,8 +319,13 @@ document.querySelector("#blackout-dates").blackoutDates = (date) =&gt; date.getD
         </m3e-card>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">
-document.querySelector("#special-dates").specialDates = (date) =&gt;
-  date.getFullYear() === 2026 &amp;&amp; date.getMonth() === 0 &amp;&amp; date.getDate() === 20;</pre
+const dateField = document.querySelector("#special-dates");
+dateField.specialDates = (date) =&gt;
+  date.getFullYear() === 2026 &amp;&amp; date.getMonth() === 0 &amp;&amp; date.getDate() === 20;
+dateField.specialDateLabel = (date) =&gt;
+  date.getFullYear() === 2026 &amp;&amp; date.getMonth() === 0 &amp;&amp; date.getDate() === 20
+    ? &quot;Public holiday&quot;
+    : null;</pre
           >
         </m3e-card>
 
@@ -1002,7 +1008,9 @@ replacementForm.addEventListener("reset", () =&gt; {
           Customize segment labels such as <code>month-label</code>, <code>day-label</code>, and
           <code>hour-label</code> when localization or additional context is needed. Use
           <code>datepicker-label</code> and <code>timepicker-label</code> to name the picker buttons. The field also
-          exposes labels for picker confirmation, dismissal, calendar navigation, and timepicker controls.
+          exposes labels for picker confirmation, dismissal, calendar navigation, and timepicker controls. The calendar
+          announces range endpoint descriptions and descriptions returned by the <code>specialDateLabel</code>
+          callback. Special-date highlighting alone does not affect selection or availability.
         </p>
 
         <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
@@ -1015,8 +1023,10 @@ replacementForm.addEventListener("reset", () =&gt; {
           Register date field messages to translate its action labels. Its nested
           <a href="date-input.html">Date Input</a>, <a href="datepicker.html">Datepicker</a>,
           <a href="calendar.html">Calendar</a>, and <a href="timepicker.html">Timepicker</a> use their own registered
-          messages. Explicit label attributes and properties take precedence. Remove an attribute or set its property
-          to <code>null</code> to restore its translated label.
+          messages. The nested calendar's messages include range endpoint descriptions and the generic special-date
+          description. Descriptions returned by <code>specialDateLabel</code> are supplied by the application, so
+          localize those values there. Explicit label attributes and properties take precedence. Remove an attribute or
+          set its property to <code>null</code> to restore its translated label.
         </p>
         <m3e-card variant="outlined" class="example">
           <pre slot="content">

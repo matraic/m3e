@@ -131,10 +131,12 @@ Set `blackoutDates` to a predicate that disables dates. Provide a picker with id
 document.querySelector("#blackout-dates").blackoutDates = (date) => isWeekend(date);
 ```
 
-Set `specialDates` to a predicate that highlights dates. Provide a picker with id `special-dates` and an `isHoliday(date)` function that returns a boolean. Run the script after the element is available and upgraded.
+Set `specialDates` to identify dates to highlight and `specialDateLabel` to provide date-specific accessible descriptions. Dates without a custom description use the localized generic description.
 
 ```js
-document.querySelector("#special-dates").specialDates = (date) => isHoliday(date);
+const picker = document.querySelector("#special-dates");
+picker.specialDates = (date) => isHoliday(date);
+picker.specialDateLabel = (date) => (isHoliday(date) ? "Public holiday" : null);
 ```
 
 ## 📖 API Reference

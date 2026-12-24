@@ -168,15 +168,19 @@ import { defaultDateFieldMessages } from "./DateFieldMessages";
  * ```
  *
  * @example
- * Set `specialDates` to highlight dates in the calendar.
+ * Set `specialDates` to identify dates to highlight and `specialDateLabel` to
+ * provide date-specific accessible descriptions. Dates without a custom
+ * description use the localized "Special date" fallback.
  *
  * ```html
  * <m3e-date-field id="special-dates" label="Date" datepicker-start-at="2026-01-15"></m3e-date-field>
  * ```
  *
  * ```js
- * document.querySelector("#special-dates").specialDates = (date) =>
- *   date.getFullYear() === 2026 && date.getMonth() === 0 && date.getDate() === 20;
+ * const dateField = document.querySelector("#special-dates");
+ * dateField.specialDates = (date) => date.getFullYear() === 2026 && date.getMonth() === 0 && date.getDate() === 20;
+ * dateField.specialDateLabel = (date) =>
+ *   date.getFullYear() === 2026 && date.getMonth() === 0 && date.getDate() === 20 ? "Public holiday" : null;
  * ```
  *
  * @example
@@ -555,6 +559,13 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
    * @default null
    */
   @property({ attribute: false }) specialDates: ((date: Date) => boolean) | null = null;
+
+  /**
+   * A function that returns an accessible description for a special date.
+   * Return `null` to use the localized generic description.
+   * @default null
+   */
+  @property({ attribute: false }) specialDateLabel: ((date: Date) => string | null) | null = null;
 
   /**
    * The timepicker's layout orientation.
@@ -1053,7 +1064,10 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
       this._input.minTime = this.minTime;
       this._input.maxTime = this.maxTime;
     }
-    if (this._datepicker) this._datepicker.specialDates = this.specialDates;
+    if (this._datepicker) {
+      this._datepicker.specialDates = this.specialDates;
+      this._datepicker.specialDateLabel = this.specialDateLabel;
+    }
     this.#syncValidity();
     if (this._secretEnabled && this._input) {
       const input = this._input;

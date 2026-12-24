@@ -62,6 +62,13 @@ Feature: Date field
       When the application updates a date field picker label
       Then the timepicker displays the updated label
 
+    Scenario: Special-date descriptions are forwarded to the calendar
+      Given a datetime field with special dates
+      When the date field renders
+      And the date field marks "2026-01-20" as special with label "Holiday"
+      And the user opens the date field calendar
+      Then the date field calendar item "January 20, 2026" has description "Holiday"
+
     Scenario: The modal calendar displays its localized header
       Given a datetime field with localized picker labels
       When the date field renders

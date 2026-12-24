@@ -23,6 +23,9 @@ export interface CalendarMessages {
 
   /** A description for the last date in a selected range. */
   rangeEnd?: string;
+
+  /** A description for a special date without a custom description. */
+  specialDate?: string;
 }
 
 /**
@@ -47,6 +50,7 @@ export function isCalendarMessages(value: unknown): value is CalendarMessages {
     "nextMultiYear" in value &&
     typeof value.nextMultiYear === "string" &&
     (!("rangeStart" in value) || typeof value.rangeStart === "string") &&
-    (!("rangeEnd" in value) || typeof value.rangeEnd === "string")
+    (!("rangeEnd" in value) || typeof value.rangeEnd === "string") &&
+    (!("specialDate" in value) || typeof value.specialDate === "string")
   );
 }
