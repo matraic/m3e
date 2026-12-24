@@ -17,7 +17,8 @@ import {
 
 import { SelectionManager, selectionManager, M3eInteractivityChecker } from "@m3e/web/core/a11y";
 import { directionality, SupportsDirectionality } from "@m3e/web/core/bidi";
-import { M3eSlideGroupElement } from "@m3e/web/slide-group";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
+import { defaultSlideGroupMessages, M3eSlideGroupElement } from "@m3e/web/slide-group";
 import { GestureInput } from "@m3e/web/gestures";
 import { SwipeGestureDetail } from "@m3e/web/gestures/swipe";
 
@@ -344,6 +345,10 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
 
 
   /** @private */ #directionalitySubscription?: () => void;
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "slideGroup", {
+    language: "en",
+    messages: defaultSlideGroupMessages,
+  });
   /** @private */ @query(".tablist") private readonly _tablist!: M3eSlideGroupElement;
   /** @private */ @state() _selectedIndex: number | null = null;
   /** @private */ readonly #swipeInputFilter = (input: GestureInput) =>
@@ -425,13 +430,25 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
    * The accessible label given to the button used to move to the previous page.
    * @default "Previous page"
    */
-  @property({ attribute: "previous-page-label" }) previousPageLabel = "Previous page";
+  @property({ attribute: "previous-page-label" })
+  get previousPageLabel(): string {
+    return this.#translation.message("previousPage");
+  }
+  set previousPageLabel(value: string | null) {
+    this.#translation.setOverride("previousPage", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the next page.
    * @default "Next page"
    */
-  @property({ attribute: "next-page-label" }) nextPageLabel = "Next page";
+  @property({ attribute: "next-page-label" })
+  get nextPageLabel(): string {
+    return this.#translation.message("nextPage");
+  }
+  set nextPageLabel(value: string | null) {
+    this.#translation.setOverride("nextPage", value);
+  }
 
   /**
    * Whether to disable swipe gestures for switching tabs.
@@ -567,8 +584,8 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
     return html`<m3e-slide-group
       class="tablist"
       threshold="8"
-      previous-page-label="${this.previousPageLabel}"
-      next-page-label="${this.nextPageLabel}"
+      previous-page-label="${ifDefined(this.#translation.override("previousPage"))}"
+      next-page-label="${ifDefined(this.#translation.override("nextPage"))}"
       ?disabled="${this.disablePagination === "auto"
         ? matchMedia("(hover: none) and (pointer: coarse)").matches
         : this.disablePagination}"

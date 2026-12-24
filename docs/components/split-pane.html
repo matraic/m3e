@@ -297,6 +297,32 @@
           </li>
         </ul>
 
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Register <code>splitPane</code> messages to translate the resize handle label and its value text. An explicit
+          <code>label</code> attribute or property and a custom <code>valueFormatter</code> take precedence. Remove the
+          label attribute or set the property to <code>null</code> to restore the translated label.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  splitPane: {
+    resize: &quot;Redimensionner&quot;,
+    equal: &quot;Volets de taille égale&quot;,
+    leftCollapsed: &quot;Volet gauche fermé&quot;,
+    rightCollapsed: &quot;Volet droit fermé&quot;,
+    topCollapsed: &quot;Volet supérieur fermé&quot;,
+    bottomCollapsed: &quot;Volet inférieur fermé&quot;,
+    horizontal: (left, right) =&gt; `Gauche ${left} %, droite ${right} %`,
+    vertical: (top, bottom) =&gt; `Haut ${top} %, bas ${bottom} %`,
+  },
+});</pre
+          >
+        </m3e-card>
+        <p>See <a href="../getting-started/internationalization.html">Internationalization</a> for registration guidance.</p>
+
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>
           The <code>@m3e/web</code> package uses
@@ -337,6 +363,7 @@
       &quot;@lit/reactive-element/&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/&quot;,
       &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
       &quot;@m3e/web/core/bidi&quot;: &quot;/node_modules/@m3e/web/dist/core-bidi.js&quot;,
+      &quot;@m3e/web/core/i18n&quot;: &quot;/node_modules/@m3e/web/dist/core-i18n.js&quot;,
       &quot;@m3e/web/core/layout&quot;: &quot;/node_modules/@m3e/web/dist/core-layout.js&quot;,
       &quot;@m3e/web/gestures&quot;: &quot;/node_modules/@m3e/web/dist/gestures.js&quot;,
       &quot;@m3e/web/gestures/pan&quot;: &quot;/node_modules/@m3e/web/dist/gestures-pan.js&quot;,

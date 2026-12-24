@@ -9,6 +9,7 @@ import {
   commaSeparatedStringConverter,
   ConstraintValidation,
   customElement,
+  defaultValidationMessageLanguage,
   Dirty,
   Disabled,
   defaultValue,
@@ -22,11 +23,25 @@ import {
   SlotContentController,
   getTextContent,
   validate,
+  validationMessageLanguage,
   waitForUpdate,
 } from "@m3e/web/core";
 
 import { FormFieldLightDomStyle, FormFieldPresentation } from "@m3e/web/form-field";
-import { AutocompleteFilterMode, AutocompleteQueryEventDetail } from "@m3e/web/autocomplete";
+import {
+  defaultInvalidValueMessage,
+  LocaleController,
+  LocalizedConstraintValidation,
+  TranslationController,
+} from "@m3e/web/core/i18n";
+
+import {
+  AutocompleteFilterMode,
+  AutocompleteQueryEventDetail,
+  defaultAutocompleteMessages,
+  M3eAutocompleteElement,
+} from "@m3e/web/autocomplete";
+
 import { M3eOptionElement } from "@m3e/web/option";
 import { InputChipSetChangeEventDetail, M3eInputChipElement, M3eInputChipSetElement } from "@m3e/web/chips";
 
@@ -390,7 +405,15 @@ import "@m3e/web/icon-button";
 @customElement("m3e-combobox")
 export class M3eComboboxElement extends FormFieldPresentation(
   Required(
-    ReadOnly(Dirty(Touched(ConstraintValidation(FormAssociated(Disabled(AttachInternals(LitElement), true, false)))))),
+    ReadOnly(
+      Dirty(
+        Touched(
+          LocalizedConstraintValidation(
+            ConstraintValidation(FormAssociated(Disabled(AttachInternals(LitElement), true, false))),
+          ),
+        ),
+      ),
+    ),
     false,
   ),
 ) {
@@ -445,6 +468,18 @@ export class M3eComboboxElement extends FormFieldPresentation(
   /** @private */ #optionValues = new Set<string>();
   /** @private */ #editing = false;
   /** @private */ #clearing = false;
+  /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "combobox", {
+    language: "en",
+    messages: { clear: "Clear" },
+  });
+  /** @private */ readonly #autocompleteTranslation = new TranslationController(this, this.#locale, "autocomplete", {
+    language: "en",
+    messages: defaultAutocompleteMessages,
+  });
+  /** @private */ #resultsLabel?: string | ((count: number) => string);
+  /** @private */ #resultsTarget?: M3eAutocompleteElement;
+  /** @private */ #forwardedResults?: string | ((count: number) => string);
   /** @private */ readonly #keyDownHandler = (e: KeyboardEvent) => this.#handleKeyDown(e);
 
   constructor() {
@@ -532,7 +567,13 @@ export class M3eComboboxElement extends FormFieldPresentation(
    * The accessible label of the clear button.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /**
    * Maximum number of chips displayed when not focused. All chips are displayed while focused.
@@ -610,20 +651,41 @@ export class M3eComboboxElement extends FormFieldPresentation(
    * The text announced and presented when loading options.
    * @default "Loading..."
    */
-  @property({ attribute: "loading-label" }) loadingLabel = "Loading...";
+  @property({ attribute: "loading-label" })
+  get loadingLabel(): string {
+    return this.#autocompleteTranslation.message("loading");
+  }
+  set loadingLabel(value: string | null) {
+    this.#autocompleteTranslation.setOverride("loading", value);
+  }
 
   /**
    * The text announced and presented when no options are available for the current term.
    * @default "No options"
    */
-  @property({ attribute: "no-data-label" }) noDataLabel = "No options";
+  @property({ attribute: "no-data-label" })
+  get noDataLabel(): string {
+    return this.#autocompleteTranslation.message("noData");
+  }
+  set noDataLabel(value: string | null) {
+    this.#autocompleteTranslation.setOverride("noData", value);
+  }
 
   /**
    * The text announced when available options change for the current term.
    * @default (count) => `${count} options`
    */
-  @property({ attribute: "results-label" }) resultsLabel: string | ((count: number) => string) = (count) =>
-    `${count} options`;
+  @property({ attribute: "results-label" })
+  get resultsLabel(): string | ((count: number) => string) {
+    return (
+      this.#resultsLabel ?? ((count) => this.#autocompleteTranslation.message("results")(count, this.#locale.locale))
+    );
+  }
+  set resultsLabel(value: string | ((count: number) => string) | null) {
+    const old = this.#resultsLabel;
+    this.#resultsLabel = value ?? undefined;
+    this.requestUpdate("resultsLabel", old);
+  }
 
   /**
    * The selected value(s).
@@ -750,14 +812,20 @@ export class M3eComboboxElement extends FormFieldPresentation(
       this.#applyValueChange();
     }
 
-    if (_changedProperties.has("error") || _changedProperties.has("errorText")) {
+    if (_changedProperties.has("error") || _changedProperties.has("errorText") || (this.error && !this.errorText)) {
       if (this.error || _changedProperties.get("error") === true) {
-        this.setCustomValidity(this.error ? this.errorText || "Invalid value." : "");
+        this.setCustomValidity(this.error ? this.errorText || this.#defaultError : "");
       }
     }
 
     this.#syncValidity();
     this.#syncLabels();
+    const autocomplete = this.shadowRoot?.querySelector("m3e-autocomplete");
+    if (autocomplete && (autocomplete !== this.#resultsTarget || this.#resultsLabel !== this.#forwardedResults)) {
+      autocomplete.resultsLabel = this.#resultsLabel ?? null;
+      this.#resultsTarget = autocomplete;
+      this.#forwardedResults = this.#resultsLabel;
+    }
   }
 
   /** @inheritdoc */
@@ -779,10 +847,23 @@ export class M3eComboboxElement extends FormFieldPresentation(
         <slot name="suffix" slot="suffix"></slot>
         <slot name="hint" slot="hint">${this.hintText}</slot>
         <slot name="error" slot="error"
-          >${this.error ? this.errorText || "Invalid value." : this.errorText || this.validationMessage}</slot
+          ><span lang=${ifDefined(this.#errorLanguage)}
+            >${this.error ? this.errorText || this.#defaultError : this.errorText || this.validationMessage}</span
+          ></slot
         >
       </m3e-form-field>
       ${this.#renderAutocomplete()}`;
+  }
+
+  /** @private */
+  get #defaultError(): string {
+    return this[defaultInvalidValueMessage];
+  }
+
+  /** @private */
+  get #errorLanguage(): string | undefined {
+    if (this.errorText) return undefined;
+    return this.error ? this[defaultValidationMessageLanguage]("customError") : this[validationMessageLanguage];
   }
 
   /** @private */
@@ -848,16 +929,19 @@ export class M3eComboboxElement extends FormFieldPresentation(
         ?hide-no-data="${this.hideNoData}"
         ?hide-loading="${this.hideLoading}"
         ?hide-selection-indicator="${this.hideSelectionIndicator}"
-        no-data-label="${this.noDataLabel}"
-        loading-label="${this.loadingLabel}"
+        no-data-label=${ifDefined(this.#autocompleteTranslation.override("noData"))}
+        loading-label=${ifDefined(this.#autocompleteTranslation.override("loading"))}
         .filter=${this.filter}
-        .resultsLabel=${this.resultsLabel}
         @toggle=${this.#handleToggle}
         @query=${this.#handleAutocompleteQuery}
         @change=${this.#handleAutocompleteChange}
       >
-        <slot name="no-data" slot="no-data">${this.noDataLabel}</slot>
-        <slot name="loading" slot="loading">${this.loadingLabel}</slot>
+        <slot name="no-data" slot="no-data"
+          ><span lang=${ifDefined(this.#autocompleteTranslation.language("noData"))}>${this.noDataLabel}</span></slot
+        >
+        <slot name="loading" slot="loading"
+          ><span lang=${ifDefined(this.#autocompleteTranslation.language("loading"))}>${this.loadingLabel}</span></slot
+        >
         <slot @slotchange=${this.#applyValueChange}></slot>
       </m3e-autocomplete>`,
     );
@@ -871,6 +955,7 @@ export class M3eComboboxElement extends FormFieldPresentation(
     return html`<m3e-icon-button
       slot="suffix"
       aria-label=${this.clearLabel}
+      lang=${ifDefined(this.#translation.language("clear"))}
       @pointerdown=${this.#handleClearPointerDown}
       @click=${this.clear}
     >

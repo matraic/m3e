@@ -10,9 +10,11 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues, unsafeCSS } from "lit";
 import { property } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import { AttachInternals, customElement, DesignToken, prefersReducedMotion, Role } from "@m3e/web/core";
 import { SupportsDirectionality } from "@m3e/web/core/bidi";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import type { M3eSelectElement } from "@m3e/web/select";
 import type { FormFieldVariant } from "@m3e/web/form-field";
 
@@ -23,6 +25,7 @@ import "@m3e/web/icon-button";
 import "@m3e/web/tooltip";
 
 import { PaginatorPageEventDetail } from "./PaginatorPageEventDetail";
+import { defaultPaginatorMessages } from "./PaginatorMessages";
 import { M3eOptionElement } from "@m3e/web/option";
 
 /**
@@ -185,19 +188,12 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
 
   /** @private */ private static __nextId = 0;
   /** @private */ readonly #pageSizeLabelId = `m3e-paginator-page-size-label-${M3ePaginatorElement.__nextId++}`;
+  /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "paginator", {
+    language: "en",
+    messages: defaultPaginatorMessages,
+  });
   /** @private */ #selectOpen = false;
-
-  /** @private */
-  readonly #defaultRangeLabelFormatter = (pageIndex: number, pageSize: number | "all", length: number): string => {
-    length = Math.max(length, 0);
-
-    if (pageSize === "all") return "";
-    if (length === 0 || pageSize <= 0) return `0 of ${length}`;
-
-    const startIndex = pageIndex * pageSize;
-    const endIndex = startIndex < length ? Math.min(startIndex + pageSize, length) : startIndex + pageSize;
-    return `${startIndex + 1} - ${endIndex} of ${length}`;
-  };
 
   /**
    * Whether the element is disabled.
@@ -246,31 +242,61 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
    * The label for the page size selector.
    * @default "Items per page:"
    */
-  @property({ attribute: "items-per-page-label" }) itemsPerPageLabel = "Items per page:";
+  @property({ attribute: "items-per-page-label" })
+  get itemsPerPageLabel(): string {
+    return this.#translation.message("itemsPerPage");
+  }
+  set itemsPerPageLabel(value: string | null) {
+    this.#translation.setOverride("itemsPerPage", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the previous page.
    * @default "Previous page"
    */
-  @property({ attribute: "previous-page-label" }) previousPageLabel = "Previous page";
+  @property({ attribute: "previous-page-label" })
+  get previousPageLabel(): string {
+    return this.#translation.message("previousPage");
+  }
+  set previousPageLabel(value: string | null) {
+    this.#translation.setOverride("previousPage", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the next page.
    * @default "Next page"
    */
-  @property({ attribute: "next-page-label" }) nextPageLabel = "Next page";
+  @property({ attribute: "next-page-label" })
+  get nextPageLabel(): string {
+    return this.#translation.message("nextPage");
+  }
+  set nextPageLabel(value: string | null) {
+    this.#translation.setOverride("nextPage", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the first page.
    * @default "First page"
    */
-  @property({ attribute: "first-page-label" }) firstPageLabel = "First page";
+  @property({ attribute: "first-page-label" })
+  get firstPageLabel(): string {
+    return this.#translation.message("firstPage");
+  }
+  set firstPageLabel(value: string | null) {
+    this.#translation.setOverride("firstPage", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the last page.
    * @default "Last page"
    */
-  @property({ attribute: "last-page-label" }) lastPageLabel = "Last page";
+  @property({ attribute: "last-page-label" })
+  get lastPageLabel(): string {
+    return this.#translation.message("lastPage");
+  }
+  set lastPageLabel(value: string | null) {
+    this.#translation.setOverride("lastPage", value);
+  }
 
   /**
    * The appearance variant of the page size field.
@@ -415,8 +441,16 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
   /** @private */
   #renderPageSize(): unknown {
     const sizes = this.#parsePageSizes();
+    const { language, messages } = this.#translation.value;
     return html`<div class="page-size" ?hidden="${this.hidePageSize}">
-      <div id="${this.#pageSizeLabelId}" class="items-per-page-label" aria-live="polite">${this.itemsPerPageLabel}</div>
+      <div
+        id="${this.#pageSizeLabelId}"
+        class="items-per-page-label"
+        aria-live="polite"
+        lang="${ifDefined(this.#translation.language("itemsPerPage"))}"
+      >
+        ${this.itemsPerPageLabel}
+      </div>
       <m3e-form-field class="form-field" variant="${this.pageSizeVariant}" hide-subscript="always">
         <m3e-select
           class="select"
@@ -428,8 +462,12 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
         >
           ${sizes.map(
             (x) =>
-              html`<m3e-option value="${x}" ?selected="${x === this.pageSize}">
-                ${x === "all" ? "All" : x}
+              html`<m3e-option
+                value="${x}"
+                ?selected="${x === this.pageSize}"
+                lang="${ifDefined(x === "all" ? language : undefined)}"
+              >
+                ${x === "all" ? messages.all : x}
               </m3e-option>`,
           )}
         </m3e-select>
@@ -452,14 +490,38 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
 
   /** @private */
   #renderRangeActions(): unknown {
-    const rangeLabelFormatter = this.rangeLabelFormatter ?? this.#defaultRangeLabelFormatter;
+    const { language, messages } = this.#translation.value;
+    let range: string;
+
+    if (this.rangeLabelFormatter) {
+      range = this.rangeLabelFormatter(this.pageIndex, this.pageSize, this.length);
+    } else if (this.pageSize === "all") {
+      range = "";
+    } else {
+      const length = Math.max(this.length, 0);
+      let start: number;
+      let end: number;
+
+      if (length === 0 || this.pageSize <= 0) {
+        start = 0;
+        end = 0;
+      } else {
+        const startIndex = this.pageIndex * this.pageSize;
+        start = startIndex + 1;
+        end = startIndex < length ? Math.min(startIndex + this.pageSize, length) : startIndex + this.pageSize;
+      }
+
+      range = messages.range(start, end, length, this.#locale.locale);
+    }
+
     return html`<div class="range-actions" ?hidden="${this.pageSize === "all"}">
-      <div class="range-label">${rangeLabelFormatter(this.pageIndex, this.pageSize, this.length)}</div>
+      <div class="range-label" lang="${ifDefined(this.rangeLabelFormatter ? undefined : language)}">${range}</div>
       ${!this.showFirstLastButtons
         ? nothing
         : html`<m3e-icon-button
               id="firstPageButton"
               aria-label="${this.firstPageLabel}"
+              lang="${ifDefined(this.#translation.language("firstPage"))}"
               ?disabled="${this.disabled || !this.hasPreviousPage}"
               @click=${this.firstPage}
             >
@@ -469,10 +531,16 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
                 </svg>
               </slot>
             </m3e-icon-button>
-            <m3e-tooltip for="firstPageButton" position="above">${this.firstPageLabel}</m3e-tooltip>`}
+            <m3e-tooltip
+              for="firstPageButton"
+              position="above"
+              lang="${ifDefined(this.#translation.language("firstPage"))}"
+              >${this.firstPageLabel}</m3e-tooltip
+            >`}
       <m3e-icon-button
         id="previousPageButton"
         aria-label="${this.previousPageLabel}"
+        lang="${ifDefined(this.#translation.language("previousPage"))}"
         ?disabled="${this.disabled || !this.hasPreviousPage}"
         @click=${this.previousPage}
       >
@@ -482,10 +550,16 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
           </svg>
         </slot>
       </m3e-icon-button>
-      <m3e-tooltip for="previousPageButton" position="above">${this.previousPageLabel}</m3e-tooltip>
+      <m3e-tooltip
+        for="previousPageButton"
+        position="above"
+        lang="${ifDefined(this.#translation.language("previousPage"))}"
+        >${this.previousPageLabel}</m3e-tooltip
+      >
       <m3e-icon-button
         id="nextPageButton"
         aria-label="${this.nextPageLabel}"
+        lang="${ifDefined(this.#translation.language("nextPage"))}"
         ?disabled="${this.disabled || !this.hasNextPage}"
         @click=${this.nextPage}
       >
@@ -495,12 +569,18 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
           </svg>
         </slot>
       </m3e-icon-button>
-      <m3e-tooltip for="nextPageButton" position="above">${this.nextPageLabel}</m3e-tooltip>
+      <m3e-tooltip
+        for="nextPageButton"
+        position="above"
+        lang="${ifDefined(this.#translation.language("nextPage"))}"
+        >${this.nextPageLabel}</m3e-tooltip
+      >
       ${!this.showFirstLastButtons
         ? nothing
         : html`<m3e-icon-button
               id="lastPageButton"
               aria-label="${this.lastPageLabel}"
+              lang="${ifDefined(this.#translation.language("lastPage"))}"
               ?disabled="${this.disabled || !this.hasNextPage}"
               @click=${this.lastPage}
             >
@@ -510,7 +590,12 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
                 </svg>
               </slot>
             </m3e-icon-button>
-            <m3e-tooltip for="lastPageButton" position="above">${this.lastPageLabel}</m3e-tooltip>`}
+            <m3e-tooltip
+              for="lastPageButton"
+              position="above"
+              lang="${ifDefined(this.#translation.language("lastPage"))}"
+              >${this.lastPageLabel}</m3e-tooltip
+            >`}
     </div>`;
   }
 

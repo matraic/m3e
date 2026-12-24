@@ -4,6 +4,11 @@ import type { M3eSwitchElement } from "@m3e/web/switch";
 
 import { expect, test as componentTest } from "../fixtures";
 import { setSurroundingDirection } from "../directionality";
+import {
+  frenchValidationMessages,
+  registerFrenchTranslations,
+  validationTranslationsSetup,
+} from "../validation-translations";
 import { SwitchHarness } from "./switch.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -12,6 +17,20 @@ export const test = mergeTests(componentTest, bddTest).extend<{
   switchControl: async ({ page, render }, use) => use(new SwitchHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("a switch using French validation", async ({ render }) => {
+  await render('<m3e-switch lang="fr"></m3e-switch>', undefined, validationTranslationsSetup);
+});
+Then("the switch required validation message is {string}", async ({ page }, message: string) =>
+  expect
+    .poll(() =>
+      page.locator("m3e-switch").evaluate((element: M3eSwitchElement) => element.validationMessages.valueMissing),
+    )
+    .toBe(message),
+);
+When("French switch validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, { validation: frenchValidationMessages }),
+);
 
 Given("a switch wrapped in its Wi-Fi label", ({ switchControl }) => {
   switchControl.markup = '<label>Wi-Fi <m3e-switch aria-label="Wi-Fi"></m3e-switch></label>';

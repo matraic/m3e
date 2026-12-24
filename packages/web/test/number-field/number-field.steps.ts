@@ -1,9 +1,11 @@
 import { mergeTests, type Page } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
+import type { M3eNumberFieldElement } from "@m3e/web/number-field";
 
 import { expect, test as componentTest } from "../fixtures";
 import { AutofillHarness } from "../autofill/autofill.harness";
 import { ImplicitSubmissionHarness } from "../implicit-submission.harness";
+import { validationTranslationsSetup, type TranslationWindow } from "../validation-translations";
 import { NumberFieldHarness } from "./number-field.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -20,6 +22,33 @@ const { Given, When, Then } = createBdd(test);
 async function setBrowserLanguage(page: Page, language: string): Promise<void> {
   await page.evaluate((value) => Object.defineProperty(navigator, "language", { configurable: true, value }), language);
 }
+
+Given("a French number field with excessive precision", async ({ page, render }) => {
+  await render(
+    '<m3e-number-field lang="fr" label="Amount" precision="2" step="any" value="1.234"></m3e-number-field>',
+    undefined,
+    validationTranslationsSetup,
+  );
+  await page.locator("m3e-number-field").evaluate((element: M3eNumberFieldElement) => element.checkValidity());
+});
+Then(
+  "the number field validation error is {string} in language {string}",
+  async ({ page }, message: string, lang: string) => {
+    const error = page.locator("m3e-number-field m3e-form-field .error span");
+    await expect(error).toHaveText(message);
+    await expect(error).toHaveAttribute("lang", lang);
+  },
+);
+When("French number field validation messages are registered", async ({ page }) =>
+  page.evaluate(() => {
+    (globalThis as TranslationWindow).registerValidationTranslations("fr", {
+      numberFieldValidation: {
+        badInput: "Saisissez un nombre.",
+        precision: (precision: number) => `Au plus ${precision} décimales.`,
+      },
+    });
+  }),
+);
 
 Given("a number field with an initial value in a form", ({ numberField }) => {
   numberField.markup = `<form><m3e-number-field name="quantity" label="Quantity" value="2.5"></m3e-number-field></form>`;

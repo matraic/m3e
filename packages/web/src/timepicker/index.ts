@@ -2,6 +2,7 @@ export * from "./TimepickerDialElement";
 export * from "./TimepickerElement";
 export * from "./TimepickerFormat";
 export * from "./TimepickerInputElement";
+export * from "./TimepickerMessages";
 export * from "./TimepickerMode";
 export * from "./TimepickerOrientation";
 export * from "./TimepickerPeriod";

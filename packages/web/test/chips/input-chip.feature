@@ -1,6 +1,26 @@
 Feature: Input chips and input chip sets
   Input chip sets expose a keyboard-accessible grid for adding and removing discrete values.
 
+  Scenario: A required input chip set uses registered validation messages
+
+    Given a required input chip set using French validation
+    Then the input chip set validation message is "This field is required."
+    When French input chip set validation messages are registered
+    Then the input chip set validation message is "Champ obligatoire."
+
+  Scenario: Existing and newly added chips use registered removal labels
+    Given a French input chip set with a removable chip
+    When the localized input chips render
+    Then the input chip button "Remove" uses language "en"
+    When French input chip translations are registered
+    Then the input chip button "Supprimer" uses language "fr"
+    When the user enters input chip value "New"
+    Then 2 input chip buttons named "Supprimer" use language "fr"
+    When the first chip removal label is overridden
+    Then the input chip button "Delete" has no explicit language
+    When the first chip removal label override is removed
+    Then 2 input chip buttons named "Supprimer" use language "fr"
+
   Rule: Removal and input preserve existing behavior
 
     Scenario: A labeled remove button removes its chip and emits remove

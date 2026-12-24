@@ -11,11 +11,34 @@ import { isLabelledMixin, updateLabels } from "./Labelled";
 /** Maps validity state flags to validation messages. */
 export type ValidationMessages = Record<keyof ValidityStateFlags, string | ((element: HTMLElement) => string)>;
 
+/** @internal */
+export const defaultValidationMessageValues = {
+  valueMissing: "This field is required.",
+  typeMismatch: "The value is not in the correct format.",
+  patternMismatch: "The value does not match the required pattern.",
+  tooLong: "The value is too long.",
+  tooShort: "The value is too short.",
+  rangeUnderflow: "The value is too small.",
+  rangeOverflow: "The value is too large.",
+  stepMismatch: "The value is not a valid step.",
+  badInput: "The value is invalid.",
+  customError: "The value is invalid.",
+} satisfies ValidationMessages;
+
 /** A symbol through which a "Form Associated" custom element validates its current state. */
 export const validate = Symbol("validate");
 
 /** A symbol through which a "Form Associated" custom element provides default validation messages. */
 export const defaultValidationMessages = Symbol("defaultValidationMessages");
+
+/** @internal */
+export const defaultValidationMessageLanguage = Symbol("defaultValidationMessageLanguage");
+
+/** @internal */
+export const validationMessageLanguage = Symbol("validationMessageLanguage");
+
+/** @internal */
+export const validationMessageChanged = "m3e-validation-message-change";
 
 /** Defines functionality for a "Form Associated" custom element that supports constraint validation. */
 export interface ConstraintValidationMixin extends FormAssociatedMixin {
@@ -33,6 +56,12 @@ export interface ConstraintValidationMixin extends FormAssociatedMixin {
 
   /** Default validation messages mapped to individual error types. */
   readonly [defaultValidationMessages]: Readonly<ValidationMessages>;
+
+  /** @internal */
+  readonly [validationMessageLanguage]: string | undefined;
+
+  /** @internal */
+  [defaultValidationMessageLanguage](key: keyof ValidationMessages): string | undefined;
 
   /**
    * Validates the current state of the control.
@@ -81,6 +110,7 @@ export function isConstraintValidationMixin(value: unknown): value is Constraint
 const _updateValidity = Symbol("_updateValidity");
 const _validityMessage = Symbol("_validityMessage");
 const _validationMessages = Symbol("_validationMessages");
+const _validationReady = Symbol("_validationReady");
 
 /**
  * Mixin to augment an element with "Form Associated" behavior that supports constraint validation.
@@ -94,6 +124,9 @@ export function ConstraintValidation<T extends Constructor<LitElement & FormAsso
   abstract class _ConstraintValidation extends base implements ConstraintValidationMixin {
     /** @private */ private [_validityMessage]?: string;
     /** @private */ private [_validationMessages]: Partial<ValidationMessages> = {};
+    /** @private */ #lastMessage = "";
+    /** @private */ #lastMessageLanguage?: string;
+    /** @private */ private [_validationReady] = true;
 
     /** Whether the element is a submittable element that is a candidate for constraint validation. */
     get willValidate(): boolean {
@@ -114,18 +147,18 @@ export function ConstraintValidation<T extends Constructor<LitElement & FormAsso
 
     /** Default validation messages mapped to individual error types. */
     get [defaultValidationMessages](): Readonly<ValidationMessages> {
-      return {
-        valueMissing: "This field is required.",
-        typeMismatch: "The value is not in the correct format.",
-        patternMismatch: "The value does not match the required pattern.",
-        tooLong: "The value is too long.",
-        tooShort: "The value is too short.",
-        rangeUnderflow: "The value is too small.",
-        rangeOverflow: "The value is too large.",
-        stepMismatch: "The value is not a valid step.",
-        badInput: "The value is invalid.",
-        customError: "The value is invalid.",
-      };
+      return { ...defaultValidationMessageValues };
+    }
+
+    /** @internal */
+    [defaultValidationMessageLanguage](key: keyof ValidationMessages): string | undefined {
+      return key in defaultValidationMessageValues ? "en" : undefined;
+    }
+
+    /** @internal */
+    get [validationMessageLanguage](): string | undefined {
+      this[_updateValidity]();
+      return this.#lastMessageLanguage;
     }
 
     /** Validation messages mapped to individual error types. */
@@ -181,7 +214,7 @@ export function ConstraintValidation<T extends Constructor<LitElement & FormAsso
     /** @inheritdoc */
     override requestUpdate(name?: PropertyKey, oldValue?: unknown, options?: PropertyDeclaration): void {
       super.requestUpdate(name, oldValue, options);
-      this[_updateValidity]();
+      if (this[_validationReady]) this[_updateValidity]();
     }
 
     /** @inheritdoc */
@@ -208,6 +241,14 @@ export function ConstraintValidation<T extends Constructor<LitElement & FormAsso
       if (isLabelledMixin(this)) {
         this[updateLabels]?.();
       }
+
+      const language =
+        validity?.customError && this[_validityMessage] ? undefined : this._getValidityMessageLanguage(validity);
+      if (validityMessage !== this.#lastMessage || language !== this.#lastMessageLanguage) {
+        this.#lastMessage = validityMessage;
+        this.#lastMessageLanguage = language;
+        this.dispatchEvent(new Event(validationMessageChanged));
+      }
     }
 
     /** @private */
@@ -224,6 +265,22 @@ export function ConstraintValidation<T extends Constructor<LitElement & FormAsso
       }
 
       return "";
+    }
+
+    /** @private */
+    private _getValidityMessageLanguage(flags?: ValidityStateFlags): string | undefined {
+      if (flags) {
+        const messages = this.validationMessages;
+        for (const key in flags) {
+          const name = key as keyof ValidationMessages;
+          if (flags[name] && (typeof messages[name] === "string" || typeof messages[name] === "function")) {
+            return this[_validationMessages]?.[name] === undefined
+              ? this[defaultValidationMessageLanguage](name)
+              : undefined;
+          }
+        }
+      }
+      return undefined;
     }
   }
 

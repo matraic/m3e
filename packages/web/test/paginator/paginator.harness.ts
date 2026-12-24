@@ -5,10 +5,11 @@ export class PaginatorHarness {
   readonly attributes = new Map<string, string>();
   content = "";
   direction: "ltr" | "rtl" | undefined;
+  scopeLanguage?: string;
 
   constructor(
     readonly page: Page,
-    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl") => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get paginator() {
@@ -30,9 +31,14 @@ export class PaginatorHarness {
     if (label) this.attributes.set("aria-label", label);
   }
 
-  async render() {
+  async render(setupScript?: string) {
     const attributes = [...this.attributes].map(([name, value]) => (value === "" ? name : `${name}="${value}"`));
-    await this.renderFixture(`<m3e-paginator ${attributes.join(" ")}>${this.content}</m3e-paginator>`, this.direction);
+    const markup = `<m3e-paginator ${attributes.join(" ")}>${this.content}</m3e-paginator>`;
+    await this.renderFixture(
+      this.scopeLanguage ? `<div lang="${this.scopeLanguage}">${markup}</div>` : markup,
+      this.direction,
+      setupScript,
+    );
   }
 
   setPageSize(value: number | "all") {

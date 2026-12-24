@@ -202,12 +202,6 @@ document.querySelector(&quot;#special-dates&quot;).specialDates = (date) =&gt; i
           >
         </m3e-card>
 
-        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
-        <p>
-          <code>m3e-calendar</code> uses the Gregorian calendar, and all date formatting is handled by the browser's
-          <code>Intl</code> APIs based on the active locale.
-        </p>
-
         <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
         <p>
           The calendar is fully accessible and exposes clear semantics for assistive technologies. The header contains
@@ -237,6 +231,36 @@ document.querySelector(&quot;#special-dates&quot;).specialDates = (date) =&gt; i
             range.
           </li>
         </ul>
+
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          <code>m3e-calendar</code> uses the Gregorian calendar, and all date formatting is handled by the browser's
+          <code>Intl</code> APIs based on the active locale.
+        </p>
+        <p>
+          Register calendar messages to translate navigation labels. Explicit label attributes and properties take
+          precedence. Remove an attribute or set its property to <code>null</code> to restore its translated label.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  calendar: {
+    previousMonth: &quot;Mois précédent&quot;,
+    previousYear: &quot;Année précédente&quot;,
+    previousMultiYear: &quot;24 années précédentes&quot;,
+    nextMonth: &quot;Mois suivant&quot;,
+    nextYear: &quot;Année suivante&quot;,
+    nextMultiYear: &quot;24 années suivantes&quot;,
+  },
+});</pre
+          >
+        </m3e-card>
+        <p>
+          See <a href="../getting-started/internationalization.html">Internationalization</a> for language selection,
+          translation fallback, and registration guidance.
+        </p>
 
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>

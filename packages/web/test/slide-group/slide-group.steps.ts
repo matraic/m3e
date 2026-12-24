@@ -14,6 +14,48 @@ Given("a slide group with {int} items in a {int} pixel width", ({ slideGroup }, 
   slideGroup.count = count;
   slideGroup.width = width;
 });
+Given("the slide group uses language {string}", ({ slideGroup }, language: string) => {
+  slideGroup.attributes.set("lang", language);
+});
+When("the localized slide group renders", async ({ slideGroup }) =>
+  slideGroup.render("globalThis.registerStandaloneSlideGroupTranslations = registerTranslations;"),
+);
+Then(
+  "the slide-group paging labels are {string} and {string} in language {string}",
+  async ({ slideGroup }, previous: string, next: string, language: string) => {
+    const previousButton = slideGroup.group.locator(".prev-button");
+    const nextButton = slideGroup.group.locator(".next-button");
+    await expect(previousButton).toHaveAttribute("aria-label", previous);
+    await expect(previousButton).toHaveAttribute("lang", language);
+    await expect(nextButton).toHaveAttribute("aria-label", next);
+    await expect(nextButton).toHaveAttribute("lang", language);
+  },
+);
+When("French slide-group translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerStandaloneSlideGroupTranslations: (
+          locale: string,
+          messages: { slideGroup: { previousPage: string; nextPage: string } },
+        ) => void;
+      }
+    ).registerStandaloneSlideGroupTranslations;
+    register("fr", { slideGroup: { previousPage: "Page précédente", nextPage: "Page suivante" } });
+  }),
+);
+When("the application sets slide-group {string} to {string}", async ({ slideGroup }, name: string, value: string) =>
+  slideGroup.setAttribute(name, value),
+);
+Then("the slide-group next label is {string} without an explicit language", async ({ slideGroup }, label: string) => {
+  const button = slideGroup.group.locator(".next-button");
+  await expect(button).toHaveAttribute("aria-label", label);
+  await expect(button).not.toHaveAttribute("lang");
+});
+When("the application removes slide-group {string}", async ({ slideGroup }, name: string) =>
+  slideGroup.group.evaluate((group, attribute) => group.removeAttribute(attribute), name),
+);
+
 When("the slide group renders", async ({ slideGroup }) => slideGroup.render());
 Then("the slide group has no paging buttons", async ({ slideGroup }) => {
   await expect(slideGroup.group.locator(".prev-button, .next-button")).toHaveCount(0);
@@ -81,12 +123,6 @@ Then("the slide group is not displayed", async ({ slideGroup }) => expect(slideG
 Given("the slide group is disabled", ({ slideGroup }) => {
   slideGroup.attributes.set("disabled", "");
 });
-When("the application sets slide-group {string} to {string}", async ({ slideGroup }, name: string, value: string) =>
-  slideGroup.setAttribute(name, value),
-);
-When("the application removes slide-group {string}", async ({ slideGroup }, name: string) =>
-  slideGroup.group.evaluate((group, name) => group.removeAttribute(name), name),
-);
 
 Given("each slide-group item is {int} pixels wide", ({ slideGroup }, width: number) => {
   slideGroup.itemWidth = width;

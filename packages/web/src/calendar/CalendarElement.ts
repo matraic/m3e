@@ -14,13 +14,14 @@ import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, dateConverter, DesignToken, prefersReducedMotion, waitForUpdate } from "@m3e/web/core";
 import { DirectionalityController } from "@m3e/web/core/bidi";
-import { LocaleController } from "@m3e/web/core/i18n";
+import { CalendarMessages, LocaleController, TranslationController } from "@m3e/web/core/i18n";
 
 import "@m3e/web/button";
 import "@m3e/web/icon-button";
 import "@m3e/web/tooltip";
 
 import { CalendarView, isCalendarView } from "./CalendarView";
+import { defaultCalendarMessages } from "./CalendarMessages";
 import { CalendarViewElementBase } from "./CalendarViewElementBase";
 import { M3eMonthViewElement } from "./MonthViewElement";
 import { maxYearOfPage, minYearOfPage } from "./utils";
@@ -292,6 +293,10 @@ export class M3eCalendarElement extends LitElement {
 
   /** @private */ #transitionComplete?: Promise<void>;
   /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "calendar", {
+    language: "en",
+    messages: defaultCalendarMessages,
+  });
   /** @private */ @state() private _today = new Date();
   /** @private */ @state() private _activeView: CalendarView = "month";
   /** @private */ @state() private _activeDate: Date = new Date();
@@ -356,37 +361,73 @@ export class M3eCalendarElement extends LitElement {
    * The accessible label given to the button used to move to the previous month.
    * @default "Previous month"
    */
-  @property({ attribute: "previous-month-label" }) previousMonthLabel = "Previous month";
+  @property({ attribute: "previous-month-label" })
+  get previousMonthLabel(): string {
+    return this.#translation.message("previousMonth");
+  }
+  set previousMonthLabel(value: string | null) {
+    this.#translation.setOverride("previousMonth", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the previous year.
    * @default "Previous year"
    */
-  @property({ attribute: "previous-year-label" }) previousYearLabel = "Previous year";
+  @property({ attribute: "previous-year-label" })
+  get previousYearLabel(): string {
+    return this.#translation.message("previousYear");
+  }
+  set previousYearLabel(value: string | null) {
+    this.#translation.setOverride("previousYear", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the previous 24 years.
    * @default "Previous 24 years"
    */
-  @property({ attribute: "previous-multi-year-label" }) previousMultiYearLabel = "Previous 24 years";
+  @property({ attribute: "previous-multi-year-label" })
+  get previousMultiYearLabel(): string {
+    return this.#translation.message("previousMultiYear");
+  }
+  set previousMultiYearLabel(value: string | null) {
+    this.#translation.setOverride("previousMultiYear", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the next month.
    * @default "Next month"
    */
-  @property({ attribute: "next-month-label" }) nextMonthLabel = "Next month";
+  @property({ attribute: "next-month-label" })
+  get nextMonthLabel(): string {
+    return this.#translation.message("nextMonth");
+  }
+  set nextMonthLabel(value: string | null) {
+    this.#translation.setOverride("nextMonth", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the next year.
    * @default "Next year"
    */
-  @property({ attribute: "next-year-label" }) nextYearLabel = "Next year";
+  @property({ attribute: "next-year-label" })
+  get nextYearLabel(): string {
+    return this.#translation.message("nextYear");
+  }
+  set nextYearLabel(value: string | null) {
+    this.#translation.setOverride("nextYear", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the next 24 years.
    * @default "Next 24 years"
    */
-  @property({ attribute: "next-multi-year-label" }) nextMultiYearLabel = "Next 24 years";
+  @property({ attribute: "next-multi-year-label" })
+  get nextMultiYearLabel(): string {
+    return this.#translation.message("nextMultiYear");
+  }
+  set nextMultiYearLabel(value: string | null) {
+    this.#translation.setOverride("nextMultiYear", value);
+  }
 
   /** The label to present for the current period. */
   get periodLabel(): string {
@@ -636,6 +677,11 @@ export class M3eCalendarElement extends LitElement {
 
   /** @private */
   #renderHeader(): unknown {
+    const previous: keyof CalendarMessages =
+      this._activeView === "month" ? "previousMonth" : this._activeView === "year" ? "previousYear" : "previousMultiYear";
+    const next: keyof CalendarMessages =
+      this._activeView === "month" ? "nextMonth" : this._activeView === "year" ? "nextYear" : "nextMultiYear";
+
     return html`<div class="header">
       <m3e-button @click=${this.togglePeriod}>
         ${this.periodLabel}
@@ -652,11 +698,8 @@ export class M3eCalendarElement extends LitElement {
       <m3e-icon-button
         ?disabled="${!this.canMovePreviousPeriod}"
         @click=${this.movePreviousPeriod}
-        aria-label="${this._activeView === "month"
-          ? this.previousMonthLabel
-          : this._activeView === "year"
-            ? this.previousYearLabel
-            : this.previousMultiYearLabel}"
+        aria-label="${this.#translation.message(previous)}"
+        lang="${ifDefined(this.#translation.language(previous))}"
       >
         ${this.#directionality.direction === "ltr"
           ? html`<svg viewBox="0 -960 960 960" fill="currentColor">
@@ -669,11 +712,8 @@ export class M3eCalendarElement extends LitElement {
       <m3e-icon-button
         ?disabled="${!this.canMoveNextPeriod}"
         @click=${this.moveNextPeriod}
-        aria-label="${this._activeView === "month"
-          ? this.nextMonthLabel
-          : this._activeView === "year"
-            ? this.nextYearLabel
-            : this.nextMultiYearLabel}"
+        aria-label="${this.#translation.message(next)}"
+        lang="${ifDefined(this.#translation.language(next))}"
       >
         ${this.#directionality.direction === "ltr"
           ? html`<svg viewBox="0 -960 960 960" fill="currentColor">

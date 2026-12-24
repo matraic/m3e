@@ -21,6 +21,6 @@ import "@m3e/web/core";
 - `@m3e/web/core/a11y`: Accessibility utilities and primitives
 - `@m3e/web/core/anchoring`: Anchoring utilities and primitives
 - `@m3e/web/core/bidi`: Bidirectional text utilities
-- `@m3e/web/core/i18n`: Locale resolution utilities
+- `@m3e/web/core/i18n`: Locale resolution and translation utilities
 - `@m3e/web/core/layout`: Layout utilities and primitives
 - `@m3e/web/core/platform`: Platform detection utilities

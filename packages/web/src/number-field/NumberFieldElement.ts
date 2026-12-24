@@ -15,7 +15,7 @@ import {
   internals,
 } from "@m3e/web/core";
 
-import { LocaleController } from "@m3e/web/core/i18n";
+import { LocaleController, setNativeValidationMessageLanguage, TranslationController } from "@m3e/web/core/i18n";
 
 import {
   FormFieldControlStyle,
@@ -32,6 +32,7 @@ import "@m3e/web/icon-button";
 import "@m3e/web/secret";
 
 import { isNumberFieldGrouping, NumberFieldGrouping } from "./NumberFieldGrouping";
+import { defaultNumberFieldMessages } from "./NumberFieldMessages";
 
 /**
  * A numeric field with integrated form-field presentation and step controls.
@@ -403,6 +404,22 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
   /** @private */ #initializedInput?: HTMLInputElement;
   /** @private */ #secretDisplayValue = "";
   /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "numberField", {
+    language: "en",
+    messages: defaultNumberFieldMessages,
+  });
+  /** @private */ readonly #validationTranslation = new TranslationController(
+    this,
+    this.#locale,
+    "numberFieldValidation",
+    {
+      language: "en",
+      messages: {
+        badInput: "Enter a number.",
+        precision: (precision) => `Enter a number with no more than ${precision} fractional digits.`,
+      },
+    },
+  );
   /** @private */ #displayLocale = "";
   /** @private */ #editingLocale?: string;
   /**
@@ -552,19 +569,37 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
    * The accessible label of the clear button.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /**
    * The accessible label of the decrement button.
    * @default "Decrease"
    */
-  @property({ attribute: "decrement-label" }) decrementLabel = "Decrease";
+  @property({ attribute: "decrement-label" })
+  get decrementLabel(): string {
+    return this.#translation.message("decrement");
+  }
+  set decrementLabel(value: string | null) {
+    this.#translation.setOverride("decrement", value);
+  }
 
   /**
    * The accessible label of the increment button.
    * @default "Increase"
    */
-  @property({ attribute: "increment-label" }) incrementLabel = "Increase";
+  @property({ attribute: "increment-label" })
+  get incrementLabel(): string {
+    return this.#translation.message("increment");
+  }
+  set incrementLabel(value: string | null) {
+    this.#translation.setOverride("increment", value);
+  }
 
   /** Whether the field is a candidate for constraint validation. */
   get willValidate(): boolean {
@@ -835,7 +870,12 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
       return nothing;
     }
 
-    return html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
+    return html`<m3e-icon-button
+      slot="suffix"
+      aria-label="${this.clearLabel}"
+      lang="${ifDefined(this.#translation.language("clear"))}"
+      @click=${this.clear}
+    >
       <slot name="clear-icon">
         <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
           <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
@@ -849,6 +889,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     return html`<span class="stepper" slot="suffix">
       <m3e-icon-button
         aria-label="${this.decrementLabel}"
+        lang="${ifDefined(this.#translation.language("decrement"))}"
         ?disabled=${this.disabled || this.readonly || this._secretConcealed || this.#stepCandidate(-1) === null}
         @click=${this.#handleDecrement}
       >
@@ -860,6 +901,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
       </m3e-icon-button>
       <m3e-icon-button
         aria-label="${this.incrementLabel}"
+        lang="${ifDefined(this.#translation.language("increment"))}"
         ?disabled=${this.disabled || this.readonly || this._secretConcealed || this.#stepCandidate(1) === null}
         @click=${this.#handleIncrement}
       >
@@ -954,6 +996,7 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     }
 
     let message = input.validationMessage;
+    let messageLanguage: string | undefined;
     const customValidity = this.#customValidity || (this.error ? this.errorText : "");
     if (customValidity) {
       flags.customError = true;
@@ -962,7 +1005,10 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
 
     if (this.#hasBadInput) {
       flags.badInput = true;
-      message ||= "Enter a number.";
+      if (!message) {
+        message = this.#validationTranslation.message("badInput");
+        messageLanguage = this.#validationTranslation.value.language;
+      }
     }
 
     const parsedInput = this.#usesFormattedInput && nativeInput ? this.#parseInput(nativeInput.value) : null;
@@ -974,11 +1020,18 @@ export class M3eNumberFieldElement extends ImplicitSubmissionBlocker(
     if (this.precision !== null && fractionDigits > this.precision) {
       flags.customError = true;
       if (!customValidity) {
-        message = `Enter a number with no more than ${this.precision} fractional digits.`;
+        message = this.#validationTranslation.message("precision")(this.precision, this.#locale.locale);
+        messageLanguage = this.#validationTranslation.value.language;
       }
     }
 
     nativeInput?.setCustomValidity(customValidity || (this.#usesFormattedInput ? message : ""));
+    if (nativeInput) {
+      setNativeValidationMessageLanguage(
+        nativeInput,
+        nativeInput.validationMessage === message ? messageLanguage : undefined,
+      );
+    }
     this[internals].setValidity(
       input.willValidate ? flags : {},
       input.willValidate ? message : "",

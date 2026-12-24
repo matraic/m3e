@@ -1,6 +1,15 @@
 Feature: Masked field
   Masked fields format text with mask patterns and submit raw values by default.
 
+  Scenario: Mask validation messages retain their language and respect custom validity
+
+    Given a French masked field with an incomplete value
+    Then the masked field validation error is "The value is incomplete." in language "en"
+    When French masked field validation messages are registered
+    Then the masked field validation error is "Valeur incomplète." in language "fr"
+    When the masked field receives a custom validation message
+    Then the masked field validation error is "Erreur personnalisée" without an explicit language
+
   Scenario: Masked input formats as the user types and submits the raw value
     Given a masked SSN field form
     When the masked field renders

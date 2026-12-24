@@ -1,6 +1,45 @@
 Feature: Datepicker
   Datepickers present a calendar for choosing and confirming dates.
 
+  Scenario: Nested calendar and picker labels use their registered translations
+    Given a datepicker using language "fr-CA"
+    When the localized datepicker renders
+    And the application opens the datepicker
+    Then the datepicker action "Next month" uses language "en"
+    When French datepicker and calendar translations are registered
+    Then the datepicker action "Mois suivant" uses language "fr"
+    And the datepicker action "Annuler" uses language "fr"
+    When the datepicker next month label is set to "Forward"
+    Then the datepicker action "Forward" has no explicit language
+    When the datepicker next month label is removed
+    Then the datepicker action "Mois suivant" uses language "fr"
+    When the datepicker language changes to "en"
+    Then the datepicker action "Next month" uses language "en"
+    And the datepicker action "Cancel" uses language "en"
+
+  Scenario: Modal picker messages follow translations and explicit overrides
+    Given a clearable modal datepicker using language "fr-CA"
+    When the localized datepicker renders
+    And the application opens the datepicker
+    Then the datepicker heading "Select date" uses language "en"
+    And the datepicker action "Clear" uses language "en"
+    And the datepicker action "OK" uses language "en"
+    When French datepicker and calendar translations are registered
+    Then the datepicker heading "Choisir une date" uses language "fr"
+    And the datepicker action "Effacer" uses language "fr"
+    And the datepicker action "Confirmer" uses language "fr"
+    When the datepicker label "label" is set to "Choose"
+    And the datepicker label "clear-label" is set to "Erase"
+    Then the datepicker heading "Choose" has no explicit language
+    And the datepicker action "Erase" has no explicit language
+    When the datepicker label "label" is removed
+    And the datepicker label "clear-label" is removed
+    Then the datepicker heading "Choisir une date" uses language "fr"
+    And the datepicker action "Effacer" uses language "fr"
+    When the datepicker language changes to "en"
+    Then the datepicker heading "Select date" uses language "en"
+    And the datepicker action "Clear" uses language "en"
+
   Scenario: A modal datepicker updates its headline and calendar language
     Given a modal datepicker with an English language and selected date
     When the datepicker renders

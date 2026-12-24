@@ -23,6 +23,57 @@ async function expectPeriod(page: Page, locale: string, index: number): Promise<
   ).toBeVisible();
 }
 
+Given("a calendar using language {string}", ({ calendar }, language: string) => {
+  calendar.options.lang = language;
+});
+When("the localized calendar renders", async ({ calendar }) =>
+  calendar.show("globalThis.registerCalendarTranslations = registerTranslations;"),
+);
+Then("the calendar navigation label {string} uses language {string}", async ({ page }, label: string, language: string) =>
+  expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute("lang", language),
+);
+When("French calendar translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (globalThis as typeof globalThis & {
+      registerCalendarTranslations: (
+        locale: string,
+        messages: {
+          calendar: {
+            previousMonth: string;
+            previousYear: string;
+            previousMultiYear: string;
+            nextMonth: string;
+            nextYear: string;
+            nextMultiYear: string;
+          };
+        },
+      ) => void;
+    }).registerCalendarTranslations;
+    register("fr", {
+      calendar: {
+        previousMonth: "Mois précédent",
+        previousYear: "Année précédente",
+        previousMultiYear: "24 années précédentes",
+        nextMonth: "Mois suivant",
+        nextYear: "Année suivante",
+        nextMultiYear: "24 années suivantes",
+      },
+    });
+  }),
+);
+When("the calendar next-month label is set to {string}", async ({ calendar }, label: string) =>
+  calendar.setAttribute("next-month-label", label),
+);
+Then("the calendar navigation label {string} has no language override", async ({ page }, label: string) =>
+  expect(page.getByRole("button", { name: label, exact: true })).not.toHaveAttribute("lang"),
+);
+When("the calendar next-month label is removed", async ({ calendar }) =>
+  calendar.calendar.evaluate((element) => element.removeAttribute("next-month-label")),
+);
+When("the calendar language changes to {string}", async ({ calendar }, language: string) =>
+  calendar.setAttribute("lang", language),
+);
+
 Given("a calendar starting at {string} with selected date {string}", ({ calendar }, startAt: string, date: string) => {
   calendar.options.startAt = startAt;
   calendar.options.date = date;

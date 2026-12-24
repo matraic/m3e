@@ -3,15 +3,72 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eSelectElement } from "@m3e/web/select";
 import type { M3eOptionElement } from "@m3e/web/option";
 import type { M3eFormFieldElement } from "@m3e/web/form-field";
+import type { Translations } from "@m3e/web/core/i18n";
 
 import { expect, test as componentTest } from "../fixtures";
 import { setSurroundingDirection } from "../directionality";
+import {
+  frenchValidationMessages,
+  registerFrenchTranslations,
+  validationTranslationsSetup,
+} from "../validation-translations";
 import { SelectHarness } from "./select.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ selects: SelectHarness }>({
   selects: async ({ page, render }, use) => use(new SelectHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("a required select using French validation", async ({ render }) => {
+  await render('<m3e-select lang="fr" required></m3e-select>', undefined, validationTranslationsSetup);
+});
+Then("the select validation message is {string}", async ({ selects }, message: string) =>
+  expect.poll(() => selects.select.evaluate((select: M3eSelectElement) => select.validationMessage)).toBe(message),
+);
+When("French select validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, { validation: frenchValidationMessages }),
+);
+
+Given("an empty select using French translations", async ({ render }) => {
+  await render(
+    '<m3e-form-field lang="fr"><label slot="label" for="fruit">Fruit</label><m3e-select id="fruit"></m3e-select></m3e-form-field>',
+    undefined,
+    "globalThis.registerSelectTranslations = registerTranslations;",
+  );
+});
+When("the empty select is opened", async ({ page }) => page.locator("m3e-select").click());
+Then("the select empty message is {string} in language {string}", async ({ page }, message: string, lang: string) => {
+  const content = page.locator('m3e-option-panel [slot="no-data"] span');
+  await expect(content).toHaveText(message);
+  await expect(content).toHaveAttribute("lang", lang);
+});
+When("French select empty-state messages are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerSelectTranslations: (locale: string, messages: Translations) => void;
+      }
+    ).registerSelectTranslations;
+    register("fr", { select: { noData: "Aucun choix" } });
+  }),
+);
+When("the empty select is reopened", async ({ page }) => {
+  await page.locator("m3e-select").press("Escape");
+  await page.locator("m3e-select").click();
+});
+Then("the select announcement is {string} in language {string}", async ({ page }, message: string, lang: string) => {
+  const announcement = page.locator(".m3e-live-announcer");
+  await expect(announcement).toHaveText(message);
+  await expect(announcement).toHaveAttribute("lang", lang);
+});
+When("the application announces a message", async ({ page }) =>
+  page.evaluate(() => globalThis.M3eLiveAnnouncer.announce("Application message")),
+);
+Then("the select announcement is {string} without an explicit language", async ({ page }, message: string) => {
+  const announcement = page.locator(".m3e-live-announcer");
+  await expect(announcement).toHaveText(message);
+  await expect(announcement).not.toHaveAttribute("lang");
+});
 
 Given("a single-select labelled {string}", ({ selects }, label: string) => {
   selects.label = label;
@@ -337,9 +394,6 @@ Then("the select values are {string}", async ({ selects }, values: string) =>
 );
 When("the application sets the select custom validity to {string}", async ({ selects }, message: string) =>
   selects.select.evaluate((select: M3eSelectElement, value) => select.setCustomValidity(value), message),
-);
-Then("the select validation message is {string}", async ({ selects }, message: string) =>
-  expect.poll(() => selects.select.evaluate((select: M3eSelectElement) => select.validationMessage)).toBe(message),
 );
 Then("the select form submits {string} as the values {string}", async ({ selects }, name: string, values: string) =>
   expect(await selects.formValues(name)).toEqual(values.split(",")),

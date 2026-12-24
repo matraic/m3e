@@ -1,6 +1,9 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
+import type { PaginatorMessages, Translations } from "@m3e/web/core/i18n";
+import type { M3ePaginatorElement } from "@m3e/web/paginator";
+
 import { expect, test as componentTest } from "../fixtures";
 import { setSurroundingDirection } from "../directionality";
 import { PaginatorHarness } from "./paginator.harness";
@@ -150,4 +153,118 @@ Then("the {string} button icon is not mirrored", async ({ paginator }, name: str
 );
 When("the paginator's surrounding direction is {string}", async ({ paginator }, direction: string) =>
   setSurroundingDirection(paginator.paginator, direction),
+);
+
+Given("the paginator uses language {string}", ({ paginator }, language: string) =>
+  paginator.attributes.set("lang", language),
+);
+When("the localized paginator renders", async ({ paginator }) =>
+  paginator.render("globalThis.registerPaginatorTranslations = registerTranslations;"),
+);
+Then("the paginator's generated labels use language {string}", async ({ paginator }, language: string) => {
+  await expect(paginator.paginator.locator(".items-per-page-label")).toHaveAttribute("lang", language);
+  await expect(paginator.paginator.locator(".range-label")).toHaveAttribute("lang", language);
+  await expect(paginator.paginator.locator("#nextPageButton")).toHaveAttribute("lang", language);
+});
+Then("the selected page size uses language {string}", async ({ paginator }, language: string) =>
+  expect(paginator.paginator.locator("m3e-select .value-label")).toHaveAttribute("lang", language),
+);
+
+Given("the paginator inherits language {string}", ({ paginator }, language: string) => {
+  paginator.scopeLanguage = language;
+});
+When("French paginator translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerPaginatorTranslations: (locale: string, messages: Translations) => void;
+      }
+    ).registerPaginatorTranslations;
+    const paginator: PaginatorMessages = {
+      itemsPerPage: "Lignes par page :",
+      all: "Tout",
+      firstPage: "Premiere page",
+      previousPage: "Page precedente",
+      nextPage: "Page suivante",
+      lastPage: "Derniere page",
+      range: (start, end, length, locale) => {
+        const format = new Intl.NumberFormat(locale);
+        if (start === 0 && end === 0) return `0 sur ${format.format(length)}`;
+        return `${format.format(start)} a ${format.format(end)} sur ${format.format(length)}`;
+      },
+    };
+    (globalThis as typeof globalThis & { frenchPaginatorMessages: PaginatorMessages }).frenchPaginatorMessages =
+      paginator;
+    register("fr", { paginator });
+  }),
+);
+When("the user chooses the open page size option {string}", async ({ page }, name: string) =>
+  page.getByRole("option", { name, exact: true }).click(),
+);
+When("the paginator's inherited language changes to {string}", async ({ paginator }, language: string) =>
+  paginator.paginator.evaluate((element, value) => {
+    if (!element.parentElement) throw new Error("Paginator language scope is missing.");
+    element.parentElement.lang = value;
+  }, language),
+);
+When("the paginator language changes to {string}", async ({ paginator }, language: string) =>
+  paginator.paginator.evaluate((element, value) => element.setAttribute("lang", value), language),
+);
+
+When("the paginator next-page label is set to an empty string", async ({ paginator }) =>
+  paginator.paginator.evaluate((element) => {
+    (element as M3ePaginatorElement).nextPageLabel = "";
+  }),
+);
+Then("the paginator next-page label is empty", async ({ paginator }) =>
+  expect(paginator.paginator.locator("#nextPageButton")).toHaveAttribute("aria-label", ""),
+);
+When("the paginator next-page label override is removed", async ({ paginator }) =>
+  paginator.paginator.evaluate((element) => {
+    (element as M3ePaginatorElement).nextPageLabel = null;
+  }),
+);
+
+When("an English paginator is added", async ({ page }) =>
+  page.evaluate(() => {
+    const element = document.createElement("m3e-paginator");
+    element.id = "english-paginator";
+    element.lang = "en";
+    document.body.append(element);
+  }),
+);
+Then("the French paginator has the label {string}", async ({ paginator }, label: string) =>
+  expect(paginator.paginator.first().locator("#nextPageButton")).toHaveAttribute("aria-label", label),
+);
+Then("the English paginator has the label {string}", async ({ page }, label: string) =>
+  expect(page.locator("#english-paginator #nextPageButton")).toHaveAttribute("aria-label", label),
+);
+When("the French next-page translation is replaced", async ({ page }) =>
+  page.evaluate(() => {
+    const registry = globalThis as typeof globalThis & {
+      registerPaginatorTranslations: (locale: string, messages: Translations) => void;
+      frenchPaginatorMessages: PaginatorMessages;
+    };
+    registry.registerPaginatorTranslations("fr", {
+      paginator: { ...registry.frenchPaginatorMessages, nextPage: "Suivante" },
+    });
+  }),
+);
+
+When("the paginator next-page label is set to {string}", async ({ paginator }, label: string) =>
+  paginator.paginator.evaluate((element, value) => {
+    (element as M3ePaginatorElement).nextPageLabel = value;
+  }, label),
+);
+
+When("the paginator is detached", async ({ paginator }) =>
+  paginator.paginator.evaluate((element) => {
+    (globalThis as typeof globalThis & { detachedPaginator: Element }).detachedPaginator = element;
+    element.remove();
+  }),
+);
+When("the paginator reconnects", async ({ page }) =>
+  page.evaluate(() => {
+    document.body.append((globalThis as typeof globalThis & { detachedPaginator: Element }).detachedPaginator);
+  }),
 );

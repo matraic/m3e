@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues, unsafeCSS } from "lit";
 import { property } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import {
   AttachInternals,
@@ -22,6 +23,7 @@ import {
 } from "@m3e/web/core";
 
 import { isModifierAllowed, M3eInteractivityChecker } from "@m3e/web/core/a11y";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import { GestureInput } from "@m3e/web/gestures";
 import { TapGestureDetail } from "@m3e/web/gestures/tap";
 import { M3eSwipeGestureElement, SwipeGestureDetail } from "@m3e/web/gestures/swipe";
@@ -29,6 +31,8 @@ import { M3eSwipeGestureElement, SwipeGestureDetail } from "@m3e/web/gestures/sw
 import "@m3e/web/core/a11y";
 import "@m3e/web/gestures/swipe";
 import "@m3e/web/gestures/tap";
+
+import { defaultBottomSheetMessages } from "./BottomSheetMessages";
 
 /**
  * A sheet used to show secondary content anchored to the bottom of the screen.
@@ -507,6 +511,10 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
       input.target instanceof HTMLElement &&
       (input.target.classList.contains("handle-touch") || M3eInteractivityChecker.isFocusable(input.target))
     );
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "bottomSheet", {
+    language: "en",
+    messages: defaultBottomSheetMessages,
+  });
   /** @private */ readonly #scrollLockController = new ScrollLockController(this);
   /** @private */ readonly #inertController = new InertController(this);
 
@@ -553,7 +561,13 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
    * The accessible label given to the drag handle.
    * @default "Drag handle"
    */
-  @property({ attribute: "handle-label" }) handleLabel = "Drag handle";
+  @property({ attribute: "handle-label" })
+  get handleLabel(): string {
+    return this.#translation.message("handle");
+  }
+  set handleLabel(value: string | null) {
+    this.#translation.setOverride("handle", value);
+  }
 
   /**
    * Detents (discrete height states) the sheet can snap to.
@@ -753,6 +767,7 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
                     class="handle"
                     role="button"
                     aria-label="${this.handleLabel}"
+                    lang="${ifDefined(this.#translation.language("handle"))}"
                     tabindex="0"
                     @keydown=${this.#handleDragHandleKeyDown}
                   >

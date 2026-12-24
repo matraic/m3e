@@ -13,10 +13,12 @@ import {
   customElement,
 } from "@m3e/web/core";
 
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import { M3eIconButtonElement } from "@m3e/web/icon-button";
 import type { M3eOptionElement } from "@m3e/web/option";
 
 import { M3eChipElement } from "./ChipElement";
+import { defaultInputChipMessages } from "./InputChipMessages";
 
 /**
  * A chip which represents a discrete piece of information entered by a user.
@@ -180,6 +182,11 @@ export class M3eInputChipElement extends DisabledInteractive(Disabled(Role(M3eCh
     `,
   ];
 
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "inputChip", {
+    language: "en",
+    messages: defaultInputChipMessages,
+  });
+
   /** A reference to the grid cell of the chip. */
   @query(".cell") readonly cell!: HTMLSpanElement;
 
@@ -196,7 +203,13 @@ export class M3eInputChipElement extends DisabledInteractive(Disabled(Role(M3eCh
    * The accessible label given to the button used to remove the chip.
    * @default "Remove"
    */
-  @property({ attribute: "remove-label" }) removeLabel = "Remove";
+  @property({ attribute: "remove-label" })
+  get removeLabel(): string {
+    return this.#translation.message("remove");
+  }
+  set removeLabel(value: string | null) {
+    this.#translation.setOverride("remove", value);
+  }
 
   /** @internal */
   _setOptionIcon(option?: M3eOptionElement): void {
@@ -269,6 +282,7 @@ export class M3eInputChipElement extends DisabledInteractive(Disabled(Role(M3eCh
           <m3e-icon-button
             class="remove-button"
             aria-label="${this.removeLabel}"
+            lang="${ifDefined(this.#translation.language("remove"))}"
             size="extra-small"
             tabindex="-1"
             ?disabled="${this.disabled}"

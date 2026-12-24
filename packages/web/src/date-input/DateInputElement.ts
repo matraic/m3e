@@ -1,7 +1,7 @@
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
-import { LocaleController } from "@m3e/web/core/i18n";
+import { LocaleController, LocalizedConstraintValidation, TranslationController } from "@m3e/web/core/i18n";
 
 import {
   addCustomState,
@@ -9,6 +9,7 @@ import {
   ConstraintValidation,
   customElement,
   dateConverter,
+  defaultValidationMessageLanguage,
   defaultValidationMessages,
   deleteCustomState,
   DesignToken,
@@ -36,6 +37,7 @@ import type { FormFieldControl } from "@m3e/web/form-field";
 
 import { DateInputType, isDateInputType } from "./DateInputType";
 import { DateInputTimeFormat, isDateInputTimeFormat } from "./DateInputTimeFormat";
+import { defaultDateInputMessages } from "./DateInputMessages";
 
 /** Identifies which segment of the date input is being edited. */
 type DateInputFieldSegment = "month" | "day" | "year" | "hour" | "minute" | "second" | "period";
@@ -302,7 +304,9 @@ export class M3eDateInputElement
     Dirty(
       Touched(
         Required(
-          ConstraintValidation(FormAssociated(ReadOnly(Disabled(AttachInternals(Role(LitElement, "group")))))),
+          LocalizedConstraintValidation(
+            ConstraintValidation(FormAssociated(ReadOnly(Disabled(AttachInternals(Role(LitElement, "group")))))),
+          ),
           false,
         ),
       ),
@@ -376,6 +380,38 @@ export class M3eDateInputElement
 
   /** @private */ #format: Intl.DateTimeFormatPart[] = [];
   /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "dateInput", {
+    language: "en",
+    messages: defaultDateInputMessages,
+  });
+  /** @private */ readonly #validationTranslation = new TranslationController(
+    this,
+    this.#locale,
+    "dateInputValidation",
+    {
+      language: "en",
+      messages: {
+        date: {
+          typeMismatch: "Enter a valid date.",
+          rangeUnderflow: "Date is too early.",
+          rangeOverflow: "Date is too late.",
+          customError: "Date is within a disabled range.",
+        },
+        time: {
+          typeMismatch: "Enter a valid time.",
+          rangeUnderflow: "Time is too early.",
+          rangeOverflow: "Time is too late.",
+          customError: "Time is within a disabled range.",
+        },
+        datetime: {
+          typeMismatch: "Enter a valid date and time.",
+          rangeUnderflow: "Date and time are too early.",
+          rangeOverflow: "Date and time are too late.",
+          customError: "Date and time are within a disabled range.",
+        },
+      },
+    },
+  );
   /** @private */ #formatLocale = "";
   /** @private */ #localeFocus?: DateInputFieldSegment;
   /** @private */ #timeFormat: Exclude<DateInputTimeFormat, "auto"> = "12";
@@ -456,43 +492,85 @@ export class M3eDateInputElement
    * The accessible label given to the month segment.
    * @default "Month"
    */
-  @property({ attribute: "month-label" }) monthLabel = "Month";
+  @property({ attribute: "month-label" })
+  get monthLabel(): string {
+    return this.#translation.message("month");
+  }
+  set monthLabel(value: string | null) {
+    this.#translation.setOverride("month", value);
+  }
 
   /**
    * The accessible label given to the day segment.
    * @default "Day"
    */
-  @property({ attribute: "day-label" }) dayLabel = "Day";
+  @property({ attribute: "day-label" })
+  get dayLabel(): string {
+    return this.#translation.message("day");
+  }
+  set dayLabel(value: string | null) {
+    this.#translation.setOverride("day", value);
+  }
 
   /**
    * The accessible label given to the year segment.
    * @default "Year"
    */
-  @property({ attribute: "year-label" }) yearLabel = "Year";
+  @property({ attribute: "year-label" })
+  get yearLabel(): string {
+    return this.#translation.message("year");
+  }
+  set yearLabel(value: string | null) {
+    this.#translation.setOverride("year", value);
+  }
 
   /**
    * The accessible label given to the hour segment.
    * @default "Hour"
    */
-  @property({ attribute: "hour-label" }) hourLabel = "Hour";
+  @property({ attribute: "hour-label" })
+  get hourLabel(): string {
+    return this.#translation.message("hour");
+  }
+  set hourLabel(value: string | null) {
+    this.#translation.setOverride("hour", value);
+  }
 
   /**
    * The accessible label given to the minute segment.
    * @default "Minute"
    */
-  @property({ attribute: "minute-label" }) minuteLabel = "Minute";
+  @property({ attribute: "minute-label" })
+  get minuteLabel(): string {
+    return this.#translation.message("minute");
+  }
+  set minuteLabel(value: string | null) {
+    this.#translation.setOverride("minute", value);
+  }
 
   /**
    * The accessible label given to the second segment.
    * @default "Second"
    */
-  @property({ attribute: "second-label" }) secondLabel = "Second";
+  @property({ attribute: "second-label" })
+  get secondLabel(): string {
+    return this.#translation.message("second");
+  }
+  set secondLabel(value: string | null) {
+    this.#translation.setOverride("second", value);
+  }
 
   /**
    * The accessible label given to the period segment (AM/PM).
    * @default "Period"
    */
-  @property({ attribute: "period-label" }) periodLabel = "Period";
+  @property({ attribute: "period-label" })
+  get periodLabel(): string {
+    return this.#translation.message("period");
+  }
+  set periodLabel(value: string | null) {
+    this.#translation.setOverride("period", value);
+  }
 
   /** @inheritdoc @private */
   override get [formValue](): string | File | FormData | null {
@@ -581,34 +659,15 @@ export class M3eDateInputElement
 
   /** @inheritdoc */
   override get [defaultValidationMessages](): Readonly<ValidationMessages> {
-    switch (this.type) {
-      case "date":
-        return {
-          ...super[defaultValidationMessages],
-          typeMismatch: "Enter a valid date.",
-          rangeUnderflow: "Date is too early.",
-          rangeOverflow: "Date is too late.",
-          customError: "Date is within a disabled range.",
-        };
+    return { ...super[defaultValidationMessages], ...this.#validationTranslation.value.messages[this.type] };
+  }
 
-      case "time":
-        return {
-          ...super[defaultValidationMessages],
-          typeMismatch: "Enter a valid time.",
-          rangeUnderflow: "Time is too early.",
-          rangeOverflow: "Time is too late.",
-          customError: "Time is within a disabled range.",
-        };
-
-      case "datetime":
-        return {
-          ...super[defaultValidationMessages],
-          typeMismatch: "Enter a valid date and time.",
-          rangeUnderflow: "Date and time are too early.",
-          rangeOverflow: "Date and time are too late.",
-          customError: "Date and time are within a disabled range.",
-        };
+  /** @internal */
+  override [defaultValidationMessageLanguage](key: keyof ValidationMessages): string | undefined {
+    if (key === "typeMismatch" || key === "rangeUnderflow" || key === "rangeOverflow" || key === "customError") {
+      return this.#validationTranslation.value.language;
     }
+    return super[defaultValidationMessageLanguage](key);
   }
 
   /** @internal */
@@ -1017,33 +1076,35 @@ export class M3eDateInputElement
     if (!valueText && value !== undefined) {
       valueText = String(value).padStart(maxLength, "0");
     }
-    return html`<span
-      id="${id}"
-      class="segment field"
-      role="spinbutton"
-      aria-label="${label}"
-      aria-valuemin="${minValue}"
-      aria-valuemax="${maxValue}"
-      aria-valuenow="${ifDefined(value)}"
-      aria-valuetext="${ifDefined(valueText)}"
-      aria-disabled="${this.disabled}"
-      aria-readonly="${this.readOnly}"
-      contenteditable="${ifDefined(this.disabled ? undefined : true)}"
-      spellcheck="false"
-      autocapitalize="none"
-      autocorrect="off"
-      inputmode="${ifDefined(id !== "period" ? "numeric" : undefined)}"
-      tabindex="${ifDefined(this.disabled ? undefined : id === this._activeField ? 0 : -1)}"
-      @focus=${this.#handleFieldFocus}
-      @keydown=${this.#handleFieldKeyDown}
-      @wheel=${this.#handleFieldWheel}
-      @pointerdown=${this.#handleFieldPointerDown}
-      @drop=${this.#handleFieldPreventDefault}
-      @paste=${this.#handleFieldPreventDefault}
-      @beforeinput=${this.#handleFieldBeforeInput}
-      @input=${this.#handleFieldPreventDefaultReadonly}
-      >${displayValue ?? (value !== undefined ? String(value).padStart(maxLength, "0") : placeholder)}</span
-    >`;
+    return html`<span id="${id}-label" lang="${ifDefined(this.#translation.language(id))}" hidden>${label}</span
+      ><span
+        id="${id}"
+        class="segment field"
+        role="spinbutton"
+        aria-label="${label}"
+        aria-labelledby="${id}-label"
+        aria-valuemin="${minValue}"
+        aria-valuemax="${maxValue}"
+        aria-valuenow="${ifDefined(value)}"
+        aria-valuetext="${ifDefined(valueText)}"
+        aria-disabled="${this.disabled}"
+        aria-readonly="${this.readOnly}"
+        contenteditable="${ifDefined(this.disabled ? undefined : true)}"
+        spellcheck="false"
+        autocapitalize="none"
+        autocorrect="off"
+        inputmode="${ifDefined(id !== "period" ? "numeric" : undefined)}"
+        tabindex="${ifDefined(this.disabled ? undefined : id === this._activeField ? 0 : -1)}"
+        @focus=${this.#handleFieldFocus}
+        @keydown=${this.#handleFieldKeyDown}
+        @wheel=${this.#handleFieldWheel}
+        @pointerdown=${this.#handleFieldPointerDown}
+        @drop=${this.#handleFieldPreventDefault}
+        @paste=${this.#handleFieldPreventDefault}
+        @beforeinput=${this.#handleFieldBeforeInput}
+        @input=${this.#handleFieldPreventDefaultReadonly}
+        >${displayValue ?? (value !== undefined ? String(value).padStart(maxLength, "0") : placeholder)}</span
+      >`;
   }
 
   /** @private */

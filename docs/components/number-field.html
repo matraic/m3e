@@ -143,7 +143,7 @@
 
         <m3e-heading variant="headline" size="small" level="3">Grouping and separators</m3e-heading>
         <p>
-          Formatting and parsing use the browser's locale. Set <code>grouping</code> to <code>"auto"</code> to follow
+          Formatting and parsing use the resolved locale. Set <code>grouping</code> to <code>"auto"</code> to follow
           the locale's preference or <code>"always"</code> to group whenever possible. The default, <code>"none"</code>,
           disables grouping. Use <code>group-separator</code> or <code>decimal-separator</code> to customize the
           separators. Formatting remains visible while editing. The <code>value</code> property and submitted form value
@@ -860,6 +860,30 @@ replacementForm.addEventListener("reset", () =&gt; {
           bounds through <code>aria-valuemin</code> and <code>aria-valuemax</code>, and the formatted value through
           <code>aria-valuetext</code>. This preserves the spinbutton's numeric meaning while providing the displayed
           representation to assistive technologies.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Register number field messages to translate clear and step labels. Explicit label attributes and properties
+          take precedence. Remove an attribute or set its property to <code>null</code> to restore its translated label.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  numberField: { clear: &quot;Effacer&quot;, decrement: &quot;Diminuer&quot;, increment: &quot;Augmenter&quot; },
+  numberFieldValidation: {
+    badInput: &quot;Saisissez un nombre.&quot;,
+    precision: (precision, locale) =&gt;
+      `Au plus ${new Intl.NumberFormat(locale).format(precision)} décimales.`,
+  },
+});</pre
+          >
+        </m3e-card>
+        <p>
+          See <a href="../getting-started/internationalization.html">Internationalization</a> for language selection,
+          translation fallback, and registration guidance.
         </p>
 
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>

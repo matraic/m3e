@@ -1,12 +1,14 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
 import { property } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import {
   AttachInternals,
   commaSeparatedStringConverter,
   ConstraintValidation,
   customElement,
+  defaultValidationMessageLanguage,
   defaultValue,
   Dirty,
   Disabled,
@@ -17,11 +19,18 @@ import {
   Required,
   Touched,
   validate,
+  validationMessageLanguage,
   waitForUpdate,
 } from "@m3e/web/core";
 
 import { FormFieldPresentation } from "@m3e/web/form-field";
-import type { M3eSelectElement } from "@m3e/web/select";
+import {
+  defaultInvalidValueMessage,
+  LocaleController,
+  LocalizedConstraintValidation,
+  TranslationController,
+} from "@m3e/web/core/i18n";
+import { defaultSelectMessages, M3eSelectElement } from "@m3e/web/select";
 
 import "@m3e/web/form-field";
 import "@m3e/web/icon-button";
@@ -326,7 +335,15 @@ import "@m3e/web/select";
 @customElement("m3e-dropdown")
 export class M3eDropdownElement extends FormFieldPresentation(
   Required(
-    ReadOnly(Dirty(Touched(ConstraintValidation(FormAssociated(Disabled(AttachInternals(LitElement), true, false)))))),
+    ReadOnly(
+      Dirty(
+        Touched(
+          LocalizedConstraintValidation(
+            ConstraintValidation(FormAssociated(Disabled(AttachInternals(LitElement), true, false))),
+          ),
+        ),
+      ),
+    ),
     false,
   ),
 ) {
@@ -359,6 +376,15 @@ export class M3eDropdownElement extends FormFieldPresentation(
   `;
 
   /** @private */ private _value = new Array<string>();
+  /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "dropdown", {
+    language: "en",
+    messages: { clear: "Clear" },
+  });
+  /** @private */ readonly #selectTranslation = new TranslationController(this, this.#locale, "select", {
+    language: "en",
+    messages: defaultSelectMessages,
+  });
   /** @private */ #valueSet = false;
   /** @private */ #selectionInitialized = false;
   /** @private */ #defaultCaptured = false;
@@ -420,7 +446,13 @@ export class M3eDropdownElement extends FormFieldPresentation(
    * The accessible label of the clear button.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /**
    * Whether to hide the selection indicator for single selection.
@@ -438,7 +470,13 @@ export class M3eDropdownElement extends FormFieldPresentation(
    * The text announced and presented when there are no options.
    * @default "No options"
    */
-  @property({ attribute: "no-data-label" }) noDataLabel = "No options";
+  @property({ attribute: "no-data-label" })
+  get noDataLabel(): string {
+    return this.#selectTranslation.message("noData");
+  }
+  set noDataLabel(value: string | null) {
+    this.#selectTranslation.setOverride("noData", value);
+  }
 
   /**
    * The selected value(s).
@@ -526,9 +564,9 @@ export class M3eDropdownElement extends FormFieldPresentation(
       void this.#reconcileSelection();
     }
 
-    if (changedProperties.has("error") || changedProperties.has("errorText")) {
+    if (changedProperties.has("error") || changedProperties.has("errorText") || (this.error && !this.errorText)) {
       if (this.error || changedProperties.get("error") === true) {
-        this.setCustomValidity(this.error ? this.errorText || "Invalid value." : "");
+        this.setCustomValidity(this.error ? this.errorText || this.#defaultError : "");
       }
     }
 
@@ -558,23 +596,36 @@ export class M3eDropdownElement extends FormFieldPresentation(
         ?multi="${this.multi}"
         ?hide-selection-indicator="${this.hideSelectionIndicator}"
         ?hide-no-data="${this.hideNoData}"
-        no-data-label="${this.noDataLabel}"
+        no-data-label=${ifDefined(this.#selectTranslation.override("noData"))}
         @toggle=${this.#handleToggle}
         @beforeinput=${this.#handleBeforeInput}
         @input=${this.#handleInput}
         @change=${this.#handleChange}
       >
         <slot @slotchange=${this.#reconcileSelection} @state-change=${this.#handleOptionStateChange}></slot>
-        <slot name="no-data" slot="no-data">${this.noDataLabel}</slot>
+        <slot name="no-data" slot="no-data"
+          ><span lang=${ifDefined(this.#selectTranslation.language("noData"))}>${this.noDataLabel}</span></slot
+        >
       </m3e-select>
       ${this.suffixText ? html`<span slot="suffix-text">${this.suffixText}</span>` : nothing}
       ${this.#renderClearButton()}
       <slot name="suffix" slot="suffix"></slot>
       <slot name="hint" slot="hint">${this.hintText}</slot>
-      <span slot="error"
-        >${this.error ? this.errorText || "Invalid value." : this.errorText || this.validationMessage}</span
+      <span slot="error" lang=${ifDefined(this.#errorLanguage)}
+        >${this.error ? this.errorText || this.#defaultError : this.errorText || this.validationMessage}</span
       >
     </m3e-form-field>`;
+  }
+
+  /** @private */
+  get #defaultError(): string {
+    return this[defaultInvalidValueMessage];
+  }
+
+  /** @private */
+  get #errorLanguage(): string | undefined {
+    if (this.errorText) return undefined;
+    return this.error ? this[defaultValidationMessageLanguage]("customError") : this[validationMessageLanguage];
   }
 
   /** @private */
@@ -583,6 +634,7 @@ export class M3eDropdownElement extends FormFieldPresentation(
     return html`<m3e-icon-button
       slot="suffix"
       aria-label=${this.clearLabel}
+      lang=${ifDefined(this.#translation.language("clear"))}
       @pointerdown=${(e: PointerEvent) => e.preventDefault()}
       @click=${this.clear}
     >

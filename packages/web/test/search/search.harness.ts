@@ -11,7 +11,7 @@ export class SearchHarness {
 
   constructor(
     readonly page: Page,
-    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl") => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get host() {
@@ -63,7 +63,7 @@ export class SearchHarness {
     this.attributes = attributes;
   }
 
-  async render() {
+  async render(setupScript?: string) {
     const inputValue = this.term ? ` value="${this.term}"` : "";
     const html =
       this.kind === "bar"
@@ -84,7 +84,7 @@ export class SearchHarness {
              </m3e-search-view>
            </div>
            <div id="away"></div>`;
-    await this.renderFixture(html, this.direction);
+    await this.renderFixture(html, this.direction, setupScript);
   }
 
   recordEvents(types: string[]) {

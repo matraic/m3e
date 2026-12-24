@@ -786,6 +786,29 @@ lazy.addEventListener("query", (e) =&gt; {
           change the announcement text.
         </p>
 
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Register <code>combobox.clear</code> for the clear button. Its nested
+          <a href="autocomplete.html">Autocomplete</a> uses its own messages for loading, empty results, and
+          announcements. Explicit label attributes and properties take precedence. Remove an attribute or set its
+          property to <code>null</code> to restore the translation.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  combobox: { clear: &quot;Effacer&quot; },
+  autocomplete: {
+    loading: &quot;Chargement...&quot;,
+    noData: &quot;Aucun résultat&quot;,
+    results: (count, locale) =&gt; `${new Intl.NumberFormat(locale).format(count)} résultats`,
+  },
+});</pre
+          >
+        </m3e-card>
+        <p>See <a href="../getting-started/internationalization.html">Internationalization</a> for registration guidance.</p>
+
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>
           To use <code>@m3e/web</code> directly in a browser without a bundler, use a module script and an

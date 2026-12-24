@@ -2,6 +2,7 @@ import type { M3eCalendarElement } from "@m3e/web/calendar";
 import type { Page } from "@playwright/test";
 
 type Options = {
+  lang?: string;
   startAt?: string;
   date?: string;
   minDate?: string;
@@ -19,7 +20,7 @@ export class CalendarHarness {
 
   constructor(
     private readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get calendar() {
@@ -34,12 +35,12 @@ export class CalendarHarness {
     return this.page.getByRole("grid").getByRole("button", { name: label, exact: true });
   }
 
-  async show() {
+  async show(setupScript?: string) {
     const attributes = Object.entries(this.options)
       .map(([name, value]) => `${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}="${value}"`)
       .join(" ");
     await this.page.emulateMedia({ reducedMotion: this.reducedMotion ? "reduce" : "no-preference" });
-    await this.renderFixture(`<m3e-calendar ${attributes}></m3e-calendar>`);
+    await this.renderFixture(`<m3e-calendar ${attributes}></m3e-calendar>`, undefined, setupScript);
   }
 
   async observeChanges() {

@@ -1,6 +1,41 @@
 Feature: Date input
   Date inputs expose editable date and time segments and participate in forms.
 
+  Scenario: A required date input uses registered validation messages
+
+    Given a required date input using French validation
+    Then the date input validation message is "This field is required."
+    When French shared date input validation messages are registered
+    Then the date input validation message is "Champ obligatoire."
+
+  Scenario: Date-specific validation falls back independently and supports overrides
+
+    Given a French date input with a date before its minimum
+    Then the date input error is "Date is too early." in language "en"
+    When French date-specific validation messages are registered
+    Then the date input error is "Date trop tôt." in language "fr"
+    When the date input range error is overridden by property
+    Then the date input error is "Override" without an explicit language
+    When the date input range error is overridden by attribute
+    Then the date input error is "Attribut" without an explicit language
+    When the date input range error attribute is removed
+    Then the date input error is "Date trop tôt." in language "fr"
+
+  Scenario: Segment labels follow translations and explicit overrides
+    Given a date input using language "fr-CA" and a selected date
+    When the localized date input renders
+    Then the "Month" date segment label uses language "en"
+    And date segment "Month" exposes value text "janvier"
+    When French date input translations are registered
+    Then the "Mois" date segment label uses language "fr"
+    And date segment "Mois" exposes value text "janvier"
+    When the application sets date input attribute "month-label" to "M"
+    Then the "M" date segment label has no explicit language
+    When the application removes date input attribute "month-label"
+    Then the "Mois" date segment label uses language "fr"
+    When the date input language changes to "en"
+    Then the "Month" date segment label uses language "en"
+
   Scenario: Date and automatic time segments follow the surrounding language
     Given date and automatic time inputs in an English language context
     When the date input renders

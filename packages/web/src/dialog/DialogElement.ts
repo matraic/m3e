@@ -12,8 +12,12 @@ import {
   setCustomState,
 } from "@m3e/web/core";
 
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
+
 import "@m3e/web/core/a11y";
 import "@m3e/web/icon-button";
+
+import { defaultDialogMessages } from "./DialogMessages";
 
 /**
  * A dialog that provides important prompts in a user flow.
@@ -360,6 +364,10 @@ export class M3eDialogElement extends AttachInternals(LitElement) {
   /** @private */ @query(".content") private readonly _content!: HTMLDialogElement;
 
   /** @private */ readonly #scrollLockController = new ScrollLockController(this);
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "dialog", {
+    language: "en",
+    messages: defaultDialogMessages,
+  });
 
   /**
    * Whether the dialog is an alert.
@@ -407,7 +415,13 @@ export class M3eDialogElement extends AttachInternals(LitElement) {
    * The accessible label given to the button used to dismiss the dialog.
    * @default "Close"
    */
-  @property({ attribute: "close-label" }) closeLabel = "Close";
+  @property({ attribute: "close-label" })
+  get closeLabel(): string {
+    return this.#translation.message("close");
+  }
+  set closeLabel(value: string | null) {
+    this.#translation.setOverride("close", value);
+  }
 
   /**
    * The return value of the dialog.
@@ -549,7 +563,12 @@ export class M3eDialogElement extends AttachInternals(LitElement) {
   #renderCloseButton(): unknown {
     return !this.dismissible
       ? nothing
-      : html`<m3e-icon-button aria-label="${this.closeLabel}" class="close" @click=${this.hide}>
+      : html`<m3e-icon-button
+          aria-label="${this.closeLabel}"
+          lang="${ifDefined(this.#translation.language("close"))}"
+          class="close"
+          @click=${this.hide}
+        >
           <slot name="close-icon">
             <svg class="close-icon" viewBox="0 -960 960 960" fill="currentColor">
               <path

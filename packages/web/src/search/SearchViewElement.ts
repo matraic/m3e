@@ -18,6 +18,7 @@ import {
 
 import { positionAnchor } from "@m3e/web/core/anchoring";
 import { DirectionalityController } from "@m3e/web/core/bidi";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import { Breakpoint, M3eBreakpointObserver } from "@m3e/web/core/layout";
 
 import "@m3e/web/core/a11y";
@@ -147,8 +148,11 @@ import "./SearchBarElement";
  */
 @customElement("m3e-search-view")
 export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(LitElement)) {
-
   /** @private */ readonly #directionality = new DirectionalityController(this);
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "searchView", {
+    language: "en",
+    messages: { clear: "Clear", close: "Close" },
+  });
   static {
     registerStyleSheet(SearchViewLightDomStyle);
   }
@@ -209,13 +213,25 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
    * The accessible label given to the button used to clear the search term.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /**
    * The accessible label given to the button used to collapse the view.
    * @default "Close"
    */
-  @property({ attribute: "close-label" }) closeLabel = "Close";
+  @property({ attribute: "close-label" })
+  get closeLabel(): string {
+    return this.#translation.message("close");
+  }
+  set closeLabel(value: string | null) {
+    this.#translation.setOverride("close", value);
+  }
 
   /**
    * Whether to hide the search icon.
@@ -410,6 +426,7 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
       class="close"
       slot="leading"
       aria-label="${this.closeLabel}"
+      lang=${ifDefined(this.#translation.language("close"))}
       @click=${this.#handleCloseClick}
     >
       <slot name="close-icon">
@@ -428,6 +445,7 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
       class="clear"
       slot="trailing"
       aria-label="${this.open && !this._clearable ? this.closeLabel : this.clearLabel}"
+      lang=${ifDefined(this.#translation.language(this.open && !this._clearable ? "close" : "clear"))}
       @click=${this.#handleClearClick}
     >
       <slot name="clear-icon">

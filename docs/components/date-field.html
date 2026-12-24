@@ -548,31 +548,6 @@ document.querySelector("#blackout-times").blackoutTimes = (time) =&gt; time.hour
           >
         </m3e-card>
 
-        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
-        <p>
-          Segment order follows the user's locale. Set <code>time-format="auto"</code> to follow the locale's hour
-          cycle. Customize segment labels, picker headers, navigation, and actions when localizing the field. The hour,
-          minute, and second labels also apply to the timepicker.
-        </p>
-        <m3e-card variant="outlined" class="showcase">
-          <div slot="content">
-            <m3e-date-field
-              label="Appointment"
-              type="datetime"
-              calendar-label="Choose a date"
-              timepicker-dial-label="Choose a time"
-              confirm-label="Apply"
-              dismiss-label="Back"
-            ></m3e-date-field>
-          </div>
-        </m3e-card>
-        <m3e-card variant="outlined" class="example">
-          <pre slot="content">
-&lt;m3e-date-field label="Appointment" type="datetime" calendar-label="Choose a date"
-  timepicker-dial-label="Choose a time" confirm-label="Apply" dismiss-label="Back"&gt;&lt;/m3e-date-field&gt;</pre
-          >
-        </m3e-card>
-
         <m3e-heading variant="headline" size="medium" level="2">Protecting sensitive data</m3e-heading>
         <p>
           Use secret mode to visually conceal sensitive values and reveal them on demand. Applications remain
@@ -1029,6 +1004,55 @@ replacementForm.addEventListener("reset", () =&gt; {
           <code>datepicker-label</code> and <code>timepicker-label</code> to name the picker buttons. The field also
           exposes labels for picker confirmation, dismissal, calendar navigation, and timepicker controls.
         </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Segment order follows the user's locale. Set <code>time-format="auto"</code> to follow the locale's hour
+          cycle. Customize segment labels, picker headers, navigation, and actions when localizing the field. The hour,
+          minute, and second labels also apply to the timepicker.
+        </p>
+        <p>
+          Register date field messages to translate its action labels. Its nested
+          <a href="date-input.html">Date Input</a>, <a href="datepicker.html">Datepicker</a>,
+          <a href="calendar.html">Calendar</a>, and <a href="timepicker.html">Timepicker</a> use their own registered
+          messages. Explicit label attributes and properties take precedence. Remove an attribute or set its property
+          to <code>null</code> to restore its translated label.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  dateField: {
+    clear: &quot;Effacer&quot;,
+    datepicker: &quot;Ouvrir le calendrier&quot;,
+    timepicker: &quot;Ouvrir le sélecteur d'heure&quot;,
+  },
+});</pre
+          >
+        </m3e-card>
+        <p>
+          See <a href="../getting-started/internationalization.html">Internationalization</a> for language selection,
+          translation fallback, and registration guidance.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field
+              label="Appointment"
+              type="datetime"
+              calendar-label="Choose a date"
+              timepicker-dial-label="Choose a time"
+              confirm-label="Apply"
+              dismiss-label="Back"
+            ></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-date-field label="Appointment" type="datetime" calendar-label="Choose a date"
+  timepicker-dial-label="Choose a time" confirm-label="Apply" dismiss-label="Back"&gt;&lt;/m3e-date-field&gt;</pre
+          >
+        </m3e-card>
 
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>

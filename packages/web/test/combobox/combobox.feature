@@ -1,6 +1,28 @@
 Feature: Combobox
   Comboboxes support autocomplete with single and multiple values.
 
+  Scenario: Validation and explicit error states use registered messages
+
+    Given French comboboxes with required and explicit error states
+    Then the required combobox validation message is "This field is required."
+    And the combobox error fallback is "Invalid value." in language "en"
+    When French combobox validation messages are registered
+    Then the required combobox validation message is "Champ obligatoire."
+    And the combobox error fallback is "Valeur invalide." in language "fr"
+
+  Scenario: Nested autocomplete messages use their own translations and overrides
+
+    Given a clearable combobox using French translations
+    When French combobox and autocomplete messages are registered
+    Then the combobox clear label is "Effacer la saisie"
+    And the nested autocomplete empty message is "Aucun résultat" in language "fr"
+    When the combobox input contains an unmatched value
+    Then the combobox suggestion panel shows "Aucun résultat"
+    When the French combobox autocomplete messages are replaced
+    Then the combobox suggestion panel shows "Aucune correspondance"
+    When the combobox results label is overridden
+    Then the nested autocomplete results label formats 2 as "Custom 2"
+
   Scenario Outline: Suggestions remain accessible inside a <container>
     Given a combobox inside a "<container>"
     When the combobox renders

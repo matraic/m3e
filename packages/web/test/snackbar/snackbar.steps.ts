@@ -9,6 +9,33 @@ export const test = mergeTests(componentTest, bddTest).extend<{ snackbar: Snackb
 });
 const { Given, When, Then } = createBdd(test);
 
+Given("a French dismissible snackbar", ({ snackbar }) => {
+  snackbar.html = '<m3e-snackbar lang="fr-CA" open dismissible duration="0">Message</m3e-snackbar>';
+});
+When("the localized snackbar renders", async ({ snackbar }) =>
+  snackbar.render("globalThis.registerSnackbarTranslations = registerTranslations;"),
+);
+Then("the snackbar close button {string} uses language {string}", async ({ snackbar }, name: string, lang: string) =>
+  expect(snackbar.snackbar.getByRole("button", { name, exact: true })).toHaveAttribute("lang", lang),
+);
+When("French snackbar translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (globalThis as typeof globalThis & {
+      registerSnackbarTranslations: (locale: string, messages: { snackbar: { close: string } }) => void;
+    }).registerSnackbarTranslations;
+    register("fr", { snackbar: { close: "Fermer" } });
+  }),
+);
+When("the snackbar close label is overridden", async ({ snackbar }) =>
+  snackbar.snackbar.evaluate((element) => element.setAttribute("close-label", "Dismiss")),
+);
+Then("the snackbar close button {string} has no explicit language", async ({ snackbar }, name: string) =>
+  expect(snackbar.snackbar.getByRole("button", { name, exact: true })).not.toHaveAttribute("lang"),
+);
+When("the snackbar close label override is removed", async ({ snackbar }) =>
+  snackbar.snackbar.evaluate((element) => element.removeAttribute("close-label")),
+);
+
 Given("a closed snackbar", ({ snackbar }) => {
   snackbar.html = "<m3e-snackbar>File deleted</m3e-snackbar>";
 });

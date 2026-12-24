@@ -1,5 +1,6 @@
 import { mergeTests, type Page } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
+import type { Translations } from "@m3e/web/core/i18n";
 import type { M3eDateInputElement } from "@m3e/web/date-input";
 import type { M3eTimepickerElement } from "@m3e/web/timepicker";
 
@@ -15,6 +16,50 @@ export const test = mergeTests(componentTest, bddTest).extend<{
 const { Given, When, Then } = createBdd(test);
 const field = (page: Page, name: string) =>
   page.getByRole("dialog", { name: "Choose a time" }).getByRole("spinbutton", { name, exact: true });
+
+Given("a timepicker using French", ({ timepicker }) => {
+  timepicker.attributes = 'lang="fr-CA" date="2026-01-15T14:30:00" format="12" mode="input"';
+});
+When("the localized timepicker renders", async ({ timepicker }) =>
+  timepicker.render("globalThis.registerTimepickerTranslations = registerTranslations;"),
+);
+Then("the timepicker field {string} label uses language {string}", async ({ page, timepicker }, name, lang) => {
+  await expect(field(page, name)).toBeVisible();
+  await expect(timepicker.picker.locator("m3e-timepicker-input #hour-label")).toHaveText(name);
+  await expect(timepicker.picker.locator("m3e-timepicker-input #hour-label")).toHaveAttribute("lang", lang);
+});
+Then("the timepicker action {string} uses language {string}", async ({ page }, name: string, lang: string) =>
+  expect(page.getByRole("button", { name, exact: true })).toHaveAttribute("lang", lang),
+);
+When("French timepicker translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerTimepickerTranslations: (locale: string, messages: Translations) => void;
+      }
+    ).registerTimepickerTranslations;
+    register("fr", {
+      timepicker: {
+        confirm: "Confirmer",
+        dismiss: "Annuler",
+        dial: "Choisir l’heure",
+        input: "Modifier l’heure",
+        modeToggle: "Changer le mode",
+      },
+      timepickerInput: { hour: "Heure", minute: "Minute", second: "Seconde", periodToggle: "Matin ou après-midi" },
+    });
+  }),
+);
+When("the timepicker hour label is overridden", async ({ timepicker }) =>
+  timepicker.picker.evaluate((picker) => picker.setAttribute("hour-label", "H")),
+);
+Then("the timepicker field {string} label has no explicit language", async ({ page, timepicker }, name: string) => {
+  await expect(field(page, name)).toBeVisible();
+  await expect(timepicker.picker.locator("m3e-timepicker-input #hour-label")).not.toHaveAttribute("lang");
+});
+When("the timepicker hour label override is removed", async ({ timepicker }) =>
+  timepicker.picker.evaluate((picker) => picker.removeAttribute("hour-label")),
+);
 
 Given("an automatic timepicker with an English language", ({ timepicker }) => {
   timepicker.attributes = 'lang="en-US" date="2026-01-15T14:30:00" format="auto" mode="input"';
@@ -67,15 +112,17 @@ When("the timepicker's surrounding direction is {string}", async ({ timepicker }
 );
 Then("the timepicker aligns with the {string} edge of its trigger", async ({ timepicker }, edge: string) => {
   if (edge !== "left" && edge !== "right") throw new Error(`Unknown edge: ${edge}`);
-  await expect.poll(async () => {
-    const picker = await timepicker.picker.boundingBox();
-    const trigger = await timepicker.trigger.boundingBox();
-    if (!picker || !trigger) throw new Error("Timepicker or trigger is missing.");
-    return Math.abs(
-      (edge === "left" ? picker.x : picker.x + picker.width) -
-        (edge === "left" ? trigger.x : trigger.x + trigger.width),
-    );
-  }).toBeLessThan(3);
+  await expect
+    .poll(async () => {
+      const picker = await timepicker.picker.boundingBox();
+      const trigger = await timepicker.trigger.boundingBox();
+      if (!picker || !trigger) throw new Error("Timepicker or trigger is missing.");
+      return Math.abs(
+        (edge === "left" ? picker.x : picker.x + picker.width) -
+          (edge === "left" ? trigger.x : trigger.x + trigger.width),
+      );
+    })
+    .toBeLessThan(3);
 });
 Then(
   "timepicker field {string} has spinbutton range {string} to {string}",

@@ -13,6 +13,48 @@ export const test = mergeTests(componentTest, bddTest).extend<{ secret: SecretHa
 });
 const { Given, When, Then } = createBdd(test);
 
+Given("a French secret and secret field", ({ secret }) => {
+  secret.html = `<m3e-secret id="standalone" lang="fr-CA" variant="blackout">Private</m3e-secret>
+    <m3e-text-field lang="fr-CA" label="Example" value="Value" secret></m3e-text-field>`;
+});
+When("the localized secrets render", async ({ secret }) =>
+  secret.render("globalThis.registerSecretTranslations = registerTranslations;"),
+);
+Then("the concealed secret label {string} uses language {string}", async ({ page }, label: string, lang: string) => {
+  const text = page.locator("#standalone .visually-hidden");
+  await expect(text).toHaveText(label);
+  await expect(text).toHaveAttribute("lang", lang);
+});
+Then("the secret field toggle {string} uses language {string}", async ({ page }, label: string, lang: string) =>
+  expect(page.locator("m3e-text-field").getByRole("button", { name: label, exact: true })).toHaveAttribute("lang", lang),
+);
+When("French secret translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (globalThis as typeof globalThis & {
+      registerSecretTranslations: (
+        locale: string,
+        messages: { secret: { concealed: string }; secretField: { show: string; hide: string } },
+      ) => void;
+    }).registerSecretTranslations;
+    register("fr", {
+      secret: { concealed: "Contenu masqué" },
+      secretField: { show: "Afficher le secret", hide: "Masquer le secret" },
+    });
+  }),
+);
+When("the user reveals the secret field", async ({ page }) =>
+  page.locator("m3e-text-field").getByRole("button", { name: "Afficher le secret", exact: true }).click(),
+);
+When("the secret field hide label is overridden", async ({ page }) =>
+  page.locator("m3e-text-field").evaluate((element) => element.setAttribute("hide-secret-label", "Hide")),
+);
+Then("the secret field toggle {string} has no explicit language", async ({ page }, label: string) =>
+  expect(page.locator("m3e-text-field").getByRole("button", { name: label, exact: true })).not.toHaveAttribute("lang"),
+);
+When("the secret field hide label is removed", async ({ page }) =>
+  page.locator("m3e-text-field").evaluate((element) => element.removeAttribute("hide-secret-label")),
+);
+
 Given("a secret with safe mask content", ({ secret }) => {
   secret.html = `<m3e-secret variant="none">
     <span slot="placeholder">Ending 1234</span><a href="#details">Account details</a>

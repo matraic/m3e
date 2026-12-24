@@ -14,7 +14,7 @@ export class SlideGroupHarness {
 
   constructor(
     readonly page: Page,
-    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl") => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get group() {
@@ -33,7 +33,7 @@ export class SlideGroupHarness {
     return this.group.getByRole("button", { name: "Next page", exact: true });
   }
 
-  async render() {
+  async render(setupScript?: string) {
     const attributes = [...this.attributes].map(([key, value]) => `${key}="${value}"`).join(" ");
     const tag = this.focusableItems ? "button" : "div";
     const items = Array.from(
@@ -49,6 +49,7 @@ export class SlideGroupHarness {
        </m3e-slide-group></div><div id="second"></div>
        <button id="after">After group</button>`,
       this.direction,
+      setupScript,
     );
   }
 

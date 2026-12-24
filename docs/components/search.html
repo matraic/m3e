@@ -276,6 +276,24 @@
           ensures assistive technologies receive meaningful feedback without re-announcing the full list of results.
         </p>
 
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Register <code>searchBar</code> and <code>searchView</code> messages to translate their action labels.
+          Explicit label attributes and properties take precedence. Remove an attribute or set its property to
+          <code>null</code> to restore the translation.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  searchBar: { clear: &quot;Effacer&quot; },
+  searchView: { clear: &quot;Effacer&quot;, close: &quot;Fermer&quot; },
+});</pre
+          >
+        </m3e-card>
+        <p>See <a href="../getting-started/internationalization.html">Internationalization</a> for registration guidance.</p>
+
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>
           The <code>@m3e/web</code> package uses
@@ -316,6 +334,7 @@
       &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
       &quot;@m3e/web/core/a11y&quot;: &quot;/node_modules/@m3e/web/dist/core-a11y.js&quot;,
       &quot;@m3e/web/core/anchoring&quot;: &quot;/node_modules/@m3e/web/dist/core-anchoring.js&quot;,
+      &quot;@m3e/web/core/i18n&quot;: &quot;/node_modules/@m3e/web/dist/core-i18n.js&quot;,
       &quot;@m3e/web/core/bidi&quot;: &quot;/node_modules/@m3e/web/dist/core-bidi.js&quot;
       &quot;@m3e/web/core/layout&quot;: &quot;/node_modules/@m3e/web/dist/core-layout.js&quot;
       &quot;@m3e/web/icon-button&quot;: &quot;/node_modules/@m3e/web/dist/icon-button.js&quot;

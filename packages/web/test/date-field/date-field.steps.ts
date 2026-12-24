@@ -1,6 +1,7 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eCalendarElement } from "@m3e/web/calendar";
+import type { Translations } from "@m3e/web/core/i18n";
 import type { M3eDateFieldElement } from "@m3e/web/date-field";
 import type { M3eDatepickerElement } from "@m3e/web/datepicker";
 import type { M3eTimepickerElement } from "@m3e/web/timepicker";
@@ -17,6 +18,99 @@ export const test = mergeTests(componentTest, bddTest).extend<{
   implicit: async ({ page, render }, use) => use(new ImplicitSubmissionHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("a date field using French", ({ dateField }) => {
+  dateField.markup = '<m3e-date-field lang="fr-CA" label="Date" type="datetime" value="2026-01-15"></m3e-date-field>';
+});
+When("the localized date field renders", async ({ dateField }) =>
+  dateField.render("globalThis.registerDateFieldTranslations = registerTranslations;"),
+);
+Then("the date field segment {string} is visible", async ({ dateField }, name: string) =>
+  expect(dateField.input.getByRole("spinbutton", { name, exact: true })).toBeVisible(),
+);
+Then("the date field calendar action {string} is visible", async ({ dateField }, name: string) =>
+  expect(dateField.field.locator("m3e-datepicker").getByRole("button", { name, exact: true })).toBeVisible(),
+);
+Then("the date field action {string} uses language {string}", async ({ dateField }, name: string, lang: string) =>
+  expect(dateField.field.getByRole("button", { name, exact: true })).toHaveAttribute("lang", lang),
+);
+When("French date field child translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerDateFieldTranslations: (locale: string, messages: Translations) => void;
+      }
+    ).registerDateFieldTranslations;
+    register("fr", {
+      dateField: { clear: "Effacer", datepicker: "Ouvrir le calendrier", timepicker: "Ouvrir l'heure" },
+      dateInput: {
+        month: "Mois",
+        day: "Jour",
+        year: "Année",
+        hour: "Heure",
+        minute: "Minute",
+        second: "Seconde",
+        period: "Période",
+      },
+      calendar: {
+        previousMonth: "Mois précédent",
+        previousYear: "Année précédente",
+        previousMultiYear: "24 années précédentes",
+        nextMonth: "Mois suivant",
+        nextYear: "Année suivante",
+        nextMultiYear: "24 années suivantes",
+      },
+      datepicker: { clear: "Effacer", confirm: "Confirmer", dismiss: "Annuler", label: "Choisir une date" },
+      timepicker: {
+        confirm: "Valider l'heure",
+        dismiss: "Annuler l'heure",
+        dial: "Choisir l'heure",
+        input: "Modifier l'heure",
+        modeToggle: "Changer le mode",
+      },
+      timepickerInput: {
+        hour: "Heure picker",
+        minute: "Minute picker",
+        second: "Seconde picker",
+        periodToggle: "Matin ou après-midi",
+      },
+    });
+  }),
+);
+When("date field labels are overridden", async ({ dateField }) =>
+  dateField.field.evaluate((field: M3eDateFieldElement) => {
+    field.monthLabel = "M";
+    field.nextMonthLabel = "Forward";
+  }),
+);
+When("the date field label overrides are removed", async ({ dateField }) =>
+  dateField.field.evaluate((field: M3eDateFieldElement) => {
+    field.monthLabel = null;
+    field.nextMonthLabel = null;
+  }),
+);
+When("the user closes the translated date field calendar", async ({ dateField }) =>
+  dateField.field.locator("m3e-datepicker").getByRole("button", { name: "Annuler", exact: true }).click(),
+);
+When("the user opens the translated date field timepicker", async ({ dateField }) =>
+  dateField.field.getByRole("button", { name: "Ouvrir l'heure", exact: true }).click(),
+);
+Then("the date field timepicker field {string} is visible", async ({ dateField }, name: string) =>
+  expect(dateField.field.locator("m3e-timepicker").getByRole("spinbutton", { name, exact: true })).toBeVisible(),
+);
+Then("the date field timepicker action {string} is visible", async ({ dateField }, name: string) =>
+  expect(dateField.field.locator("m3e-timepicker").getByRole("button", { name, exact: true })).toBeVisible(),
+);
+When("the date field hour label is overridden", async ({ dateField }) =>
+  dateField.field.evaluate((field: M3eDateFieldElement) => {
+    field.hourLabel = "H";
+  }),
+);
+When("the date field hour label override is removed", async ({ dateField }) =>
+  dateField.field.evaluate((field: M3eDateFieldElement) => {
+    field.hourLabel = null;
+  }),
+);
 
 Given("a date field in {string} mode", ({ dateField }, type: string) => {
   dateField.markup = `<m3e-date-field label="Appointment" type="${type}"></m3e-date-field>`;

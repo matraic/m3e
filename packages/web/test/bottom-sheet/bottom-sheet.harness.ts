@@ -18,7 +18,7 @@ export class BottomSheetHarness {
 
   constructor(
     private readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get sheet() {
@@ -53,8 +53,8 @@ export class BottomSheetHarness {
     return this.page.locator("#opener");
   }
 
-  render(html: string) {
-    return this.renderFixture(html);
+  render(html: string, setupScript?: string) {
+    return this.renderFixture(html, undefined, setupScript);
   }
 
   preventEvent(eventName: "opening" | "closing" | "cancel") {

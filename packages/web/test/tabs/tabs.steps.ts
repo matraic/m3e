@@ -10,6 +10,38 @@ export const test = mergeTests(componentTest, bddTest).extend<{ tabs: TabsHarnes
 });
 const { Given, When, Then } = createBdd(test);
 
+Given("overflowing tabs using French", ({ tabs }) => {
+  tabs.attributes.set("lang", "fr-CA");
+  tabs.width = 200;
+  tabs.count = 10;
+});
+When("the localized tabs render", async ({ tabs }) =>
+  tabs.render("globalThis.registerSlideGroupTranslations = registerTranslations;"),
+);
+Then("the tabs paging button {string} uses language {string}", async ({ tabs }, name: string, lang: string) =>
+  expect(tabs.group.getByRole("button", { name, exact: true })).toHaveAttribute("lang", lang),
+);
+When("French slide group translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (globalThis as typeof globalThis & {
+      registerSlideGroupTranslations: (
+        locale: string,
+        messages: { slideGroup: { previousPage: string; nextPage: string } },
+      ) => void;
+    }).registerSlideGroupTranslations;
+    register("fr", { slideGroup: { previousPage: "Page précédente", nextPage: "Page suivante" } });
+  }),
+);
+When("the tabs next page label is set to {string}", async ({ tabs }, name: string) =>
+  tabs.setAttribute("next-page-label", name),
+);
+Then("the tabs paging button {string} has no explicit language", async ({ tabs }, name: string) =>
+  expect(tabs.group.getByRole("button", { name, exact: true })).not.toHaveAttribute("lang"),
+);
+When("the tabs next page label is removed", async ({ tabs }) =>
+  tabs.group.evaluate((element) => element.removeAttribute("next-page-label")),
+);
+
 Given("tabs with {string} initially selected", ({ tabs }, name: string) => {
   tabs.selected = ["Videos", "Photos", "Audio"].indexOf(name);
 });

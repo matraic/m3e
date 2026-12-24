@@ -310,3 +310,39 @@ Then("the original page overflow is restored to {string}", async ({ page }, valu
 When("the application removes the outer dialog", async ({ dialog }) =>
   dialog.dialog.evaluate((element) => element.remove()),
 );
+
+Given("a dismissible dialog using language {string}", ({ dialog }, language: string) => {
+  dialog.attributes = `dismissible lang="${language}"`;
+});
+When("the localized dialog renders", async ({ dialog }) =>
+  dialog.render("globalThis.registerDialogTranslations = registerTranslations;"),
+);
+Then("the dialog close label is {string} in language {string}", async ({ dialog }, label: string, language: string) => {
+  const button = dialog.dialog.locator("m3e-icon-button.close");
+  await expect(button).toHaveAttribute("aria-label", label);
+  await expect(button).toHaveAttribute("lang", language);
+});
+When("French dialog translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerDialogTranslations: (locale: string, messages: { dialog: { close: string } }) => void;
+      }
+    ).registerDialogTranslations;
+    register("fr", { dialog: { close: "Fermer" } });
+  }),
+);
+When("the dialog language changes to {string}", async ({ dialog }, language: string) =>
+  dialog.dialog.evaluate((element, value) => element.setAttribute("lang", value), language),
+);
+When("the dialog close label is overridden with {string}", async ({ dialog }, label: string) =>
+  dialog.dialog.evaluate((element: M3eDialogElement, value) => (element.closeLabel = value), label),
+);
+Then("the dialog close label is {string} without a language override", async ({ dialog }, label: string) => {
+  const button = dialog.dialog.locator("m3e-icon-button.close");
+  await expect(button).toHaveAttribute("aria-label", label);
+  await expect(button).not.toHaveAttribute("lang");
+});
+When("the dialog close label override is removed", async ({ dialog }) =>
+  dialog.dialog.evaluate((element: M3eDialogElement) => (element.closeLabel = null)),
+);

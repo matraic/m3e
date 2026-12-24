@@ -2,12 +2,37 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
+import {
+  frenchValidationMessages,
+  registerFrenchTranslations,
+  validationTranslationsSetup,
+} from "../validation-translations";
 import { CheckboxHarness } from "./checkbox.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ checkbox: CheckboxHarness }>({
   checkbox: async ({ page, render }, use) => use(new CheckboxHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("a required checkbox using French validation", async ({ render }) => {
+  await render('<div lang="fr"><m3e-checkbox required></m3e-checkbox></div>', undefined, validationTranslationsSetup);
+});
+Then("the checkbox validation message is {string}", async ({ page }, message: string) =>
+  expect(page.locator("m3e-checkbox").first()).toHaveJSProperty("validationMessage", message),
+);
+When("French checkbox validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, { validation: frenchValidationMessages }),
+);
+When("another required checkbox is added", async ({ page }) => {
+  await page.locator('div[lang="fr"]').evaluate((container) => {
+    const checkbox = document.createElement("m3e-checkbox");
+    checkbox.setAttribute("required", "");
+    container.append(checkbox);
+  });
+});
+Then("the new checkbox validation message is {string}", async ({ page }, message: string) =>
+  expect(page.locator("m3e-checkbox").nth(1)).toHaveJSProperty("validationMessage", message),
+);
 
 Given("a checkbox wrapped in its Receive updates label", ({ checkbox }) => {
   checkbox.markup = '<label><m3e-checkbox aria-label="Receive updates"></m3e-checkbox>Receive updates</label>';

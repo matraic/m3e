@@ -9,7 +9,7 @@ export class DateInputHarness {
 
   constructor(
     private readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get input() {
@@ -20,9 +20,9 @@ export class DateInputHarness {
     return this.input.getByRole("spinbutton", { name, exact: true });
   }
 
-  async show() {
+  async show(setupScript?: string) {
     if (!this.markup) throw new Error("Date input markup is missing.");
-    await this.renderFixture(this.markup);
+    await this.renderFixture(this.markup, undefined, setupScript);
     this.initialValue = (await this.value()) ?? "";
     if (this.initialValue) this.nextHourValue = await this.expectedNextHour();
     const hour = this.segment("Hour");

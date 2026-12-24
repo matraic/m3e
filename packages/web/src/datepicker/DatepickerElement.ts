@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues, unsafeCSS } from "lit";
 import { property, query, state } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import {
   addCustomState,
@@ -22,9 +23,9 @@ import {
 
 import { positionAnchor } from "@m3e/web/core/anchoring";
 import { DirectionalityController } from "@m3e/web/core/bidi";
-import { LocaleController } from "@m3e/web/core/i18n";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import { Breakpoint, M3eBreakpointObserver } from "@m3e/web/core/layout";
-import { M3eCalendarElement, CalendarView } from "@m3e/web/calendar";
+import { M3eCalendarElement, CalendarView, defaultCalendarMessages } from "@m3e/web/calendar";
 import type { M3eDateInputElement } from "@m3e/web/date-input";
 
 import "@m3e/web/core/a11y";
@@ -32,6 +33,7 @@ import "@m3e/web/button";
 import "@m3e/web/calendar";
 
 import { DatepickerVariant, isDatepickerVariant } from "./DatepickerVariant";
+import { defaultDatepickerMessages } from "./DatepickerMessages";
 
 /**
  * Presents a date picker on a temporary surface.
@@ -437,6 +439,14 @@ export class M3eDatepickerElement extends HtmlFor(
 
   /** @private */ #closeTimeout = -1;
   /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "datepicker", {
+    language: "en",
+    messages: defaultDatepickerMessages,
+  });
+  /** @private */ readonly #calendarTranslation = new TranslationController(this, this.#locale, "calendar", {
+    language: "en",
+    messages: defaultCalendarMessages,
+  });
   /** @private */ @state() private _open = false;
   /** @private */ @state() private _date?: Date | null;
   /** @private */ @state() private _rangeStart?: Date | null;
@@ -547,37 +557,73 @@ export class M3eDatepickerElement extends HtmlFor(
    * The accessible label given to the button used to move to the previous month.
    * @default "Previous month"
    */
-  @property({ attribute: "previous-month-label" }) previousMonthLabel = "Previous month";
+  @property({ attribute: "previous-month-label" })
+  get previousMonthLabel(): string {
+    return this.#calendarTranslation.message("previousMonth");
+  }
+  set previousMonthLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("previousMonth", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the previous year.
    * @default "Previous year"
    */
-  @property({ attribute: "previous-year-label" }) previousYearLabel = "Previous year";
+  @property({ attribute: "previous-year-label" })
+  get previousYearLabel(): string {
+    return this.#calendarTranslation.message("previousYear");
+  }
+  set previousYearLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("previousYear", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the previous 24 years.
    * @default "Previous 24 years"
    */
-  @property({ attribute: "previous-multi-year-label" }) previousMultiYearLabel = "Previous 24 years";
+  @property({ attribute: "previous-multi-year-label" })
+  get previousMultiYearLabel(): string {
+    return this.#calendarTranslation.message("previousMultiYear");
+  }
+  set previousMultiYearLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("previousMultiYear", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the next month.
    * @default "Next month"
    */
-  @property({ attribute: "next-month-label" }) nextMonthLabel = "Next month";
+  @property({ attribute: "next-month-label" })
+  get nextMonthLabel(): string {
+    return this.#calendarTranslation.message("nextMonth");
+  }
+  set nextMonthLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("nextMonth", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the next year.
    * @default "Next year"
    */
-  @property({ attribute: "next-year-label" }) nextYearLabel = "Next year";
+  @property({ attribute: "next-year-label" })
+  get nextYearLabel(): string {
+    return this.#calendarTranslation.message("nextYear");
+  }
+  set nextYearLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("nextYear", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the next 24 years.
    * @default "Next 24 years"
    */
-  @property({ attribute: "next-multi-year-label" }) nextMultiYearLabel = "Next 24 years";
+  @property({ attribute: "next-multi-year-label" })
+  get nextMultiYearLabel(): string {
+    return this.#calendarTranslation.message("nextMultiYear");
+  }
+  set nextMultiYearLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("nextMultiYear", value);
+  }
 
   /**
    * Whether the user can clear the selected date and close the picker.
@@ -589,25 +635,49 @@ export class M3eDatepickerElement extends HtmlFor(
    * The label given to the button used clear the selected date and close the picker.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /**
    * The label given to the button used apply the selected date and close the picker.
    * @default "OK"
    */
-  @property({ attribute: "confirm-label" }) confirmLabel = "OK";
+  @property({ attribute: "confirm-label" })
+  get confirmLabel(): string {
+    return this.#translation.message("confirm");
+  }
+  set confirmLabel(value: string | null) {
+    this.#translation.setOverride("confirm", value);
+  }
 
   /**
    * The label given to the button used discard the selected date and close the picker.
    * @default "Cancel"
    */
-  @property({ attribute: "dismiss-label" }) dismissLabel = "Cancel";
+  @property({ attribute: "dismiss-label" })
+  get dismissLabel(): string {
+    return this.#translation.message("dismiss");
+  }
+  set dismissLabel(value: string | null) {
+    this.#translation.setOverride("dismiss", value);
+  }
 
   /**
    * The label given to the the picker.
    * @default "Select date"
    */
-  @property() label = "Select date";
+  @property()
+  get label(): string {
+    return this.#translation.message("label");
+  }
+  set label(value: string | null) {
+    this.#translation.setOverride("label", value);
+  }
 
   /** Whether the picker is open. */
   get isOpen() {
@@ -716,12 +786,6 @@ export class M3eDatepickerElement extends HtmlFor(
     calendar.date = this.date;
     calendar.rangeStart = this.rangeStart;
     calendar.rangeEnd = this.rangeEnd;
-    calendar.previousMonthLabel = this.previousMonthLabel;
-    calendar.previousYearLabel = this.previousYearLabel;
-    calendar.previousMultiYearLabel = this.previousMultiYearLabel;
-    calendar.nextMonthLabel = this.nextMonthLabel;
-    calendar.nextYearLabel = this.nextYearLabel;
-    calendar.nextMultiYearLabel = this.nextMultiYearLabel;
     calendar.specialDates = this.specialDates;
     calendar.blackoutDates = (<M3eDateInputElement>this.control)?.blackoutDates ?? this.blackoutDates;
 
@@ -797,7 +861,9 @@ export class M3eDatepickerElement extends HtmlFor(
     const rangeEnd = this._rangeStart ? this._rangeEnd : (this._rangeEnd ?? this.rangeEnd);
     const selectedDate = this._date ?? this.date;
 
-    return html`<div class="supporting-text">${this.label}</div>
+    return html`<div class="supporting-text" lang="${ifDefined(this.#translation.language("label"))}">
+        ${this.label}
+      </div>
       ${rangeStart
         ? html`<div class="headline">
             ${new Intl.DateTimeFormat(this.#locale.locale, {
@@ -831,17 +897,34 @@ export class M3eDatepickerElement extends HtmlFor(
   #renderCalendar(): unknown {
     // Calendar is rendered only when open
     return this._open
-      ? html`<m3e-calendar class="calendar" @change=${this.#handleCalendarChange}></m3e-calendar>`
+      ? html`<m3e-calendar
+          class="calendar"
+          previous-month-label="${ifDefined(this.#calendarTranslation.override("previousMonth"))}"
+          previous-year-label="${ifDefined(this.#calendarTranslation.override("previousYear"))}"
+          previous-multi-year-label="${ifDefined(this.#calendarTranslation.override("previousMultiYear"))}"
+          next-month-label="${ifDefined(this.#calendarTranslation.override("nextMonth"))}"
+          next-year-label="${ifDefined(this.#calendarTranslation.override("nextYear"))}"
+          next-multi-year-label="${ifDefined(this.#calendarTranslation.override("nextMultiYear"))}"
+          @change=${this.#handleCalendarChange}
+        ></m3e-calendar>`
       : nothing;
   }
 
   /** @private */
   #renderActions(): unknown {
     return html`<div class="actions">
-      ${this.clearable ? html`<m3e-button @click=${this.#handleClearClick}>${this.clearLabel}</m3e-button>` : nothing}
+      ${this.clearable
+        ? html`<m3e-button lang="${ifDefined(this.#translation.language("clear"))}" @click=${this.#handleClearClick}
+            >${this.clearLabel}</m3e-button
+          >`
+        : nothing}
       <div class="spacer" aria-hidden="true"></div>
-      <m3e-button @click=${this.#handleDismissClick}>${this.dismissLabel}</m3e-button>
-      <m3e-button @click=${this.#handleConfirmClick}>${this.confirmLabel}</m3e-button>
+      <m3e-button lang="${ifDefined(this.#translation.language("dismiss"))}" @click=${this.#handleDismissClick}
+        >${this.dismissLabel}</m3e-button
+      >
+      <m3e-button lang="${ifDefined(this.#translation.language("confirm"))}" @click=${this.#handleConfirmClick}
+        >${this.confirmLabel}</m3e-button
+      >
     </div>`;
   }
 

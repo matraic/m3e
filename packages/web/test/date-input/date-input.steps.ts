@@ -4,6 +4,11 @@ import type { M3eDateInputElement } from "@m3e/web/date-input";
 
 import { expect, test as componentTest } from "../fixtures";
 import { ImplicitSubmissionHarness } from "../implicit-submission.harness";
+import {
+  frenchValidationMessages,
+  registerFrenchTranslations,
+  validationTranslationsSetup,
+} from "../validation-translations";
 import { DateInputHarness } from "./date-input.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -17,6 +22,114 @@ const { Given, When, Then } = createBdd(test);
 const preset = "2024-01-15T10:30:00.000Z";
 const timeInput = (attributes = "") =>
   `<m3e-date-input type="time" time-format="24" show-seconds value="${preset}" ${attributes}></m3e-date-input>`;
+
+Given("a required date input using French validation", async ({ render }) => {
+  await render('<m3e-date-input lang="fr" required></m3e-date-input>', undefined, validationTranslationsSetup);
+});
+Then("the date input validation message is {string}", async ({ page }, message: string) =>
+  expect(page.locator("m3e-date-input")).toHaveJSProperty("validationMessage", message),
+);
+When("French shared date input validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, { validation: frenchValidationMessages }),
+);
+
+Given("a French date input with a date before its minimum", async ({ page, render }) => {
+  await render(
+    `<m3e-form-field lang="fr"><label slot="label" for="date">Date</label>
+      <m3e-date-input id="date" min-date="2026-01-10" value="2026-01-01"></m3e-date-input>
+    </m3e-form-field>`,
+    undefined,
+    validationTranslationsSetup,
+  );
+  await page.locator("m3e-date-input").evaluate((element: M3eDateInputElement) => element.checkValidity());
+});
+Then("the date input error is {string} in language {string}", async ({ page }, message: string, lang: string) => {
+  const error = page.locator("m3e-form-field .error span");
+  await expect(error).toHaveText(message);
+  await expect(error).toHaveAttribute("lang", lang);
+});
+When("French date-specific validation messages are registered", async ({ page }) => {
+  const messages = {
+    typeMismatch: "Date incorrecte.",
+    rangeUnderflow: "Date trop tôt.",
+    rangeOverflow: "Date trop tard.",
+    customError: "Date indisponible.",
+  };
+  await registerFrenchTranslations(page, {
+    dateInputValidation: { date: messages, time: messages, datetime: messages },
+  });
+});
+When("the date input range error is overridden by property", async ({ page }) => {
+  await page.locator("m3e-date-input").evaluate((element: M3eDateInputElement) => {
+    element.validationMessages = { ...element.validationMessages, rangeUnderflow: "Override" };
+    element.requestUpdate();
+  });
+});
+Then("the date input error is {string} without an explicit language", async ({ page }, message: string) => {
+  const error = page.locator("m3e-form-field .error span");
+  await expect(error).toHaveText(message);
+  await expect(error).not.toHaveAttribute("lang");
+});
+When("the date input range error is overridden by attribute", async ({ page }) =>
+  page
+    .locator("m3e-date-input")
+    .evaluate((element) => element.setAttribute("validationmessages", '{"rangeUnderflow":"Attribut"}')),
+);
+When("the date input range error attribute is removed", async ({ page }) =>
+  page.locator("m3e-date-input").evaluate((element) => element.removeAttribute("validationmessages")),
+);
+
+Given("a date input using language {string} and a selected date", ({ dateInput }, language: string) => {
+  dateInput.markup = `<m3e-date-input lang="${language}" value="2024-01-15"></m3e-date-input>`;
+});
+When("the localized date input renders", async ({ dateInput }) =>
+  dateInput.show("globalThis.registerDateInputTranslations = registerTranslations;"),
+);
+Then("the {string} date segment label uses language {string}", async ({ dateInput }, name: string, lang: string) => {
+  await expect(dateInput.segment(name)).toBeVisible();
+  await expect(dateInput.input.locator("#month-label")).toHaveText(name);
+  await expect(dateInput.input.locator("#month-label")).toHaveAttribute("lang", lang);
+});
+When("French date input translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerDateInputTranslations: (
+          locale: string,
+          messages: {
+            dateInput: {
+              month: string;
+              day: string;
+              year: string;
+              hour: string;
+              minute: string;
+              second: string;
+              period: string;
+            };
+          },
+        ) => void;
+      }
+    ).registerDateInputTranslations;
+    register("fr", {
+      dateInput: {
+        month: "Mois",
+        day: "Jour",
+        year: "Année",
+        hour: "Heure",
+        minute: "Minute",
+        second: "Seconde",
+        period: "Période",
+      },
+    });
+  }),
+);
+Then("the {string} date segment label has no explicit language", async ({ dateInput }, name: string) => {
+  await expect(dateInput.segment(name)).toBeVisible();
+  await expect(dateInput.input.locator("#month-label")).not.toHaveAttribute("lang");
+});
+When("the date input language changes to {string}", async ({ dateInput }, language: string) =>
+  dateInput.input.evaluate((element, value) => element.setAttribute("lang", value), language),
+);
 
 Given("date and automatic time inputs in an English language context", ({ dateInput }) => {
   dateInput.markup = `<div id="locale" lang="en-US"><m3e-date-input value="2024-01-15"></m3e-date-input>

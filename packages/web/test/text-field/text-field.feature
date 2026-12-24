@@ -1,6 +1,20 @@
 Feature: Text field
   Text fields provide a convenient text input that integrates with forms.
 
+  Scenario: Field action labels resolve independently by component
+    Given French text, masked, number, and textarea fields
+    When the localized fields render
+    Then the "m3e-text-field" action "Clear" uses language "en"
+    When French field translations are registered
+    Then the "m3e-text-field" action "Effacer texte" uses language "fr"
+    And the "m3e-masked-field" action "Effacer masque" uses language "fr"
+    And the "m3e-number-field" action "Augmenter" uses language "fr"
+    And the "m3e-textarea" action "Effacer zone" uses language "fr"
+    When the text field clear label is overridden
+    Then the "m3e-text-field" action "Erase" has no explicit language
+    When the text field clear label override is removed
+    Then the "m3e-text-field" action "Effacer texte" uses language "fr"
+
   Rule: Text fields participate in native constraint validation
 
     Scenario: A required field is invalid from its first render

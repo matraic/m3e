@@ -23,6 +23,7 @@ import {
 } from "@m3e/web/core";
 
 import { SupportsDirectionality } from "@m3e/web/core/bidi";
+import { LocalizedConstraintValidation } from "@m3e/web/core/i18n";
 
 import { SwitchHandleStyle, SwitchIconStyle, SwitchStateLayerStyle, SwitchStyle, SwitchTrackStyle } from "./styles";
 
@@ -173,8 +174,10 @@ export class M3eSwitchElement extends SupportsDirectionality(
   Labelled(
     Dirty(
       Touched(
-        ConstraintValidation(
-          Checked(FormAssociated(KeyboardClick(Focusable(Disabled(AttachInternals(Role(LitElement, "switch"))))))),
+        LocalizedConstraintValidation(
+          ConstraintValidation(
+            Checked(FormAssociated(KeyboardClick(Focusable(Disabled(AttachInternals(Role(LitElement, "switch"))))))),
+          ),
         ),
       ),
     ),

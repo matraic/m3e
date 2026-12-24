@@ -4,7 +4,9 @@ import { property } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, DesignToken } from "@m3e/web/core";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 
+import { defaultSecretMessages } from "./SecretMessages";
 import { isSecretVariant, SecretVariant } from "./SecretVariant";
 
 /**
@@ -99,6 +101,10 @@ import { isSecretVariant, SecretVariant } from "./SecretVariant";
 @customElement("m3e-secret")
 export class M3eSecretElement extends LitElement {
   /** @private */ private static __nextId = 0;
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "secret", {
+    language: "en",
+    messages: defaultSecretMessages,
+  });
 
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
@@ -250,7 +256,13 @@ export class M3eSecretElement extends LitElement {
    * Text exposed to assistive technology when fallback content is visually concealed.
    * @default "Content hidden"
    */
-  @property({ attribute: "concealed-label" }) concealedLabel = "Content hidden";
+  @property({ attribute: "concealed-label" })
+  get concealedLabel(): string {
+    return this.#translation.message("concealed");
+  }
+  set concealedLabel(value: string | null) {
+    this.#translation.setOverride("concealed", value);
+  }
 
   /** Reveals the default slot. */
   reveal(): void {
@@ -339,7 +351,11 @@ export class M3eSecretElement extends LitElement {
         <span class="surface"><slot></slot></span>
         ${this.#renderNoise(contentVariant === "noise")}
       </span>
-      ${concealedFallback ? html`<span class="visually-hidden">${this.concealedLabel}</span>` : nothing}
+      ${concealedFallback
+        ? html`<span class="visually-hidden" lang="${ifDefined(this.#translation.language("concealed"))}"
+            >${this.concealedLabel}</span
+          >`
+        : nothing}
     `;
   }
 

@@ -400,12 +400,6 @@ document.querySelector(&quot;#special-dates&quot;).specialDates = (date) =&gt; i
           >
         </m3e-card>
 
-        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
-        <p>
-          <code>m3e-datepicker</code> uses the Gregorian calendar, and all date formatting is handled by the browser's
-          <code>Intl</code> APIs based on the active locale.
-        </p>
-
         <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
         <p>
           Datepickers are given ARIA <code>role="dialog"</code> to identify the picker surface as a discrete interactive
@@ -447,6 +441,36 @@ document.querySelector(&quot;#special-dates&quot;).specialDates = (date) =&gt; i
             range.
           </li>
         </ul>
+
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          <code>m3e-datepicker</code> uses the Gregorian calendar, and all date formatting is handled by the browser's
+          <code>Intl</code> APIs based on the active locale.
+        </p>
+        <p>
+          Register datepicker messages to translate its heading and action labels. The nested calendar uses registered
+          <a href="calendar.html">Calendar</a> messages for its navigation labels. Explicit label attributes and
+          properties take precedence. Remove an attribute or set its property to <code>null</code> to restore its
+          translated label.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  datepicker: {
+    clear: &quot;Effacer&quot;,
+    confirm: &quot;Confirmer&quot;,
+    dismiss: &quot;Annuler&quot;,
+    label: &quot;Choisir une date&quot;,
+  },
+});</pre
+          >
+        </m3e-card>
+        <p>
+          See <a href="../getting-started/internationalization.html">Internationalization</a> for language selection,
+          translation fallback, and registration guidance.
+        </p>
 
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>

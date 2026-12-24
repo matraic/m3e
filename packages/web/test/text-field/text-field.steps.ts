@@ -18,6 +18,51 @@ export const test = mergeTests(componentTest, bddTest).extend<{
 });
 const { Given, When, Then } = createBdd(test);
 
+Given("French text, masked, number, and textarea fields", ({ textField }) => {
+  textField.markup = `<div lang="fr-CA">
+    <m3e-text-field label="Text" value="Example" clearable></m3e-text-field>
+    <m3e-masked-field label="Mask" value="123" mask="000" clearable></m3e-masked-field>
+    <m3e-number-field label="Number" value="3" clearable></m3e-number-field>
+    <m3e-textarea label="Area" value="Example" clearable></m3e-textarea>
+  </div>`;
+});
+When("the localized fields render", async ({ textField }) =>
+  textField.render("globalThis.registerFieldTranslations = registerTranslations;"),
+);
+Then("the {string} action {string} uses language {string}", async ({ page }, selector, name, lang) =>
+  expect(page.locator(selector).getByRole("button", { name, exact: true })).toHaveAttribute("lang", lang),
+);
+When("French field translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (globalThis as typeof globalThis & {
+      registerFieldTranslations: (
+        locale: string,
+        messages: {
+          textField: { clear: string; showPassword: string; hidePassword: string };
+          maskedField: { clear: string };
+          numberField: { clear: string; decrement: string; increment: string };
+          textarea: { clear: string };
+        },
+      ) => void;
+    }).registerFieldTranslations;
+    register("fr", {
+      textField: { clear: "Effacer texte", showPassword: "Afficher", hidePassword: "Masquer" },
+      maskedField: { clear: "Effacer masque" },
+      numberField: { clear: "Effacer nombre", decrement: "Diminuer", increment: "Augmenter" },
+      textarea: { clear: "Effacer zone" },
+    });
+  }),
+);
+When("the text field clear label is overridden", async ({ textField }) =>
+  textField.field.evaluate((element) => element.setAttribute("clear-label", "Erase")),
+);
+Then("the {string} action {string} has no explicit language", async ({ page }, selector: string, name: string) =>
+  expect(page.locator(selector).getByRole("button", { name, exact: true })).not.toHaveAttribute("lang"),
+);
+When("the text field clear label override is removed", async ({ textField }) =>
+  textField.field.evaluate((element) => element.removeAttribute("clear-label")),
+);
+
 Given("a form with a required text field", ({ textField }) => {
   textField.markup = `<form id="text-form"><m3e-text-field name="email" label="Email" required></m3e-text-field></form>`;
 });

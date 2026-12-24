@@ -1,6 +1,23 @@
 Feature: Timepicker
   Timepickers provide accessible controls for selecting and confirming a time.
 
+  Scenario: Nested timepicker labels follow their own translations and overrides
+    Given a timepicker using French
+    When the localized timepicker renders
+    And the application opens the timepicker
+    Then the timepicker field "Hour" label uses language "en"
+    And the timepicker action "Cancel" uses language "en"
+    When French timepicker translations are registered
+    Then the timepicker field "Heure" label uses language "fr"
+    And the timepicker action "Annuler" uses language "fr"
+    And the timepicker period group is named "Matin ou après-midi"
+    When the timepicker hour label is overridden
+    Then the timepicker field "H" label has no explicit language
+    When the timepicker hour label override is removed
+    Then the timepicker field "Heure" label uses language "fr"
+    When the timepicker language changes to "en"
+    Then the timepicker field "Hour" label uses language "en"
+
   Scenario: An automatic timepicker updates its hour format when language changes
     Given an automatic timepicker with an English language
     When the timepicker renders

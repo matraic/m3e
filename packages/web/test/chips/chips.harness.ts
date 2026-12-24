@@ -7,7 +7,7 @@ export class ChipsHarness {
 
   constructor(
     private readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get chip() {
@@ -30,9 +30,9 @@ export class ChipsHarness {
     return this.page.getByRole("radio", { name, exact: true }).or(this.page.getByRole("button", { name, exact: true }));
   }
 
-  show() {
+  show(setupScript?: string) {
     if (!this.markup) throw new Error("Chip scenario markup has not been configured.");
-    return this.renderFixture(this.markup);
+    return this.renderFixture(this.markup, undefined, setupScript);
   }
 
   configureAction(type: "assist" | "suggestion", inForm = false) {

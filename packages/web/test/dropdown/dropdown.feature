@@ -1,6 +1,22 @@
 Feature: Dropdown
   A dropdown combines option selection with form-field presentation.
 
+  Scenario: Validation and explicit error states use registered messages
+
+    Given French dropdowns with required and explicit error states
+    Then the required dropdown validation message is "This field is required."
+    And the dropdown error fallback is "Invalid value." in language "en"
+    When French dropdown validation messages are registered
+    Then the required dropdown validation message is "Champ obligatoire."
+    And the dropdown error fallback is "Valeur invalide." in language "fr"
+
+  Scenario: Nested select messages use their own translations
+
+    Given a clearable dropdown using French translations
+    When French dropdown and select messages are registered
+    Then the dropdown clear label is "Effacer la sélection"
+    And the nested select empty message is "Aucun choix" in language "fr"
+
   Scenario Outline: The listbox remains accessible inside a <container>
     Given a dropdown inside a "<container>"
     When the dropdown renders

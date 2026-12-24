@@ -10,7 +10,7 @@ export class DatepickerHarness {
 
   constructor(
     private readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get picker() {
@@ -23,14 +23,18 @@ export class DatepickerHarness {
     return this.page.locator("m3e-date-input");
   }
 
-  async show() {
+  async show(setupScript?: string) {
     await this.page.emulateMedia({ reducedMotion: "reduce" });
-    await this.renderFixture(`
+    await this.renderFixture(
+      `
       <button id="trigger">Choose date${this.withToggle ? '<m3e-datepicker-toggle for="picker"></m3e-datepicker-toggle>' : ""}</button>
       <button id="other-trigger">Other date</button>
       ${this.withInput ? `<m3e-date-input id="date-input" ${this.inputAttributes}></m3e-date-input>` : ""}
       <m3e-datepicker id="picker" aria-label="Choose a date" ${this.withInput ? 'for="date-input"' : ""} ${this.attributes}></m3e-datepicker>
-    `);
+    `,
+      undefined,
+      setupScript,
+    );
     if (this.withInput) {
       await this.page.waitForFunction(() => {
         const picker = document.querySelector("m3e-datepicker") as M3eDatepickerElement | null;

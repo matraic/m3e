@@ -1,6 +1,16 @@
 Feature: Bottom sheet
   A bottom sheet presents secondary content and supports trigger, modal, and detent interactions.
 
+  Scenario: The drag handle label uses registered translations and explicit overrides
+    Given a French sheet with a handle
+    Then the sheet handle "Drag handle" uses language "en"
+    When French bottom sheet translations are registered
+    Then the sheet handle "Poignée" uses language "fr"
+    When the sheet handle label is set to "Resize"
+    Then the sheet handle "Resize" has no explicit language
+    When the sheet handle label is removed
+    Then the sheet handle "Poignée" uses language "fr"
+
   Rule: Sheets open and close through their controls
 
     Scenario: The open attribute controls the declarative sheet state

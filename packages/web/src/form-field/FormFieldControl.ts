@@ -7,6 +7,8 @@
  * See LICENSE file in the project root for full license text.
  */
 
+import { validationMessageLanguage } from "@m3e/web/core";
+
 /** An interface which allows a control to work inside of a `M3eFormField`. */
 export interface FormFieldControl extends HTMLElement {
   /** Whether the control is disabled. */
@@ -26,6 +28,9 @@ export interface FormFieldControl extends HTMLElement {
 
   /** The error message that would be displayed if the user submits the form, or an empty string if no error message. */
   readonly validationMessage?: string;
+
+  /** @internal */
+  readonly [validationMessageLanguage]?: string;
 
   /** The `HTMLFormElement` associated with this element. */
   readonly form?: HTMLFormElement | null;

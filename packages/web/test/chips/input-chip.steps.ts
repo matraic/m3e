@@ -3,10 +3,67 @@ import { createBdd } from "playwright-bdd";
 
 import { expect } from "../fixtures";
 import { setSurroundingDirection } from "../directionality";
+import {
+  frenchValidationMessages,
+  registerFrenchTranslations,
+  validationTranslationsSetup,
+} from "../validation-translations";
 import { test } from "./chips.steps";
 
 const { Given, When, Then } = createBdd(test);
 const inputMarkup = '<input slot="input" aria-label="New keyword" />';
+
+Given("a required input chip set using French validation", async ({ render }) => {
+  await render('<m3e-input-chip-set lang="fr" required></m3e-input-chip-set>', undefined, validationTranslationsSetup);
+});
+Then("the input chip set validation message is {string}", async ({ page }, message: string) =>
+  expect(page.locator("m3e-input-chip-set")).toHaveJSProperty("validationMessage", message),
+);
+When("French input chip set validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, { validation: frenchValidationMessages }),
+);
+
+Given("a French input chip set with a removable chip", ({ chips }) => {
+  chips.markup = `<m3e-input-chip-set lang="fr-CA" aria-label="Keywords">
+    <m3e-input-chip removable>First</m3e-input-chip>${inputMarkup}
+  </m3e-input-chip-set>`;
+});
+When("the localized input chips render", async ({ chips }) =>
+  chips.show("globalThis.registerInputChipTranslations = registerTranslations;"),
+);
+Then("the input chip button {string} uses language {string}", async ({ page }, label: string, lang: string) =>
+  expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute("lang", lang),
+);
+When("French input chip translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerInputChipTranslations: (locale: string, messages: { inputChip: { remove: string } }) => void;
+      }
+    ).registerInputChipTranslations;
+    register("fr", { inputChip: { remove: "Supprimer" } });
+  }),
+);
+Then("{int} input chip buttons named {string} use language {string}", async ({ page }, count, label, lang) => {
+  const buttons = page.getByRole("button", { name: label, exact: true });
+  await expect(buttons).toHaveCount(count);
+  for (const button of await buttons.all()) await expect(button).toHaveAttribute("lang", lang);
+});
+When("the first chip removal label is overridden", async ({ page }) =>
+  page
+    .locator("m3e-input-chip")
+    .first()
+    .evaluate((element) => element.setAttribute("remove-label", "Delete")),
+);
+Then("the input chip button {string} has no explicit language", async ({ page }, label: string) =>
+  expect(page.getByRole("button", { name: label, exact: true })).not.toHaveAttribute("lang"),
+);
+When("the first chip removal label override is removed", async ({ page }) =>
+  page
+    .locator("m3e-input-chip")
+    .first()
+    .evaluate((element) => element.removeAttribute("remove-label")),
+);
 
 Given("an input chip set with a custom removal label", ({ chips }) => {
   chips.markup = `<m3e-input-chip-set aria-label="Keywords">

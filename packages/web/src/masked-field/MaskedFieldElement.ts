@@ -16,6 +16,8 @@ import {
   internals,
 } from "@m3e/web/core";
 
+import { LocaleController, setNativeValidationMessageLanguage, TranslationController } from "@m3e/web/core/i18n";
+
 import {
   FormFieldControlStyle,
   FormFieldLightDomStyle,
@@ -40,6 +42,8 @@ import {
   isMaskValueEmpty,
   unmaskValue,
 } from "./MaskEngine";
+
+import { defaultMaskedFieldMessages } from "./MaskedFieldMessages";
 import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldValueFormat";
 
 /**
@@ -443,6 +447,17 @@ export class M3eMaskedFieldElement extends ImplicitSubmissionBlocker(
     FormFieldLightDomStyle,
   ];
 
+  /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "maskedField", {
+    language: "en",
+    messages: defaultMaskedFieldMessages,
+  });
+  /** @private */ readonly #validationTranslation = new TranslationController(
+    this,
+    this.#locale,
+    "maskedFieldValidation",
+    { language: "en", messages: { incomplete: "The value is incomplete.", required: "Please fill out this field." } },
+  );
   /** @private */ @query("input", true) private _input?: HTMLInputElement;
   /** @private */ #customValidity = "";
   /** @private */ #activeMask?: {
@@ -513,7 +528,13 @@ export class M3eMaskedFieldElement extends ImplicitSubmissionBlocker(
    * The accessible label of the clear button.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /** The start offset of the selection. */
   get selectionStart(): number | null {
@@ -798,7 +819,12 @@ export class M3eMaskedFieldElement extends ImplicitSubmissionBlocker(
   /** @private */
   #renderClearButton(): unknown {
     if (!this.clearable || !this.value || this.disabled || this.readonly || this._secretConcealed) return nothing;
-    return html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
+    return html`<m3e-icon-button
+      slot="suffix"
+      aria-label="${this.clearLabel}"
+      lang="${ifDefined(this.#translation.language("clear"))}"
+      @click=${this.clear}
+    >
       <slot name="clear-icon">
         <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
           <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
@@ -979,17 +1005,24 @@ export class M3eMaskedFieldElement extends ImplicitSubmissionBlocker(
 
     const mask = this.#maskFor(this.value);
     const empty = isMaskValueEmpty(mask, this.value);
-    const maskError = !empty && !isMaskValueComplete(mask, this.value) ? "The value is incomplete." : "";
+    const maskError =
+      !empty && !isMaskValueComplete(mask, this.value) ? this.#validationTranslation.message("incomplete") : "";
     const anchor = this._secretConcealed
       ? (this.renderRoot.querySelector<HTMLElement>("#secret-toggle") ?? this._input)
       : this._input;
 
     this._input.setCustomValidity(this.#customValidity || (this.error ? this.errorText : "") || maskError);
+    setNativeValidationMessageLanguage(
+      this._input,
+      maskError && !this.#customValidity && !(this.error && this.errorText)
+        ? this.#validationTranslation.value.language
+        : undefined,
+    );
 
     if (this.required && empty && this._input.willValidate) {
       this[internals].setValidity(
         { valueMissing: true, customError: this._input.validity.customError },
-        this._input.validationMessage || "Please fill out this field.",
+        this._input.validationMessage || this.#validationTranslation.message("required"),
         anchor,
       );
       return;

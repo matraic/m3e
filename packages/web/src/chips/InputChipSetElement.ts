@@ -20,6 +20,7 @@ import {
 
 import { ListKeyManager, ListManager } from "@m3e/web/core/a11y";
 import { DirectionalityController } from "@m3e/web/core/bidi";
+import { LocalizedConstraintValidation } from "@m3e/web/core/i18n";
 import { FormFieldControl } from "@m3e/web/form-field";
 import type { M3eOptionElement } from "@m3e/web/option";
 import type { M3eAutocompleteElement } from "@m3e/web/autocomplete";
@@ -120,7 +121,11 @@ interface InputChipSnapshot {
 export class M3eInputChipSetElement
   extends RequiredConstraintValidation(
     Required(
-      ConstraintValidation(Dirty(Touched(FormAssociated(Disabled(AttachInternals(Role(M3eChipSetElement, "grid"))))))),
+      LocalizedConstraintValidation(
+        ConstraintValidation(
+          Dirty(Touched(FormAssociated(Disabled(AttachInternals(Role(M3eChipSetElement, "grid")))))),
+        ),
+      ),
       false,
     ),
   )
@@ -508,8 +513,7 @@ export class M3eInputChipSetElement
     );
     const selected = autocomplete?.selected;
     // Text inputs strip line breaks when autocomplete assigns an option label.
-    let matchedOption: M3eOptionElement | null =
-      selected?.label.replace(/[\r\n]/g, "") === value ? selected : null;
+    let matchedOption: M3eOptionElement | null = selected?.label.replace(/[\r\n]/g, "") === value ? selected : null;
     const options = autocomplete?.options;
 
     if (options && !matchedOption) {

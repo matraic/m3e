@@ -139,11 +139,58 @@
           <code>aria-label</code> or <code>aria-labelledby</code> attribute to each <code>m3e-paginator</code> with a
           label that describes the content controlled by the pagination control.
         </p>
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
         <p>
-          You can use the <code>first-page-label</code>, <code>previous-page-label</code>, <code>next-page-label</code>,
-          and <code>last-page-label</code> attributes to change the accessible labels of navigation actions.
+          Paginator supports the shared translation registry for the page-size label, the <code>all</code> option,
+          navigation labels, and the range. Register a complete set of paginator messages for each language your
+          application supports. See <a href="../getting-started/internationalization.html">Internationalization</a>
+          for more about language selection and registering translations.
         </p>
+        <p>
+          Paginator resolves messages using its nearest <code>lang</code> attribute. If an exact match is unavailable,
+          it tries less specific language tags, then falls back to English. Generated labels are marked with the
+          language of the resolved messages. Paginator updates when its language or registered translations change.
+        </p>
+        <p>
+          Explicit label attributes and properties override translated defaults. These include
+          <code>items-per-page-label</code>, <code>first-page-label</code>, <code>previous-page-label</code>,
+          <code>next-page-label</code>, and <code>last-page-label</code>. Remove a label attribute or set its property
+          to <code>null</code> to restore the translated label. The <code>rangeLabelFormatter</code> property also
+          overrides the translated range formatter.
+        </p>
+        <p>
+          The following example registers French paginator messages for a paginator using <code>fr-CA</code>. The range
+          formatter receives the one-based bounds, total, and requested locale for number formatting. Both bounds are
+          zero when there is no range. When the page size is <code>all</code>, the range is hidden and the translation
+          formatter is not called.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-paginator lang=&quot;fr-CA&quot; aria-label=&quot;Pagination des résultats&quot; length=&quot;100&quot;&gt;&lt;/m3e-paginator&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import &quot;@m3e/web/paginator&quot;;
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
 
+registerTranslations(&quot;fr&quot;, {
+  paginator: {
+    itemsPerPage: &quot;Lignes par page :&quot;,
+    all: &quot;Tout&quot;,
+    firstPage: &quot;Première page&quot;,
+    previousPage: &quot;Page précédente&quot;,
+    nextPage: &quot;Page suivante&quot;,
+    lastPage: &quot;Dernière page&quot;,
+    range: (start, end, length, locale) =&gt; {
+      const number = new Intl.NumberFormat(locale);
+      if (start === 0 &amp;&amp; end === 0) return `0 sur ${number.format(length)}`;
+      return `${number.format(start)}–${number.format(end)} sur ${number.format(length)}`;
+    },
+  },
+});</pre
+          >
+        </m3e-card>
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>
           The <code>@m3e/web</code> package uses

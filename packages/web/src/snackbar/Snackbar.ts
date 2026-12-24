@@ -99,7 +99,7 @@ export class M3eSnackbar {
     if (actualOptions?.duration !== undefined) {
       snackbar.duration = actualOptions.duration;
     }
-    if (actualOptions?.closeLabel) {
+    if (actualOptions?.closeLabel !== undefined) {
       snackbar.closeLabel = actualOptions.closeLabel;
     }
 

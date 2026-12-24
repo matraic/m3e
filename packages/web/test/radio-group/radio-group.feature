@@ -2,6 +2,13 @@ Feature: Radio group
   Radio groups let a user choose exactly one option from a set. They coordinate selection, keyboard navigation,
   validation, and form participation across their radios.
 
+  Scenario: A required radio group uses registered validation messages
+
+    Given a required radio group using French validation
+    Then the radio group validation message is "This field is required."
+    When French radio group validation messages are registered
+    Then the radio group validation message is "Champ obligatoire."
+
   Rule: A radio group exposes mutually exclusive choices
 
     Scenario: A group of unchecked radios is exposed as a radiogroup

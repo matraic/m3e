@@ -6,7 +6,7 @@ export class TextFieldHarness {
 
   constructor(
     private readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get form() {
@@ -17,9 +17,9 @@ export class TextFieldHarness {
     return this.page.locator("m3e-text-field");
   }
 
-  render() {
+  render(setupScript?: string) {
     if (!this.markup) throw new Error("Text field markup is missing.");
-    return this.renderFixture(this.markup);
+    return this.renderFixture(this.markup, undefined, setupScript);
   }
 
   async makeRequired() {

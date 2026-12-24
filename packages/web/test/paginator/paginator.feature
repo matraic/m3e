@@ -239,3 +239,102 @@ Feature: Paginator
       Then the "Next page" button icon is mirrored
       When the paginator's surrounding direction is "ltr"
       Then the "Next page" button icon is not mirrored
+
+  Rule: The paginator localizes its labels
+
+    Scenario: Unavailable translations use language-tagged English labels
+      Given a paginator of 95 items in pages of 10
+      And the paginator uses language "fr-CA"
+      And the paginator offers the page sizes "10,all"
+      When the localized paginator renders
+      Then the paginator shows the label "Items per page:"
+      And the paginator shows the range "1 - 10 of 95"
+      And the paginator's generated labels use language "en"
+      When the user chooses the page size "All"
+      Then the selected page size uses language "en"
+
+    Scenario: Registered translations follow inherited language and update an open panel
+      Given a paginator of 95 items in pages of 10
+      And the paginator inherits language "fr-CA"
+      And the paginator offers the page sizes "10,all"
+      When the localized paginator renders
+      And the user opens the page size selector
+      And French paginator translations are registered
+      Then the paginator shows the label "Lignes par page :"
+      And the paginator shows the range "1 a 10 sur 95"
+      And the paginator has a "Page suivante" button
+      And the page size choices are "10, Tout"
+      And the paginator's generated labels use language "fr"
+      When the user chooses the open page size option "Tout"
+      Then the selected page size uses language "fr"
+      When the paginator's inherited language changes to "en"
+      Then the paginator shows the label "Items per page:"
+      And the selected page size uses language "en"
+
+    Scenario Outline: Translated ranges use the paginator's calculated bounds
+      Given a paginator of <length> items in pages of <size> on page index <index>
+      And the paginator uses language "fr"
+      When the localized paginator renders
+      And French paginator translations are registered
+      Then the paginator shows the range "<range>"
+
+      Examples:
+        | length | size | index | range            |
+        | 95     | 10   | 0     | 1 a 10 sur 95    |
+        | 95     | 10   | 9     | 91 a 95 sur 95   |
+        | 95     | 10   | 10    | 101 a 110 sur 95 |
+        | 0      | 10   | 0     | 0 sur 0          |
+        | 95     | 0    | 0     | 0 sur 95         |
+        | -5     | 10   | 0     | 0 sur 0          |
+
+    Scenario: Explicit labels and formatters override translations
+      Given a paginator of 95 items in pages of 10
+      And the paginator uses language "fr"
+      And the paginator uses the labels "Rows:", "Start", "Back", "Forward", and "End"
+      When the localized paginator renders
+      And French paginator translations are registered
+      And the application formats the range as the page number and page count
+      And the application moves the paginator to page index 1
+      Then the paginator shows the label "Rows:"
+      And the paginator has a "Forward" button
+      And the paginator shows the range "Page 2 of 10"
+      When the paginator next-page label is set to an empty string
+      Then the paginator next-page label is empty
+      When the paginator next-page label override is removed
+      Then the paginator has a "Page suivante" button
+
+    Scenario: Paginators with different languages respond to translation registration independently
+      Given a paginator of 95 items in pages of 10
+      And the paginator uses language "fr-CA"
+      When the localized paginator renders
+      And an English paginator is added
+      And French paginator translations are registered
+      Then the French paginator has the label "Page suivante"
+      And the English paginator has the label "Next page"
+      When the French next-page translation is replaced
+      Then the French paginator has the label "Suivante"
+      And the English paginator has the label "Next page"
+
+    Scenario: An explicit default label remains an override after the language changes
+      Given a paginator of 95 items in pages of 10
+      And the paginator uses language "en"
+      When the localized paginator renders
+      And the paginator next-page label is set to "Next page"
+      And French paginator translations are registered
+      And the paginator language changes to "fr"
+      Then the paginator has a "Next page" button
+      When the paginator next-page label override is removed
+      Then the paginator has a "Page suivante" button
+
+    Scenario: A reconnected paginator picks up translations registered while detached
+      Given a paginator of 95 items in pages of 10
+      And the paginator uses language "fr"
+      When the localized paginator renders
+      And French paginator translations are registered
+      Then the paginator has a "Page suivante" button
+      When the paginator is detached
+      And the French next-page translation is replaced
+      And the paginator reconnects
+      Then the paginator has a "Suivante" button
+      When French paginator translations are registered
+      Then the paginator has a "Page suivante" button

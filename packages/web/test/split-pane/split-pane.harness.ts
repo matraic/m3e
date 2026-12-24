@@ -14,7 +14,7 @@ export class SplitPaneHarness {
 
   constructor(
     readonly page: Page,
-    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl") => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get pane() {
@@ -46,9 +46,9 @@ export class SplitPaneHarness {
     </fieldset></form>`;
   }
 
-  async render() {
+  async render(setupScript?: string) {
     await this.page.emulateMedia({ reducedMotion: this.reducedMotion });
-    await this.renderFixture(this.html, this.direction);
+    await this.renderFixture(this.html, this.direction, setupScript);
   }
 
   async renderWithMotion() {

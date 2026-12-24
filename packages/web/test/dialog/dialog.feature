@@ -324,3 +324,23 @@ Feature: Dialog
       And the application shows the dialog
       And the application hides the dialog
       Then the original page overflow is restored to "scroll"
+
+  Rule: Dialogs localize their generated labels
+
+    Scenario: The close label follows translations unless explicitly overridden
+      Given a dismissible dialog using language "fr-CA"
+      When the localized dialog renders
+      And the application shows the dialog
+      Then the dialog close label is "Close" in language "en"
+      When French dialog translations are registered
+      Then the dialog close label is "Fermer" in language "fr"
+      When the dialog language changes to "en"
+      Then the dialog close label is "Close" in language "en"
+      When the dialog language changes to "fr-CA"
+      Then the dialog close label is "Fermer" in language "fr"
+      When the dialog close label is overridden with "Dismiss"
+      Then the dialog close label is "Dismiss" without a language override
+      When the dialog close label is overridden with ""
+      Then the dialog close label is "" without a language override
+      When the dialog close label override is removed
+      Then the dialog close label is "Fermer" in language "fr"

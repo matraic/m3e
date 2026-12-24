@@ -11,7 +11,7 @@ export class DialogHarness {
 
   constructor(
     private readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get dialog() {
@@ -21,10 +21,11 @@ export class DialogHarness {
     return this.page.locator("#trigger");
   }
 
-  async render() {
+  async render(setupScript?: string) {
     await this.page.emulateMedia({ reducedMotion: "reduce" });
     const second = '<m3e-dialog id="inner-dialog"><span slot="header">Inner dialog</span>Inner content</m3e-dialog>';
-    await this.renderFixture(`
+    await this.renderFixture(
+      `
       <m3e-button id="trigger">Open dialog${this.withTrigger ? '<m3e-dialog-trigger for="dialog"></m3e-dialog-trigger>' : ""}</m3e-button>
       <m3e-button id="other-trigger">Other trigger</m3e-button>
       <button id="outside">Outside</button>
@@ -35,7 +36,10 @@ export class DialogHarness {
         ${this.action}
       </m3e-dialog>
       ${this.secondDialog === "separate" ? second : ""}
-    `);
+    `,
+      undefined,
+      setupScript,
+    );
     if (this.withTrigger) {
       await this.page.waitForFunction(
         () => document.querySelector("#trigger")?.getAttribute("aria-haspopup") === "dialog",

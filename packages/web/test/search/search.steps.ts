@@ -9,6 +9,90 @@ export const test = mergeTests(componentTest, bddTest).extend<{ search: SearchHa
 });
 const { Given, When, Then } = createBdd(test);
 
+Given("a clearable search bar using French translations", ({ search }) => {
+  search.prepareBar('lang="fr" clearable');
+  search.term = "fruit";
+});
+When("the localized search renders", async ({ search }) =>
+  search.render("globalThis.registerSearchTranslations = registerTranslations;"),
+);
+Then(
+  "the search bar clear button is labelled {string} in language {string}",
+  async ({ search }, label: string, lang: string) => {
+    const button = search.host.locator("m3e-icon-button");
+    await expect(button).toHaveAttribute("aria-label", label);
+    await expect(button).toHaveAttribute("lang", lang);
+  },
+);
+When("French search bar translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerSearchTranslations: (locale: string, messages: { searchBar: { clear: string } }) => void;
+      }
+    ).registerSearchTranslations;
+    register("fr", { searchBar: { clear: "Effacer la barre" } });
+  }),
+);
+When("the search bar clear label is overridden", async ({ search }) =>
+  search.host.evaluate((host) => host.setAttribute("clear-label", "Autre")),
+);
+Then(
+  "the search bar clear button is labelled {string} without an explicit language",
+  async ({ search }, label: string) => {
+    const button = search.host.locator("m3e-icon-button");
+    await expect(button).toHaveAttribute("aria-label", label);
+    await expect(button).not.toHaveAttribute("lang");
+  },
+);
+When("the search bar clear label override is removed", async ({ search }) =>
+  search.host.evaluate((host) => host.removeAttribute("clear-label")),
+);
+
+Given("a search view using language {string}", ({ search }, language: string) =>
+  search.prepareView(`lang="${language}"`),
+);
+Then(
+  /^the (leading|trailing) search button is labelled "([^"]*)" in language "([^"]*)"$/,
+  async ({ search }, position: string, label: string, language: string) => {
+    const button = position === "leading" ? search.leadingButton : search.trailingButton;
+    await expect(button).toHaveAttribute("aria-label", label);
+    await expect(button).toHaveAttribute("lang", language);
+  },
+);
+When("French search view translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerSearchTranslations: (
+          locale: string,
+          messages: { searchView: { clear: string; close: string } },
+        ) => void;
+      }
+    ).registerSearchTranslations;
+    register("fr", { searchView: { clear: "Effacer", close: "Fermer" } });
+  }),
+);
+When("the user focuses the search input", async ({ search }) => search.input.focus());
+When("the user types {string} in the search input", async ({ search }, text: string) => search.input.fill(text));
+When("the search view label {string} is set to {string}", async ({ search }, name: string, value: string) =>
+  search.host.evaluate((host, label) => host.setAttribute(label.name, label.value), { name, value }),
+);
+Then(
+  /^the (leading|trailing) search button is labelled "([^"]*)" without an explicit language$/,
+  async ({ search }, position: string, label: string) => {
+    const button = position === "leading" ? search.leadingButton : search.trailingButton;
+    await expect(button).toHaveAttribute("aria-label", label);
+    await expect(button).not.toHaveAttribute("lang");
+  },
+);
+When("the search view label {string} is removed", async ({ search }, name: string) =>
+  search.host.evaluate((host, attribute) => host.removeAttribute(attribute), name),
+);
+When("the search view language changes to {string}", async ({ search }, language: string) =>
+  search.host.evaluate((host, value) => host.setAttribute("lang", value), language),
+);
+
 Given("a search bar", ({ search }) => search.prepareBar(""));
 Given("a clearable search bar labelled {string}", ({ search }, label: string) =>
   search.prepareBar(`clearable clear-label="${label}"`),
@@ -27,7 +111,6 @@ When("the user clicks the empty space of the search bar", async ({ search }) =>
 Then("the search input is focused", async ({ search }) => expect(search.input).toBeFocused());
 
 When("the application replaces the search input", async ({ search }) => search.replaceInput());
-When("the user types {string} in the search input", async ({ search }, text: string) => search.input.fill(text));
 Then("the {string} search button is visible", async ({ search }, name: string) =>
   expect(search.button(name)).toBeVisible(),
 );
@@ -72,8 +155,6 @@ Then("the search text {string} is visible", async ({ search }, text: string) =>
 Then("the search text {string} is hidden", async ({ search }, text: string) =>
   expect(search.page.getByText(text)).toBeHidden(),
 );
-When("the user focuses the search input", async ({ search }) => search.input.focus());
-
 Given("a search view that hides its search icon", ({ search }) => search.prepareView("hide-search-icon"));
 Then("the search icon is hidden", async ({ search }) => expect(search.page.locator(".search-icon")).toHaveCount(0));
 

@@ -26,6 +26,7 @@ import {
 
 import { positionAnchor } from "@m3e/web/core/anchoring";
 import { DirectionalityController } from "@m3e/web/core/bidi";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import { Breakpoint, M3eBreakpointObserver } from "@m3e/web/core/layout";
 import type { M3eDateInputElement } from "@m3e/web/date-input";
 
@@ -38,6 +39,7 @@ import { isTimepickerVariant, TimepickerVariant } from "./TimepickerVariant";
 import { isTimepickerMode, TimepickerMode } from "./TimepickerMode";
 import { isTimepickerOrientation, TimepickerOrientation } from "./TimepickerOrientation";
 import { isTimepickerFormat, TimepickerFormat } from "./TimepickerFormat";
+import { defaultTimepickerInputMessages, defaultTimepickerMessages } from "./TimepickerMessages";
 
 import "./TimepickerDialElement";
 import "./TimepickerInputElement";
@@ -447,6 +449,15 @@ export class M3eTimepickerElement extends HtmlFor(
   `;
 
   /** @private */ readonly #directionality = new DirectionalityController(this);
+  /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "timepicker", {
+    language: "en",
+    messages: defaultTimepickerMessages,
+  });
+  /** @private */ readonly #inputTranslation = new TranslationController(this, this.#locale, "timepickerInput", {
+    language: "en",
+    messages: defaultTimepickerInputMessages,
+  });
 
   /** @private */ #closeTimeout = -1;
   /** @private */ #date?: Date | null;
@@ -533,55 +544,109 @@ export class M3eTimepickerElement extends HtmlFor(
    * Label given to the button used apply the selected date and close the picker.
    * @default "OK"
    */
-  @property({ attribute: "confirm-label" }) confirmLabel = "OK";
+  @property({ attribute: "confirm-label" })
+  get confirmLabel(): string {
+    return this.#translation.message("confirm");
+  }
+  set confirmLabel(value: string | null) {
+    this.#translation.setOverride("confirm", value);
+  }
 
   /**
    * Label given to the button used discard the selected date and close the picker.
    * @default "Cancel"
    */
-  @property({ attribute: "dismiss-label" }) dismissLabel = "Cancel";
+  @property({ attribute: "dismiss-label" })
+  get dismissLabel(): string {
+    return this.#translation.message("dismiss");
+  }
+  set dismissLabel(value: string | null) {
+    this.#translation.setOverride("dismiss", value);
+  }
 
   /**
    * Label given to the the picker when in dial mode.
    * @default "Select time"
    */
-  @property({ attribute: "dial-label" }) dialLabel = "Select time";
+  @property({ attribute: "dial-label" })
+  get dialLabel(): string {
+    return this.#translation.message("dial");
+  }
+  set dialLabel(value: string | null) {
+    this.#translation.setOverride("dial", value);
+  }
 
   /**
    * Label given to the the picker when in input mode.
    * @default "Edit time"
    */
-  @property({ attribute: "input-label" }) inputLabel = "Edit time";
+  @property({ attribute: "input-label" })
+  get inputLabel(): string {
+    return this.#translation.message("input");
+  }
+  set inputLabel(value: string | null) {
+    this.#translation.setOverride("input", value);
+  }
 
   /**
    * Label for the hour field.
    * @default "Hour"
    */
-  @property({ attribute: "hour-label" }) hourLabel = "Hour";
+  @property({ attribute: "hour-label" })
+  get hourLabel(): string {
+    return this.#inputTranslation.message("hour");
+  }
+  set hourLabel(value: string | null) {
+    this.#inputTranslation.setOverride("hour", value);
+  }
 
   /**
    * Label for the minute field.
    * @default "Minute"
    */
-  @property({ attribute: "minute-label" }) minuteLabel = "Minute";
+  @property({ attribute: "minute-label" })
+  get minuteLabel(): string {
+    return this.#inputTranslation.message("minute");
+  }
+  set minuteLabel(value: string | null) {
+    this.#inputTranslation.setOverride("minute", value);
+  }
 
   /**
    * The label for the second field.
    * @default "Second"
    */
-  @property({ attribute: "second-label" }) secondLabel = "Second";
+  @property({ attribute: "second-label" })
+  get secondLabel(): string {
+    return this.#inputTranslation.message("second");
+  }
+  set secondLabel(value: string | null) {
+    this.#inputTranslation.setOverride("second", value);
+  }
 
   /**
    * The accessible label given to the mode toggle button.
    * @default "Toggle input picker"
    */
-  @property({ attribute: "mode-toggle-label" }) modeToggleLabel = "Toggle input picker";
+  @property({ attribute: "mode-toggle-label" })
+  get modeToggleLabel(): string {
+    return this.#translation.message("modeToggle");
+  }
+  set modeToggleLabel(value: string | null) {
+    this.#translation.setOverride("modeToggle", value);
+  }
 
   /**
    * The accessible label given to the period toggle.
    * @default "AM or PM"
    */
-  @property({ attribute: "period-toggle-label" }) periodToggleLabel = "AM or PM";
+  @property({ attribute: "period-toggle-label" })
+  get periodToggleLabel(): string {
+    return this.#inputTranslation.message("periodToggle");
+  }
+  set periodToggleLabel(value: string | null) {
+    this.#inputTranslation.setOverride("periodToggle", value);
+  }
 
   /** Whether the picker is open. */
   get isOpen() {
@@ -804,7 +869,10 @@ export class M3eTimepickerElement extends HtmlFor(
 
   /** @inheritdoc */
   #renderHeader(): unknown {
-    return html`<div class="headline">${this.currentMode === "dial" ? this.dialLabel : this.inputLabel}</div>`;
+    const key = this.currentMode === "dial" ? "dial" : "input";
+    return html`<div class="headline" lang="${ifDefined(this.#translation.language(key))}">
+      ${this.#translation.message(key)}
+    </div>`;
   }
 
   /** @private */
@@ -816,10 +884,10 @@ export class M3eTimepickerElement extends HtmlFor(
             class="input"
             for="${ifDefined(this.currentMode === "input" ? undefined : "dial")}"
             ?hide-labels="${this.currentMode === "dial"}"
-            period-toggle-label="${this.periodToggleLabel}"
-            hour-label="${this.hourLabel}"
-            minute-label="${this.minuteLabel}"
-            second-label="${this.secondLabel}"
+            period-toggle-label="${ifDefined(this.#inputTranslation.override("periodToggle"))}"
+            hour-label="${ifDefined(this.#inputTranslation.override("hour"))}"
+            minute-label="${ifDefined(this.#inputTranslation.override("minute"))}"
+            second-label="${ifDefined(this.#inputTranslation.override("second"))}"
             orientation="${this.currentOrientation === "vertical" ? "horizontal" : "vertical"}"
             @change=${this.#handleInputChange}
           ></m3e-timepicker-input>
@@ -842,8 +910,15 @@ export class M3eTimepickerElement extends HtmlFor(
     return html`<div class="actions">
       ${this.#renderModeToggleButton()}
       <div class="spacer" aria-hidden="true"></div>
-      <m3e-button @click=${this.#handleDismissClick}>${this.dismissLabel}</m3e-button>
-      <m3e-button ?disabled="${this._invalid}" @click=${this.#handleConfirmClick}>${this.confirmLabel}</m3e-button>
+      <m3e-button lang="${ifDefined(this.#translation.language("dismiss"))}" @click=${this.#handleDismissClick}
+        >${this.dismissLabel}</m3e-button
+      >
+      <m3e-button
+        lang="${ifDefined(this.#translation.language("confirm"))}"
+        ?disabled="${this._invalid}"
+        @click=${this.#handleConfirmClick}
+        >${this.confirmLabel}</m3e-button
+      >
     </div>`;
   }
 
@@ -852,6 +927,7 @@ export class M3eTimepickerElement extends HtmlFor(
     if (this.hideModeToggle) return nothing;
     return html`<m3e-icon-button
       aria-label="${this.modeToggleLabel}"
+      lang="${ifDefined(this.#translation.language("modeToggle"))}"
       aria-expanded="${this.currentMode === "dial"}"
       aria-controls="dial"
       @click=${this.#handleModeClick}

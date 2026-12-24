@@ -2,11 +2,15 @@
 
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues, unsafeCSS } from "lit";
 import { property } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, DesignToken, registerStyleSheet, Role, waitForUpdate } from "@m3e/web/core";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 
 import "@m3e/web/button";
 import "@m3e/web/icon-button";
+
+import { defaultSnackbarMessages } from "./SnackbarMessages";
 
 /**
  * Presents short updates about application processes at the bottom of the screen.
@@ -264,6 +268,10 @@ export class M3eSnackbarElement extends Role(LitElement, "status") {
 
   /** @private */ static __current: M3eSnackbarElement | null = null;
 
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "snackbar", {
+    language: "en",
+    messages: defaultSnackbarMessages,
+  });
   /** @private */ #timeoutId = -1;
   /** @private */ #actionTaken = false;
   /** @private */ readonly #beforeToggleHandler = (e: ToggleEvent) => this.#handleBeforeToggle(e);
@@ -301,7 +309,13 @@ export class M3eSnackbarElement extends Role(LitElement, "status") {
    * The accessible label given to the button used to dismiss the snackbar.
    * @default "Close"
    */
-  @property({ attribute: "close-label" }) closeLabel = "Close";
+  @property({ attribute: "close-label" })
+  get closeLabel(): string {
+    return this.#translation.message("close");
+  }
+  set closeLabel(value: string | null) {
+    this.#translation.setOverride("close", value);
+  }
 
   /** Whether the user clicked the action. */
   get isActionTaken(): boolean {
@@ -368,7 +382,11 @@ export class M3eSnackbarElement extends Role(LitElement, "status") {
   #renderCloseButton(): unknown {
     return !this.dismissible
       ? nothing
-      : html`<m3e-icon-button aria-label="${this.closeLabel}" @click=${this.#handleDismissClick}>
+      : html`<m3e-icon-button
+          aria-label="${this.closeLabel}"
+          lang="${ifDefined(this.#translation.language("close"))}"
+          @click=${this.#handleDismissClick}
+        >
           <slot name="close-icon">
             <svg class="close-icon" viewBox="0 -960 960 960" fill="currentColor">
               <path

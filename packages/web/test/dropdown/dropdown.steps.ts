@@ -2,13 +2,72 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eOptionElement } from "@m3e/web/option";
 import type { M3eDropdownElement } from "@m3e/web/dropdown";
+import type { Translations } from "@m3e/web/core/i18n";
 import { expect, test as componentTest } from "../fixtures";
+import {
+  frenchValidationMessages,
+  registerFrenchTranslations,
+  validationTranslationsSetup,
+} from "../validation-translations";
 import { DropdownHarness } from "./dropdown.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ dropdown: DropdownHarness }>({
   dropdown: async ({ page, render }, use) => use(new DropdownHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("French dropdowns with required and explicit error states", async ({ render }) => {
+  await render(
+    `<div lang="fr"><m3e-dropdown id="required" required label="Fruit"></m3e-dropdown>
+      <m3e-dropdown id="error" error label="Fruit"></m3e-dropdown></div>`,
+    undefined,
+    validationTranslationsSetup,
+  );
+});
+Then("the required dropdown validation message is {string}", async ({ page }, message: string) =>
+  expect(page.locator("m3e-dropdown#required")).toHaveJSProperty("validationMessage", message),
+);
+Then(
+  "the dropdown error fallback is {string} in language {string}",
+  async ({ page }, message: string, lang: string) => {
+    const error = page.locator("m3e-dropdown#error").locator('span[slot="error"], slot[slot="error"] span');
+    await expect(error).toHaveText(message);
+    await expect(error).toHaveAttribute("lang", lang);
+  },
+);
+When("French dropdown validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, { validation: frenchValidationMessages }),
+);
+
+Given("a clearable dropdown using French translations", async ({ render }) => {
+  await render(
+    `<m3e-dropdown lang="fr-CA" label="Fruit" value="apple" clearable>
+      <m3e-option value="apple">Apple</m3e-option></m3e-dropdown>`,
+    undefined,
+    "globalThis.registerDropdownTranslations = registerTranslations;",
+  );
+});
+When("French dropdown and select messages are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerDropdownTranslations: (locale: string, messages: Translations) => void;
+      }
+    ).registerDropdownTranslations;
+    register("fr", { dropdown: { clear: "Effacer la sélection" }, select: { noData: "Aucun choix" } });
+  }),
+);
+Then("the dropdown clear label is {string}", async ({ page }, label: string) =>
+  expect(page.locator('m3e-dropdown m3e-icon-button[slot="suffix"]')).toHaveAttribute("aria-label", label),
+);
+Then(
+  "the nested select empty message is {string} in language {string}",
+  async ({ page }, message: string, lang: string) => {
+    const dropdown = page.locator("m3e-dropdown");
+    await expect(dropdown.locator("m3e-select")).toHaveJSProperty("noDataLabel", message);
+    await expect(dropdown.locator('slot[name="no-data"] span')).toHaveAttribute("lang", lang);
+  },
+);
 
 Given("a dropdown inside a {string}", ({ dropdown }, container: string) => {
   dropdown.container = container;

@@ -1,6 +1,21 @@
 Feature: Secret
   Secrets present mask or revealed content without retrieving or protecting it.
 
+  Scenario: Secret content and field controls use their registered translations
+    Given a French secret and secret field
+    When the localized secrets render
+    Then the concealed secret label "Content hidden" uses language "en"
+    And the secret field toggle "Show secret" uses language "en"
+    When French secret translations are registered
+    Then the concealed secret label "Contenu masqué" uses language "fr"
+    And the secret field toggle "Afficher le secret" uses language "fr"
+    When the user reveals the secret field
+    Then the secret field toggle "Masquer le secret" uses language "fr"
+    When the secret field hide label is overridden
+    Then the secret field toggle "Hide" has no explicit language
+    When the secret field hide label is removed
+    Then the secret field toggle "Masquer le secret" uses language "fr"
+
   Scenario: Mask content is replaced by revealed content
     Given a secret with safe mask content
     When the secret renders

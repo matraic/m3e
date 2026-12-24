@@ -35,10 +35,12 @@ import {
 
 import { ListKeyManager, M3eLiveAnnouncer } from "@m3e/web/core/a11y";
 import { DirectionalityController } from "@m3e/web/core/bidi";
-import { LocaleController } from "@m3e/web/core/i18n";
+import { LocaleController, LocalizedConstraintValidation, TranslationController } from "@m3e/web/core/i18n";
 
 import type { M3eFormFieldElement, FormFieldControl } from "@m3e/web/form-field";
 import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
+
+import { defaultSelectMessages } from "./SelectMessages";
 
 /**
  * A form control that allows users to select a value from a set of predefined options.
@@ -260,7 +262,11 @@ export class M3eSelectElement
           Dirty(
             Touched(
               ReadOnly(
-                Required(ConstraintValidation(FormAssociated(Disabled(AttachInternals(Role(LitElement, "combobox")))))),
+                Required(
+                  LocalizedConstraintValidation(
+                    ConstraintValidation(FormAssociated(Disabled(AttachInternals(Role(LitElement, "combobox"))))),
+                  ),
+                ),
               ),
             ),
           ),
@@ -361,6 +367,10 @@ export class M3eSelectElement
   /** @private */ #ignoreFocusVisible = false;
   /** @private */ readonly #directionality = new DirectionalityController(this);
   /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translations = new TranslationController(this, this.#locale, "select", {
+    language: "en",
+    messages: defaultSelectMessages,
+  });
 
   /** @private */ readonly #id = `m3e-select-${M3eSelectElement.__nextId++}`;
   /** @private */ readonly #listId = `${this.#id}-list`;
@@ -462,7 +472,13 @@ export class M3eSelectElement
    * The text announced and presented when there are no options to show.
    * @default "No options"
    */
-  @property({ attribute: "no-data-label" }) noDataLabel = "No options";
+  @property({ attribute: "no-data-label" })
+  get noDataLabel(): string {
+    return this.#translations.message("noData");
+  }
+  set noDataLabel(value: string | null) {
+    this.#translations.setOverride("noData", value);
+  }
 
   /**
    * Whether multiple options can be selected.
@@ -618,16 +634,10 @@ export class M3eSelectElement
       this.#options.forEach((x) => setCustomState(x, "--hide-selection-indicator", this.hideSelectionIndicator));
     }
 
-    if (changedProperties.has("noDataLabel") && this.#noDataFallback) {
-      const text = this.#noDataFallback.firstElementChild;
-
-      if (text) {
-        text.textContent = this.noDataLabel;
-      }
-    }
+    this.#syncNoDataFallback();
 
     // Suppress the empty panel when its message is hidden or its label is empty.
-    if ((changedProperties.has("hideNoData") || changedProperties.has("noDataLabel")) && !this.#shouldShowMenu) {
+    if (this.#menu && !this.#shouldShowMenu) {
       this.#hideMenu();
     }
   }
@@ -776,7 +786,7 @@ export class M3eSelectElement
         this.removeAttribute("aria-activedescendant");
 
         if (previousCount > 0 && this.noDataLabel) {
-          M3eLiveAnnouncer.announce(this.noDataLabel, "polite");
+          this.#announceNoData();
         }
       } else if (previousCount === 0) {
         this._listKeyManager.setActiveItem(
@@ -1015,7 +1025,7 @@ export class M3eSelectElement
 
     // The panel's empty-state content is aria-hidden, even when it is visually displayed.
     if (this._options.length === 0 && this.noDataLabel) {
-      M3eLiveAnnouncer.announce(this.noDataLabel, "polite");
+      this.#announceNoData();
     }
 
     if (!this.#shouldShowMenu) return;
@@ -1085,21 +1095,41 @@ export class M3eSelectElement
     const children = [...this.#clone.childNodes];
     this.#noDataFallback = undefined;
 
-    if (!this.#clone.querySelector(":scope > [slot='no-data']") && this.noDataLabel) {
+    if (!this.#clone.querySelector(":scope > [slot='no-data']")) {
       const noData = document.createElement("span");
       noData.slot = "no-data";
       noData.translate = false;
 
       const text = document.createElement("span");
       text.translate = true;
-      text.textContent = this.noDataLabel;
       noData.append(text);
 
       this.#noDataFallback = noData;
+      this.#syncNoDataFallback();
       children.push(noData);
     }
 
     this.#menu.replaceChildren(...children);
+  }
+
+  /** @private */
+  #syncNoDataFallback(): void {
+    const text = this.#noDataFallback?.firstElementChild;
+    if (!text) return;
+    text.textContent = this.noDataLabel;
+    const language = this.#translations.language("noData");
+    if (language === undefined) text.removeAttribute("lang");
+    else text.setAttribute("lang", language);
+  }
+
+  /** @private */
+  #announceNoData(): void {
+    M3eLiveAnnouncer.announce(
+      this.noDataLabel,
+      "polite",
+      undefined,
+      this.#translations.language("noData") ?? this.#locale.language ?? undefined,
+    );
   }
 
   /** @private */

@@ -20,6 +20,7 @@ import {
 } from "@m3e/web/core";
 
 import {
+  defaultDateInputMessages,
   DateInputTimeFormat,
   DateInputType,
   isDateInputTimeFormat,
@@ -27,17 +28,26 @@ import {
   M3eDateInputElement,
 } from "@m3e/web/date-input";
 
-import type { CalendarView } from "@m3e/web/calendar";
-import { DatepickerVariant, M3eDatepickerElement } from "@m3e/web/datepicker";
+import { CalendarView, defaultCalendarMessages } from "@m3e/web/calendar";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
+import { DatepickerVariant, defaultDatepickerMessages, M3eDatepickerElement } from "@m3e/web/datepicker";
 import { FormFieldPresentation } from "@m3e/web/form-field";
 import { SecretField } from "@m3e/web/secret";
-import type { M3eTimepickerElement, TimepickerMode, TimepickerOrientation } from "@m3e/web/timepicker";
+import {
+  defaultTimepickerInputMessages,
+  defaultTimepickerMessages,
+  M3eTimepickerElement,
+  TimepickerMode,
+  TimepickerOrientation,
+} from "@m3e/web/timepicker";
 
 import "@m3e/web/date-input";
 import "@m3e/web/form-field";
 import "@m3e/web/icon-button";
 import "@m3e/web/secret";
 import "@m3e/web/timepicker";
+
+import { defaultDateFieldMessages } from "./DateFieldMessages";
 
 /**
  * A segmented date and time field with integrated form-field presentation and picker support.
@@ -448,6 +458,36 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
   /** @private */ @query("m3e-datepicker") private _datepicker?: M3eDatepickerElement;
   /** @private */ @query("m3e-timepicker") private _timepicker?: M3eTimepickerElement;
   /** @private */ private _value?: Date | null;
+  /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "dateField", {
+    language: "en",
+    messages: defaultDateFieldMessages,
+  });
+  /** @private */ readonly #dateInputTranslation = new TranslationController(this, this.#locale, "dateInput", {
+    language: "en",
+    messages: defaultDateInputMessages,
+  });
+  /** @private */ readonly #datepickerTranslation = new TranslationController(this, this.#locale, "datepicker", {
+    language: "en",
+    messages: defaultDatepickerMessages,
+  });
+  /** @private */ readonly #calendarTranslation = new TranslationController(this, this.#locale, "calendar", {
+    language: "en",
+    messages: defaultCalendarMessages,
+  });
+  /** @private */ readonly #timepickerTranslation = new TranslationController(this, this.#locale, "timepicker", {
+    language: "en",
+    messages: defaultTimepickerMessages,
+  });
+  /** @private */ readonly #timepickerInputTranslation = new TranslationController(
+    this,
+    this.#locale,
+    "timepickerInput",
+    {
+      language: "en",
+      messages: defaultTimepickerInputMessages,
+    },
+  );
   /** @private */ #customValidity = "";
   /** @private */ #secretDisplayValue = "";
 
@@ -590,139 +630,283 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
    * The accessible label of the clear button.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /**
    * The accessible label of the month segment.
    * @default "Month"
    */
-  @property({ attribute: "month-label" }) monthLabel = "Month";
+  @property({ attribute: "month-label" })
+  get monthLabel(): string {
+    return this.#dateInputTranslation.message("month");
+  }
+  set monthLabel(value: string | null) {
+    this.#dateInputTranslation.setOverride("month", value);
+  }
 
   /**
    * The accessible label of the day segment.
    * @default "Day"
    */
-  @property({ attribute: "day-label" }) dayLabel = "Day";
+  @property({ attribute: "day-label" })
+  get dayLabel(): string {
+    return this.#dateInputTranslation.message("day");
+  }
+  set dayLabel(value: string | null) {
+    this.#dateInputTranslation.setOverride("day", value);
+  }
 
   /**
    * The accessible label of the year segment.
    * @default "Year"
    */
-  @property({ attribute: "year-label" }) yearLabel = "Year";
+  @property({ attribute: "year-label" })
+  get yearLabel(): string {
+    return this.#dateInputTranslation.message("year");
+  }
+  set yearLabel(value: string | null) {
+    this.#dateInputTranslation.setOverride("year", value);
+  }
 
   /**
    * The accessible label of the hour segment.
    * @default "Hour"
    */
-  @property({ attribute: "hour-label" }) hourLabel = "Hour";
+  @property({ attribute: "hour-label" })
+  get hourLabel(): string {
+    return this.#dateInputTranslation.message("hour");
+  }
+  set hourLabel(value: string | null) {
+    this.#dateInputTranslation.setOverride("hour", value);
+  }
 
   /**
    * The accessible label of the minute segment.
    * @default "Minute"
    */
-  @property({ attribute: "minute-label" }) minuteLabel = "Minute";
+  @property({ attribute: "minute-label" })
+  get minuteLabel(): string {
+    return this.#dateInputTranslation.message("minute");
+  }
+  set minuteLabel(value: string | null) {
+    this.#dateInputTranslation.setOverride("minute", value);
+  }
 
   /**
    * The accessible label of the second segment.
    * @default "Second"
    */
-  @property({ attribute: "second-label" }) secondLabel = "Second";
+  @property({ attribute: "second-label" })
+  get secondLabel(): string {
+    return this.#dateInputTranslation.message("second");
+  }
+  set secondLabel(value: string | null) {
+    this.#dateInputTranslation.setOverride("second", value);
+  }
 
   /**
    * The accessible label of the period segment.
    * @default "Period"
    */
-  @property({ attribute: "period-label" }) periodLabel = "Period";
+  @property({ attribute: "period-label" })
+  get periodLabel(): string {
+    return this.#dateInputTranslation.message("period");
+  }
+  set periodLabel(value: string | null) {
+    this.#dateInputTranslation.setOverride("period", value);
+  }
 
   /**
    * The accessible label of the calendar button.
    * @default "Open calendar"
    */
-  @property({ attribute: "datepicker-label" }) datepickerLabel = "Open calendar";
+  @property({ attribute: "datepicker-label" })
+  get datepickerLabel(): string {
+    return this.#translation.message("datepicker");
+  }
+  set datepickerLabel(value: string | null) {
+    this.#translation.setOverride("datepicker", value);
+  }
 
   /**
    * The accessible label of the timepicker button.
    * @default "Open time picker"
    */
-  @property({ attribute: "timepicker-label" }) timepickerLabel = "Open time picker";
+  @property({ attribute: "timepicker-label" })
+  get timepickerLabel(): string {
+    return this.#translation.message("timepicker");
+  }
+  set timepickerLabel(value: string | null) {
+    this.#translation.setOverride("timepicker", value);
+  }
 
   /**
    * The label of the picker confirmation buttons.
    * @default "OK"
    */
-  @property({ attribute: "confirm-label" }) confirmLabel = "OK";
+  @property({ attribute: "confirm-label" })
+  get confirmLabel(): string {
+    return this.type === "time"
+      ? this.#timepickerTranslation.message("confirm")
+      : this.#datepickerTranslation.message("confirm");
+  }
+  set confirmLabel(value: string | null) {
+    this.#datepickerTranslation.setOverride("confirm", value);
+    this.#timepickerTranslation.setOverride("confirm", value);
+  }
 
   /**
    * The label of the picker dismissal buttons.
    * @default "Cancel"
    */
-  @property({ attribute: "dismiss-label" }) dismissLabel = "Cancel";
+  @property({ attribute: "dismiss-label" })
+  get dismissLabel(): string {
+    return this.type === "time"
+      ? this.#timepickerTranslation.message("dismiss")
+      : this.#datepickerTranslation.message("dismiss");
+  }
+  set dismissLabel(value: string | null) {
+    this.#datepickerTranslation.setOverride("dismiss", value);
+    this.#timepickerTranslation.setOverride("dismiss", value);
+  }
 
   /**
    * The calendar picker's header label.
    * @default "Select date"
    */
-  @property({ attribute: "calendar-label" }) calendarLabel = "Select date";
+  @property({ attribute: "calendar-label" })
+  get calendarLabel(): string {
+    return this.#datepickerTranslation.message("label");
+  }
+  set calendarLabel(value: string | null) {
+    this.#datepickerTranslation.setOverride("label", value);
+  }
 
   /**
    * The accessible label of the calendar's previous-month button.
    * @default "Previous month"
    */
-  @property({ attribute: "previous-month-label" }) previousMonthLabel = "Previous month";
+  @property({ attribute: "previous-month-label" })
+  get previousMonthLabel(): string {
+    return this.#calendarTranslation.message("previousMonth");
+  }
+  set previousMonthLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("previousMonth", value);
+  }
 
   /**
    * The accessible label of the calendar's previous-year button.
    * @default "Previous year"
    */
-  @property({ attribute: "previous-year-label" }) previousYearLabel = "Previous year";
+  @property({ attribute: "previous-year-label" })
+  get previousYearLabel(): string {
+    return this.#calendarTranslation.message("previousYear");
+  }
+  set previousYearLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("previousYear", value);
+  }
 
   /**
    * The accessible label of the calendar's previous multi-year button.
    * @default "Previous 24 years"
    */
-  @property({ attribute: "previous-multi-year-label" }) previousMultiYearLabel = "Previous 24 years";
+  @property({ attribute: "previous-multi-year-label" })
+  get previousMultiYearLabel(): string {
+    return this.#calendarTranslation.message("previousMultiYear");
+  }
+  set previousMultiYearLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("previousMultiYear", value);
+  }
 
   /**
    * The accessible label of the calendar's next-month button.
    * @default "Next month"
    */
-  @property({ attribute: "next-month-label" }) nextMonthLabel = "Next month";
+  @property({ attribute: "next-month-label" })
+  get nextMonthLabel(): string {
+    return this.#calendarTranslation.message("nextMonth");
+  }
+  set nextMonthLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("nextMonth", value);
+  }
 
   /**
    * The accessible label of the calendar's next-year button.
    * @default "Next year"
    */
-  @property({ attribute: "next-year-label" }) nextYearLabel = "Next year";
+  @property({ attribute: "next-year-label" })
+  get nextYearLabel(): string {
+    return this.#calendarTranslation.message("nextYear");
+  }
+  set nextYearLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("nextYear", value);
+  }
 
   /**
    * The accessible label of the calendar's next multi-year button.
    * @default "Next 24 years"
    */
-  @property({ attribute: "next-multi-year-label" }) nextMultiYearLabel = "Next 24 years";
+  @property({ attribute: "next-multi-year-label" })
+  get nextMultiYearLabel(): string {
+    return this.#calendarTranslation.message("nextMultiYear");
+  }
+  set nextMultiYearLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("nextMultiYear", value);
+  }
 
   /**
    * The timepicker's dial mode header.
    * @default "Select time"
    */
-  @property({ attribute: "timepicker-dial-label" }) timepickerDialLabel = "Select time";
+  @property({ attribute: "timepicker-dial-label" })
+  get timepickerDialLabel(): string {
+    return this.#timepickerTranslation.message("dial");
+  }
+  set timepickerDialLabel(value: string | null) {
+    this.#timepickerTranslation.setOverride("dial", value);
+  }
 
   /**
    * The timepicker's input mode header.
    * @default "Edit time"
    */
-  @property({ attribute: "timepicker-input-label" }) timepickerInputLabel = "Edit time";
+  @property({ attribute: "timepicker-input-label" })
+  get timepickerInputLabel(): string {
+    return this.#timepickerTranslation.message("input");
+  }
+  set timepickerInputLabel(value: string | null) {
+    this.#timepickerTranslation.setOverride("input", value);
+  }
 
   /**
    * The accessible label of the timepicker's mode toggle.
    * @default "Toggle input picker"
    */
-  @property({ attribute: "timepicker-mode-toggle-label" }) timepickerModeToggleLabel = "Toggle input picker";
+  @property({ attribute: "timepicker-mode-toggle-label" })
+  get timepickerModeToggleLabel(): string {
+    return this.#timepickerTranslation.message("modeToggle");
+  }
+  set timepickerModeToggleLabel(value: string | null) {
+    this.#timepickerTranslation.setOverride("modeToggle", value);
+  }
 
   /**
    * The accessible label of the timepicker's AM/PM toggle.
    * @default "AM or PM"
    */
-  @property({ attribute: "timepicker-period-toggle-label" }) timepickerPeriodToggleLabel = "AM or PM";
+  @property({ attribute: "timepicker-period-toggle-label" })
+  get timepickerPeriodToggleLabel(): string {
+    return this.#timepickerInputTranslation.message("periodToggle");
+  }
+  set timepickerPeriodToggleLabel(value: string | null) {
+    this.#timepickerInputTranslation.setOverride("periodToggle", value);
+  }
 
   /** Whether the field is a candidate for constraint validation. */
   get willValidate(): boolean {
@@ -882,13 +1066,13 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
             ?show-seconds="${this.showSeconds}"
             min-date="${ifDefined(this.minDate?.toISOString())}"
             max-date="${ifDefined(this.maxDate?.toISOString())}"
-            month-label="${this.monthLabel}"
-            day-label="${this.dayLabel}"
-            year-label="${this.yearLabel}"
-            hour-label="${this.hourLabel}"
-            minute-label="${this.minuteLabel}"
-            second-label="${this.secondLabel}"
-            period-label="${this.periodLabel}"
+            month-label="${ifDefined(this.#dateInputTranslation.override("month"))}"
+            day-label="${ifDefined(this.#dateInputTranslation.override("day"))}"
+            year-label="${ifDefined(this.#dateInputTranslation.override("year"))}"
+            hour-label="${ifDefined(this.#dateInputTranslation.override("hour"))}"
+            minute-label="${ifDefined(this.#dateInputTranslation.override("minute"))}"
+            second-label="${ifDefined(this.#dateInputTranslation.override("second"))}"
+            period-label="${ifDefined(this.#dateInputTranslation.override("period"))}"
             ?required="${this.required}"
             ?readonly="${this.readonly}"
             ?disabled="${this.disabled}"
@@ -916,15 +1100,15 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
             variant="${this.pickerVariant}"
             start-view="${this.datepickerStartView}"
             start-at="${ifDefined(this.datepickerStartAt?.toISOString())}"
-            label="${this.calendarLabel}"
-            confirm-label="${this.confirmLabel}"
-            dismiss-label="${this.dismissLabel}"
-            previous-month-label="${this.previousMonthLabel}"
-            previous-year-label="${this.previousYearLabel}"
-            previous-multi-year-label="${this.previousMultiYearLabel}"
-            next-month-label="${this.nextMonthLabel}"
-            next-year-label="${this.nextYearLabel}"
-            next-multi-year-label="${this.nextMultiYearLabel}"
+            label="${ifDefined(this.#datepickerTranslation.override("label"))}"
+            confirm-label="${ifDefined(this.#datepickerTranslation.override("confirm"))}"
+            dismiss-label="${ifDefined(this.#datepickerTranslation.override("dismiss"))}"
+            previous-month-label="${ifDefined(this.#calendarTranslation.override("previousMonth"))}"
+            previous-year-label="${ifDefined(this.#calendarTranslation.override("previousYear"))}"
+            previous-multi-year-label="${ifDefined(this.#calendarTranslation.override("previousMultiYear"))}"
+            next-month-label="${ifDefined(this.#calendarTranslation.override("nextMonth"))}"
+            next-year-label="${ifDefined(this.#calendarTranslation.override("nextYear"))}"
+            next-multi-year-label="${ifDefined(this.#calendarTranslation.override("nextMultiYear"))}"
             @change=${this.#handleDatepickerChange}
           >
           </m3e-datepicker>`
@@ -937,15 +1121,15 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
             orientation="${this.timepickerOrientation}"
             mode="${this.timepickerMode}"
             ?hide-mode-toggle="${this.timepickerHideModeToggle}"
-            confirm-label="${this.confirmLabel}"
-            dismiss-label="${this.dismissLabel}"
-            dial-label="${this.timepickerDialLabel}"
-            input-label="${this.timepickerInputLabel}"
-            hour-label="${this.hourLabel}"
-            minute-label="${this.minuteLabel}"
-            second-label="${this.secondLabel}"
-            mode-toggle-label="${this.timepickerModeToggleLabel}"
-            period-toggle-label="${this.timepickerPeriodToggleLabel}"
+            confirm-label="${ifDefined(this.#timepickerTranslation.override("confirm"))}"
+            dismiss-label="${ifDefined(this.#timepickerTranslation.override("dismiss"))}"
+            dial-label="${ifDefined(this.#timepickerTranslation.override("dial"))}"
+            input-label="${ifDefined(this.#timepickerTranslation.override("input"))}"
+            hour-label="${ifDefined(this.#dateInputTranslation.override("hour"))}"
+            minute-label="${ifDefined(this.#dateInputTranslation.override("minute"))}"
+            second-label="${ifDefined(this.#dateInputTranslation.override("second"))}"
+            mode-toggle-label="${ifDefined(this.#timepickerTranslation.override("modeToggle"))}"
+            period-toggle-label="${ifDefined(this.#timepickerInputTranslation.override("periodToggle"))}"
             @beforeinput=${this.#stopPickerEvent}
             @input=${this.#stopPickerEvent}
             @change=${this.#stopPickerEvent}
@@ -966,7 +1150,12 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     ) {
       return nothing;
     }
-    return html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
+    return html`<m3e-icon-button
+      slot="suffix"
+      aria-label="${this.clearLabel}"
+      lang="${ifDefined(this.#translation.language("clear"))}"
+      @click=${this.clear}
+    >
       <slot name="clear-icon">
         <svg
           class="action-icon"
@@ -987,6 +1176,7 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     return html`<m3e-icon-button
       slot="suffix"
       aria-label="${this.datepickerLabel}"
+      lang="${ifDefined(this.#translation.language("datepicker"))}"
       ?disabled="${this.disabled || this.readonly || this._secretConcealed}"
     >
       <slot name="datepicker-icon">
@@ -1011,6 +1201,7 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
     return html`<m3e-icon-button
       slot="suffix"
       aria-label="${this.timepickerLabel}"
+      lang="${ifDefined(this.#translation.language("timepicker"))}"
       ?disabled="${this.disabled || this.readonly || this._secretConcealed}"
     >
       <slot name="timepicker-icon">

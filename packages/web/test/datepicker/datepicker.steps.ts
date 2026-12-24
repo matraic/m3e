@@ -13,6 +13,81 @@ export const test = mergeTests(componentTest, bddTest).extend<{ datepicker: Date
 });
 const { Given, When, Then } = createBdd(test);
 
+Given("a datepicker using language {string}", ({ datepicker }, language: string) => {
+  datepicker.attributes = `lang="${language}" start-at="2026-01-15"`;
+});
+When("the localized datepicker renders", async ({ datepicker }) =>
+  datepicker.show("globalThis.registerPickerTranslations = registerTranslations;"),
+);
+Then("the datepicker action {string} uses language {string}", async ({ page }, label: string, language: string) =>
+  expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute("lang", language),
+);
+When("French datepicker and calendar translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerPickerTranslations: (
+          locale: string,
+          messages: {
+            calendar: {
+              previousMonth: string;
+              previousYear: string;
+              previousMultiYear: string;
+              nextMonth: string;
+              nextYear: string;
+              nextMultiYear: string;
+            };
+            datepicker: { clear: string; confirm: string; dismiss: string; label: string };
+          },
+        ) => void;
+      }
+    ).registerPickerTranslations;
+    register("fr", {
+      calendar: {
+        previousMonth: "Mois précédent",
+        previousYear: "Année précédente",
+        previousMultiYear: "24 années précédentes",
+        nextMonth: "Mois suivant",
+        nextYear: "Année suivante",
+        nextMultiYear: "24 années suivantes",
+      },
+      datepicker: { clear: "Effacer", confirm: "Confirmer", dismiss: "Annuler", label: "Choisir une date" },
+    });
+  }),
+);
+When("the datepicker next month label is set to {string}", async ({ datepicker }, label: string) =>
+  datepicker.picker.evaluate((picker, value) => picker.setAttribute("next-month-label", value), label),
+);
+Then("the datepicker action {string} has no explicit language", async ({ page }, label: string) =>
+  expect(page.getByRole("button", { name: label, exact: true })).not.toHaveAttribute("lang"),
+);
+When("the datepicker next month label is removed", async ({ datepicker }) =>
+  datepicker.picker.evaluate((picker) => picker.removeAttribute("next-month-label")),
+);
+
+Given("a clearable modal datepicker using language {string}", ({ datepicker }, language: string) => {
+  datepicker.attributes = `variant="modal" clearable lang="${language}" start-at="2026-01-15"`;
+});
+Then(
+  "the datepicker heading {string} uses language {string}",
+  async ({ datepicker }, text: string, language: string) => {
+    const heading = datepicker.picker.locator(".supporting-text");
+    await expect(heading).toHaveText(text);
+    await expect(heading).toHaveAttribute("lang", language);
+  },
+);
+When("the datepicker label {string} is set to {string}", async ({ datepicker }, name: string, value: string) =>
+  datepicker.picker.evaluate((picker, label) => picker.setAttribute(label.name, label.value), { name, value }),
+);
+Then("the datepicker heading {string} has no explicit language", async ({ datepicker }, text: string) => {
+  const heading = datepicker.picker.locator(".supporting-text");
+  await expect(heading).toHaveText(text);
+  await expect(heading).not.toHaveAttribute("lang");
+});
+When("the datepicker label {string} is removed", async ({ datepicker }, name: string) =>
+  datepicker.picker.evaluate((picker, attribute) => picker.removeAttribute(attribute), name),
+);
+
 Given("a modal datepicker with an English language and selected date", ({ datepicker }) => {
   datepicker.attributes = 'variant="modal" lang="en-US" date="2026-01-15" start-at="2026-01-15"';
 });
@@ -57,15 +132,17 @@ When("the datepicker's surrounding direction is {string}", async ({ datepicker }
 );
 Then("the datepicker aligns with the {string} edge of its trigger", async ({ datepicker }, edge: string) => {
   if (edge !== "left" && edge !== "right") throw new Error(`Unknown edge: ${edge}`);
-  await expect.poll(async () => {
-    const picker = await datepicker.picker.boundingBox();
-    const trigger = await datepicker.trigger.boundingBox();
-    if (!picker || !trigger) throw new Error("Datepicker or trigger is missing.");
-    return Math.abs(
-      (edge === "left" ? picker.x : picker.x + picker.width) -
-        (edge === "left" ? trigger.x : trigger.x + trigger.width),
-    );
-  }).toBeLessThan(3);
+  await expect
+    .poll(async () => {
+      const picker = await datepicker.picker.boundingBox();
+      const trigger = await datepicker.trigger.boundingBox();
+      if (!picker || !trigger) throw new Error("Datepicker or trigger is missing.");
+      return Math.abs(
+        (edge === "left" ? picker.x : picker.x + picker.width) -
+          (edge === "left" ? trigger.x : trigger.x + trigger.width),
+      );
+    })
+    .toBeLessThan(3);
 });
 
 Given("a datepicker with date {string} starting at {string}", ({ datepicker }, date: string, start: string) => {

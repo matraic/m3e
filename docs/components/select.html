@@ -531,6 +531,23 @@
           interactive controls within options disrupts expected navigation and interferes with screen reader behavior.
         </p>
 
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Register <code>select.noData</code> to translate the empty-state label. An explicit
+          <code>no-data-label</code> attribute or <code>noDataLabel</code> property takes precedence. Remove the
+          attribute or set the property to <code>null</code> to restore the translation.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  select: { noData: &quot;Aucun choix&quot; },
+});</pre
+          >
+        </m3e-card>
+        <p>See <a href="../getting-started/internationalization.html">Internationalization</a> for registration guidance.</p>
+
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>
           The <code>@m3e/web</code> package uses

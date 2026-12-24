@@ -11,6 +11,33 @@ export const test = mergeTests(componentTest, bddTest).extend<{ bottomSheet: Bot
 });
 const { Given, When, Then } = createBdd(test);
 
+Given("a French sheet with a handle", async ({ bottomSheet }) =>
+  bottomSheet.render(
+    '<m3e-bottom-sheet id="sheet" lang="fr-CA" open handle>Sheet content</m3e-bottom-sheet>',
+    "globalThis.registerSheetTranslations = registerTranslations;",
+  ),
+);
+Then("the sheet handle {string} uses language {string}", async ({ bottomSheet }, label: string, lang: string) =>
+  expect(bottomSheet.handle(label)).toHaveAttribute("lang", lang),
+);
+When("French bottom sheet translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (globalThis as typeof globalThis & {
+      registerSheetTranslations: (locale: string, messages: { bottomSheet: { handle: string } }) => void;
+    }).registerSheetTranslations;
+    register("fr", { bottomSheet: { handle: "Poignée" } });
+  }),
+);
+When("the sheet handle label is set to {string}", async ({ bottomSheet }, label: string) =>
+  bottomSheet.sheet.evaluate((sheet, value) => sheet.setAttribute("handle-label", value), label),
+);
+Then("the sheet handle {string} has no explicit language", async ({ bottomSheet }, label: string) =>
+  expect(bottomSheet.handle(label)).not.toHaveAttribute("lang"),
+);
+When("the sheet handle label is removed", async ({ bottomSheet }) =>
+  bottomSheet.sheet.evaluate((sheet) => sheet.removeAttribute("handle-label")),
+);
+
 Given("a sheet that is open declaratively", async ({ bottomSheet }) =>
   bottomSheet.render('<m3e-bottom-sheet id="sheet" open>Sheet content</m3e-bottom-sheet>'),
 );

@@ -575,14 +575,6 @@ document.querySelector(&quot;#blackout-times&quot;).blackoutTimes = (t) =&gt; t.
 
         <p>These flags are combined to determine the final validation state and the message shown to the user.</p>
 
-        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
-        <p>The date and time format is automatically determined by the user's locale and cannot be customized.</p>
-        <p>
-          Segment order follows <code>Intl.DateTimeFormat().formatToParts()</code>, ensuring the correct reading order
-          for all locales. Segment labels (<code>mm</code>, <code>dd</code>, <code>yyyy</code>) are provided by the
-          component and remain consistent across locales.
-        </p>
-
         <m3e-heading variant="headline" size="medium" level="2">Accessibility</m3e-heading>
         <p>
           The <code>m3e-date-input</code> component exposes each date and time segment as an individual
@@ -611,6 +603,66 @@ document.querySelector(&quot;#blackout-times&quot;).blackoutTimes = (t) =&gt; t.
           The component supports accessible naming by linking to an external label through
           <code>aria-labelledby</code> or a <code>label</code> element using <code>for</code>, ensuring the field is
           correctly announced by assistive technologies.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>The date and time format is automatically determined by the user's locale and cannot be customized.</p>
+        <p>
+          Segment order follows <code>Intl.DateTimeFormat().formatToParts()</code>, ensuring the correct reading order
+          for all locales. Segment placeholders (<code>mm</code>, <code>dd</code>, <code>yyyy</code>) are provided by
+          the component and remain consistent across locales.
+        </p>
+        <p>
+          Register date input messages to translate accessible segment labels. Explicit label attributes and properties
+          take precedence. Remove an attribute or set its property to <code>null</code> to restore its translated label.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  dateInput: {
+    month: &quot;Mois&quot;,
+    day: &quot;Jour&quot;,
+    year: &quot;Année&quot;,
+    hour: &quot;Heure&quot;,
+    minute: &quot;Minute&quot;,
+    second: &quot;Seconde&quot;,
+    period: &quot;Période&quot;,
+  },
+  dateInputValidation: {
+    date: {
+      typeMismatch: &quot;Saisissez une date valide.&quot;,
+      rangeUnderflow: &quot;Date trop tôt.&quot;,
+      rangeOverflow: &quot;Date trop tard.&quot;,
+      customError: &quot;Date indisponible.&quot;,
+    },
+    time: {
+      typeMismatch: &quot;Saisissez une heure valide.&quot;,
+      rangeUnderflow: &quot;Heure trop tôt.&quot;,
+      rangeOverflow: &quot;Heure trop tard.&quot;,
+      customError: &quot;Heure indisponible.&quot;,
+    },
+    datetime: {
+      typeMismatch: &quot;Saisissez une date et une heure valides.&quot;,
+      rangeUnderflow: &quot;Date et heure trop tôt.&quot;,
+      rangeOverflow: &quot;Date et heure trop tard.&quot;,
+      customError: &quot;Date et heure indisponibles.&quot;,
+    },
+  },
+});</pre
+          >
+        </m3e-card>
+        <p>
+          Register <code>dateInputValidation</code> to translate date-specific validation messages. Provide
+          <code>date</code>, <code>time</code>, and <code>datetime</code> entries, each with <code>typeMismatch</code>,
+          <code>rangeUnderflow</code>, <code>rangeOverflow</code>, and <code>customError</code>. Other library
+          validation messages use the shared <code>validation</code> entry. Explicit validation messages and custom
+          validity take precedence.
+        </p>
+        <p>
+          See <a href="../getting-started/internationalization.html">Internationalization</a> for language selection,
+          translation fallback, and registration guidance.
         </p>
 
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>

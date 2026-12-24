@@ -1,6 +1,21 @@
 Feature: Calendar
   Calendars support date selection, date restrictions, and navigation between periods.
 
+  Rule: Calendar navigation labels can be translated
+
+    Scenario: Calendar labels follow translations unless explicitly overridden
+      Given a calendar using language "fr-CA"
+      When the localized calendar renders
+      Then the calendar navigation label "Next month" uses language "en"
+      When French calendar translations are registered
+      Then the calendar navigation label "Mois suivant" uses language "fr"
+      When the calendar next-month label is set to "Forward"
+      Then the calendar navigation label "Forward" has no language override
+      When the calendar next-month label is removed
+      Then the calendar navigation label "Mois suivant" uses language "fr"
+      When the calendar language changes to "en"
+      Then the calendar navigation label "Next month" uses language "en"
+
   Rule: Dates and ranges can be selected
 
     Scenario: Selecting a date dispatches a change event

@@ -1,6 +1,15 @@
 Feature: Checkbox
   Checkboxes expose selection state, support accessible activation, and participate in forms.
 
+  Scenario: Required checkboxes use registered validation messages
+
+    Given a required checkbox using French validation
+    Then the checkbox validation message is "This field is required."
+    When French checkbox validation messages are registered
+    Then the checkbox validation message is "Champ obligatoire."
+    When another required checkbox is added
+    Then the new checkbox validation message is "Champ obligatoire."
+
   Rule: Checkboxes support labels and user selection
 
     Scenario: A wrapping label names and activates a focusable checkbox

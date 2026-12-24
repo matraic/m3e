@@ -1,6 +1,13 @@
 Feature: Switch
   A switch exposes an on/off state, supports user activation, and participates in forms.
 
+  Scenario: A switch uses registered validation messages
+
+    Given a switch using French validation
+    Then the switch required validation message is "This field is required."
+    When French switch validation messages are registered
+    Then the switch required validation message is "Champ obligatoire."
+
   Rule: A switch supports labels and user activation
 
     Scenario: A labeled switch is focusable and initially unchecked

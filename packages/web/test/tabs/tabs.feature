@@ -2,6 +2,17 @@ Feature: Tabs
   Tabs organize related views with manual keyboard activation, panel relationships,
   optional header pagination, and touch navigation.
 
+  Scenario: Tabs use slide group translations unless explicitly overridden
+    Given overflowing tabs using French
+    When the localized tabs render
+    Then the tabs paging button "Next page" uses language "en"
+    When French slide group translations are registered
+    Then the tabs paging button "Page suivante" uses language "fr"
+    When the tabs next page label is set to "Forward"
+    Then the tabs paging button "Forward" has no explicit language
+    When the tabs next page label is removed
+    Then the tabs paging button "Page suivante" uses language "fr"
+
   Rule: Tab presentation follows the configured appearance
 
     Scenario: Primary indicator shape families do not change tab surfaces

@@ -25,6 +25,8 @@ import {
   customElement,
 } from "@m3e/web/core";
 
+import { LocalizedConstraintValidation } from "@m3e/web/core/i18n";
+
 /**
  * A checkbox that allows a user to select one or more options from a limited number of choices.
  *
@@ -144,9 +146,13 @@ export class M3eCheckboxElement extends Labelled(
     Dirty(
       Touched(
         Required(
-          ConstraintValidation(
-            CheckedIndeterminate(
-              FormAssociated(KeyboardClick(Focusable(Disabled(AttachInternals(Role(LitElement, "checkbox")))), false)),
+          LocalizedConstraintValidation(
+            ConstraintValidation(
+              CheckedIndeterminate(
+                FormAssociated(
+                  KeyboardClick(Focusable(Disabled(AttachInternals(Role(LitElement, "checkbox")))), false),
+                ),
+              ),
             ),
           ),
         ),

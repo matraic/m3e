@@ -16,6 +16,8 @@ import {
   internals,
 } from "@m3e/web/core";
 
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
+
 import {
   FormFieldPresentation,
   FormFieldControlStyle,
@@ -30,6 +32,7 @@ import "@m3e/web/form-field";
 import "@m3e/web/icon-button";
 
 import { isTextFieldType, TextFieldType } from "./TextFieldType";
+import { defaultTextFieldMessages } from "./TextFieldMessages";
 
 /**
  * A single-line text field with integrated form-field presentation and validation.
@@ -419,6 +422,10 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
     FormFieldLightDomStyle,
   ];
 
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "textField", {
+    language: "en",
+    messages: defaultTextFieldMessages,
+  });
   /** @private */ @query("input") private _input?: HTMLInputElement;
   /** @private */ @state() private _passwordVisible = false;
 
@@ -492,7 +499,13 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
    * The accessible label of the clear button.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /**
    * Whether a password field provides a visibility button.
@@ -504,13 +517,25 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
    * The accessible label for showing the password.
    * @default "Show password"
    */
-  @property({ attribute: "show-password-label" }) showPasswordLabel = "Show password";
+  @property({ attribute: "show-password-label" })
+  get showPasswordLabel(): string {
+    return this.#translation.message("showPassword");
+  }
+  set showPasswordLabel(value: string | null) {
+    this.#translation.setOverride("showPassword", value);
+  }
 
   /**
    * The accessible label for hiding the password.
    * @default "Hide password"
    */
-  @property({ attribute: "hide-password-label" }) hidePasswordLabel = "Hide password";
+  @property({ attribute: "hide-password-label" })
+  get hidePasswordLabel(): string {
+    return this.#translation.message("hidePassword");
+  }
+  set hidePasswordLabel(value: string | null) {
+    this.#translation.setOverride("hidePassword", value);
+  }
 
   /** @private */
   override get _secretEnabled(): boolean {
@@ -790,7 +815,12 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
   /** @private */
   #renderClearButton(): unknown {
     if (!this.clearable || !this.value || this.disabled || this.readonly || this._secretConcealed) return nothing;
-    return html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
+    return html`<m3e-icon-button
+      slot="suffix"
+      aria-label="${this.clearLabel}"
+      lang="${ifDefined(this.#translation.language("clear"))}"
+      @click=${this.clear}
+    >
       <slot name="clear-icon">
         <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
           <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
@@ -805,6 +835,7 @@ export class M3eTextFieldElement extends ImplicitSubmissionBlocker(
     return html`<m3e-icon-button
       slot="suffix"
       aria-label="${this._passwordVisible ? this.hidePasswordLabel : this.showPasswordLabel}"
+      lang="${ifDefined(this.#translation.language(this._passwordVisible ? "hidePassword" : "showPassword"))}"
       @click=${this.#togglePassword}
     >
       ${this._renderVisibilityIcon(this._passwordVisible, "show-password-icon", "hide-password-icon")}

@@ -1,6 +1,17 @@
 Feature: Snackbar
   Snackbars announce brief updates and provide optional actions and dismissal.
 
+  Scenario: Dismiss labels use registered translations unless explicitly overridden
+    Given a French dismissible snackbar
+    When the localized snackbar renders
+    Then the snackbar close button "Close" uses language "en"
+    When French snackbar translations are registered
+    Then the snackbar close button "Fermer" uses language "fr"
+    When the snackbar close label is overridden
+    Then the snackbar close button "Dismiss" has no explicit language
+    When the snackbar close label override is removed
+    Then the snackbar close button "Fermer" uses language "fr"
+
   Rule: Declarative snackbars reflect their visibility and accessibility state
 
     Scenario: A snackbar is hidden until opened
@@ -131,6 +142,12 @@ Feature: Snackbar
       When the snackbar page renders
       And the service opens a dismissible snackbar with close label "Dismiss"
       Then the close button is named "Dismiss"
+
+    Scenario: The service preserves an empty close label override
+      Given an empty snackbar page
+      When the snackbar page renders
+      And the service opens a dismissible snackbar with close label ""
+      Then the close button is named ""
 
     Scenario: Dismissing the current snackbar closes it
       Given an empty snackbar page

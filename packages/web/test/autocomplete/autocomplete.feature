@@ -1,6 +1,22 @@
 Feature: Autocomplete
   The autocomplete attaches suggestions to an input and lets users filter and select them.
 
+  Scenario: Empty and loading messages follow translations and overrides
+
+    Given an empty autocomplete using French translations
+    When the autocomplete input is focused
+    Then the autocomplete empty message is "No options" in language "en"
+    When French autocomplete messages are registered
+    Then the autocomplete empty message is "Aucun résultat" in language "fr"
+    When the autocomplete starts loading
+    Then the autocomplete announcement is "Chargement" in language "fr"
+    When the French autocomplete loading message is replaced
+    Then the autocomplete announcement is "Patientez" in language "fr"
+    When the autocomplete empty message is overridden
+    Then the autocomplete empty message is "Personnalisé" without an explicit language
+    When the autocomplete empty message override is removed
+    Then the autocomplete empty message is "Aucun résultat" in language "fr"
+
   Rule: Suggestions are accessible from the linked input
 
     Scenario: Focusing the input opens the list

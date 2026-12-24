@@ -5,12 +5,15 @@ import { ifDefined } from "lit/directives/if-defined.js";
 import { live } from "lit/directives/live.js";
 
 import { AttachInternals, customElement, Disabled, FormAssociated, formValue, internals } from "@m3e/web/core";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import { FormFieldLightDomStyle, FormFieldPresentation } from "@m3e/web/form-field";
 import type { M3eTextareaAutosizeElement } from "@m3e/web/textarea-autosize";
 
 import "@m3e/web/form-field";
 import "@m3e/web/icon-button";
 import "@m3e/web/textarea-autosize";
+
+import { defaultTextareaMessages } from "./TextareaMessages";
 
 /**
  * A multiline text field with integrated form-field presentation and optional autosizing.
@@ -322,6 +325,10 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
     FormFieldLightDomStyle,
   ];
 
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "textarea", {
+    language: "en",
+    messages: defaultTextareaMessages,
+  });
   /** @private */ @query("textarea", true) private _textarea?: HTMLTextAreaElement;
   /** @private */ @query("m3e-textarea-autosize") private _autosize?: M3eTextareaAutosizeElement;
 
@@ -426,7 +433,13 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
    * The accessible label of the clear button.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /** The start offset of the selection. */
   get selectionStart(): number {
@@ -645,7 +658,12 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
   /** @private */
   #renderClearButton(): unknown {
     if (!this.clearable || !this.value || this.disabled || this.readonly) return nothing;
-    return html`<m3e-icon-button slot="suffix" aria-label="${this.clearLabel}" @click=${this.clear}>
+    return html`<m3e-icon-button
+      slot="suffix"
+      aria-label="${this.clearLabel}"
+      lang="${ifDefined(this.#translation.language("clear"))}"
+      @click=${this.clear}
+    >
       <slot name="clear-icon">
         <svg class="action-icon" viewBox="0 -960 960 960" fill="currentColor">
           <path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />

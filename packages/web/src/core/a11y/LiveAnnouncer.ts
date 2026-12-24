@@ -58,6 +58,21 @@ export class M3eLiveAnnouncer {
    */
   static announce(message: string, politeness?: ARIALivePoliteness, duration?: number): Promise<void>;
 
+  /**
+   * Announces the specified message with an explicit language.
+   * @param {string} message The message to announce.
+   * @param {ARIALivePoliteness | undefined} politeness The politeness level.
+   * @param {number | undefined} duration The duration before clearing the announcement.
+   * @param {string | undefined} language The language of the message.
+   * @returns {Promise<void>} A promise that resolves when the message is added to the DOM.
+   */
+  static announce(
+    message: string,
+    politeness: ARIALivePoliteness | undefined,
+    duration: number | undefined,
+    language: string | undefined,
+  ): Promise<void>;
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   static announce(message: string, ...args: any[]): Promise<void> {
     if (isServer) {
@@ -79,6 +94,11 @@ export class M3eLiveAnnouncer {
     clearTimeout(this.#previousTimeout);
 
     this.#liveElement.setAttribute("aria-live", politeness ?? "polite");
+    if (args[2] === undefined) {
+      this.#liveElement.removeAttribute("lang");
+    } else {
+      this.#liveElement.setAttribute("lang", args[2]);
+    }
 
     for (const modal of document.querySelectorAll("m3e-dialog")) {
       addAriaReferencedId(modal, "aria-owns", this.#liveElement.id);

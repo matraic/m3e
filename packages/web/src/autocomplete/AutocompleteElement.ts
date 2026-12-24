@@ -18,11 +18,12 @@ import {
 
 import { ListKeyManager, M3eLiveAnnouncer } from "@m3e/web/core/a11y";
 import { DirectionalityController } from "@m3e/web/core/bidi";
-import { LocaleController } from "@m3e/web/core/i18n";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import { M3eOptGroupElement, M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
 import type { M3eFormFieldElement } from "@m3e/web/form-field";
 
 import { AutocompleteFilterMode } from "./AutocompleteFilterMode";
+import { defaultAutocompleteMessages } from "./AutocompleteMessages";
 import { AutocompleteQueryEventDetail } from "./AutocompleteQueryEventDetail";
 
 /**
@@ -315,13 +316,20 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */ #menu?: M3eOptionPanelElement;
   /** @private */ readonly #directionality = new DirectionalityController(this);
   /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translations = new TranslationController(this, this.#locale, "autocomplete", {
+    language: "en",
+    messages: defaultAutocompleteMessages,
+  });
   /** @private */ #noDataFallback?: HTMLElement;
+  /** @private */ #loadingFallback?: HTMLElement;
+  /** @private */ #resultsLabel?: string | ((count: number) => string);
   /** @private */ #reopenMenuOnClose = false;
   /** @private */ #ignoreHideMenuOnBlur = false;
   /** @private */ #inputChanged = false;
   /** @private */ #loadingCompletionPending = false;
   /** @private */ #mutationUpdate?: Promise<void>;
   /** @private */ #hasFocus = false;
+  /** @private */ #lastLoadingAnnouncement?: { message: string; language?: string };
   /** @private */ #mutationAbortController?: AbortController;
 
   /** @private */ readonly #clickHandler = () => this.#handleClick();
@@ -435,20 +443,39 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
    * The text announced and presented when loading options.
    * @default "Loading..."
    */
-  @property({ attribute: "loading-label" }) loadingLabel = "Loading...";
+  @property({ attribute: "loading-label" })
+  get loadingLabel(): string {
+    return this.#translations.message("loading");
+  }
+  set loadingLabel(value: string | null) {
+    this.#translations.setOverride("loading", value);
+  }
 
   /**
    * The text announced and presented when no options are available for the current term.
    * @default "No options"
    */
-  @property({ attribute: "no-data-label" }) noDataLabel = "No options";
+  @property({ attribute: "no-data-label" })
+  get noDataLabel(): string {
+    return this.#translations.message("noData");
+  }
+  set noDataLabel(value: string | null) {
+    this.#translations.setOverride("noData", value);
+  }
 
   /**
    * The text announced when available options change for the current term.
    * @default (count) => `${count} options`
    */
-  @property({ attribute: "results-label" }) resultsLabel: string | ((count: number) => string) = (count) =>
-    `${count} options`;
+  @property({ attribute: "results-label" })
+  get resultsLabel(): string | ((count: number) => string) {
+    return this.#resultsLabel ?? ((count) => this.#translations.message("results")(count, this.#locale.locale));
+  }
+  set resultsLabel(value: string | ((count: number) => string) | null) {
+    const old = this.#resultsLabel;
+    this.#resultsLabel = value ?? undefined;
+    this.requestUpdate("resultsLabel", old);
+  }
 
   /**
    * Class or list of classes to be applied to the autocomplete's overlay panel.
@@ -596,24 +623,20 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
       setCustomState(this.#menu, "--no-data", false);
     }
 
-    if (changedProperties.has("noDataLabel")) {
-      const text = this.#noDataFallback?.firstElementChild;
-      if (text) {
-        text.textContent = this.noDataLabel;
-      }
-      // An empty label suppresses the panel only when no other content can be shown.
-      if (this.#menu && !this.#shouldShowMenu) {
-        this.#hideMenu();
-      }
+    this.#syncFallback(this.#noDataFallback, this.noDataLabel, this.#translations.language("noData"));
+    this.#syncFallback(this.#loadingFallback, this.loadingLabel, this.#translations.language("loading"));
+    if (this.loading && this.#hasFocus && this.#lastLoadingAnnouncement) this.#announceLoading();
+
+    // An empty label suppresses the panel only when no other content can be shown.
+    if (this.#menu && !this.#shouldShowMenu) {
+      this.#hideMenu();
     }
 
     if (changedProperties.has("loading")) {
       if (this.loading) {
         this.#loadingCompletionPending = false;
         if (this.#hasFocus) {
-          if (this.loadingLabel) {
-            M3eLiveAnnouncer.announce(this.loadingLabel, "polite");
-          }
+          this.#announceLoading();
         }
         if (this.#menu && !this.#shouldShowMenu) {
           this.#hideMenu();
@@ -624,6 +647,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
           this.#showMenu();
         }
       } else if (changedProperties.get("loading") === true) {
+        this.#lastLoadingAnnouncement = undefined;
         this.#loadingCompletionPending = true;
         void this.#finishLoading();
       } else if (this.#menu && !this.#shouldShowMenu) {
@@ -815,6 +839,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */
   #handleBlur(): void {
     this.#hasFocus = false;
+    this.#lastLoadingAnnouncement = undefined;
     if (!this.#ignoreHideMenuOnBlur) {
       this.#hideMenu();
     }
@@ -1020,6 +1045,8 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     // Keep the generated fallback out of the clone so it is not mistaken for custom content.
     this.#noDataFallback?.remove();
     this.#noDataFallback = undefined;
+    this.#loadingFallback?.remove();
+    this.#loadingFallback = undefined;
     this.#clone?.replaceChildren(...this.#menu.childNodes);
 
     this.#menu.remove();
@@ -1130,6 +1157,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     if (!this.#clone || !this.#menu) return;
     const children = [...this.#clone.childNodes];
     this.#noDataFallback = undefined;
+    this.#loadingFallback = undefined;
     // Create the fallback even for an empty label so a later label change is reflected.
     if (!this.#hasNoDataSlot) {
       const noDataSpan = document.createElement("span");
@@ -1138,25 +1166,35 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
 
       const text = document.createElement("span");
       text.translate = true;
-      text.textContent = this.noDataLabel;
       noDataSpan.append(text);
 
       this.#noDataFallback = noDataSpan;
+      this.#syncFallback(noDataSpan, this.noDataLabel, this.#translations.language("noData"));
       children.push(noDataSpan);
     }
-    if (!this.#hasLoadingSlot && this.loadingLabel) {
+    if (!this.#hasLoadingSlot) {
       const loadingSpan = document.createElement("span");
       loadingSpan.slot = "loading";
       loadingSpan.translate = false;
 
       const text = document.createElement("span");
       text.translate = true;
-      text.textContent = this.loadingLabel;
       loadingSpan.append(text);
 
+      this.#loadingFallback = loadingSpan;
+      this.#syncFallback(loadingSpan, this.loadingLabel, this.#translations.language("loading"));
       children.push(loadingSpan);
     }
     this.#menu.replaceChildren(...children);
+  }
+
+  /** @private */
+  #syncFallback(fallback: HTMLElement | undefined, message: string, language: string | undefined): void {
+    const text = fallback?.firstElementChild;
+    if (!text) return;
+    text.textContent = message;
+    if (language === undefined) text.removeAttribute("lang");
+    else text.setAttribute("lang", language);
   }
 
   /** @private */
@@ -1343,14 +1381,34 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     if (!this.#hasFocus) return;
     if (newCount == 0) {
       if ((oldCount === undefined || oldCount > 0) && this.noDataLabel) {
-        M3eLiveAnnouncer.announce(this.noDataLabel, "polite");
+        M3eLiveAnnouncer.announce(
+          this.noDataLabel,
+          "polite",
+          undefined,
+          this.#translations.language("noData") ?? this.#locale.language ?? undefined,
+        );
       }
     } else if (oldCount != newCount) {
       const message = this.resultsLabel instanceof Function ? this.resultsLabel(newCount) : this.resultsLabel;
       if (message) {
-        M3eLiveAnnouncer.announce(message, "polite");
+        M3eLiveAnnouncer.announce(
+          message,
+          "polite",
+          undefined,
+          this.#resultsLabel === undefined ? this.#translations.value.language : (this.#locale.language ?? undefined),
+        );
       }
     }
+  }
+
+  /** @private */
+  #announceLoading(): void {
+    const message = this.loadingLabel;
+    const language = this.#translations.language("loading") ?? this.#locale.language ?? undefined;
+    if (this.#lastLoadingAnnouncement?.message === message && this.#lastLoadingAnnouncement.language === language)
+      return;
+    this.#lastLoadingAnnouncement = { message, language };
+    if (message) M3eLiveAnnouncer.announce(message, "polite", undefined, language);
   }
 
   /** @private */

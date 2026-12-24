@@ -9,6 +9,7 @@
 
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues, unsafeCSS } from "lit";
 import { query, state } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import {
   AttachInternals,
@@ -30,12 +31,15 @@ import {
   setCustomEnumState,
   setCustomState,
   SlotContentController,
+  validationMessageChanged,
+  validationMessageLanguage,
   waitForUpdate,
   waitForUpgrade,
 } from "@m3e/web/core";
 
 import { M3eAriaDescriber, M3eInteractivityChecker } from "@m3e/web/core/a11y";
 import { DirectionalityController } from "@m3e/web/core/bidi";
+import { getNativeValidationMessageLanguage } from "@m3e/web/core/i18n";
 import type { M3eAutofillElement } from "@m3e/web/autofill";
 import type { M3eSecretElement } from "@m3e/web/secret";
 
@@ -239,7 +243,6 @@ import { isFloatLabelType } from "./FloatLabelType";
  */
 @customElement("m3e-form-field")
 export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallback(AttachInternals(LitElement))) {
-
   /** @private */ readonly #directionality = new DirectionalityController(this);
   static {
     registerStyleSheet(FormFieldLightDomStyle);
@@ -813,6 +816,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */ #validationActivated = false;
   /** @private */ readonly #formResetHandler = () => this.resetControlState();
   /** @private */ readonly #controlInvalidHandler = () => this.#handleControlInvalid();
+  /** @private */ readonly #validationMessageHandler = () => this.notifyControlStateChange();
 
   /** @private */
   readonly #controlMutationController = new MutationController(this, {
@@ -885,9 +889,11 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */ @state() private _required = false;
   /** @private */ @state() private _invalid = false;
   /** @private */ @state() private _validationMessage = "";
+  /** @private */ @state() private _validationMessageLanguage?: string;
   /** @private */ #hintText = "";
   /** @private */ #errorText = "";
-  /** @private */ readonly #descriptions = new Set<string>();
+  /** @private */ #errorLanguage?: string;
+  /** @private */ readonly #descriptions = new Map<string, { text: string; language?: string }>();
 
   constructor() {
     super();
@@ -905,7 +911,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     });
     new SlotContentController(this, {
       slot: () => this.shadowRoot?.querySelector('slot[name="error"]'),
-      config,
+      config: { ...config, attributes: true, attributeFilter: ["lang"] },
       callback: () => this.#handleErrorChange(),
     });
 
@@ -966,6 +972,10 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     setCustomState(this, "--invalid", this._invalid);
 
     this._validationMessage = this.#control?.validationMessage ?? "";
+    this._validationMessageLanguage =
+      this.#control instanceof HTMLInputElement
+        ? getNativeValidationMessageLanguage(this.#control)
+        : this.#control?.[validationMessageLanguage];
     if (!this.isUpdatePending) {
       this.performUpdate();
     }
@@ -1116,7 +1126,11 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
         </div>
       </div>
       <span class="subscript" aria-hidden="true">
-        <span class="error"><slot name="error">${this._validationMessage}</slot></span>
+        <span class="error"
+          ><slot name="error"
+            ><span lang=${ifDefined(this._validationMessageLanguage)}>${this._validationMessage}</span></slot
+          ></span
+        >
         <span class="hint"><slot name="hint"></slot></span>
       </span>
       <m3e-autofill class="autofill" @autofill=${this.#handleAutofill}></m3e-autofill>`;
@@ -1352,8 +1366,14 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     }
     if (this.#control === control) return;
     if (this.#control) {
-      for (const description of this.#descriptions) {
-        M3eAriaDescriber.removeDescription(this.#control, description, "tooltip", this.#controlRoot);
+      for (const description of this.#descriptions.values()) {
+        M3eAriaDescriber.removeDescription(
+          this.#control,
+          description.text,
+          "tooltip",
+          this.#controlRoot,
+          description.language,
+        );
       }
       this.#descriptions.clear();
 
@@ -1367,6 +1387,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       this.#resizeController.unobserve(this._content);
       this._autofill.detach();
       this.#control.removeEventListener("invalid", this.#controlInvalidHandler);
+      this.#control.removeEventListener(validationMessageChanged, this.#validationMessageHandler);
       this.#controlForm?.removeEventListener("reset", this.#formResetHandler);
       this.#removeValueInterceptor?.();
       this.#removeValueInterceptor = undefined;
@@ -1425,6 +1446,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       }
       this.#controlMutationController.observe(this.#control);
       this.#control.addEventListener("invalid", this.#controlInvalidHandler);
+      this.#control.addEventListener(validationMessageChanged, this.#validationMessageHandler);
       this.#controlForm?.addEventListener("reset", this.#formResetHandler);
       this.#control.ariaInvalid = this._invalid ? "true" : null;
 
@@ -1478,9 +1500,15 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */
   #handleErrorChange(): void {
     const errorText = getTextContent(this._error, true);
-    if (errorText === this.#errorText) return;
+    const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="error"]');
+    const assigned = slot?.assignedNodes() ?? [];
+    const language = assigned.length
+      ? (slot?.assignedElements({ flatten: true })[0]?.getAttribute("lang") ?? undefined)
+      : this._validationMessageLanguage;
+    if (errorText === this.#errorText && language === this.#errorLanguage) return;
 
     this.#errorText = errorText;
+    this.#errorLanguage = language;
 
     if (this.#ownsValidity) {
       this.#updateCustomValidity();
@@ -1492,20 +1520,31 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */
   #syncDescriptions(): void {
     if (!this.#control) return;
-    const descriptions = new Set<string>();
-    if (this.#hintText) descriptions.add(this.#hintText);
-    if (this._invalid && this.#errorText) descriptions.add(this.#errorText);
+    const descriptions = new Map<string, { text: string; language?: string }>();
+    if (this.#hintText) descriptions.set(JSON.stringify([this.#hintText, null]), { text: this.#hintText });
+    if (this._invalid && this.#errorText) {
+      descriptions.set(JSON.stringify([this.#errorText, this.#errorLanguage ?? null]), {
+        text: this.#errorText,
+        language: this.#errorLanguage,
+      });
+    }
 
-    for (const description of this.#descriptions) {
-      if (!descriptions.has(description)) {
-        M3eAriaDescriber.removeDescription(this.#control, description, "tooltip", this.#controlRoot);
-        this.#descriptions.delete(description);
+    for (const [key, description] of this.#descriptions) {
+      if (!descriptions.has(key)) {
+        M3eAriaDescriber.removeDescription(
+          this.#control,
+          description.text,
+          "tooltip",
+          this.#controlRoot,
+          description.language,
+        );
+        this.#descriptions.delete(key);
       }
     }
-    for (const description of descriptions) {
-      if (!this.#descriptions.has(description)) {
-        M3eAriaDescriber.describe(this.#control, description);
-        this.#descriptions.add(description);
+    for (const [key, description] of descriptions) {
+      if (!this.#descriptions.has(key)) {
+        M3eAriaDescriber.describe(this.#control, description.text, "tooltip", description.language);
+        this.#descriptions.set(key, description);
       }
     }
   }

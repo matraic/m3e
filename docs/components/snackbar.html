@@ -106,6 +106,27 @@ M3eSnackbar.open(&quot;File deleted&quot;, &quot;Undo&quot;, {
           that they are polite live regions intended to be announced by assistive technologies without requiring focus.
         </p>
 
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Register snackbar messages to translate the dismiss button label. Explicit <code>close-label</code>
+          attributes, <code>closeLabel</code> properties, and service options take precedence. Remove the attribute or
+          set the property to <code>null</code> to restore the translated label.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  snackbar: { close: &quot;Fermer&quot; },
+});</pre
+          >
+        </m3e-card>
+        <p>
+          Service-created snackbars inherit the document language. See
+          <a href="../getting-started/internationalization.html">Internationalization</a> for language selection,
+          translation fallback, and registration guidance.
+        </p>
+
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>
           The <code>@m3e/web</code> package uses
@@ -145,6 +166,7 @@ M3eSnackbar.open(&quot;File deleted&quot;, &quot;Undo&quot;, {
       &quot;@lit/reactive-element&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/+esm&quot;,
       &quot;@lit/reactive-element/&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/&quot;,
       &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
+      &quot;@m3e/web/core/i18n&quot;: &quot;/node_modules/@m3e/web/dist/core-i18n.js&quot;,
       &quot;@m3e/web/button&quot;: &quot;/node_modules/@m3e/web/dist/button.js&quot;,
       &quot;@m3e/web/icon-button&quot;: &quot;/node_modules/@m3e/web/dist/icon-button.js&quot;
     }

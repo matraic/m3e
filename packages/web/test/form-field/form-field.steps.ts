@@ -2,17 +2,63 @@ import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import type { M3eAutofillElement } from "@m3e/web/autofill";
+import type { M3eDateInputElement } from "@m3e/web/date-input";
 import type { M3eFormFieldElement } from "@m3e/web/form-field";
 import type { M3eSecretElement } from "@m3e/web/secret";
 import type { M3eSelectElement } from "@m3e/web/select";
 
 import { expect, test as componentTest } from "../fixtures";
+import {
+  frenchValidationMessages,
+  registerFrenchTranslations,
+  validationTranslationsSetup,
+} from "../validation-translations";
 import { FormFieldHarness } from "./form-field.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ formField: FormFieldHarness }>({
   formField: async ({ page, render }, use) => use(new FormFieldHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("a French form field with a required date input", async ({ page, render }) => {
+  await render(
+    `<m3e-form-field lang="fr-CA"><label slot="label" for="date">Date</label>
+      <m3e-date-input id="date" required></m3e-date-input></m3e-form-field>`,
+    undefined,
+    validationTranslationsSetup,
+  );
+  await page.locator("m3e-date-input").evaluate((element: M3eDateInputElement) => element.checkValidity());
+});
+Then(
+  "form field validation feedback is {string} in language {string}",
+  async ({ page }, message: string, lang: string) => {
+    const error = page.locator("m3e-form-field .error span");
+    const description = page.locator(".m3e-describedby-message-container span");
+    await expect(error).toHaveText(message);
+    await expect(error).toHaveAttribute("lang", lang);
+    await expect(description).toHaveText(message);
+    await expect(description).toHaveAttribute("lang", lang);
+  },
+);
+When("French form field validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, { validation: frenchValidationMessages }),
+);
+When("the form field control receives a custom validation message", async ({ page }) =>
+  page
+    .locator("m3e-date-input")
+    .evaluate((element: M3eDateInputElement) => element.setCustomValidity("Erreur personnalisée")),
+);
+Then("form field validation feedback is {string} without an explicit language", async ({ page }, message: string) => {
+  const error = page.locator("m3e-form-field .error span");
+  const description = page.locator(".m3e-describedby-message-container span");
+  await expect(error).toHaveText(message);
+  await expect(error).not.toHaveAttribute("lang");
+  await expect(description).toHaveText(message);
+  await expect(description).not.toHaveAttribute("lang");
+});
+When("the form field control custom validation message is cleared", async ({ page }) =>
+  page.locator("m3e-date-input").evaluate((element: M3eDateInputElement) => element.setCustomValidity("")),
+);
 
 Given(
   "an {string} form field with text adornments and a {string}",

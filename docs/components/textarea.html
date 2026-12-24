@@ -411,6 +411,26 @@ document.querySelector("#select-greeting").addEventListener("click", () =&gt; {
           accessible name.
         </p>
 
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Register textarea messages to translate the clear label. An explicit <code>clear-label</code> attribute or
+          <code>clearLabel</code> property takes precedence. Remove the attribute or set the property to
+          <code>null</code> to restore the translated label.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  textarea: { clear: &quot;Effacer&quot; },
+});</pre
+          >
+        </m3e-card>
+        <p>
+          See <a href="../getting-started/internationalization.html">Internationalization</a> for language selection,
+          translation fallback, and registration guidance.
+        </p>
+
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>
           To use <code>@m3e/web</code> directly in a browser without a bundler, use a module script and an
@@ -436,6 +456,7 @@ document.querySelector("#select-greeting").addEventListener("click", () =&gt; {
       &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
       &quot;@m3e/web/core/a11y&quot;: &quot;/node_modules/@m3e/web/dist/core-a11y.js&quot;,
       &quot;@m3e/web/core/bidi&quot;: &quot;/node_modules/@m3e/web/dist/core-bidi.js&quot;,
+      &quot;@m3e/web/core/i18n&quot;: &quot;/node_modules/@m3e/web/dist/core-i18n.js&quot;,
       &quot;@m3e/web/autofill&quot;: &quot;/node_modules/@m3e/web/dist/autofill.js&quot;,
       &quot;@m3e/web/form-field&quot;: &quot;/node_modules/@m3e/web/dist/form-field.js&quot;,
       &quot;@m3e/web/icon-button&quot;: &quot;/node_modules/@m3e/web/dist/icon-button.js&quot;,

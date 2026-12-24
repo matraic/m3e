@@ -6,6 +6,7 @@ import type { M3eMaskedFieldElement } from "@m3e/web/masked-field";
 import { expect, test as componentTest } from "../fixtures";
 import { AutofillHarness } from "../autofill/autofill.harness";
 import { ImplicitSubmissionHarness } from "../implicit-submission.harness";
+import { registerFrenchTranslations, validationTranslationsSetup } from "../validation-translations";
 import { MaskedFieldHarness } from "./masked-field.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -18,6 +19,41 @@ export const test = mergeTests(componentTest, bddTest).extend<{
   implicit: async ({ page, render }, use) => use(new ImplicitSubmissionHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("a French masked field with an incomplete value", async ({ page, render }) => {
+  await render(
+    '<m3e-masked-field lang="fr" label="Code" mask="0000" value="12"></m3e-masked-field>',
+    undefined,
+    validationTranslationsSetup,
+  );
+  await page.locator("m3e-masked-field").evaluate((element: M3eMaskedFieldElement) => element.checkValidity());
+});
+Then(
+  "the masked field validation error is {string} in language {string}",
+  async ({ page }, message: string, lang: string) => {
+    const error = page.locator("m3e-masked-field m3e-form-field .error span");
+    await expect(error).toHaveText(message);
+    await expect(error).toHaveAttribute("lang", lang);
+  },
+);
+When("French masked field validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, {
+    maskedFieldValidation: { incomplete: "Valeur incomplète.", required: "Champ obligatoire." },
+  }),
+);
+When("the masked field receives a custom validation message", async ({ page }) =>
+  page
+    .locator("m3e-masked-field")
+    .evaluate((element: M3eMaskedFieldElement) => element.setCustomValidity("Erreur personnalisée")),
+);
+Then(
+  "the masked field validation error is {string} without an explicit language",
+  async ({ page }, message: string) => {
+    const error = page.locator("m3e-masked-field m3e-form-field .error span");
+    await expect(error).toHaveText(message);
+    await expect(error).not.toHaveAttribute("lang");
+  },
+);
 
 Given("a masked SSN field form", ({ maskedField }) => {
   maskedField.markup = `<form><m3e-masked-field label="SSN" name="ssn" mask="000-00-0000"></m3e-masked-field></form>`;

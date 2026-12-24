@@ -3,12 +3,27 @@ import { createBdd, test as bddTest } from "playwright-bdd";
 
 import { expect, test as componentTest } from "../fixtures";
 import { setSurroundingDirection } from "../directionality";
+import {
+  frenchValidationMessages,
+  registerFrenchTranslations,
+  validationTranslationsSetup,
+} from "../validation-translations";
 import { RadioGroupHarness } from "./radio-group.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ radioGroup: RadioGroupHarness }>({
   radioGroup: async ({ page, render }, use) => use(new RadioGroupHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("a required radio group using French validation", async ({ render }) => {
+  await render('<m3e-radio-group lang="fr" required></m3e-radio-group>', undefined, validationTranslationsSetup);
+});
+Then("the radio group validation message is {string}", async ({ page }, message: string) =>
+  expect(page.locator("m3e-radio-group")).toHaveJSProperty("validationMessage", message),
+);
+When("French radio group validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, { validation: frenchValidationMessages }),
+);
 
 Given("a {string} radio group with Small, Medium, and Large radios", ({ radioGroup }, label: string) =>
   radioGroup.prepare(label),

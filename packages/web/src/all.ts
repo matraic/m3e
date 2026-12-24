@@ -17,6 +17,7 @@ export * from "./combobox";
 export * from "./content-pane";
 export * from "./date-field";
 export * from "./core";
+export * from "./core/i18n";
 export * from "./datepicker";
 export * from "./date-input";
 export * from "./dialog";

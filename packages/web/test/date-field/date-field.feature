@@ -1,6 +1,33 @@
 Feature: Date field
   A date field combines segmented date and time entry with form-field presentation and pickers.
 
+  Scenario: Nested date controls use their own registered translations
+    Given a date field using French
+    When the localized date field renders
+    And the user opens the date field calendar
+    Then the date field segment "Month" is visible
+    And the date field calendar action "Next month" is visible
+    And the date field action "Open time picker" uses language "en"
+    When French date field child translations are registered
+    Then the date field segment "Mois" is visible
+    And the date field calendar action "Mois suivant" is visible
+    And the date field calendar action "Confirmer" is visible
+    And the date field action "Ouvrir l'heure" uses language "fr"
+    When date field labels are overridden
+    Then the date field segment "M" is visible
+    And the date field calendar action "Forward" is visible
+    When the date field label overrides are removed
+    Then the date field segment "Mois" is visible
+    And the date field calendar action "Mois suivant" is visible
+    When the user closes the translated date field calendar
+    And the user opens the translated date field timepicker
+    Then the date field timepicker field "Heure picker" is visible
+    And the date field timepicker action "Valider l'heure" is visible
+    When the date field hour label is overridden
+    Then the date field timepicker field "H" is visible
+    When the date field hour label override is removed
+    Then the date field timepicker field "Heure picker" is visible
+
   Rule: Date fields provide the appropriate controls
 
     Scenario Outline: Each mode offers its corresponding pickers

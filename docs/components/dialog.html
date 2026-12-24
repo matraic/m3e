@@ -172,6 +172,28 @@
           technologies that activating the control will open a dialog.
         </p>
 
+        <m3e-heading variant="headline" size="medium" level="2">Internationalization</m3e-heading>
+        <p>
+          Register dialog messages to translate the dismiss button label. Dialog uses its nearest <code>lang</code>
+          attribute and updates when its language or registered translations change. An explicit
+          <code>close-label</code> attribute or <code>closeLabel</code> property takes precedence. Remove the attribute
+          or set the property to <code>null</code> to restore the translated label.
+        </p>
+        <p>The following example registers a French close label.</p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  dialog: { close: &quot;Fermer&quot; },
+});</pre
+          >
+        </m3e-card>
+        <p>
+          See <a href="../getting-started/internationalization.html">Internationalization</a> for language selection,
+          translation fallback, and registration guidance.
+        </p>
+
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>
           The <code>@m3e/web</code> package uses
@@ -212,6 +234,7 @@
       &quot;@lit/reactive-element/&quot;: &quot;https://cdn.jsdelivr.net/npm/@lit/reactive-element@2.0.4/&quot;,
       &quot;@m3e/web/core&quot;: &quot;/node_modules/@m3e/web/dist/core.js&quot;,
       &quot;@m3e/web/core/a11y&quot;: &quot;/node_modules/@m3e/web/dist/core-a11y.js&quot;,
+      &quot;@m3e/web/core/i18n&quot;: &quot;/node_modules/@m3e/web/dist/core-i18n.js&quot;,
       &quot;@m3e/web/icon-button&quot;: &quot;/node_modules/@m3e/web/dist/icon-button.js&quot;
     }
   }

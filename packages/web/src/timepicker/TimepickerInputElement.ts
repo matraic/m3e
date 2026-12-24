@@ -5,12 +5,14 @@ import { classMap } from "lit/directives/class-map.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, DesignToken, HtmlFor, setCustomState } from "@m3e/web/core";
+import { TranslationController } from "@m3e/web/core/i18n";
 
 import { TimepickerOrientation } from "./TimepickerOrientation";
 import { M3eTimepickerDialElement } from "./TimepickerDialElement";
 import { M3eTimepickerInputPeriodToggleElement } from "./TimepickerInputPeriodToggleElement";
 import { TimepickerInputElementBase } from "./TimepickerInputElementBase";
 import { TimepickerView } from "./TimepickerView";
+import { defaultTimepickerInputMessages } from "./TimepickerMessages";
 
 import "./TimepickerInputPeriodToggleElement";
 
@@ -294,6 +296,10 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
   `;
 
   /** @private */ readonly #clockChangeHandler = () => this.#handleClockChange();
+  /** @private */ readonly #translation = new TranslationController(this, this._locale, "timepickerInput", {
+    language: "en",
+    messages: defaultTimepickerInputMessages,
+  });
   /** @private */ readonly #clockInputHandler = () => this.#handleClockInput();
   /** @private */ readonly #clockViewChangeHandler = () => this.#handleClockViewChange();
 
@@ -313,25 +319,49 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
    * The label for the hour field.
    * @default "Hour"
    */
-  @property({ attribute: "hour-label" }) hourLabel = "Hour";
+  @property({ attribute: "hour-label" })
+  get hourLabel(): string {
+    return this.#translation.message("hour");
+  }
+  set hourLabel(value: string | null) {
+    this.#translation.setOverride("hour", value);
+  }
 
   /**
    * The label for the minute field.
    * @default "Minute"
    */
-  @property({ attribute: "minute-label" }) minuteLabel = "Minute";
+  @property({ attribute: "minute-label" })
+  get minuteLabel(): string {
+    return this.#translation.message("minute");
+  }
+  set minuteLabel(value: string | null) {
+    this.#translation.setOverride("minute", value);
+  }
 
   /**
    * The label for the second field.
    * @default "Second"
    */
-  @property({ attribute: "second-label" }) secondLabel = "Second";
+  @property({ attribute: "second-label" })
+  get secondLabel(): string {
+    return this.#translation.message("second");
+  }
+  set secondLabel(value: string | null) {
+    this.#translation.setOverride("second", value);
+  }
 
   /**
    * The accessible label given to the period toggle.
    * @default "AM or PM"
    */
-  @property({ attribute: "period-toggle-label" }) periodToggleLabel = "AM or PM";
+  @property({ attribute: "period-toggle-label" })
+  get periodToggleLabel(): string {
+    return this.#translation.message("periodToggle");
+  }
+  set periodToggleLabel(value: string | null) {
+    this.#translation.setOverride("periodToggle", value);
+  }
 
   /** @inheritdoc */
   override attach(control: HTMLElement): void {
@@ -414,7 +444,10 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
 
   /** @inheritdoc */
   protected override render(): unknown {
-    return html`<div class="base">
+    return html`<span id="period-label" lang="${ifDefined(this.#translation.language("periodToggle"))}" hidden
+        >${this.periodToggleLabel}</span
+      >
+      <div class="base">
         ${this.#renderField("hour")}
         <div class="field-separator">:</div>
         ${this.#renderField("minute")}
@@ -428,6 +461,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
               period="${this.period}"
               orientation="vertical"
               aria-label="${this.periodToggleLabel}"
+              aria-labelledby="period-label"
               @change=${this.#handlePeriodChange}
             ></m3e-timepicker-input-period-toggle>`
           : nothing}
@@ -438,6 +472,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
             period="${this.period}"
             orientation="horizontal"
             aria-label="${this.periodToggleLabel}"
+            aria-labelledby="period-label"
             @change=${this.#handlePeriodChange}
           ></m3e-timepicker-input-period-toggle>`
         : nothing}`;
@@ -466,6 +501,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
     }
 
     return html`<div class="field-wrapper">
+      <span id="${view}-label" lang="${ifDefined(this.#translation.language(view))}" hidden>${label}</span>
       <input
         id="${view}"
         class="${classMap({
@@ -478,6 +514,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
         inputmode="numeric"
         autocomplete="off"
         aria-label="${label}"
+        aria-labelledby="${view}-label"
         aria-valuemin="0"
         aria-valuemax="${view === "hour" ? 23 : 59}"
         aria-valuenow="${ifDefined(valueText ? pad(this[view]) : undefined)}"
@@ -497,7 +534,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
         )}"
       />
       <m3e-collapsible aria-hidden="true" ?open="${!this.hideLabels}">
-        <span class="label">${label}</span>
+        <span class="label" lang="${ifDefined(this.#translation.language(view))}">${label}</span>
       </m3e-collapsible>
       <m3e-focus-ring class="focus-ring" for="${view}"></m3e-focus-ring>
       <m3e-ripple class="ripple" for="${view}"></m3e-ripple>

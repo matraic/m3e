@@ -3,6 +3,41 @@ Feature: Search
   A search bar is a prominent entry point for search. A search view expands from its bar to show results, either
   docked beneath the bar or covering the screen.
 
+  Scenario: Search bar actions follow translations and explicit overrides
+
+    Given a clearable search bar using French translations
+    When the localized search renders
+    Then the search bar clear button is labelled "Clear" in language "en"
+    When French search bar translations are registered
+    Then the search bar clear button is labelled "Effacer la barre" in language "fr"
+    When the search bar clear label is overridden
+    Then the search bar clear button is labelled "Autre" without an explicit language
+    When the search bar clear label override is removed
+    Then the search bar clear button is labelled "Effacer la barre" in language "fr"
+
+  Scenario: Search view actions follow translations and explicit overrides
+    Given a search view using language "fr-CA"
+    When the localized search renders
+    Then the trailing search button is labelled "Clear" in language "en"
+    When French search view translations are registered
+    Then the trailing search button is labelled "Effacer" in language "fr"
+    When the user focuses the search input
+    Then the leading search button is labelled "Fermer" in language "fr"
+    And the trailing search button is labelled "Fermer" in language "fr"
+    When the user types "apple" in the search input
+    Then the trailing search button is labelled "Effacer" in language "fr"
+    When the search view label "close-label" is set to "Back"
+    And the search view label "clear-label" is set to "Erase"
+    Then the leading search button is labelled "Back" without an explicit language
+    And the trailing search button is labelled "Erase" without an explicit language
+    When the search view label "close-label" is removed
+    And the search view label "clear-label" is removed
+    Then the leading search button is labelled "Fermer" in language "fr"
+    And the trailing search button is labelled "Effacer" in language "fr"
+    When the search view language changes to "en"
+    Then the leading search button is labelled "Close" in language "en"
+    And the trailing search button is labelled "Clear" in language "en"
+
   Rule: A search bar gives its input search semantics
 
     Scenario: The slotted input becomes a searchbox

@@ -1,9 +1,16 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eComboboxElement } from "@m3e/web/combobox";
+import type { M3eAutocompleteElement } from "@m3e/web/autocomplete";
+import type { Translations } from "@m3e/web/core/i18n";
 import type { M3eOptionElement } from "@m3e/web/option";
 
 import { expect, test as componentTest } from "../fixtures";
+import {
+  frenchValidationMessages,
+  registerFrenchTranslations,
+  validationTranslationsSetup,
+} from "../validation-translations";
 import { ComboboxHarness } from "./combobox.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{ combobox: ComboboxHarness }>({
@@ -11,6 +18,97 @@ export const test = mergeTests(componentTest, bddTest).extend<{ combobox: Combob
 });
 const { Given, When, Then } = createBdd(test);
 const options = `<m3e-option value="apple">Apple</m3e-option><m3e-option value="pear">Pear</m3e-option>`;
+
+Given("French comboboxes with required and explicit error states", async ({ render }) => {
+  await render(
+    `<div lang="fr"><m3e-combobox id="required" required label="Fruit"></m3e-combobox>
+      <m3e-combobox id="error" error label="Fruit"></m3e-combobox></div>`,
+    undefined,
+    validationTranslationsSetup,
+  );
+});
+Then("the required combobox validation message is {string}", async ({ page }, message: string) =>
+  expect(page.locator("m3e-combobox#required")).toHaveJSProperty("validationMessage", message),
+);
+Then(
+  "the combobox error fallback is {string} in language {string}",
+  async ({ page }, message: string, lang: string) => {
+    const error = page.locator("m3e-combobox#error").locator('span[slot="error"], slot[slot="error"] span');
+    await expect(error).toHaveText(message);
+    await expect(error).toHaveAttribute("lang", lang);
+  },
+);
+When("French combobox validation messages are registered", async ({ page }) =>
+  registerFrenchTranslations(page, { validation: frenchValidationMessages }),
+);
+
+Given("a clearable combobox using French translations", async ({ render }) => {
+  await render(
+    `<m3e-combobox lang="fr-CA" label="Fruit" value="apple" clearable>
+      <m3e-option>Apple</m3e-option></m3e-combobox>`,
+    undefined,
+    "globalThis.registerComboboxTranslations = registerTranslations;",
+  );
+});
+When("French combobox and autocomplete messages are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerComboboxTranslations: (locale: string, messages: Translations) => void;
+      }
+    ).registerComboboxTranslations;
+    register("fr", {
+      autocomplete: { loading: "Chargement", noData: "Aucun résultat", results: (count) => `${count} résultats` },
+      combobox: { clear: "Effacer la saisie" },
+    });
+  }),
+);
+Then("the combobox clear label is {string}", async ({ page }, label: string) =>
+  expect(page.locator('m3e-combobox m3e-icon-button[slot="suffix"]')).toHaveAttribute("aria-label", label),
+);
+Then(
+  "the nested autocomplete empty message is {string} in language {string}",
+  async ({ page }, message: string, lang: string) => {
+    const combobox = page.locator("m3e-combobox");
+    await expect(combobox.locator("m3e-autocomplete")).toHaveJSProperty("noDataLabel", message);
+    await expect(combobox.locator('slot[name="no-data"] span')).toHaveAttribute("lang", lang);
+  },
+);
+When("the combobox input contains an unmatched value", async ({ page }) =>
+  page.locator("m3e-combobox input").fill("unmatched"),
+);
+Then("the combobox suggestion panel shows {string}", async ({ page }, message: string) =>
+  expect(page.locator('m3e-option-panel [slot="no-data"]')).toContainText(message),
+);
+When("the French combobox autocomplete messages are replaced", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerComboboxTranslations: (locale: string, messages: Translations) => void;
+      }
+    ).registerComboboxTranslations;
+    register("fr", {
+      autocomplete: { loading: "Patientez", noData: "Aucune correspondance", results: (count) => `${count} résultats` },
+    });
+  }),
+);
+When("the combobox results label is overridden", async ({ page }) =>
+  page.locator("m3e-combobox").evaluate((element: M3eComboboxElement) => {
+    element.resultsLabel = (count) => `Custom ${count}`;
+  }),
+);
+Then(
+  "the nested autocomplete results label formats {int} as {string}",
+  async ({ page }, count: number, message: string) =>
+    expect
+      .poll(() =>
+        page.locator("m3e-combobox m3e-autocomplete").evaluate((element: M3eAutocompleteElement, value) => {
+          const label = element.resultsLabel;
+          return typeof label === "function" ? label(value) : label;
+        }, count),
+      )
+      .toBe(message),
+);
 
 Given("a combobox inside a {string}", ({ combobox }, container: string) => {
   const field = `<m3e-combobox label="Fruit" style="--md-sys-density-scale: -3; --m3e-option-panel-gap: 7px">${options}</m3e-combobox>`;
@@ -198,11 +296,17 @@ Then("initial and selected chips display their option icons", async ({ combobox 
   await expect(combobox.field.locator('m3e-option[value="pear"] > [slot="icon"]').first()).toHaveCount(1);
 });
 Then("icon changes update the corresponding chip", async ({ combobox }) => {
-  await combobox.field.locator('m3e-option[value="apple"] > [slot="icon"]').first().evaluate((icon) => {
-    icon.setAttribute("name", "place");
-  });
+  await combobox.field
+    .locator('m3e-option[value="apple"] > [slot="icon"]')
+    .first()
+    .evaluate((icon) => {
+      icon.setAttribute("name", "place");
+    });
   await expect(combobox.field.locator('m3e-input-chip [slot="icon"][name="place"]')).toBeVisible();
-  await combobox.field.locator('m3e-option[value="apple"] > [slot="icon"]').first().evaluate((icon) => icon.remove());
+  await combobox.field
+    .locator('m3e-option[value="apple"] > [slot="icon"]')
+    .first()
+    .evaluate((icon) => icon.remove());
   await expect(combobox.field.locator("m3e-input-chip").first().locator('[slot="icon"]')).toHaveCount(0);
   await expect(combobox.field.locator('m3e-input-chip [slot="icon"][name="work"]')).toBeVisible();
 });

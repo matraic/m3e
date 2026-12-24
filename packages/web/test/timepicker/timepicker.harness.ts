@@ -10,7 +10,7 @@ export class TimepickerHarness {
 
   constructor(
     private readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get picker() {
@@ -29,9 +29,10 @@ export class TimepickerHarness {
     return this.page.locator("#time-input");
   }
 
-  async render() {
+  async render(setupScript?: string) {
     await this.page.emulateMedia({ reducedMotion: "reduce" });
-    await this.renderFixture(`
+    await this.renderFixture(
+      `
       ${
         this.withToggle
           ? '<m3e-button id="trigger">Choose time<m3e-timepicker-toggle for="picker"></m3e-timepicker-toggle></m3e-button>'
@@ -42,7 +43,10 @@ export class TimepickerHarness {
       <m3e-timepicker id="picker" aria-label="Choose a time" ${
         this.withTimeInput ? 'for="time-input"' : ""
       } ${this.attributes}></m3e-timepicker>
-    `);
+    `,
+      undefined,
+      setupScript,
+    );
 
     if (this.withToggle) {
       await this.page.waitForFunction(

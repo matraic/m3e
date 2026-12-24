@@ -28,8 +28,9 @@ export class M3eAriaDescriber {
    * @param {Element} element The element for which to provide a visually hidden description.
    * @param {string} message The message used to describe `element`.
    * @param {string} [role="tooltip"] The ARIA role of the message.
+   * @param {string | undefined} language The language of the message.
    */
-  static describe(element: Element, message: string, role: string = "tooltip"): void {
+  static describe(element: Element, message: string, role: string = "tooltip", language?: string): void {
     if (isServer) {
       return;
     }
@@ -51,10 +52,10 @@ export class M3eAriaDescriber {
       this.#messageContainers.set(rootNode, container);
     }
 
-    const key = `${role}:${message}`;
+    const key = JSON.stringify([role, message, language ?? null]);
     let entry = container.messageRegistry.get(key);
     if (!entry) {
-      entry = { messageElement: this.#createMessageElement(message, role), count: 0 };
+      entry = { messageElement: this.#createMessageElement(message, role, language), count: 0 };
       container.containerElement.appendChild(entry.messageElement);
       container.messageRegistry.set(key, entry);
     }
@@ -70,12 +71,14 @@ export class M3eAriaDescriber {
    * @param {string} message The message used to describe `element`.
    * @param {string} [role="tooltip"] The ARIA role of the message.
    * @param {Document | ShadowRoot} [rootNode] The root in which the description was registered.
+   * @param {string | undefined} language The language of the message.
    */
   static removeDescription(
     element: Element,
     message: string,
     role: string = "tooltip",
     rootNode?: Document | ShadowRoot,
+    language?: string,
   ): void {
     if (isServer) {
       return;
@@ -88,7 +91,7 @@ export class M3eAriaDescriber {
       return;
     }
 
-    const key = `${role}:${message}`;
+    const key = JSON.stringify([role, message, language ?? null]);
     const entry = container.messageRegistry.get(key);
     if (!entry) {
       return;
@@ -119,12 +122,13 @@ export class M3eAriaDescriber {
   }
 
   /** @private */
-  static #createMessageElement(message: string, role: string): HTMLElement {
+  static #createMessageElement(message: string, role: string, language?: string): HTMLElement {
     const messageElement = document.createElement("span");
     messageElement.id = `m3e-describedby-message-${this.#nextId++}`;
     messageElement.role = role;
     messageElement.ariaAtomic = "true";
     messageElement.innerText = message.trim();
+    if (language !== undefined) messageElement.setAttribute("lang", language);
     return messageElement;
   }
 }

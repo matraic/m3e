@@ -124,17 +124,24 @@
           direction. Use an explicit <code>dir="ltr"</code> or <code>dir="rtl"</code> attribute to keep component
           behavior and appearance aligned.
         </m3e-callout>
+
         <p>
           Locale-aware components follow the nearest <code>lang</code> attribute and respond to language changes.
           Components such as <a href="../components/calendar.html">Calendar</a> use it to format dates. Set
           <code>lang</code> on the document and on sections or components that use a different language to identify it
           for assistive technologies. Language does not set the HTML direction, so set <code>dir</code> as appropriate.
         </p>
+        <p>
+          Some components also support registered translations for their generated labels. See
+          <a href="internationalization.html">Internationalization</a> for language, direction, and translation
+          guidance.
+        </p>
         <m3e-callout>
           <m3e-icon slot="icon" name="info"></m3e-icon>
           <span slot="label">Localization</span>
-          A missing, empty, or invalid language uses the browser locale for formatting. Formatting does not translate
-          component labels or application content. Provide localized text and configure accessible labels where needed.
+          A missing, empty, or invalid language uses the browser locale for formatting. Formatting alone does not
+          translate component labels or application content. Provide localized text and configure accessible labels
+          where needed.
         </m3e-callout>
 
         <m3e-heading variant="headline" size="medium" level="2">Touch targets and density</m3e-heading>
@@ -146,7 +153,7 @@
       </m3e-content-pane>
       <m3e-toc for="body">
         <span slot="overline">On this page</span>
-        <span slot="title">Accessibility</span>
+        <span slot="title">A11y</span>
       </m3e-toc>
     </div>
   </body>

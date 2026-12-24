@@ -1,5 +1,6 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
+import type { M3eSplitPaneElement } from "@m3e/web/split-pane";
 
 import { expect, test as componentTest } from "../fixtures";
 import { setSurroundingDirection } from "../directionality";
@@ -9,6 +10,94 @@ export const test = mergeTests(componentTest, bddTest).extend<{ splitPane: Split
   splitPane: async ({ page, render }, use) => use(new SplitPaneHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("a split pane using language {string} with value {int}", ({ splitPane }, language: string, value: number) =>
+  splitPane.prepare(`lang="${language}" value="${value}"`),
+);
+When("the localized split pane renders", async ({ splitPane }) =>
+  splitPane.render("globalThis.registerSplitPaneTranslations = registerTranslations;"),
+);
+Then(
+  "the separator value text is {string} in language {string}",
+  async ({ splitPane }, text: string, language: string) => {
+    await expect(splitPane.handle).toHaveAttribute("aria-valuetext", text);
+    await expect(splitPane.handle).toHaveAttribute("lang", language);
+  },
+);
+When("French split-pane translations are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerSplitPaneTranslations: (
+          locale: string,
+          messages: {
+            splitPane: {
+              resize: string;
+              equal: string;
+              leftCollapsed: string;
+              rightCollapsed: string;
+              topCollapsed: string;
+              bottomCollapsed: string;
+              horizontal: (left: number, right: number, locale: string) => string;
+              vertical: (top: number, bottom: number, locale: string) => string;
+            };
+          },
+        ) => void;
+      }
+    ).registerSplitPaneTranslations;
+    register("fr", {
+      splitPane: {
+        resize: "Redimensionner",
+        equal: "Volets de taille égale",
+        leftCollapsed: "Volet gauche fermé",
+        rightCollapsed: "Volet droit fermé",
+        topCollapsed: "Volet supérieur fermé",
+        bottomCollapsed: "Volet inférieur fermé",
+        horizontal: (left, right, locale) => `Gauche ${left}%, droite ${right}% (${locale})`,
+        vertical: (top, bottom, locale) => `Haut ${top}%, bas ${bottom}% (${locale})`,
+      },
+    });
+  }),
+);
+When("the application changes the split pane value to {int}", async ({ splitPane }, value: number) =>
+  splitPane.setValue(value),
+);
+When("the surrounding split pane direction changes to {string}", async ({ splitPane }, direction: string) =>
+  setSurroundingDirection(splitPane.pane, direction),
+);
+When("the application changes the orientation to {string}", async ({ splitPane }, orientation: string) =>
+  splitPane.setAttribute("orientation", orientation),
+);
+
+When("the application supplies a French value formatter", async ({ splitPane }) =>
+  splitPane.pane.evaluate((element: M3eSplitPaneElement) => (element.valueFormatter = () => "Valeur")),
+);
+Then("the split pane label is {string} in language {string}", async ({ splitPane }, message: string, lang: string) => {
+  const label = splitPane.pane.locator("#drag-handle-label");
+  await expect(label).toHaveText(message);
+  await expect(label).toHaveAttribute("lang", lang);
+});
+Then("the separator value text is {string} without an explicit language", async ({ splitPane }, text: string) => {
+  await expect(splitPane.handle).toHaveAttribute("aria-valuetext", text);
+  await expect(splitPane.handle).not.toHaveAttribute("lang");
+});
+Then("another French split pane uses translated value text", async ({ page }) => {
+  await page.evaluate(() => {
+    const pane = document.createElement("m3e-split-pane");
+    pane.lang = "fr";
+    pane.innerHTML = '<div slot="start">Start</div><div slot="end">End</div>';
+    document.body.append(pane);
+  });
+  const handle = page.locator("m3e-split-pane").nth(1).getByRole("separator");
+  await expect(handle).toHaveAttribute("aria-valuetext", "Volets de taille égale");
+  await expect(handle).toHaveAttribute("lang", "fr");
+});
+When("the split pane label is overridden", async ({ splitPane }) => splitPane.setAttribute("label", "Ajuster"));
+Then("the split pane label is {string} without an explicit language", async ({ splitPane }, message: string) => {
+  const label = splitPane.pane.locator("#drag-handle-label");
+  await expect(label).toHaveText(message);
+  await expect(label).not.toHaveAttribute("lang");
+});
 
 Given("a split pane", ({ splitPane }) => splitPane.prepare());
 When("the split pane renders", async ({ splitPane }) => splitPane.render());
@@ -35,9 +124,6 @@ Then("the separator reports value {int} and its pane proportions", async ({ spli
 
 Then("the separator describes the left pane as collapsed", async ({ splitPane }) =>
   expect(splitPane.handle).toHaveAttribute("aria-valuetext", "Left pane collapsed"),
-);
-When("the application changes the split pane value to {int}", async ({ splitPane }, value: number) =>
-  splitPane.setValue(value),
 );
 Then("the separator describes the right pane as collapsed", async ({ splitPane }) =>
   expect(splitPane.handle).toHaveAttribute("aria-valuetext", "Right pane collapsed"),
@@ -139,10 +225,6 @@ When("the user presses Enter three times on the split pane", async ({ splitPane 
 When("the user presses Enter on the split pane", async ({ splitPane }) => splitPane.press("Enter"));
 When("the user presses Space on the split pane", async ({ splitPane }) => splitPane.press("Space"));
 When("the user presses {string} on the split pane", async ({ splitPane }, key: string) => splitPane.press(key));
-When("the surrounding split pane direction changes to {string}", async ({ splitPane }, direction: string) =>
-  setSurroundingDirection(splitPane.pane, direction),
-);
-
 When("the user presses ArrowDown and ArrowUp on the split pane", async ({ splitPane }) =>
   splitPane.press("ArrowDown", "ArrowUp"),
 );
@@ -229,9 +311,6 @@ Then("the separator has vertical orientation", async ({ splitPane }) =>
 );
 When("the split-pane viewport narrows", async ({ splitPane }) => splitPane.setViewport(400));
 
-When("the application changes the orientation to {string}", async ({ splitPane }, orientation: string) =>
-  splitPane.setAttribute("orientation", orientation),
-);
 Given("a split pane in a form with initial value {int}", ({ splitPane }, value: number) =>
   splitPane.prepareForm(value),
 );

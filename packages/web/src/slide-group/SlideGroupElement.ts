@@ -1,10 +1,14 @@
 import { css, CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, debounce, ReconnectedCallback, ResizeController } from "@m3e/web/core";
 import { DirectionalityController } from "@m3e/web/core/bidi";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 
 import "@m3e/web/icon-button";
+
+import { defaultSlideGroupMessages } from "./SlideGroupMessages";
 
 /**
  * Presents pagination controls used to scroll overflowing content.
@@ -121,6 +125,10 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
   /** @private */ private static __rtlScrollType?: "default" | "negative" | "reverse";
 
   /** @private */ readonly #directionality = new DirectionalityController(this);
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "slideGroup", {
+    language: "en",
+    messages: defaultSlideGroupMessages,
+  });
   /** @private */ #directionalitySubscription?: () => void;
 
   /** @private */
@@ -158,13 +166,25 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
    * The accessible label given to the button used to move to the previous page.
    * @default "Previous page"
    */
-  @property({ attribute: "previous-page-label" }) previousPageLabel = "Previous page";
+  @property({ attribute: "previous-page-label" })
+  get previousPageLabel(): string {
+    return this.#translation.message("previousPage");
+  }
+  set previousPageLabel(value: string | null) {
+    this.#translation.setOverride("previousPage", value);
+  }
 
   /**
    * The accessible label given to the button used to move to the next page.
    * @default "Next page"
    */
-  @property({ attribute: "next-page-label" }) nextPageLabel = "Next page";
+  @property({ attribute: "next-page-label" })
+  get nextPageLabel(): string {
+    return this.#translation.message("nextPage");
+  }
+  set nextPageLabel(value: string | null) {
+    this.#translation.setOverride("nextPage", value);
+  }
 
   /** @inheritdoc */
   override connectedCallback(): void {
@@ -207,6 +227,7 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
       class="prev-button"
       tabindex="-1"
       aria-label="${this.previousPageLabel}"
+      lang="${ifDefined(this.#translation.language("previousPage"))}"
       ?disabled="${!this._canPageStart}"
       @click=${this.#pageStart}
     >
@@ -225,6 +246,7 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
       class="next-button"
       tabindex="-1"
       aria-label="${this.nextPageLabel}"
+      lang="${ifDefined(this.#translation.language("nextPage"))}"
       ?disabled="${!this._canPageEnd}"
       @click=${this.#pageEnd}
     >

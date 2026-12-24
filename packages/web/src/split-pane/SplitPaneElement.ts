@@ -22,6 +22,7 @@ import {
 
 import { Breakpoint, M3eBreakpointObserver } from "@m3e/web/core/layout";
 import { Direction, DirectionalityController } from "@m3e/web/core/bidi";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import { PanGestureDetail } from "@m3e/web/gestures/pan";
 import { RepeatGestureDetail } from "@m3e/web/gestures/repeat";
 
@@ -157,7 +158,6 @@ import { isSplitPaneOrientation, SplitPaneOrientation } from "./SplitPaneOrienta
  */
 @customElement("m3e-split-pane")
 export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCallback(AttachInternals(LitElement)))) {
-
   /** @private */ readonly #directionality = new DirectionalityController(this);
   static {
     registerStyleSheet(css`
@@ -295,6 +295,25 @@ export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCall
   `;
 
   /** @private */ @state() _orientation?: Exclude<SplitPaneOrientation, "auto">;
+  /** @private */ readonly #locale = new LocaleController(this);
+  /** @private */ readonly #translation = new TranslationController(this, this.#locale, "splitPane", {
+    language: "en",
+    messages: {
+      resize: "Resize panes",
+      equal: "Panes equally sized",
+      leftCollapsed: "Left pane collapsed",
+      rightCollapsed: "Right pane collapsed",
+      topCollapsed: "Top pane collapsed",
+      bottomCollapsed: "Bottom pane collapsed",
+      horizontal: (left, right) => `Left pane ${left}%, right pane ${right}%`,
+      vertical: (top, bottom) => `Top pane ${top}%, bottom pane ${bottom}%`,
+    },
+  });
+  /** @private */ readonly #defaultValueFormatter = (
+    value: number,
+    orientation: Omit<SplitPaneOrientation, "auto">,
+    dir: Direction,
+  ) => this.#formatValue(value, orientation, dir);
   /** @private */ #breakpointUnobserve?: () => void;
 
   /** @private */ @query(".base") private _base!: HTMLElement;
@@ -375,40 +394,51 @@ export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCall
    * The accessible label given to the movable drag handle.
    * @default "Resize panes"
    */
-  @property() label: string = "Resize panes";
+  @property()
+  get label(): string {
+    return this.#translation.message("resize");
+  }
+  set label(value: string | null) {
+    this.#translation.setOverride("resize", value);
+  }
 
   /** A function used to generates human readable text for the accessible value (`aria-valuetext`) of the drag handle. */
   @property({ attribute: false }) valueFormatter?: (
     value: number,
     orientation: Omit<SplitPaneOrientation, "auto">,
     dir: Direction,
-  ) => string | undefined = (value, orientation, dir) => {
+  ) => string | undefined = this.#defaultValueFormatter;
+
+  /** @private */
+  #formatValue(value: number, orientation: Omit<SplitPaneOrientation, "auto">, dir: Direction): string {
     value = Math.round(value);
     if (value >= 48 && value <= 52) {
-      return "Panes equally sized";
+      return this.#translation.message("equal");
     }
 
     switch (value) {
       case 0:
         return orientation === "horizontal"
           ? dir === "ltr"
-            ? "Left pane collapsed"
-            : "Right pane collapsed"
-          : "Top pane collapsed";
+            ? this.#translation.message("leftCollapsed")
+            : this.#translation.message("rightCollapsed")
+          : this.#translation.message("topCollapsed");
       case 100:
         return orientation === "horizontal"
           ? dir === "ltr"
-            ? "Right pane collapsed"
-            : "Left pane collapsed"
-          : "Bottom pane collapsed";
+            ? this.#translation.message("rightCollapsed")
+            : this.#translation.message("leftCollapsed")
+          : this.#translation.message("bottomCollapsed");
       default:
         return orientation === "horizontal"
-          ? dir === "ltr"
-            ? `Left pane ${value}%, right pane ${100 - value}%`
-            : `Left pane ${100 - value}%, right pane ${value}%`
-          : `Top pane ${value}%, bottom pane ${100 - value}%`;
+          ? this.#translation.message("horizontal")(
+              dir === "ltr" ? value : 100 - value,
+              dir === "ltr" ? 100 - value : value,
+              this.#locale.locale,
+            )
+          : this.#translation.message("vertical")(value, 100 - value, this.#locale.locale);
     }
-  };
+  }
 
   /** The current orientation of the split. */
   get currentOrientation(): Exclude<SplitPaneOrientation, "auto"> {
@@ -532,12 +562,19 @@ export class M3eSplitPaneElement extends FormAssociated(Disabled(ReconnectedCall
 
   /** @private */
   #renderDragHandle(): unknown {
-    return html`<div
+    return html`<span id="drag-handle-label" lang=${ifDefined(this.#translation.language("resize"))} hidden
+        >${this.label}</span
+      >
+      <div
         id="drag-handle"
         class="drag-handle"
         role="separator"
         tabindex="${ifDefined(this.disabled ? undefined : 0)}"
         aria-label="${this.label}"
+        aria-labelledby="drag-handle-label"
+        lang=${ifDefined(
+          this.valueFormatter === this.#defaultValueFormatter ? this.#translation.value.language : undefined,
+        )}
         aria-controls="start"
         aria-disabled="${ifDefined(this.disabled ? "true" : undefined)}"
         aria-orientation="${this.currentOrientation === "horizontal" ? "vertical" : "horizontal"}"

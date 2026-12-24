@@ -2,6 +2,20 @@ Feature: Slide group
   Slide groups expose directional paging controls only when their content overflows.
   Paging follows the content orientation and document direction.
 
+  Scenario: Standalone paging labels follow translations and explicit overrides
+    Given a slide group with 10 items in a 300 pixel width
+    And the slide group uses language "fr-CA"
+    When the localized slide group renders
+    Then the slide-group paging labels are "Previous page" and "Next page" in language "en"
+    When French slide-group translations are registered
+    Then the slide-group paging labels are "Page précédente" and "Page suivante" in language "fr"
+    When the application sets slide-group "next-page-label" to "Forward"
+    Then the slide-group next label is "Forward" without an explicit language
+    When the application removes slide-group "next-page-label"
+    Then the slide-group paging labels are "Page précédente" and "Page suivante" in language "fr"
+    When the application sets slide-group "lang" to "en"
+    Then the slide-group paging labels are "Previous page" and "Next page" in language "en"
+
   Rule: Paging controls reflect available content
 
     Scenario: Content that fits needs no paging controls

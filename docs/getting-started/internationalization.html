@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Internationalization for M3E</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Internationalization of M3E Web Components" />
+    <base href="./" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
+      rel="stylesheet"
+    />
+    <link href="../main.css" rel="stylesheet" />
+    <script type="module" src="../showcase.js"></script>
+    <script src="../main.js"></script>
+  </head>
+  <body>
+    <m3e-theme strong-focus></m3e-theme>
+    <div class="panes">
+      <m3e-content-pane id="body">
+        <m3e-heading m3e-toc-ignore variant="display" size="large" level="1">Internationalization</m3e-heading>
+        <p>
+          M3E supports language-aware formatting, text direction, and registered translations for supported components.
+          Applications are responsible for providing localized content and identifying its language.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Language and locale</m3e-heading>
+        <p>
+          Set a <a href="https://developer.mozilla.org/en-US/docs/Glossary/BCP_47_language_tag" target="_blank">BCP 47 language tag</a>
+          with <code>lang</code> on the document and on sections or elements that use a different language. This helps
+          assistive technologies identify the language of each part. Locale-aware M3E components use the nearest
+          <code>lang</code> and respond when it changes.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;body&gt;
+    &lt;!-- Other content omitted for brevity --&gt;
+    &lt;section lang=&quot;fr-CA&quot;&gt;
+      &lt;p&gt;Bonjour ! &lt;span lang=&quot;en&quot;&gt;Welcome!&lt;/span&gt;&lt;/p&gt;
+    &lt;/section&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre
+          >
+        </m3e-card>
+        <p>
+          Components such as <a href="../components/calendar.html">Calendar</a> use the resolved locale with the
+          browser's <code>Intl</code> APIs to format dates. A missing, empty, or invalid <code>lang</code> uses the
+          browser locale for formatting and translation lookup. An empty <code>lang</code> indicates that the language
+          of the content is unknown. It does not declare the browser's language.
+        </p>
+        <p>
+          Formatting does not translate component labels or application content. Provide translated text and accessible
+          labels in the appropriate language.
+        </p>
+
+        <m3e-heading variant="headline" size="medium" level="2">Directionality</m3e-heading>
+        <p>
+          Language does not set the HTML text direction. Set <code>dir="ltr"</code> or <code>dir="rtl"</code> on the
+          document, a section, or an individual component as appropriate. Direction-aware components follow the nearest
+          <code>dir</code> attribute and respond to changes.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;section lang=&quot;ar&quot; dir=&quot;rtl&quot;&gt;
+  &lt;!-- Localized content omitted for brevity --&gt;
+&lt;/section&gt;</pre
+          >
+        </m3e-card>
+        <m3e-callout>
+          <m3e-icon slot="icon" name="info"></m3e-icon>
+          <span slot="label">Direction limitations</span>
+          Component behavior does not follow CSS <code>direction</code>. Without a <code>dir</code> attribute,
+          components use the browser language to determine direction. For <code>dir="auto"</code>, including the
+          automatic direction of <code>bdi</code>, components use the nearest <code>lang</code> or the browser language
+          when it is missing or empty. This approximates the browser's content-based direction and may differ from it.
+          Use an explicit <code>dir</code> to keep component behavior and appearance aligned.
+        </m3e-callout>
+
+        <m3e-heading variant="headline" size="medium" level="2">Component translations</m3e-heading>
+        <p>
+          Localizable components use the shared translation registry to resolve translated labels. English messages are
+          included by default. Applications can support additional languages by registering a complete set of messages
+          for each component and language. Components automatically update when their language or registered
+          translations change.
+        </p>
+        <p>
+          The following components support registered translations:
+          <a href="../components/autocomplete.html">Autocomplete</a>,
+          <a href="../components/bottom-sheet.html">Bottom Sheet</a>, <a href="../components/calendar.html">Calendar</a>,
+          <a href="../components/chips.html">Chips</a>, <a href="../components/combobox.html">Combobox</a>,
+          <a href="../components/date-field.html">Date Field</a>,
+          <a href="../components/date-input.html">Date Input</a>,
+          <a href="../components/datepicker.html">Datepicker</a>, <a href="../components/dialog.html">Dialog</a>,
+          <a href="../components/dropdown.html">Dropdown</a>, <a href="../components/masked-field.html">Masked Field</a>,
+          <a href="../components/number-field.html">Number Field</a>, <a href="../components/paginator.html">Paginator</a>,
+          <a href="../components/search.html">Search</a>, <a href="../components/secret.html">Secret</a>,
+          <a href="../components/select.html">Select</a>,
+          <a href="../components/slide-group.html">Slide Group</a>, <a href="../components/snackbar.html">Snackbar</a>,
+          <a href="../components/split-pane.html">Split Pane</a>,
+          <a href="../components/tabs.html">Tabs</a>, <a href="../components/text-field.html">Text Field</a>,
+          <a href="../components/textarea.html">Textarea</a>, and <a href="../components/timepicker.html">Timepicker</a>.
+          Each component defines its own messages. Refer to its documentation for how to create translations.
+        </p>
+
+        <m3e-heading variant="headline" size="small" level="3">Fallbacks and overrides</m3e-heading>
+        <p>
+          Translation lookup tries the requested locale, then less specific language tags, and finally the component's
+          English defaults. For example, <code>fr-CA</code> can use messages registered for <code>fr</code>. Generated
+          text is marked with the language of the resolved messages, including English fallback text, so assistive
+          technologies can identify its language.
+        </p>
+        <m3e-callout>
+          <m3e-icon slot="icon" name="info"></m3e-icon>
+          <span slot="label">Label overrides</span>
+          Components may expose attributes and properties for customizing their built-in labels, including accessible
+          labels. For components that support translations, registered messages provide the defaults when no explicit
+          value is supplied. They do not set label attributes or assign overrides. Explicit label attributes,
+          properties, and formatters take precedence over registered translations and are not automatically translated
+          when the language changes. The application is responsible for providing those values in the appropriate
+          language.
+        </m3e-callout>
+
+        <m3e-heading variant="headline" size="small" level="3">Validation messages</m3e-heading>
+        <p>
+          Register <code>validation</code> messages for library-generated constraint errors. Date Input, Masked Field,
+          and Number Field also define their own validation messages. Browser-generated and application-provided
+          messages are not translated by the registry.
+        </p>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+import { registerTranslations } from &quot;@m3e/web/core/i18n&quot;;
+
+registerTranslations(&quot;fr&quot;, {
+  validation: {
+    valueMissing: &quot;Champ obligatoire.&quot;,
+    typeMismatch: &quot;Format incorrect.&quot;,
+    patternMismatch: &quot;Motif incorrect.&quot;,
+    tooLong: &quot;Valeur trop longue.&quot;,
+    tooShort: &quot;Valeur trop courte.&quot;,
+    rangeUnderflow: &quot;Valeur trop petite.&quot;,
+    rangeOverflow: &quot;Valeur trop grande.&quot;,
+    stepMismatch: &quot;Pas incorrect.&quot;,
+    badInput: &quot;Entrée incorrecte.&quot;,
+    customError: &quot;Valeur incorrecte.&quot;,
+    invalidValue: &quot;Valeur invalide.&quot;,
+  },
+});</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Registration</m3e-heading>
+        <p>
+          Use <code>registerTranslations</code> from <code>@m3e/web/core/i18n</code> to register component messages.
+          Registering a component's messages for a locale replaces its previously registered messages for that locale.
+          The registry is shared across M3E bundles in the same JavaScript realm. For server rendering, do not register
+          request-specific translations in a shared server process.
+        </p>
+
+        <p>
+          See <a href="accessibility.html">Accessibility</a> for more guidance on accessible content and interactions.
+        </p>
+      </m3e-content-pane>
+      <m3e-toc class="toc" for="body">
+        <span slot="overline">On this page</span>
+        <span slot="title">I18n</span>
+      </m3e-toc>
+    </div>
+  </body>
+</html>

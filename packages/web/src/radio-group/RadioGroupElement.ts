@@ -18,6 +18,7 @@ import {
 
 import { SelectionManager, selectionManager } from "@m3e/web/core/a11y";
 import { DirectionalityController } from "@m3e/web/core/bidi";
+import { LocalizedConstraintValidation } from "@m3e/web/core/i18n";
 
 import { M3eRadioElement } from "./RadioElement";
 
@@ -105,7 +106,11 @@ export class M3eRadioGroupElement extends Labelled(
     Dirty(
       Touched(
         Required(
-          ConstraintValidation(FormAssociated(Disabled(AttachInternals(Role(LitElement, "radiogroup")), true, false))),
+          LocalizedConstraintValidation(
+            ConstraintValidation(
+              FormAssociated(Disabled(AttachInternals(Role(LitElement, "radiogroup")), true, false)),
+            ),
+          ),
         ),
       ),
     ),

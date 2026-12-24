@@ -18,7 +18,7 @@ export class TabsHarness {
 
   constructor(
     readonly page: Page,
-    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl") => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get group() {
@@ -53,7 +53,7 @@ export class TabsHarness {
     return this.group.getByRole("tab", { name, exact: true });
   }
 
-  async render() {
+  async render(setupScript?: string) {
     await this.page.emulateMedia({ reducedMotion: this.reducedMotion ? "reduce" : "no-preference" });
     const attributes = [...this.attributes].map(([key, value]) => `${key}="${value}"`).join(" ");
     const tabs = Array.from(
@@ -77,6 +77,7 @@ export class TabsHarness {
          </m3e-tabs>
        </div><div id="second"></div><button id="after">After tabs</button>`,
       this.direction,
+      setupScript,
     );
   }
 

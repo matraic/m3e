@@ -1,6 +1,17 @@
 Feature: Form field
   Form fields present controls with labels, contextual help, and validation feedback.
 
+  Scenario: Validation feedback preserves the language of translated and application messages
+
+    Given a French form field with a required date input
+    Then form field validation feedback is "This field is required." in language "en"
+    When French form field validation messages are registered
+    Then form field validation feedback is "Champ obligatoire." in language "fr"
+    When the form field control receives a custom validation message
+    Then form field validation feedback is "Erreur personnalisée" without an explicit language
+    When the form field control custom validation message is cleared
+    Then form field validation feedback is "Champ obligatoire." in language "fr"
+
   Rule: Form fields label and focus their controls
 
     Scenario Outline: Text adornment spacing is optional and follows writing direction

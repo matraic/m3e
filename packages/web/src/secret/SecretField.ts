@@ -1,9 +1,12 @@
 import { html, LitElement, nothing, TemplateResult } from "lit";
 import { property } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import type { Constructor } from "@m3e/web/core";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 
 import { formatSecret, isSecretMask, SecretMask } from "./SecretMask";
+import { defaultSecretFieldMessages } from "./SecretMessages";
 import { isSecretVariant, SecretVariant } from "./SecretVariant";
 
 /** @internal */
@@ -63,6 +66,10 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
   base: T,
 ): Constructor<SecretFieldMixin> & T {
   abstract class _SecretField extends base implements SecretFieldMixin {
+    /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "secretField", {
+      language: "en",
+      messages: defaultSecretFieldMessages,
+    });
     /**
      * Whether content is visually concealed until revealed.
      * @default false
@@ -142,13 +149,25 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
      * The accessible label for concealing the value.
      * @default "Hide secret"
      */
-    @property({ attribute: "hide-secret-label" }) hideSecretLabel = "Hide secret";
+    @property({ attribute: "hide-secret-label" })
+    get hideSecretLabel(): string {
+      return this.#translation.message("hide");
+    }
+    set hideSecretLabel(value: string | null) {
+      this.#translation.setOverride("hide", value);
+    }
 
     /**
      * The accessible label for revealing the value.
      * @default "Show secret"
      */
-    @property({ attribute: "show-secret-label" }) showSecretLabel = "Show secret";
+    @property({ attribute: "show-secret-label" })
+    get showSecretLabel(): string {
+      return this.#translation.message("show");
+    }
+    set showSecretLabel(value: string | null) {
+      this.#translation.setOverride("show", value);
+    }
 
     #concealAfterBlur = false;
 
@@ -251,6 +270,7 @@ export function SecretField<T extends Constructor<LitElement & { disabled: boole
         toggle
         tabindex="0"
         aria-label="${this.secretRevealed ? this.hideSecretLabel : this.showSecretLabel}"
+        lang="${ifDefined(this.#translation.language(this.secretRevealed ? "hide" : "show"))}"
         ?loading="${this.secretLoading}"
       >
         ${this._renderVisibilityIcon(this.secretRevealed, "show-secret-icon", "hide-secret-icon")}

@@ -1,6 +1,38 @@
 Feature: Split pane
   Split panes divide content accessibly and support keyboard, pointer, and programmatic resizing.
 
+  Scenario: Translated value text follows the pane orientation and direction
+    Given a split pane using language "fr-CA" with value 30
+    When the localized split pane renders
+    Then the separator value text is "Left pane 30%, right pane 70%" in language "en"
+    When French split-pane translations are registered
+    Then the separator value text is "Gauche 30%, droite 70% (fr-CA)" in language "fr"
+    When the application changes the split pane value to 0
+    Then the separator value text is "Volet gauche fermé" in language "fr"
+    When the surrounding split pane direction changes to "rtl"
+    Then the separator value text is "Volet droit fermé" in language "fr"
+    When the application changes the split pane value to 30
+    Then the separator value text is "Gauche 70%, droite 30% (fr-CA)" in language "fr"
+    When the application changes the orientation to "vertical"
+    Then the separator value text is "Haut 30%, bas 70% (fr-CA)" in language "fr"
+    When the application changes the split pane value to 100
+    Then the separator value text is "Volet inférieur fermé" in language "fr"
+
+  Scenario: A custom value formatter does not inherit the translated label language
+
+    Given a split pane using language "fr" with value 50
+    When the localized split pane renders
+    Then the separator value text is "Panes equally sized" in language "en"
+    When the application supplies a French value formatter
+    Then the split pane label is "Resize panes" in language "en"
+    And the separator value text is "Valeur" without an explicit language
+    When French split-pane translations are registered
+    Then the split pane label is "Redimensionner" in language "fr"
+    And the separator value text is "Valeur" without an explicit language
+    And another French split pane uses translated value text
+    When the split pane label is overridden
+    Then the split pane label is "Ajuster" without an explicit language
+
   Rule: The separator exposes the pane size and orientation
 
     Scenario: The separator exposes default label and values

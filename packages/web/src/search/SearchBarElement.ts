@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { html, LitElement, nothing } from "lit";
 import { property } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import { AttachInternals, customElement, hasAssignedNodes, registerStyleSheet, setCustomState } from "@m3e/web/core";
+import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 
 import "@m3e/web/icon-button";
 
@@ -78,6 +80,10 @@ export class M3eSearchBarElement extends AttachInternals(LitElement) {
   static override styles = SearchBarStyle;
 
   /** @private */ #input?: HTMLInputElement;
+  /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "searchBar", {
+    language: "en",
+    messages: { clear: "Clear" },
+  });
   /** @private */ readonly #inputInputHandler = () => this.#handleInputInput();
 
   /**
@@ -90,7 +96,13 @@ export class M3eSearchBarElement extends AttachInternals(LitElement) {
    * The accessible label given to the button used to clear the search term.
    * @default "Clear"
    */
-  @property({ attribute: "clear-label" }) clearLabel = "Clear";
+  @property({ attribute: "clear-label" })
+  get clearLabel(): string {
+    return this.#translation.message("clear");
+  }
+  set clearLabel(value: string | null) {
+    this.#translation.setOverride("clear", value);
+  }
 
   /** Clears the search term. */
   clear(): void {
@@ -117,7 +129,11 @@ export class M3eSearchBarElement extends AttachInternals(LitElement) {
   #renderClearButton(): unknown {
     return this.clearable
       ? html`<div class="clear">
-          <m3e-icon-button aria-label="${this.clearLabel}" @click=${this.#handleClearClick}>
+          <m3e-icon-button
+            aria-label="${this.clearLabel}"
+            lang=${ifDefined(this.#translation.language("clear"))}
+            @click=${this.#handleClearClick}
+          >
             <slot name="clear-icon">
               <svg class="clear-icon" viewBox="0 -960 960 960" fill="currentColor">
                 <path

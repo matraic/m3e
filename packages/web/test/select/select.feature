@@ -1,6 +1,25 @@
 Feature: Select
   Selects expose a combobox with a listbox of choices and submit selected values with a form.
 
+  Scenario: A required select uses registered validation messages
+
+    Given a required select using French validation
+    Then the select validation message is "This field is required."
+    When French select validation messages are registered
+    Then the select validation message is "Champ obligatoire."
+
+  Scenario: Empty-state translations update the panel and announcements
+
+    Given an empty select using French translations
+    When the empty select is opened
+    Then the select empty message is "No options" in language "en"
+    When French select empty-state messages are registered
+    Then the select empty message is "Aucun choix" in language "fr"
+    When the empty select is reopened
+    Then the select announcement is "Aucun choix" in language "fr"
+    When the application announces a message
+    Then the select announcement is "Application message" without an explicit language
+
   Rule: A single-select offers one selected value
 
     Scenario: The combobox starts collapsed

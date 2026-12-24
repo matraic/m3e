@@ -1,6 +1,13 @@
 Feature: Number field
   Number fields provide numeric values with native input behavior by default and optional locale formatting.
 
+  Scenario: Precision validation messages retain their language
+
+    Given a French number field with excessive precision
+    Then the number field validation error is "Enter a number with no more than 2 fractional digits." in language "en"
+    When French number field validation messages are registered
+    Then the number field validation error is "Au plus 2 décimales." in language "fr"
+
   Scenario: Numeric values participate in forms and reset
     Given a number field with an initial value in a form
     When the number field renders

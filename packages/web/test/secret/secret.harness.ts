@@ -18,7 +18,7 @@ export class SecretHarness {
 
   constructor(
     private readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get element() {
@@ -33,8 +33,8 @@ export class SecretHarness {
     return this.element.locator('a[href="#details"]');
   }
 
-  render() {
-    return this.renderFixture(`${this.html}<button id="outside">Outside</button>`);
+  render(setupScript?: string) {
+    return this.renderFixture(`${this.html}<button id="outside">Outside</button>`, undefined, setupScript);
   }
 
   async reveal() {

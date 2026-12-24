@@ -11,16 +11,16 @@ export class SnackbarHarness {
 
   constructor(
     readonly page: Page,
-    private readonly renderFixture: (html: string) => Promise<void>,
+    private readonly renderFixture: (html: string, direction?: "ltr" | "rtl", setupScript?: string) => Promise<void>,
   ) {}
 
   get snackbar() {
     return this.page.locator("m3e-snackbar");
   }
 
-  async render() {
+  async render(setupScript?: string) {
     await this.page.emulateMedia({ reducedMotion: this.reducedMotion });
-    await this.renderFixture(this.html);
+    await this.renderFixture(this.html, undefined, setupScript);
   }
 
   setOpen(selector = "m3e-snackbar", open = true) {

@@ -1,6 +1,7 @@
 import { mergeTests, type JSHandle } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 import type { M3eAutocompleteElement } from "@m3e/web/autocomplete";
+import type { Translations } from "@m3e/web/core/i18n";
 
 import { expect, test as componentTest } from "../fixtures";
 import { setSurroundingDirection } from "../directionality";
@@ -22,6 +23,79 @@ export const test = mergeTests(componentTest, bddTest).extend<{
   },
 });
 const { Given, When, Then } = createBdd(test);
+
+Given("an empty autocomplete using French translations", async ({ render }) => {
+  await render(
+    '<div lang="fr-CA"><input id="fruit"><m3e-autocomplete for="fruit"></m3e-autocomplete></div>',
+    undefined,
+    "globalThis.registerAutocompleteTranslations = registerTranslations;",
+  );
+});
+When("the autocomplete input is focused", async ({ page }) => page.locator("#fruit").focus());
+Then(
+  "the autocomplete empty message is {string} in language {string}",
+  async ({ page }, message: string, lang: string) => {
+    const content = page.locator('m3e-option-panel [slot="no-data"] span');
+    await expect(content).toHaveText(message);
+    await expect(content).toHaveAttribute("lang", lang);
+  },
+);
+When("French autocomplete messages are registered", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerAutocompleteTranslations: (locale: string, messages: Translations) => void;
+      }
+    ).registerAutocompleteTranslations;
+    register("fr", {
+      autocomplete: {
+        loading: "Chargement",
+        noData: "Aucun résultat",
+        results: (count) => `${count} résultats`,
+      },
+    });
+  }),
+);
+When("the autocomplete starts loading", async ({ page }) =>
+  page.locator("m3e-autocomplete").evaluate((element: M3eAutocompleteElement) => (element.loading = true)),
+);
+Then(
+  "the autocomplete announcement is {string} in language {string}",
+  async ({ page }, message: string, lang: string) => {
+    const announcement = page.locator(".m3e-live-announcer");
+    await expect(announcement).toHaveText(message);
+    await expect(announcement).toHaveAttribute("lang", lang);
+  },
+);
+When("the French autocomplete loading message is replaced", async ({ page }) =>
+  page.evaluate(() => {
+    const register = (
+      globalThis as typeof globalThis & {
+        registerAutocompleteTranslations: (locale: string, messages: Translations) => void;
+      }
+    ).registerAutocompleteTranslations;
+    register("fr", {
+      autocomplete: {
+        loading: "Patientez",
+        noData: "Aucun résultat",
+        results: (count) => `${count} résultats`,
+      },
+    });
+  }),
+);
+When("the autocomplete empty message is overridden", async ({ page }) =>
+  page
+    .locator("m3e-autocomplete")
+    .evaluate((element: M3eAutocompleteElement) => (element.noDataLabel = "Personnalisé")),
+);
+Then("the autocomplete empty message is {string} without an explicit language", async ({ page }, message: string) => {
+  const content = page.locator('m3e-option-panel [slot="no-data"] span');
+  await expect(content).toHaveText(message);
+  await expect(content).not.toHaveAttribute("lang");
+});
+When("the autocomplete empty message override is removed", async ({ page }) =>
+  page.locator("m3e-autocomplete").evaluate((element: M3eAutocompleteElement) => (element.noDataLabel = null)),
+);
 
 Given("an autocomplete with fruit suggestions", async ({ autocomplete }) => autocomplete.show());
 When("the user focuses the input", async ({ autocomplete }) => autocomplete.input.focus());
