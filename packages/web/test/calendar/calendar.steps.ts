@@ -48,6 +48,8 @@ When("French calendar translations are registered", async ({ page }) =>
               nextMonth: string;
               nextYear: string;
               nextMultiYear: string;
+              rangeStart?: string;
+              rangeEnd?: string;
             };
           },
         ) => void;
@@ -61,6 +63,8 @@ When("French calendar translations are registered", async ({ page }) =>
         nextMonth: "Mois suivant",
         nextYear: "Année suivante",
         nextMultiYear: "24 années suivantes",
+        rangeStart: "Début de la plage",
+        rangeEnd: "Fin de la plage",
       },
     });
   }),
@@ -175,6 +179,20 @@ Then(
 );
 Then("the calendar grid item {string} is not pressed", async ({ calendar }, name: string) =>
   expect(calendar.gridItem(name)).toHaveAttribute("aria-pressed", "false"),
+);
+Then(
+  "the calendar grid item {string} has description {string}",
+  async ({ calendar }, name: string, description: string) =>
+    expect(calendar.gridItem(name)).toHaveAccessibleDescription(description),
+);
+Then("the calendar grid item {string} has no description", async ({ calendar }, name: string) =>
+  expect(calendar.gridItem(name)).not.toHaveAttribute("aria-describedby"),
+);
+Given(
+  "a calendar with range {string} through {string} and labels {string} and {string}",
+  ({ calendar }, rangeStart: string, rangeEnd: string, rangeStartLabel: string, rangeEndLabel: string) => {
+    calendar.options = { rangeStart, rangeEnd, rangeStartLabel, rangeEndLabel };
+  },
 );
 When("the user focuses the active date", async ({ calendar }) => calendar.focusActiveDate());
 When("the user presses {string} in the calendar", async ({ page }, key: string) => page.keyboard.press(key));

@@ -153,6 +153,8 @@ This section details the attributes, events, and CSS custom properties available
 | `range`                     | `boolean`                           | `false`               | Whether a range of dates can be selected.                                             |
 | `range-start`               | `string`                            |                       | Start of a date range.                                                                |
 | `range-end`                 | `string`                            |                       | End of a date range.                                                                  |
+| `range-start-label`         | `string`                            | `"Range start"`       | Accessible description for the first date in a selected range.                        |
+| `range-end-label`           | `string`                            | `"Range end"`         | Accessible description for the last date in a selected range.                         |
 | `start-view`                | `"month" \| "year" \| "multi-year"` | `"month"`             | The initial view used to select a date.                                               |
 | `previous-month-label`      | `string`                            | `"Previous month"`    | The accessible label given to the button used to move to the previous month.          |
 | `next-month-label`          | `string`                            | `"Next month"`        | The accessible label given to the button used to move to the next month.              |

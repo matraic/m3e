@@ -134,6 +134,8 @@ Feature: Datepicker
       And the datepicker action "Remove date" is visible
       And the datepicker action "Earlier month" is visible
       And the datepicker action "Later month" is visible
+      And the datepicker grid item "January 10, 2026" has description "Arrival date"
+      And the datepicker grid item "January 15, 2026" has description "Departure date"
 
     Scenario Outline: Custom navigation labels are exposed in each calendar view
       Given a datepicker with custom navigation labels in "<view>" view

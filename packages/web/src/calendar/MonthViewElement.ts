@@ -14,10 +14,12 @@ import { ifDefined } from "lit/directives/if-defined.js";
 
 import { customElement, dateConverter, DesignToken } from "@m3e/web/core";
 import { DirectionalityController } from "@m3e/web/core/bidi";
+import { TranslationController } from "@m3e/web/core/i18n";
 
 import "@m3e/web/tooltip";
 
 import { CalendarViewElementBase } from "./CalendarViewElementBase";
+import { defaultCalendarMessages } from "./CalendarMessages";
 import {
   addCalendarDays,
   addCalendarMonths,
@@ -34,6 +36,29 @@ import {
  */
 @customElement("m3e-month-view")
 export class M3eMonthViewElement extends CalendarViewElementBase {
+  /** @private */ readonly #translation = new TranslationController(this, this._locale, "calendar", {
+    language: "en",
+    messages: defaultCalendarMessages,
+  });
+
+  /** A description for the first date in a selected range. */
+  @property({ attribute: "range-start-label" })
+  get rangeStartLabel(): string {
+    return this.#translation.message("rangeStart") ?? defaultCalendarMessages.rangeStart;
+  }
+  set rangeStartLabel(value: string | null) {
+    this.#translation.setOverride("rangeStart", value);
+  }
+
+  /** A description for the last date in a selected range. */
+  @property({ attribute: "range-end-label" })
+  get rangeEndLabel(): string {
+    return this.#translation.message("rangeEnd") ?? defaultCalendarMessages.rangeEnd;
+  }
+  set rangeEndLabel(value: string | null) {
+    this.#translation.setOverride("rangeEnd", value);
+  }
+
   /** The styles of the element. */
   static override styles: CSSResultGroup = [
     CalendarViewElementBase.styles,
@@ -294,6 +319,20 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
       }
     }
 
+    const rangeMessageKey = rangeStart ? "rangeStart" : rangeEnd ? "rangeEnd" : undefined;
+    const translatedRangeDescription = rangeMessageKey ? this.#translation.value.messages[rangeMessageKey] : undefined;
+    const rangeDescription = rangeMessageKey
+      ? (this.#translation.message(rangeMessageKey) ?? defaultCalendarMessages[rangeMessageKey])
+      : undefined;
+    const rangeDescriptionLanguage = rangeMessageKey
+      ? this.#translation.override(rangeMessageKey) !== undefined
+        ? undefined
+        : translatedRangeDescription === undefined
+          ? "en"
+          : this.#translation.value.language
+      : undefined;
+    const rangeDescriptionId = rangeMessageKey ? `${id}-range-description` : undefined;
+
     if (!this.active) {
       return html`<td
         role="gridcell"
@@ -316,11 +355,17 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
           tabindex="${active ? "0" : "-1"}"
           aria-disabled="${ifDefined(disabled || undefined)}"
           aria-current="${ifDefined(current ? "date" : undefined)}"
+          aria-describedby="${ifDefined(rangeDescriptionId)}"
           aria-pressed="${selected || range || rangeStart || rangeEnd}"
         >
           <m3e-state-layer class="state-layer" disabled disable-hover></m3e-state-layer>
           <span aria-hidden="true">${value.getDate()}</span>
         </div>
+        ${rangeDescriptionId
+          ? html`<span id="${rangeDescriptionId}" class="visually-hidden" lang="${ifDefined(rangeDescriptionLanguage)}"
+              >${rangeDescription}</span
+            >`
+          : nothing}
       </td>`;
     }
 
@@ -345,6 +390,7 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
         tabindex="${active ? "0" : "-1"}"
         aria-disabled="${ifDefined(disabled || undefined)}"
         aria-current="${ifDefined(current ? "date" : undefined)}"
+        aria-describedby="${ifDefined(rangeDescriptionId)}"
         aria-pressed="${selected || range || rangeStart || rangeEnd}"
         @click=${this.#handleItemClick}
         @mouseenter=${this.#handleItemMouseEnter}
@@ -360,6 +406,11 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
         <span class="visually-hidden">${long}</span>
         <span aria-hidden="true">${value.getDate()}</span>
       </div>
+      ${rangeDescriptionId
+        ? html`<span id="${rangeDescriptionId}" class="visually-hidden" lang="${ifDefined(rangeDescriptionLanguage)}"
+            >${rangeDescription}</span
+          >`
+        : nothing}
     </td>`;
   }
 

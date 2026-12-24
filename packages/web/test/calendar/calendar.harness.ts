@@ -9,6 +9,8 @@ type Options = {
   maxDate?: string;
   rangeStart?: string;
   rangeEnd?: string;
+  rangeStartLabel?: string;
+  rangeEndLabel?: string;
   startView?: string;
   previousMonthLabel?: string;
   nextMonthLabel?: string;

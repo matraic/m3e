@@ -118,6 +118,8 @@ import "./YearViewElement";
  * @attr min-date - The minimum date that can be selected.
  * @attr range-end - End of a date range.
  * @attr range-start - Start of a date range.
+ * @attr range-end-label - Accessible description for the last date in a selected range.
+ * @attr range-start-label - Accessible description for the first date in a selected range.
  * @attr start-at - A date specifying the period (month or year) to start the calendar in.
  * @attr start-view - The initial view used to select a date.
  * @attr previous-month-label - The accessible label given to the button used to move to the previous month.
@@ -344,6 +346,30 @@ export class M3eCalendarElement extends LitElement {
    * @default null
    */
   @property({ attribute: "range-end", converter: dateConverter }) rangeEnd: Date | null = null;
+
+  /**
+   * Accessible description for the first date in a selected range.
+   * @default "Range start"
+   */
+  @property({ attribute: "range-start-label" })
+  get rangeStartLabel(): string {
+    return this.#translation.message("rangeStart") ?? defaultCalendarMessages.rangeStart;
+  }
+  set rangeStartLabel(value: string | null) {
+    this.#translation.setOverride("rangeStart", value);
+  }
+
+  /**
+   * Accessible description for the last date in a selected range.
+   * @default "Range end"
+   */
+  @property({ attribute: "range-end-label" })
+  get rangeEndLabel(): string {
+    return this.#translation.message("rangeEnd") ?? defaultCalendarMessages.rangeEnd;
+  }
+  set rangeEndLabel(value: string | null) {
+    this.#translation.setOverride("rangeEnd", value);
+  }
 
   /**
    * A function used to determine whether a date cannot be selected.
@@ -678,7 +704,11 @@ export class M3eCalendarElement extends LitElement {
   /** @private */
   #renderHeader(): unknown {
     const previous: keyof CalendarMessages =
-      this._activeView === "month" ? "previousMonth" : this._activeView === "year" ? "previousYear" : "previousMultiYear";
+      this._activeView === "month"
+        ? "previousMonth"
+        : this._activeView === "year"
+          ? "previousYear"
+          : "previousMultiYear";
     const next: keyof CalendarMessages =
       this._activeView === "month" ? "nextMonth" : this._activeView === "year" ? "nextYear" : "nextMultiYear";
 
@@ -749,6 +779,8 @@ export class M3eCalendarElement extends LitElement {
           max-date="${ifDefined(this.maxDate?.toISOString())}"
           range-start="${ifDefined(this.rangeStart?.toISOString())}"
           range-end="${ifDefined(this.rangeEnd?.toISOString())}"
+          range-start-label="${ifDefined(this.#translation.override("rangeStart"))}"
+          range-end-label="${ifDefined(this.#translation.override("rangeEnd"))}"
           @active-change=${offset === 0 ? this.#handleActiveChange : undefined}
           @change=${offset === 0 ? this.#handleDateChange : undefined}
         >

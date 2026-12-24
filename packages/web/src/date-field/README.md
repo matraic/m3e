@@ -297,6 +297,8 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `next-year-label`                 | `string`                                                                       | `"Next year"`           | Calendar next-year button label.                          |
 | `previous-multi-year-label`       | `string`                                                                       | `"Previous 24 years"`   | Calendar previous multi-year button label.                |
 | `next-multi-year-label`           | `string`                                                                       | `"Next 24 years"`       | Calendar next multi-year button label.                    |
+| `range-start-label`               | `string`                                                                       | `"Range start"`         | Calendar range-start date description.                    |
+| `range-end-label`                 | `string`                                                                       | `"Range end"`           | Calendar range-end date description.                      |
 | `timepicker-dial-label`           | `string`                                                                       | `"Select time"`         | Timepicker dial mode header.                              |
 | `timepicker-input-label`          | `string`                                                                       | `"Edit time"`           | Timepicker input mode header.                             |
 | `timepicker-mode-toggle-label`    | `string`                                                                       | `"Toggle input picker"` | Accessible label for the timepicker mode toggle.          |

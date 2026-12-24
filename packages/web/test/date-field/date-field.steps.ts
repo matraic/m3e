@@ -163,7 +163,8 @@ Then("a newly connected date field focuses its first segment immediately", async
 Given("a datetime field with localized picker labels", ({ dateField }) => {
   dateField.markup = `<m3e-date-field label="Appointment" type="datetime" show-seconds
     value="2026-01-15T14:30:45" confirm-label="Apply" dismiss-label="Discard"
-    calendar-label="Choose date" previous-month-label="Earlier month" next-month-label="Later month"
+    calendar-label="Choose date" range-start-label="Arrival date" range-end-label="Departure date"
+    previous-month-label="Earlier month" next-month-label="Later month"
     previous-year-label="Earlier year" next-year-label="Later year"
     previous-multi-year-label="Earlier years" next-multi-year-label="Later years"
     timepicker-dial-label="Choose time" timepicker-input-label="Enter time"
@@ -178,6 +179,8 @@ Then("the calendar displays its localized labels", async ({ dateField }) => {
   await expect(picker.getByRole("button", { name: "Apply", exact: true })).toBeVisible();
   await expect(picker.getByRole("button", { name: "Discard", exact: true })).toBeVisible();
   const calendar = picker.locator("m3e-calendar");
+  await expect(calendar).toHaveAttribute("range-start-label", "Arrival date");
+  await expect(calendar).toHaveAttribute("range-end-label", "Departure date");
   for (const [view, previous, next] of [
     ["month", "Earlier month", "Later month"],
     ["year", "Earlier year", "Later year"],

@@ -17,6 +17,12 @@ export interface CalendarMessages {
 
   /** The label for navigating to the next 24 years. */
   nextMultiYear: string;
+
+  /** A description for the first date in a selected range. */
+  rangeStart?: string;
+
+  /** A description for the last date in a selected range. */
+  rangeEnd?: string;
 }
 
 /**
@@ -39,6 +45,8 @@ export function isCalendarMessages(value: unknown): value is CalendarMessages {
     "nextYear" in value &&
     typeof value.nextYear === "string" &&
     "nextMultiYear" in value &&
-    typeof value.nextMultiYear === "string"
+    typeof value.nextMultiYear === "string" &&
+    (!("rangeStart" in value) || typeof value.rangeStart === "string") &&
+    (!("rangeEnd" in value) || typeof value.rangeEnd === "string")
   );
 }

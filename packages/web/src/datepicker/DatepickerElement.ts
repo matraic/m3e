@@ -197,6 +197,8 @@ import { defaultDatepickerMessages } from "./DatepickerMessages";
  * @attr range - Whether a range of dates can be selected.
  * @attr range-end - End of a date range.
  * @attr range-start - Start of a date range.
+ * @attr range-end-label - Accessible description for the last date in a selected range.
+ * @attr range-start-label - Accessible description for the first date in a selected range.
  * @attr start-at - A date specifying the period (month or year) to start the calendar in.
  * @attr start-view - The initial view used to select a date.
  * @attr previous-month-label - The accessible label given to the button used to move to the previous month.
@@ -540,6 +542,30 @@ export class M3eDatepickerElement extends HtmlFor(
    * @default null
    */
   @property({ attribute: "range-end", converter: dateConverter }) rangeEnd: Date | null = null;
+
+  /**
+   * Accessible description for the first date in a selected range.
+   * @default "Range start"
+   */
+  @property({ attribute: "range-start-label" })
+  get rangeStartLabel(): string {
+    return this.#calendarTranslation.message("rangeStart") ?? defaultCalendarMessages.rangeStart;
+  }
+  set rangeStartLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("rangeStart", value);
+  }
+
+  /**
+   * Accessible description for the last date in a selected range.
+   * @default "Range end"
+   */
+  @property({ attribute: "range-end-label" })
+  get rangeEndLabel(): string {
+    return this.#calendarTranslation.message("rangeEnd") ?? defaultCalendarMessages.rangeEnd;
+  }
+  set rangeEndLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("rangeEnd", value);
+  }
 
   /**
    * A function used to determine whether a date cannot be selected.
@@ -905,6 +931,8 @@ export class M3eDatepickerElement extends HtmlFor(
           next-month-label="${ifDefined(this.#calendarTranslation.override("nextMonth"))}"
           next-year-label="${ifDefined(this.#calendarTranslation.override("nextYear"))}"
           next-multi-year-label="${ifDefined(this.#calendarTranslation.override("nextMultiYear"))}"
+          range-start-label="${ifDefined(this.#calendarTranslation.override("rangeStart"))}"
+          range-end-label="${ifDefined(this.#calendarTranslation.override("rangeEnd"))}"
           @change=${this.#handleCalendarChange}
         ></m3e-calendar>`
       : nothing;

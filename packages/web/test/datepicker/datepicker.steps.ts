@@ -196,10 +196,18 @@ Then("the datepicker dialog named {string} is visible", async ({ page }, name: s
 Then("the datepicker calendar grid is visible", async ({ datepicker }) =>
   expect(datepicker.picker.getByRole("grid")).toBeVisible(),
 );
+Then(
+  "the datepicker grid item {string} has description {string}",
+  async ({ datepicker }, name: string, description: string) =>
+    expect(datepicker.picker.getByRole("grid").getByRole("button", { name, exact: true })).toHaveAccessibleDescription(
+      description,
+    ),
+);
 
 Given("a datepicker with custom labels", ({ datepicker }) => {
   datepicker.attributes = `start-at="2026-01-15" clearable confirm-label="Apply date" dismiss-label="Discard date"
-    clear-label="Remove date" previous-month-label="Earlier month" next-month-label="Later month"`;
+    clear-label="Remove date" previous-month-label="Earlier month" next-month-label="Later month"
+    range-start="2026-01-10" range-end="2026-01-15" range-start-label="Arrival date" range-end-label="Departure date"`;
 });
 
 Given("a datepicker with custom navigation labels in {string} view", ({ datepicker }, view: string) => {

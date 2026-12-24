@@ -337,6 +337,8 @@ import { defaultDateFieldMessages } from "./DateFieldMessages";
  * @attr next-month-label - The calendar's next-month button label.
  * @attr next-year-label - The calendar's next-year button label.
  * @attr next-multi-year-label - The calendar's next multi-year button label.
+ * @attr range-start-label - The calendar's range-start date description.
+ * @attr range-end-label - The calendar's range-end date description.
  * @attr timepicker-dial-label - The timepicker's dial mode header.
  * @attr timepicker-input-label - The timepicker's input mode header.
  * @attr timepicker-mode-toggle-label - The timepicker's mode toggle label.
@@ -837,6 +839,30 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
   }
 
   /**
+   * Accessible description for the first date in a selected calendar range.
+   * @default "Range start"
+   */
+  @property({ attribute: "range-start-label" })
+  get rangeStartLabel(): string {
+    return this.#calendarTranslation.message("rangeStart") ?? defaultCalendarMessages.rangeStart;
+  }
+  set rangeStartLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("rangeStart", value);
+  }
+
+  /**
+   * Accessible description for the last date in a selected calendar range.
+   * @default "Range end"
+   */
+  @property({ attribute: "range-end-label" })
+  get rangeEndLabel(): string {
+    return this.#calendarTranslation.message("rangeEnd") ?? defaultCalendarMessages.rangeEnd;
+  }
+  set rangeEndLabel(value: string | null) {
+    this.#calendarTranslation.setOverride("rangeEnd", value);
+  }
+
+  /**
    * The accessible label of the calendar's next-year button.
    * @default "Next year"
    */
@@ -1109,6 +1135,8 @@ export class M3eDateFieldElement extends ImplicitSubmissionBlocker(
             next-month-label="${ifDefined(this.#calendarTranslation.override("nextMonth"))}"
             next-year-label="${ifDefined(this.#calendarTranslation.override("nextYear"))}"
             next-multi-year-label="${ifDefined(this.#calendarTranslation.override("nextMultiYear"))}"
+            range-start-label="${ifDefined(this.#calendarTranslation.override("rangeStart"))}"
+            range-end-label="${ifDefined(this.#calendarTranslation.override("rangeEnd"))}"
             @change=${this.#handleDatepickerChange}
           >
           </m3e-datepicker>`

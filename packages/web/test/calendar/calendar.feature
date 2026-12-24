@@ -75,6 +75,23 @@ Feature: Calendar
       Then every date from "2026-01-10" through "2026-01-15" is marked as pressed
       And the calendar grid item "January 9, 2026" is not pressed
       And the calendar grid item "January 16, 2026" is not pressed
+      And the calendar grid item "January 10, 2026" has description "Range start"
+      And the calendar grid item "January 12, 2026" has no description
+      And the calendar grid item "January 15, 2026" has description "Range end"
+
+    Scenario: Range endpoint descriptions use registered translations
+      Given a calendar with range "2026-01-10" through "2026-01-15"
+      And a calendar using language "fr"
+      When the localized calendar renders
+      And French calendar translations are registered
+      Then the calendar grid item "10 janvier 2026" has description "Début de la plage"
+      And the calendar grid item "15 janvier 2026" has description "Fin de la plage"
+
+    Scenario: Range endpoint descriptions can be overridden
+      Given a calendar with range "2026-01-10" through "2026-01-15" and labels "Arrival date" and "Departure date"
+      When the calendar renders
+      Then the calendar grid item "January 10, 2026" has description "Arrival date"
+      And the calendar grid item "January 15, 2026" has description "Departure date"
 
     Scenario Outline: Keyboard navigation moves focus without selecting a date
       Given a calendar starting at "2026-01-15"
