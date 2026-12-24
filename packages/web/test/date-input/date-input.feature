@@ -127,6 +127,16 @@ Feature: Date input
 
   Rule: Users can edit and navigate segments
 
+    Scenario: Touching date segments defers focus until click
+      Given a date input with local date "2024-02-29"
+      When the date input renders
+      And the user touches the "Month" date segment
+      Then the "Month" date segment has focus
+      When the user touches the "Day" date segment
+      Then the "Day" date segment has focus
+      When the user touches the "Year" date segment
+      Then the "Year" date segment has focus
+
     Scenario: ArrowUp updates a time value and emits ordered events
       Given a 24-hour time input with seconds and a preset value
       When the date input renders

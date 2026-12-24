@@ -209,6 +209,23 @@ Given("a 12-hour time input with a local afternoon value", ({ dateInput }) => {
 When("the user focuses the {string} date segment", async ({ dateInput }, name: string) =>
   dateInput.segment(name).focus(),
 );
+When("the user touches the {string} date segment", async ({ dateInput }, name: string) =>
+  dateInput.segment(name).evaluate((segment) => {
+    segment.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        cancelable: true,
+        pointerType: "touch",
+      }),
+    );
+    segment.dispatchEvent(
+      new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  }),
+);
 When(
   "the application sets date input attribute {string} to {string}",
   async ({ dateInput }, name: string, value: string) =>

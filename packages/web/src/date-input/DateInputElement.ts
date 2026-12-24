@@ -1109,9 +1109,9 @@ export class M3eDateInputElement
 
   /** @private */
   #handlePointerDown(e: PointerEvent): void {
-    this.#pendingFocus = undefined;
     if (this.disabled) return;
     if (!e.defaultPrevented) {
+      this.#pendingFocus = undefined;
       e.preventDefault();
       this.#focusAfterPointer(e, () => this.focus());
     }
