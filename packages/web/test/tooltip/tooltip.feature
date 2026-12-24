@@ -220,6 +220,60 @@ Feature: Tooltips
       Then the tooltip is closed
       And the tooltip control is not focused
 
+    Scenario: Hiding a closed rich tooltip does not restore focus
+      Given an interactive rich tooltip with another control
+      When the tooltip renders
+      And the user clicks the tooltip control
+      And the user presses Escape
+      And the user focuses the other control
+      And the application hides the tooltip
+      Then the other control is focused
+
+    Scenario: Hiding an open tooltip does not steal focus from another control
+      Given an interactive rich tooltip with another control
+      When the tooltip renders
+      And the user clicks the tooltip control
+      Then the tooltip is open
+      When the user focuses the other control
+      And the application hides the tooltip
+      Then the tooltip is closed
+      And the other control is focused
+
+    Scenario: Opening another rich tooltip does not restore focus to the first control
+      Given two interactive rich tooltips
+      When the tooltip renders
+      And the user clicks the tooltip control
+      Then the tooltip is open
+      When the user clicks the other tooltip control
+      Then the first tooltip is closed
+      And the second tooltip is open
+      And the other control is focused
+
+    Scenario: Removing a closed rich tooltip does not steal focus
+      Given an interactive rich tooltip with another control
+      When the tooltip renders
+      And the user focuses the other control
+      And the application removes the tooltip association
+      Then the tooltip control has no dialog popup
+      And the other control is focused
+
+    Scenario: Escape restores focus from an action inside a shadow root
+      Given an interactive rich tooltip inside a shadow root
+      When the tooltip renders
+      And the user clicks the tooltip control
+      Then the tooltip is open
+      When the user tabs to the tooltip action
+      Then the tooltip action is focused
+      When the user presses Escape
+      Then the tooltip is closed
+      And the tooltip control is focused
+
+    Scenario: Hiding during asynchronous opening restores focus from an action
+      Given an interactive rich tooltip
+      When the tooltip renders
+      And the application immediately hides the opened tooltip with focus on its action
+      Then the tooltip control is focused
+
     Scenario: Toggle events report changes and opening can be cancelled
       Given an interactive rich tooltip
       When the tooltip renders

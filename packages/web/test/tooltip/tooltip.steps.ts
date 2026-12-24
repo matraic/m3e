@@ -126,12 +126,14 @@ When("the tooltip's surrounding direction is {string}", async ({ tooltip }, dire
 );
 Then("the tooltip appears to the {string} of its control", async ({ tooltip }, side: string) => {
   if (side !== "left" && side !== "right") throw new Error(`Unknown side: ${side}`);
-  await expect.poll(async () => {
-    const popover = await tooltip.tooltip.locator(".base").boundingBox();
-    const control = await tooltip.control.boundingBox();
-    if (!popover || !control) throw new Error("Missing tooltip or control bounds");
-    return side === "left" ? popover.x + popover.width <= control.x + 1 : popover.x >= control.x + control.width - 1;
-  }).toBe(true);
+  await expect
+    .poll(async () => {
+      const popover = await tooltip.tooltip.locator(".base").boundingBox();
+      const control = await tooltip.control.boundingBox();
+      if (!popover || !control) throw new Error("Missing tooltip or control bounds");
+      return side === "left" ? popover.x + popover.width <= control.x + 1 : popover.x >= control.x + control.width - 1;
+    })
+    .toBe(true);
 });
 
 Given("a non-interactive rich tooltip", ({ tooltip }) => {
@@ -195,6 +197,38 @@ Given("an interactive rich tooltip with focus restoration disabled", ({ tooltip 
   tooltip.html = tooltip.interactive("disable-restore-focus");
 });
 Then("the tooltip control is not focused", async ({ tooltip }) => expect(tooltip.control).not.toBeFocused());
+Given("an interactive rich tooltip with another control", ({ tooltip }) => {
+  tooltip.html = `${tooltip.interactive()}<button id="other">Other</button>`;
+});
+When("the user focuses the other control", async ({ page }) => page.locator("#other").focus());
+Then("the other control is focused", async ({ page }) => expect(page.locator("#other")).toBeFocused());
+
+Given("two interactive rich tooltips", ({ tooltip }) => {
+  tooltip.kind = "rich";
+  tooltip.html = `<button id="btn">First</button>
+    <m3e-rich-tooltip id="ta" for="btn"><button slot="actions">First action</button></m3e-rich-tooltip>
+    <button id="other">Second</button>
+    <m3e-rich-tooltip id="tb" for="other"><button slot="actions">Second action</button></m3e-rich-tooltip>`;
+});
+When("the user clicks the other tooltip control", async ({ page }) => page.locator("#other").click());
+
+Given("an interactive rich tooltip inside a shadow root", ({ tooltip }) => {
+  tooltip.html = `<div><template shadowrootmode="open">${tooltip.interactive()}</template></div>`;
+});
+
+When("the application immediately hides the opened tooltip with focus on its action", async ({ tooltip }) => {
+  const actionFocused = await tooltip.tooltip.evaluate((element: Tooltip) => {
+    void element.show();
+    const action = element.querySelector<HTMLElement>('[slot="actions"]');
+    if (!action) throw new Error("Missing tooltip action");
+    action.focus();
+    const focused = element.shadowRoot?.querySelector(".base")?.matches(":focus-within") ?? false;
+    element.hide();
+    return focused;
+  });
+  expect(actionFocused).toBe(true);
+});
+
 When("the application observes tooltip toggle events", async ({ tooltip }) =>
   tooltip.tooltip.evaluate((element) => {
     const events: string[] = [];
