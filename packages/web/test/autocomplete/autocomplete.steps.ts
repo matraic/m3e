@@ -97,6 +97,43 @@ When("the autocomplete empty message override is removed", async ({ page }) =>
   page.locator("m3e-autocomplete").evaluate((element: M3eAutocompleteElement) => (element.noDataLabel = null)),
 );
 
+When("incomplete autocomplete translations are rejected", async ({ page }) => {
+  await expect(
+    page.evaluate(() => {
+      const register = (globalThis as typeof globalThis & {
+        registerAutocompleteTranslations: (locale: string, messages: unknown) => void;
+      }).registerAutocompleteTranslations;
+      register("fr", { autocomplete: { loading: "Chargement", noData: "Invalide" } });
+    }),
+  ).rejects.toThrow("Autocomplete translations must provide loading and empty labels and a results formatter.");
+});
+When("invalid autocomplete translation values are rejected", async ({ page }) => {
+  for (const value of [null, false, 0, ""]) {
+    await expect(
+      page.evaluate((autocomplete) => {
+        const register = (globalThis as typeof globalThis & {
+          registerAutocompleteTranslations: (locale: string, messages: unknown) => void;
+        }).registerAutocompleteTranslations;
+        register("fr", { autocomplete });
+      }, value),
+    ).rejects.toThrow("Autocomplete translations must provide loading and empty labels and a results formatter.");
+  }
+});
+When("invalid date input validation translations are rejected", async ({ page }) => {
+  await expect(
+    page.evaluate(() => {
+      const register = (globalThis as typeof globalThis & {
+        registerAutocompleteTranslations: (locale: string, messages: unknown) => void;
+      }).registerAutocompleteTranslations;
+      const messages = { typeMismatch: "Date incorrecte", rangeUnderflow: "Trop tôt", rangeOverflow: "Trop tard" };
+      register("fr", {
+        autocomplete: { loading: "Remplacé", noData: "Remplacé", results: () => "" },
+        dateInputValidation: { date: messages, time: messages, datetime: messages },
+      });
+    }),
+  ).rejects.toThrow("Date input validation translations must provide all messages for each input type.");
+});
+
 Given("an autocomplete with fruit suggestions", async ({ autocomplete }) => autocomplete.show());
 When("the user focuses the input", async ({ autocomplete }) => autocomplete.input.focus());
 Then("the input is exposed as an expanded combobox linked to a listbox", async ({ autocomplete }) => {

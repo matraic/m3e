@@ -9,3 +9,21 @@ export interface TextFieldMessages {
   /** The password conceal button label. */
   hidePassword: string;
 }
+
+/**
+ * Determines whether a value is `TextFieldMessages`.
+ * @param {unknown} value The value to test.
+ * @returns Whether `value` is `TextFieldMessages`.
+ */
+export function isTextFieldMessages(value: unknown): value is TextFieldMessages {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "clear" in value &&
+    typeof value.clear === "string" &&
+    "showPassword" in value &&
+    typeof value.showPassword === "string" &&
+    "hidePassword" in value &&
+    typeof value.hidePassword === "string"
+  );
+}

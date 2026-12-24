@@ -18,3 +18,27 @@ export interface CalendarMessages {
   /** The label for navigating to the next 24 years. */
   nextMultiYear: string;
 }
+
+/**
+ * Determines whether a value is `CalendarMessages`.
+ * @param {unknown} value The value to test.
+ * @returns Whether `value` is `CalendarMessages`.
+ */
+export function isCalendarMessages(value: unknown): value is CalendarMessages {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "previousMonth" in value &&
+    typeof value.previousMonth === "string" &&
+    "previousYear" in value &&
+    typeof value.previousYear === "string" &&
+    "previousMultiYear" in value &&
+    typeof value.previousMultiYear === "string" &&
+    "nextMonth" in value &&
+    typeof value.nextMonth === "string" &&
+    "nextYear" in value &&
+    typeof value.nextYear === "string" &&
+    "nextMultiYear" in value &&
+    typeof value.nextMultiYear === "string"
+  );
+}

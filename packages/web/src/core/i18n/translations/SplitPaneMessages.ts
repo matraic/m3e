@@ -36,3 +36,31 @@ export interface SplitPaneMessages {
    */
   vertical: (top: number, bottom: number, locale: string) => string;
 }
+
+/**
+ * Determines whether a value is `SplitPaneMessages`.
+ * @param {unknown} value The value to test.
+ * @returns Whether `value` is `SplitPaneMessages`.
+ */
+export function isSplitPaneMessages(value: unknown): value is SplitPaneMessages {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "resize" in value &&
+    typeof value.resize === "string" &&
+    "equal" in value &&
+    typeof value.equal === "string" &&
+    "leftCollapsed" in value &&
+    typeof value.leftCollapsed === "string" &&
+    "rightCollapsed" in value &&
+    typeof value.rightCollapsed === "string" &&
+    "topCollapsed" in value &&
+    typeof value.topCollapsed === "string" &&
+    "bottomCollapsed" in value &&
+    typeof value.bottomCollapsed === "string" &&
+    "horizontal" in value &&
+    typeof value.horizontal === "function" &&
+    "vertical" in value &&
+    typeof value.vertical === "function"
+  );
+}

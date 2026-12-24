@@ -17,6 +17,17 @@ Feature: Autocomplete
     When the autocomplete empty message override is removed
     Then the autocomplete empty message is "Aucun résultat" in language "fr"
 
+  Scenario: Invalid translations do not replace registered messages
+
+    Given an empty autocomplete using French translations
+    When the autocomplete input is focused
+    And French autocomplete messages are registered
+    Then the autocomplete empty message is "Aucun résultat" in language "fr"
+    When incomplete autocomplete translations are rejected
+    And invalid autocomplete translation values are rejected
+    And invalid date input validation translations are rejected
+    Then the autocomplete empty message is "Aucun résultat" in language "fr"
+
   Rule: Suggestions are accessible from the linked input
 
     Scenario: Focusing the input opens the list

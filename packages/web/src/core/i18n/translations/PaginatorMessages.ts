@@ -28,3 +28,32 @@ export interface PaginatorMessages {
    */
   range: (start: number, end: number, length: number, locale: string) => string;
 }
+
+/** @internal */
+export function hasPaginatorLabels(value: unknown): value is Omit<PaginatorMessages, "range"> {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "itemsPerPage" in value &&
+    typeof value.itemsPerPage === "string" &&
+    "all" in value &&
+    typeof value.all === "string" &&
+    "firstPage" in value &&
+    typeof value.firstPage === "string" &&
+    "previousPage" in value &&
+    typeof value.previousPage === "string" &&
+    "nextPage" in value &&
+    typeof value.nextPage === "string" &&
+    "lastPage" in value &&
+    typeof value.lastPage === "string"
+  );
+}
+
+/**
+ * Determines whether a value is `PaginatorMessages`.
+ * @param {unknown} value The value to test.
+ * @returns Whether `value` is `PaginatorMessages`.
+ */
+export function isPaginatorMessages(value: unknown): value is PaginatorMessages {
+  return hasPaginatorLabels(value) && "range" in value && typeof value.range === "function";
+}

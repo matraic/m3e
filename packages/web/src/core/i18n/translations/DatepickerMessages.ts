@@ -12,3 +12,23 @@ export interface DatepickerMessages {
   /** The picker heading. */
   label: string;
 }
+
+/**
+ * Determines whether a value is `DatepickerMessages`.
+ * @param {unknown} value The value to test.
+ * @returns Whether `value` is `DatepickerMessages`.
+ */
+export function isDatepickerMessages(value: unknown): value is DatepickerMessages {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "clear" in value &&
+    typeof value.clear === "string" &&
+    "confirm" in value &&
+    typeof value.confirm === "string" &&
+    "dismiss" in value &&
+    typeof value.dismiss === "string" &&
+    "label" in value &&
+    typeof value.label === "string"
+  );
+}
