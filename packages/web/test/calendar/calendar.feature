@@ -69,6 +69,13 @@ Feature: Calendar
       And the user selects "January 20, 2026" in the calendar grid
       Then the range starts at "2026-01-20" with no end
 
+    Scenario: Dates in a selected range are marked as pressed
+      Given a calendar with range "2026-01-10" through "2026-01-15"
+      When the calendar renders
+      Then every date from "2026-01-10" through "2026-01-15" is marked as pressed
+      And the calendar grid item "January 9, 2026" is not pressed
+      And the calendar grid item "January 16, 2026" is not pressed
+
     Scenario Outline: Keyboard navigation moves focus without selecting a date
       Given a calendar starting at "2026-01-15"
       When the calendar renders

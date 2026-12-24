@@ -316,7 +316,7 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
           tabindex="${active ? "0" : "-1"}"
           aria-disabled="${ifDefined(disabled || undefined)}"
           aria-current="${ifDefined(current ? "date" : undefined)}"
-          aria-pressed="${selected || rangeStart || rangeEnd}"
+          aria-pressed="${selected || range || rangeStart || rangeEnd}"
         >
           <m3e-state-layer class="state-layer" disabled disable-hover></m3e-state-layer>
           <span aria-hidden="true">${value.getDate()}</span>
@@ -345,7 +345,7 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
         tabindex="${active ? "0" : "-1"}"
         aria-disabled="${ifDefined(disabled || undefined)}"
         aria-current="${ifDefined(current ? "date" : undefined)}"
-        aria-pressed="${selected || rangeStart || rangeEnd}"
+        aria-pressed="${selected || range || rangeStart || rangeEnd}"
         @click=${this.#handleItemClick}
         @mouseenter=${this.#handleItemMouseEnter}
         @focus=${this.#handleItemFocus}

@@ -29,26 +29,30 @@ Given("a calendar using language {string}", ({ calendar }, language: string) => 
 When("the localized calendar renders", async ({ calendar }) =>
   calendar.show("globalThis.registerCalendarTranslations = registerTranslations;"),
 );
-Then("the calendar navigation label {string} uses language {string}", async ({ page }, label: string, language: string) =>
-  expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute("lang", language),
+Then(
+  "the calendar navigation label {string} uses language {string}",
+  async ({ page }, label: string, language: string) =>
+    expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute("lang", language),
 );
 When("French calendar translations are registered", async ({ page }) =>
   page.evaluate(() => {
-    const register = (globalThis as typeof globalThis & {
-      registerCalendarTranslations: (
-        locale: string,
-        messages: {
-          calendar: {
-            previousMonth: string;
-            previousYear: string;
-            previousMultiYear: string;
-            nextMonth: string;
-            nextYear: string;
-            nextMultiYear: string;
-          };
-        },
-      ) => void;
-    }).registerCalendarTranslations;
+    const register = (
+      globalThis as typeof globalThis & {
+        registerCalendarTranslations: (
+          locale: string,
+          messages: {
+            calendar: {
+              previousMonth: string;
+              previousYear: string;
+              previousMultiYear: string;
+              nextMonth: string;
+              nextYear: string;
+              nextMultiYear: string;
+            };
+          },
+        ) => void;
+      }
+    ).registerCalendarTranslations;
     register("fr", {
       calendar: {
         previousMonth: "Mois précédent",
@@ -156,6 +160,21 @@ Given("a calendar with range {string} through {string}", ({ calendar }, rangeSta
 });
 When("the user selects {string} in the calendar grid", async ({ calendar }, name: string) =>
   calendar.gridItem(name).click(),
+);
+Then(
+  "every date from {string} through {string} is marked as pressed",
+  async ({ calendar }, start: string, end: string) => {
+    const date = new Date(`${start}T00:00:00Z`);
+    const lastDate = new Date(`${end}T00:00:00Z`);
+    const formatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+
+    for (; date <= lastDate; date.setUTCDate(date.getUTCDate() + 1)) {
+      await expect(calendar.gridItem(formatter.format(date))).toHaveAttribute("aria-pressed", "true");
+    }
+  },
+);
+Then("the calendar grid item {string} is not pressed", async ({ calendar }, name: string) =>
+  expect(calendar.gridItem(name)).toHaveAttribute("aria-pressed", "false"),
 );
 When("the user focuses the active date", async ({ calendar }) => calendar.focusActiveDate());
 When("the user presses {string} in the calendar", async ({ page }, key: string) => page.keyboard.press(key));
