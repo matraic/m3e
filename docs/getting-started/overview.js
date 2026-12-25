@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const galleryCategories = Array.from(document.querySelectorAll(".gallery-category")).map((category) => ({
     element: category,
     items: Array.from(category.querySelectorAll(".gallery-item")).map((item) => {
-      const link = item.querySelector("a");
+      const link = item.querySelector(":scope > a");
       if (!link) {
         throw new Error("Every gallery item must link to its component showcase.");
       }
