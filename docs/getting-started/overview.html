@@ -918,11 +918,11 @@
                       <span slot="placeholder">0000 0000</span>
                       <span>1234 5678</span>
                     </m3e-secret>
-                    <m3e-button variant="tonal" toggle>
-                      Reveal sample value
-                      <span slot="selected">Hide sample value</span>
+                    <m3e-icon-button aria-label="Show or hide sample value" toggle>
+                      <m3e-icon name="visibility" aria-hidden="true"></m3e-icon>
+                      <m3e-icon slot="selected" name="visibility_off" aria-hidden="true"></m3e-icon>
                       <m3e-secret-toggle for="gallery-secret"></m3e-secret-toggle>
-                    </m3e-button>
+                    </m3e-icon-button>
                   </div>
                   <a href="../components/secret.html" target="content-frame"
                     >Secret <m3e-icon name="arrow_forward"></m3e-icon
