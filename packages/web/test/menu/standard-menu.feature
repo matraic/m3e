@@ -74,6 +74,14 @@ Feature: Standard menus
       When the user clicks outside the menu
       Then the menu is hidden and the trigger is collapsed
 
+    Scenario: Right-clicking outside closes the menu
+
+      Given a standard menu with enabled and disabled actions
+      When the menu fixture renders
+      And the user opens the menu
+      When the user right-clicks outside the menu
+      Then the menu is hidden and the trigger is collapsed
+
   Rule: Invalid menu variants fall back to the standard appearance
 
     Scenario: An invalid variant is normalized

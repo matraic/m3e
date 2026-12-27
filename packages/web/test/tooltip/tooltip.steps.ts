@@ -191,6 +191,9 @@ Then("the tooltip action is focused", async ({ page }) =>
   expect(page.getByRole("button", { name: "Done" })).toBeFocused(),
 );
 When("the user clicks outside the tooltip", async ({ page }) => page.mouse.click(5, 5));
+When("the user right-clicks outside the tooltip", async ({ page }) =>
+  page.mouse.click(5, 5, { button: "right" }),
+);
 When("the user activates the tooltip action", async ({ page }) => page.getByRole("button", { name: "Done" }).click());
 
 Given("an interactive rich tooltip with focus restoration disabled", ({ tooltip }) => {

@@ -53,6 +53,7 @@ Then("the menu is hidden", async ({ menu }) => expect(menu.menu).toBeHidden());
 Then("focus moves past the menu", async ({ page }) => expect(page.locator("#after-menu")).toBeFocused());
 Then("menu action {string} is focused", async ({ menu }, name: string) => expect(menu.action(name)).toBeFocused());
 When("the user clicks outside the menu", async ({ page }) => page.mouse.click(0, 0));
+When("the user right-clicks outside the menu", async ({ page }) => page.mouse.click(0, 0, { button: "right" }));
 
 Given("a menu with an invalid variant", ({ menu }) => {
   menu.html = `<m3e-menu id="menu" variant="invalid"></m3e-menu>`;

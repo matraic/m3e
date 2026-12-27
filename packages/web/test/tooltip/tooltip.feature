@@ -202,6 +202,14 @@ Feature: Tooltips
       When the user clicks outside the tooltip
       Then the tooltip is closed
 
+    Scenario: Right-clicking outside closes an interactive tooltip
+      Given an interactive rich tooltip
+      When the tooltip renders
+      And the user clicks the tooltip control
+      Then the tooltip is open
+      When the user right-clicks outside the tooltip
+      Then the tooltip is closed
+
     Scenario: A tooltip action closes the dialog and restores focus
       Given an interactive rich tooltip
       When the tooltip renders

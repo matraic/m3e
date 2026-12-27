@@ -369,6 +369,13 @@ Feature: Floating action button menus
       When the user clicks the page action behind the FAB menu
       Then the FAB menu is hidden
 
+    Scenario: Right-clicking outside closes a FAB menu
+      Given a FAB menu with two actions
+      When the FAB menu renders
+      And the user opens the FAB menu
+      When the user right-clicks outside the FAB menu
+      Then the FAB menu is hidden
+
     @fab-menu-touch
     Scenario: A scrollable FAB menu is a touch target
       Given a touch-scrollable FAB menu

@@ -355,6 +355,9 @@ Then("the last FAB menu action is reachable below the trigger at the viewport ed
 When("the user clicks the page action behind the FAB menu", async ({ page }) =>
   page.getByRole("button", { name: "Page action" }).click(),
 );
+When("the user right-clicks outside the FAB menu", async ({ page }) =>
+  page.mouse.click(0, 0, { button: "right" }),
+);
 
 Given("a touch-scrollable FAB menu", ({ fabMenu }) => {
   fabMenu.viewport = { width: 390, height: 600 };

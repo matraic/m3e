@@ -14,6 +14,8 @@ export interface ClickOutsideControllerOptions extends MonitorControllerOptions 
 export class ClickOutsideController extends MonitorControllerBase {
   /** @private */ readonly #callback: ClickOutsideControllerCallback;
   /** @private */ readonly #documentClickHandler = (e: MouseEvent) => this.#handleDocumentClick(e);
+  /** @private */ readonly #documentPointerDownHandler = (e: PointerEvent) => this.#handleDocumentClick(e);
+  /** @private */ readonly #documentContextMenuHandler = (e: MouseEvent) => this.#handleDocumentClick(e);
   /** @private */ #listening = false;
 
   /**
@@ -29,6 +31,8 @@ export class ClickOutsideController extends MonitorControllerBase {
   /** @inheritdoc */
   protected override _observe(): void {
     if (!this.#listening) {
+      document.addEventListener("pointerdown", this.#documentPointerDownHandler);
+      document.addEventListener("contextmenu", this.#documentContextMenuHandler);
       document.addEventListener("click", this.#documentClickHandler);
       this.#listening = true;
     }
@@ -37,6 +41,8 @@ export class ClickOutsideController extends MonitorControllerBase {
   /** @inheritdoc */
   protected override _unobserve(): void {
     if (!this.hasTargets && this.#listening) {
+      document.removeEventListener("pointerdown", this.#documentPointerDownHandler);
+      document.removeEventListener("contextmenu", this.#documentContextMenuHandler);
       document.removeEventListener("click", this.#documentClickHandler);
       this.#listening = false;
     }
