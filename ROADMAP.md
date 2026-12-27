@@ -8,6 +8,8 @@ Have an idea for a component or improvement? [Submit an enhancement request](htt
 
 ## 🔮 Planned
 
+- **Table** — Flexible, accessible tables for displaying and interacting with data.
+- **Charts** — Flexible, accessible charts for visualizing data.
 - **Scroll view** — Overscroll stretch and auto-hiding scrollbars.
 - **Media player** — Audio and video playback with controls for play/pause, seeking, volume, and captions.
 - **Motion engine** — A reusable `@m3e/web/motion` module for components and applications, with primitives for FLIP transitions, animation-frame drivers, springs, and gesture-driven motion.
