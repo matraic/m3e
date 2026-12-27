@@ -146,9 +146,10 @@ Given("a secret masked field with a loading indicator", ({ maskedField }) => {
 });
 When("the application starts loading the secret masked field", async ({ maskedField }) => {
   await maskedField.field.getByRole("button", { name: "Show secret" }).focus();
-  await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
+  await maskedField.field.evaluate(async (field: M3eMaskedFieldElement) => {
     field.addEventListener("revealing", () => field.setAttribute("data-requested", ""));
     field.secretLoading = true;
+    await field.updateComplete;
   });
 });
 Then("the secret masked field loading indicator is visible and the toggle retains focus", async ({ maskedField }) => {
@@ -256,9 +257,6 @@ Given("a masked field with a generated secret mask", ({ maskedField }) => {
   maskedField.markup = `<form><m3e-masked-field label="Account" name="account" mask="000-00-0000" value="123456789"
     secret secret-variant="none" secret-mask="show-last" secret-mask-preserve-formatting></m3e-masked-field></form>`;
 });
-Then("the generated masked field secret placeholder is {string}", async ({ maskedField }, value: string) => {
-  await expect(maskedField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText(value);
-});
 When("the application resets the generated masked field form", async ({ maskedField }) => {
   await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
     if (!field.form) throw new Error("Secret masked field form is missing.");
@@ -281,4 +279,104 @@ Then("the secret masked field remains revealed", async ({ maskedField }) => {
 });
 When("focus leaves the secret masked field", async ({ page }) => {
   await page.getByRole("button", { name: "Outside" }).focus();
+});
+
+Given("a generated secret masked field", ({ maskedField }) => {
+  maskedField.markup = `<form><m3e-masked-field label="Account" name="account" mask="000-00-0000"
+    value="123456789" secret secret-variant="none" secret-mask="show-last"
+    secret-mask-trailing="4" secret-mask-preserve-formatting></m3e-masked-field></form>`;
+});
+
+When("the application supplies a custom secret masked field formatter", async ({ maskedField }) => {
+  await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
+    field.secretMaskFormatter = (value) => `Length: ${value.length}`;
+  });
+});
+Then("the generated masked field secret placeholder is {string}", async ({ maskedField }, value: string) => {
+  await expect(maskedField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText(value);
+});
+When("the application sets the secret masked field replacement to {string}", async ({ maskedField }, value: string) => {
+  await maskedField.field.evaluate((field: M3eMaskedFieldElement, replacement: string) => {
+    field.secretPlaceholder = replacement;
+  }, value);
+});
+When("the application supplies an empty secret masked field formatter", async ({ maskedField }) => {
+  await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
+    field.secretMaskFormatter = () => "";
+  });
+});
+Then("the generated masked field secret placeholder is empty", async ({ maskedField }) => {
+  await expect(maskedField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText("");
+});
+
+When("the application configures secret masked field mask counts", async ({ maskedField }) => {
+  await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
+    field.secretMask = "show-first-last";
+    field.secretMaskLeading = 1;
+    field.secretMaskTrailing = 4;
+  });
+});
+When("the application selects a fixed-length full secret masked field", async ({ maskedField }) => {
+  await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
+    field.secretMask = "full";
+    field.secretMaskFixedLength = 5;
+  });
+});
+When("the application sets an invalid secret masked field mask", async ({ maskedField }) => {
+  await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
+    field.setAttribute("secret-mask", "invalid");
+  });
+  await expect(maskedField.field).toHaveJSProperty("secretMask", "full");
+});
+
+Given("a secret masked field with alternative masks", ({ maskedField }) => {
+  maskedField.markup = `<form><m3e-masked-field label="Code" name="code" mask="0000||LL-LL"
+    secret secret-variant="none" secret-mask="full"></m3e-masked-field></form>`;
+});
+When("the user enters {string}", async ({ maskedField }, value: string) => {
+  await maskedField.input.fill(value);
+});
+Then("the alternative masked field secret placeholder is {string}", async ({ maskedField }, value: string) => {
+  await expect(maskedField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText(value);
+});
+Then("the alternative masked field displays {string}", async ({ maskedField }, value: string) => {
+  await expect(maskedField.input).toHaveValue(value);
+});
+
+When("the application starts loading the lifecycle secret masked field", async ({ maskedField }) => {
+  await maskedField.field.evaluate(async (field: M3eMaskedFieldElement) => {
+    field.addEventListener("revealing", (e) => {
+      field.setAttribute("data-requested", "");
+      e.preventDefault();
+    });
+    field.secretLoading = true;
+    await field.updateComplete;
+  });
+});
+When("the user attempts to reveal the lifecycle loading secret masked field", async ({ maskedField }) => {
+  await maskedField.field.getByRole("button", { name: "Show secret" }).click({ force: true });
+});
+When("the application finishes loading and disables the secret masked field", async ({ maskedField }) => {
+  await maskedField.field.evaluate((field: M3eMaskedFieldElement) => {
+    field.secretLoading = false;
+    field.disabled = true;
+  });
+});
+Then("the secret masked field is concealed without a visibility button", async ({ maskedField }) => {
+  await expect(maskedField.field).toHaveJSProperty("secretRevealed", false);
+  await expect(maskedField.field.getByRole("button", { name: /secret/ })).toHaveCount(0);
+});
+
+Given("a secret masked field with custom labels", ({ maskedField }) => {
+  maskedField.markup = `<m3e-masked-field label="Account" mask="0000" value="1234"
+    secret show-secret-label="Open account" hide-secret-label="Close account"></m3e-masked-field>`;
+});
+When("the user reveals the custom labeled secret masked field", async ({ maskedField }) => {
+  await maskedField.field.getByRole("button", { name: "Open account", exact: true }).click();
+});
+Then("the secret masked field offers the custom reveal label", async ({ maskedField }) => {
+  await expect(maskedField.field.getByRole("button", { name: "Open account" })).toBeVisible();
+});
+Then("the secret masked field offers the custom conceal label", async ({ maskedField }) => {
+  await expect(maskedField.field.getByRole("button", { name: "Close account" })).toBeVisible();
 });

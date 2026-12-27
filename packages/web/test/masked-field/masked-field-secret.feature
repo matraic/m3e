@@ -114,3 +114,57 @@ Feature: Secret masked fields
     Then the secret masked field remains revealed
     When focus leaves the secret masked field
     Then the secret masked field is concealed and submits "123456789"
+
+  Scenario: Explicit, custom, and empty masked placeholders take precedence
+    Given a generated secret masked field
+    When the masked field renders
+    And the application supplies a custom secret masked field formatter
+    Then the generated masked field secret placeholder is "Length: 11"
+    When the application sets the secret masked field replacement to "Safe code"
+    Then the generated masked field secret placeholder is "Safe code"
+    When the application sets the secret masked field replacement to ""
+    Then the generated masked field secret placeholder is "Length: 11"
+    When the application supplies an empty secret masked field formatter
+    Then the generated masked field secret placeholder is empty
+
+  Scenario: Visible counts and fixed-length masked placeholders are configurable
+    Given a generated secret masked field
+    When the masked field renders
+    And the application configures secret masked field mask counts
+    Then the generated masked field secret placeholder is "1●●-●●-6789"
+    When the application selects a fixed-length full secret masked field
+    Then the generated masked field secret placeholder is "●●●●●"
+
+  Scenario: Invalid masked secret variants and masks reset safely
+    Given a generated secret masked field
+    When the masked field renders
+    And the application sets an invalid secret masked field mask
+    Then the generated masked field secret placeholder is "●●●-●●-●●●●"
+    When the application sets an invalid secret masked field variant
+    Then the secret masked field uses blackout and its input is inert
+
+  Scenario: Alternative masks follow revealed edits and concealment
+    Given a secret masked field with alternative masks
+    When the masked field renders
+    And the user reveals the secret masked field
+    And the user enters "AB-cd"
+    And the user conceals the secret masked field
+    Then the alternative masked field secret placeholder is "●●●●●"
+    When the user reveals the secret masked field
+    Then the alternative masked field displays "AB-cd"
+
+  Scenario: Loading and disabling masked secrets preserve lifecycle state
+    Given a generated secret masked field
+    When the masked field renders
+    And the application starts loading the lifecycle secret masked field
+    And the user attempts to reveal the lifecycle loading secret masked field
+    Then the secret masked field remains concealed without a toggle request
+    When the application finishes loading and disables the secret masked field
+    Then the secret masked field is concealed without a visibility button
+
+  Scenario: Custom secret masked labels and concealed submission
+    Given a secret masked field with custom labels
+    When the masked field renders
+    Then the secret masked field offers the custom reveal label
+    When the user reveals the custom labeled secret masked field
+    Then the secret masked field offers the custom conceal label
