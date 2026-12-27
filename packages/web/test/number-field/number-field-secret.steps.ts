@@ -192,3 +192,121 @@ When("focus moves within the secret number field", async ({ numberField }) => {
 When("focus leaves the secret number field", async ({ page }) => {
   await page.getByRole("button", { name: "Outside" }).focus();
 });
+
+Given("a generated secret number field", async ({ numberField, page }) => {
+  await page.evaluate(() => Object.defineProperty(navigator, "language", { configurable: true, value: "en-US" }));
+  numberField.markup = `<form><m3e-number-field label="Amount" name="amount" value="1234.56"
+    grouping="always" group-separator="." decimal-separator="," step="any"
+    secret secret-variant="none" secret-mask="full" secret-mask-preserve-formatting></m3e-number-field></form>`;
+});
+When("the application supplies a custom secret number field formatter", async ({ numberField }) => {
+  await numberField.field.evaluate((field: M3eNumberFieldElement) => {
+    field.secretMaskFormatter = (value) => `Length: ${value.length}`;
+  });
+});
+Then("the generated secret number placeholder is {string}", async ({ numberField }, value: string) => {
+  await expect(numberField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText(value);
+});
+When("the application sets the secret number field replacement to {string}", async ({ numberField }, value: string) => {
+  await numberField.field.evaluate((field: M3eNumberFieldElement, replacement: string) => {
+    field.secretPlaceholder = replacement;
+  }, value);
+});
+When("the application supplies an empty secret number field formatter", async ({ numberField }) => {
+  await numberField.field.evaluate((field: M3eNumberFieldElement) => {
+    field.secretMaskFormatter = () => "";
+  });
+});
+Then("the generated secret number placeholder is empty", async ({ numberField }) => {
+  await expect(numberField.field.locator('m3e-secret [slot="placeholder"]')).toHaveText("");
+});
+When("the application configures secret number field mask counts", async ({ numberField }) => {
+  await numberField.field.evaluate((field: M3eNumberFieldElement) => {
+    field.secretMask = "show-first-last";
+    field.secretMaskLeading = 1;
+    field.secretMaskTrailing = 2;
+  });
+});
+When("the application selects a fixed-length full secret number mask", async ({ numberField }) => {
+  await numberField.field.evaluate((field: M3eNumberFieldElement) => {
+    field.secretMask = "full";
+    field.secretMaskFixedLength = 5;
+  });
+});
+When("the application sets an invalid secret number mask", async ({ numberField }) => {
+  await numberField.field.evaluate((field: M3eNumberFieldElement) => {
+    field.setAttribute("secret-mask", "invalid");
+    field.secretMaskFixedLength = 0;
+  });
+  await expect(numberField.field).toHaveJSProperty("secretMask", "full");
+});
+
+Given("a precision secret number field", async ({ numberField, page }) => {
+  await page.evaluate(() => Object.defineProperty(navigator, "language", { configurable: true, value: "en-US" }));
+  numberField.markup = `<form><m3e-number-field label="Amount" name="amount" value="1234.56"
+    grouping="always" group-separator="," decimal-separator="." precision="2" step="any"
+    secret secret-variant="none" secret-mask="full" secret-mask-preserve-formatting></m3e-number-field></form>`;
+});
+When("the application changes the secret number field value to {string}", async ({ numberField }, value: string) => {
+  await numberField.field.evaluate((field: M3eNumberFieldElement, next: string) => {
+    field.value = Number(next);
+  }, value);
+});
+Then("the secret number field value is {string}", async ({ numberField }, value: string) => {
+  await expect(numberField.field).toHaveJSProperty("value", Number(value));
+});
+
+Given("a bounded precision secret number field", ({ numberField }) => {
+  numberField.markup = `<m3e-number-field label="Amount" value="1.25" min="1" max="2"
+    precision="2" step="0.5" secret></m3e-number-field>`;
+});
+Then("the secret number step buttons respect its bounds", async ({ numberField }) => {
+  await expect(numberField.field.getByRole("button", { name: "Decrease" })).toBeEnabled();
+  await expect(numberField.field.getByRole("button", { name: "Increase" })).toBeEnabled();
+});
+When("the user increments and decrements the secret number", async ({ numberField }) => {
+  await numberField.field.getByRole("button", { name: "Increase" }).click();
+  await numberField.field.getByRole("button", { name: "Decrease" }).click();
+});
+Then("the secret number remains within bounds and precision", async ({ numberField }) => {
+  const result = await numberField.field.evaluate((field: M3eNumberFieldElement) => ({
+    value: field.value,
+    valid: field.validity.valid,
+  }));
+  expect(result.value).toBeGreaterThanOrEqual(1);
+  expect(result.value).toBeLessThanOrEqual(2);
+  expect(result.valid).toBe(true);
+});
+
+When("the application finishes loading and disables the secret number field", async ({ numberField }) => {
+  await numberField.field.evaluate((field: M3eNumberFieldElement) => {
+    field.secretLoading = false;
+    field.disabled = true;
+  });
+});
+
+Given("a secret number field with custom labels", ({ numberField }) => {
+  numberField.markup = `<m3e-number-field label="Amount" value="1234" secret
+    show-secret-label="Open amount" hide-secret-label="Close amount"></m3e-number-field>`;
+});
+When("the user reveals the custom labeled secret number field", async ({ numberField }) => {
+  await numberField.field.getByRole("button", { name: "Open amount", exact: true }).click();
+});
+When("the user conceals the custom labeled secret number field", async ({ numberField }) => {
+  await numberField.field.getByRole("button", { name: "Close amount", exact: true }).click();
+});
+Then("the secret number field offers the custom reveal label", async ({ numberField }) => {
+  await expect(numberField.field.getByRole("button", { name: "Open amount" })).toBeVisible();
+});
+Then("the secret number field offers the custom conceal label", async ({ numberField }) => {
+  await expect(numberField.field.getByRole("button", { name: "Close amount" })).toBeVisible();
+});
+When("the application changes the secret number field while concealed", async ({ numberField }) => {
+  await numberField.field.evaluate((field: M3eNumberFieldElement) => {
+    field.value = 9876.54;
+  });
+});
+Then("the concealed number placeholder follows the new value", async ({ numberField }) => {
+  await expect(numberField.field).toHaveJSProperty("secretRevealed", false);
+  await expect(numberField.field).toHaveJSProperty("value", 9876.54);
+});

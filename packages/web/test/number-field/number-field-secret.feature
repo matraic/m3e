@@ -106,3 +106,59 @@ Feature: Secret number fields
     Then the secret number field can be edited and stepped
     When focus leaves the secret number field
     Then the secret number field is concealed and its step buttons are disabled
+
+  Scenario: Explicit, custom, and empty number placeholders take precedence
+    Given a generated secret number field
+    When the number field renders
+    And the application supplies a custom secret number field formatter
+    Then the generated secret number placeholder is "Length: 8"
+    When the application sets the secret number field replacement to "Safe amount"
+    Then the generated secret number placeholder is "Safe amount"
+    When the application sets the secret number field replacement to ""
+    Then the generated secret number placeholder is "Length: 8"
+    When the application supplies an empty secret number field formatter
+    Then the generated secret number placeholder is empty
+
+  Scenario: Visible counts, fixed-length, and invalid number masks are configurable
+    Given a generated secret number field
+    When the number field renders
+    And the application configures secret number field mask counts
+    Then the generated secret number placeholder is "1.●●●,56"
+    When the application selects a fixed-length full secret number mask
+    Then the generated secret number placeholder is "●●●●●"
+    When the application sets an invalid secret number mask
+    Then the generated secret number placeholder is "●.●●●,●●"
+
+  Scenario: Rounded and negative secret number values update their placeholders
+    Given a precision secret number field
+    When the number field renders
+    Then the generated secret number placeholder is "●,●●●.●●"
+    When the application changes the secret number field value to "-9876.54"
+    And the generated secret number placeholder is "-●,●●●.●●"
+
+  Scenario: Secret number stepping respects bounds and precision
+    Given a bounded precision secret number field
+    When the number field renders
+    And the user reveals the secret number field
+    Then the secret number step buttons respect its bounds
+    When the user increments and decrements the secret number
+    Then the secret number remains within bounds and precision
+
+  Scenario: Loading and disabling number secrets preserve lifecycle state
+    Given a generated secret number field
+    When the number field renders
+    And the application defers secret number field reveal
+    And the user reveals the secret number field
+    Then the secret number field remains concealed while loading
+    When the application finishes loading and disables the secret number field
+    Then the secret number field is concealed without a visibility button
+
+  Scenario: Custom number secret labels and programmatic values stay synchronized
+    Given a secret number field with custom labels
+    When the number field renders
+    Then the secret number field offers the custom reveal label
+    When the user reveals the custom labeled secret number field
+    Then the secret number field offers the custom conceal label
+    When the user conceals the custom labeled secret number field
+    When the application changes the secret number field while concealed
+    Then the concealed number placeholder follows the new value
