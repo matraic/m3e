@@ -712,12 +712,6 @@
           annotated.
         </p>
         <p>
-          Chip sets, regardless of variant (e.g., filter, input, suggestion), are annotated with
-          <code>aria-orientation="vertical"</code> when rendered in a vertical layout. This attribute communicates
-          directional flow to assistive technologies, ensuring spatial clarity and navigational predictability for
-          screen reader users.
-        </p>
-        <p>
           By default, action and suggestion chips are given the ARIA role <code>button</code>, indicating they are
           clickable elements that trigger actions. When <code>href</code> is specified, the ARIA role
           <code>link</code> is used instead of <code>button</code> to convey the chip provides an interactive reference
@@ -731,11 +725,14 @@
           continues to be interactive.
         </p>
         <p>
-          Filter chip sets are given the ARIA <code>role="radiogroup"</code> and chips are given
-          <code>role="radio"</code> for single-select chip sets. For multi-select, sets are given
-          <code>role="group"</code> and chips are given <code>role="button"</code>. When selected, the chip's selection
-          state is reflected using <code>aria-checked</code> for single-select chips sets and
-          <code>aria-pressed</code> for multi-select chips sets.
+          Single-select filter chip sets use <code>role="radiogroup"</code> and expose their horizontal or vertical
+          layout through <code>aria-orientation</code>. Each chip uses <code>role="radio"</code> and
+          <code>aria-checked</code> to convey selection.
+        </p>
+        <p>
+          Multi-select filter chip sets use <code>role="group"</code>, which does not support
+          <code>aria-orientation</code>. Each chip uses <code>role="button"</code> and <code>aria-pressed</code> to
+          convey selection.
         </p>
         <p>
           Input chip sets are given ARIA <code>role="grid"</code> and chips are given <code>role="row"</code>.

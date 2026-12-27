@@ -36,6 +36,12 @@ When("the application sets filter set attribute {string} to {string}", async ({ 
 Then("the Topics filter set is a group", async ({ page }) =>
   expect(page.getByRole("group", { name: "Topics" })).toBeVisible(),
 );
+Then("the filter set exposes orientation {string}", async ({ chips }, orientation: string) =>
+  expect(chips.filterSet).toHaveAttribute("aria-orientation", orientation),
+);
+Then("the filter set has no ARIA orientation", async ({ chips }) =>
+  expect(chips.filterSet).not.toHaveAttribute("aria-orientation"),
+);
 Then("filter chip {string} exposes pressed state {string}", async ({ page }, name: string, state: string) =>
   expect(page.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", state),
 );
