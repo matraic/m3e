@@ -85,6 +85,14 @@ Feature: Select
       And the select value is "banana"
       And the select events are "beforeinput,input,change"
 
+    Scenario: A pending selection dismissal does not close a reopened listbox
+      Given a single-select labelled "Fruit"
+      When the select renders
+      And the user opens the select
+      And the user selects, dismisses, and reopens before the delayed close
+      Then the select listbox is visible
+      And the select is expanded
+
     Scenario: Canceling beforeinput prevents selection
       Given a single-select labelled "Fruit"
       When the select renders

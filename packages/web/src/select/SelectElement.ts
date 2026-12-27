@@ -362,6 +362,7 @@ export class M3eSelectElement
   /** @private */ #menu?: M3eOptionPanelElement;
   /** @private */ #noDataFallback?: HTMLElement;
   /** @private */ #menuShowTimeout?: ReturnType<typeof setTimeout>;
+  /** @private */ #menuHideTimeout?: ReturnType<typeof setTimeout>;
   /** @private */ #reopenMenuOnClose = false;
   /** @private */ #ignoreKeyUp = false;
   /** @private */ #ignoreFocusVisible = false;
@@ -820,11 +821,7 @@ export class M3eSelectElement
             this.#selectOption(this._listKeyManager.activeItem);
           }
           if (this.#menu?.isOpen) {
-            if (!prefersReducedMotion()) {
-              setTimeout(() => this.#hideMenu(), 150);
-            } else {
-              this.#hideMenu();
-            }
+            this.#hideMenuAfterSelection();
           } else {
             this.#showMenu();
           }
@@ -921,13 +918,7 @@ export class M3eSelectElement
       }
     }
 
-    if (!this.multi) {
-      if (!prefersReducedMotion()) {
-        setTimeout(() => this.#hideMenu(), 150);
-      } else {
-        this.#hideMenu();
-      }
-    }
+    if (!this.multi) this.#hideMenuAfterSelection();
   }
 
   /** @private */
@@ -961,6 +952,7 @@ export class M3eSelectElement
   #removeMenu(): void {
     clearTimeout(this.#menuShowTimeout);
     this.#menuShowTimeout = undefined;
+    this.#cancelMenuHide();
     this.#reopenMenuOnClose = false;
     if (!this.#menu) return;
 
@@ -1016,6 +1008,7 @@ export class M3eSelectElement
 
   /** @private */
   #showMenu(): void {
+    this.#cancelMenuHide();
     if (this.disabled || this.readOnly) return;
     if (this.#menu) {
       // A collapsed panel can remain mounted until its closing animation finishes.
@@ -1076,9 +1069,13 @@ export class M3eSelectElement
     this.#menuShowTimeout = setTimeout(() => {
       this.#menuShowTimeout = undefined;
 
-      if (this.#menu === menu && this.#shouldShowMenu) {
+      if (this.#menu !== menu) return;
+      if (this.#shouldShowMenu) {
         menu.show(this, this.#formField?.menuAnchor);
         addCustomState(this, "--open");
+      } else {
+        this.#removeMenu();
+        this.#formField?.notifyControlStateChange();
       }
     });
   }
@@ -1134,6 +1131,7 @@ export class M3eSelectElement
 
   /** @private */
   #hideMenu(): void {
+    this.#cancelMenuHide();
     this.#reopenMenuOnClose = false;
     if (!this.#menu) return;
 
@@ -1146,6 +1144,27 @@ export class M3eSelectElement
 
     this.#menu.hide();
     deleteCustomState(this, "--open");
+  }
+
+  /** @private */
+  #hideMenuAfterSelection(): void {
+    this.#cancelMenuHide();
+    if (prefersReducedMotion()) {
+      this.#hideMenu();
+      return;
+    }
+
+    const menu = this.#menu;
+    this.#menuHideTimeout = setTimeout(() => {
+      this.#menuHideTimeout = undefined;
+      if (this.#menu === menu) this.#hideMenu();
+    }, 150);
+  }
+
+  /** @private */
+  #cancelMenuHide(): void {
+    clearTimeout(this.#menuHideTimeout);
+    this.#menuHideTimeout = undefined;
   }
 
   /** @private */

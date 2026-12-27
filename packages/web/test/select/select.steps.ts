@@ -87,6 +87,9 @@ When("the user opens the select", async ({ selects }) => {
   await expect(selects.listbox).toBeVisible();
   await expect(selects.listbox).toBeInViewport();
 });
+When("the user selects, dismisses, and reopens before the delayed close", async ({ selects }) =>
+  selects.selectDismissAndReopen(),
+);
 Then("the select is expanded", async ({ selects }) =>
   expect(selects.combobox).toHaveAttribute("aria-expanded", "true"),
 );

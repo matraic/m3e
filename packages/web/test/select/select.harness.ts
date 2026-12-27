@@ -158,6 +158,20 @@ export class SelectHarness {
     );
   }
 
+  async selectDismissAndReopen() {
+    await this.select.evaluate((select) => {
+      const option = document.querySelector("m3e-option-panel m3e-option");
+      if (!option) throw new Error("Missing popup option");
+
+      const pointerEvent = { bubbles: true, composed: true, button: 0 };
+      option.dispatchEvent(new PointerEvent("pointerdown", pointerEvent));
+      option.dispatchEvent(new PointerEvent("pointerup", pointerEvent));
+      select.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      setTimeout(() => select.click(), 120);
+    });
+    await this.page.waitForTimeout(200);
+  }
+
   optionCount() {
     return this.select.evaluate((select) => (select as M3eSelectElement).options.length);
   }
