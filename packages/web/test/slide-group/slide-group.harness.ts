@@ -11,6 +11,7 @@ export class SlideGroupHarness {
   attributes = new Map<string, string>();
   customIcons = false;
   focusableItems = false;
+  nested = false;
 
   constructor(
     readonly page: Page,
@@ -41,10 +42,13 @@ export class SlideGroupHarness {
       (_, i) =>
         `<${tag} style="flex: none; box-sizing: border-box; width: ${this.itemWidth}px; height: 40px">Item ${i + 1}</${tag}>`,
     ).join("");
+    const content = this.nested
+      ? `<div class="nested-content" style="display: flex; flex: none">${items}</div>`
+      : items;
     await this.renderFixture(
       `<button id="before">Before group</button>
        <div id="first"><m3e-slide-group style="width: ${this.width}px; height: ${this.height}px" ${attributes}>
-         ${items}
+         ${content}
          ${this.customIcons ? '<span slot="prev-icon">Back icon</span><span slot="next-icon">Forward icon</span>' : ""}
        </m3e-slide-group></div><div id="second"></div>
        <button id="after">After group</button>`,
@@ -96,15 +100,19 @@ export class SlideGroupHarness {
   }
 
   setItemCount(count: number) {
-    return this.group.evaluate((group, count) => {
-      const template = group.querySelector<HTMLElement>(":scope > :not([slot])")!;
-      while (group.children.length > count) group.lastElementChild!.remove();
-      while (group.children.length < count) {
-        const item = template.cloneNode(true) as HTMLElement;
-        item.textContent = `Item ${group.children.length + 1}`;
-        group.append(item);
-      }
-    }, count);
+    return this.group.evaluate(
+      (group, { count, nested }) => {
+        const container = nested ? group.querySelector<HTMLElement>(":scope > .nested-content")! : group;
+        const template = container.querySelector<HTMLElement>(":scope > :not([slot])")!;
+        while (container.children.length > count) container.lastElementChild!.remove();
+        while (container.children.length < count) {
+          const item = template.cloneNode(true) as HTMLElement;
+          item.textContent = `Item ${container.children.length + 1}`;
+          container.append(item);
+        }
+      },
+      { count, nested: this.nested },
+    );
   }
 
   move() {
