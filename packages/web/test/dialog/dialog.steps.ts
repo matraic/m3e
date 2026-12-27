@@ -124,6 +124,20 @@ Then("tabbing stays inside the dialog", async ({ page }) => {
     await expect.poll(() => page.evaluate(() => document.activeElement?.closest("m3e-dialog") !== null)).toBe(true);
   }
 });
+Then("the dialog focus guards are not hidden from assistive technology", async ({ dialog }) => {
+  const guards = await dialog.dialog.locator("m3e-focus-trap").evaluateAll((traps) =>
+    traps.flatMap((trap) =>
+      Array.from(trap.shadowRoot?.querySelectorAll<HTMLElement>(".trap") ?? []).map((guard) => ({
+        tabIndex: guard.tabIndex,
+        ariaHidden: guard.getAttribute("aria-hidden"),
+      })),
+    ),
+  );
+  expect(guards).toEqual([
+    { tabIndex: 0, ariaHidden: null },
+    { tabIndex: 0, ariaHidden: null },
+  ]);
+});
 
 Given("a dialog with focus trapping disabled", ({ dialog }) => {
   dialog.attributes = "no-focus-trap";

@@ -29,13 +29,7 @@ export class M3eFocusTrapElement extends Disabled(LitElement) {
 
   /** @inheritdoc */
   protected override render(): unknown {
-    const trap = html`<div
-      class="trap"
-      .inert="${this.disabled}"
-      tabindex="0"
-      aria-hidden="true"
-      @focus=${this.#onFocus}
-    ></div>`;
+    const trap = html`<div class="trap" .inert="${this.disabled}" tabindex="0" @focus=${this.#onFocus}></div>`;
     return html`${trap}<slot></slot>${trap}`;
   }
 

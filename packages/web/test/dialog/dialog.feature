@@ -131,6 +131,7 @@ Feature: Dialog
       When the dialog renders
       And the application shows the dialog
       Then tabbing stays inside the dialog
+      And the dialog focus guards are not hidden from assistive technology
 
     Scenario: Focus trapping can be disabled
       Given a dialog with focus trapping disabled
