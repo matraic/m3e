@@ -152,6 +152,15 @@ export class AutocompleteHarness {
     });
   }
 
+  focusAndRemoveSuggestions() {
+    return this.component.evaluate((element) => {
+      const input = document.querySelector<HTMLInputElement>("#fruit");
+      if (!input) throw new Error("Missing autocomplete input");
+      input.focus();
+      element.querySelectorAll(":scope > m3e-option, :scope > m3e-optgroup").forEach((option) => option.remove());
+    });
+  }
+
   hideMenuWhileLoading() {
     return this.component.evaluate((element: M3eAutocompleteElement) => {
       element.hideLoading = true;

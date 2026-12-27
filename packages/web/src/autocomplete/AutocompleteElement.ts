@@ -344,6 +344,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */ readonly #menuPointerUpHandler = (e: PointerEvent) => this.#handleMenuPointerUp(e);
   /** @private */ #menuPressedOption?: M3eOptionElement;
   /** @private */ #menuShowTimeout?: ReturnType<typeof setTimeout>;
+  /** @private */ #menuHideTimeout?: ReturnType<typeof setTimeout>;
 
   /** @private */ private readonly _listKeyManager = new ListKeyManager<M3eOptionElement>()
     .withWrap()
@@ -799,7 +800,12 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
         this.#hideMenu();
       } else {
         this.#updateMenuState(this.#menu, count);
+        if (!this.#menu.isOpen && this.#menuShowTimeout === undefined) {
+          this.#reopenMenuOnClose = true;
+        }
       }
+    } else if (this.#hasFocus) {
+      this.#showMenu();
     }
   }
 
@@ -850,6 +856,8 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   #handleInput(e: Event): void {
     if (!this.#input || e.defaultPrevented) return;
 
+    this.#cancelMenuHide();
+
     this.dispatchEvent(
       new CustomEvent<AutocompleteQueryEventDetail>("query", {
         detail: { term: this.#input.value },
@@ -870,6 +878,8 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
         this.#filterOptions();
         if (!this.#shouldShowMenu) {
           this.#hideMenu();
+        } else if (!this.#menu.isOpen && this.#menuShowTimeout === undefined) {
+          this.#reopenMenuOnClose = true;
         }
       }
     } finally {
@@ -908,11 +918,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
         if (this.#menu && this._listKeyManager.activeItem) {
           e.preventDefault();
           this.#selectOption(this._listKeyManager.activeItem);
-          if (!prefersReducedMotion()) {
-            setTimeout(() => this.#hideMenu(), 150);
-          } else {
-            this.#hideMenu();
-          }
+          this.#hideMenuAfterSelection();
         } else if (this.#menu) {
           setTimeout(() => {
             if (this.#input && !this.#input.value) {
@@ -992,11 +998,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
       this.#selectOption(option);
     }
 
-    if (!prefersReducedMotion()) {
-      setTimeout(() => this.#hideMenu(), 150);
-    } else {
-      this.#hideMenu();
-    }
+    this.#hideMenuAfterSelection();
   }
 
   /** @private */
@@ -1039,6 +1041,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   #removeMenu(): void {
     clearTimeout(this.#menuShowTimeout);
     this.#menuShowTimeout = undefined;
+    this.#cancelMenuHide();
     this.#reopenMenuOnClose = false;
     if (!this.#menu) return;
 
@@ -1089,6 +1092,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
 
   /** @private */
   #showMenu(): void {
+    this.#cancelMenuHide();
     if (this.#menu || !this.#input || this.#input.readOnly || this.#input.disabled) return;
 
     const count = this.#filterOptions();
@@ -1141,8 +1145,11 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
     // Skip the deferred show if the options were filtered away in the meantime.
     this.#menuShowTimeout = setTimeout(() => {
       this.#menuShowTimeout = undefined;
-      if (this.#menu === menu && this.#shouldShowMenu) {
-        menu.show(input, this.#formField?.menuAnchor);
+      if (this.#menu !== menu) return;
+      if (this.#shouldShowMenu) menu.show(input, this.#formField?.menuAnchor);
+      else {
+        this.#removeMenu();
+        this.#formField?.notifyControlStateChange();
       }
     });
   }
@@ -1205,6 +1212,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
 
   /** @private */
   #hideMenu(): void {
+    this.#cancelMenuHide();
     this.#reopenMenuOnClose = false;
     if (this.#menuShowTimeout !== undefined) {
       this.#removeMenu();
@@ -1212,6 +1220,27 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
       return;
     }
     this.#menu?.hide();
+  }
+
+  /** @private */
+  #hideMenuAfterSelection(): void {
+    this.#cancelMenuHide();
+    if (prefersReducedMotion()) {
+      this.#hideMenu();
+      return;
+    }
+
+    const menu = this.#menu;
+    this.#menuHideTimeout = setTimeout(() => {
+      this.#menuHideTimeout = undefined;
+      if (this.#menu === menu) this.#hideMenu();
+    }, 150);
+  }
+
+  /** @private */
+  #cancelMenuHide(): void {
+    clearTimeout(this.#menuHideTimeout);
+    this.#menuHideTimeout = undefined;
   }
 
   /** @private */

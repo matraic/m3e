@@ -191,6 +191,12 @@ Given("an autocomplete with the fruit suggestions open", async ({ autocomplete }
   await expect(autocomplete.input).toHaveAttribute("aria-expanded", "true");
 });
 When("the user presses {string}", async ({ page }, key: string) => page.keyboard.press(key));
+When("the user selects the first suggestion and types {string} immediately", async ({ autocomplete, page }, term: string) => {
+  await autocomplete.suggestion("Apples").click();
+  await expect(autocomplete.input).toHaveValue("Apples");
+  await autocomplete.input.fill(term);
+  await page.waitForTimeout(200);
+});
 
 Then("{string} is the active suggestion", async ({ autocomplete }, label: string) => {
   await expect(autocomplete.suggestion(label)).toBeVisible();
@@ -293,6 +299,9 @@ Given("an autocomplete without suggestions that records queries", async ({ autoc
   await autocomplete.show({ hasSuggestions: false });
   queries.terms = await autocomplete.recordQueries();
 });
+Given("an autocomplete without suggestions and with no empty state", async ({ autocomplete }) =>
+  autocomplete.show({ hasSuggestions: false, attributes: "hide-no-data" }),
+);
 Then("a query is emitted with an empty term", async ({ queries }) => {
   await expect.poll(() => queries.terms!.jsonValue()).toEqual([""]);
 });
@@ -311,6 +320,9 @@ Then("the polite live region contains {string}", async ({ autocomplete }, messag
 );
 When("the application receives {string}", async ({ autocomplete }, labels: string) =>
   autocomplete.receiveSuggestions(labels.split(", ")),
+);
+When("the application focuses the input and removes the suggestions", async ({ autocomplete }) =>
+  autocomplete.focusAndRemoveSuggestions(),
 );
 
 Then("the suggestion panel does not display {string}", async ({ autocomplete }, label: string) =>

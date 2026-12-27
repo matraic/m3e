@@ -74,6 +74,13 @@ Feature: Autocomplete
       Then the input shows "Apples"
       And the "Apples" option is selected with a component value of "Apples"
 
+    Scenario: Typing after a selection cancels the delayed dismissal
+      Given an autocomplete with the fruit suggestions open
+      When the user selects the first suggestion and types "Or" immediately
+      Then the input shows "Or"
+      And the visible suggestions are "Oranges"
+      And the input is exposed as an expanded combobox linked to a listbox
+
     Scenario: Enter commits the active suggestion with reduced motion
       Given the user prefers reduced motion
       And an autocomplete with the fruit suggestions open
@@ -229,6 +236,21 @@ Feature: Autocomplete
       When the user focuses the input
       And the user types "pear"
       Then the latest query contains "pear"
+
+    Scenario: Suggestions added in response to typing open the panel immediately
+      Given an autocomplete without suggestions and with no empty state
+      When the user focuses the input
+      And the user types "ap"
+      Then the combobox is collapsed
+      When the application receives "Apricots, Apricot halves"
+      Then the visible suggestions are "Apricots, Apricot halves"
+
+    Scenario: Suggestions added after an empty result reopen the panel
+      Given an autocomplete that hides its empty-state message
+      When the application focuses the input and removes the suggestions
+      Then the suggestion panel is removed
+      When the application receives "Apricots"
+      Then the visible suggestions are "Apricots"
 
     Scenario: Async results replace the loading message without moving focus
       Given an autocomplete with fruit suggestions
