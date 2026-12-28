@@ -38,7 +38,13 @@ import { DirectionalityController } from "@m3e/web/core/bidi";
 import { LocaleController, LocalizedConstraintValidation, TranslationController } from "@m3e/web/core/i18n";
 
 import type { M3eFormFieldElement, FormFieldControl } from "@m3e/web/form-field";
-import { M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
+
+import {
+  cloneWithOptionProperties,
+  copyOptionProperties,
+  M3eOptionElement,
+  M3eOptionPanelElement,
+} from "@m3e/web/option";
 
 import { defaultSelectMessages } from "./SelectMessages";
 
@@ -746,12 +752,12 @@ export class M3eSelectElement
     const slot = this.querySelector<HTMLSlotElement>("slot:not([name])");
     const slotted = slot?.assignedElements({ flatten: true });
 
-    this.#clone = <HTMLElement>this.cloneNode(true);
+    this.#clone = cloneWithOptionProperties(this);
 
     if (slotted) {
       const clonedSlot = this.#clone.querySelector<HTMLSlotElement>("slot:not([name])");
       if (clonedSlot) {
-        clonedSlot.replaceWith(...slotted.map((x) => x.cloneNode(true)));
+        clonedSlot.replaceWith(...slotted.map((x) => cloneWithOptionProperties(x)));
       }
     }
 
@@ -1010,6 +1016,7 @@ export class M3eSelectElement
   #showMenu(): void {
     this.#cancelMenuHide();
     if (this.disabled || this.readOnly) return;
+    copyOptionProperties(this._options, this._listKeyManager.items);
     if (this.#menu) {
       // A collapsed panel can remain mounted until its closing animation finishes.
       this.#reopenMenuOnClose = this.ariaExpanded === "false";

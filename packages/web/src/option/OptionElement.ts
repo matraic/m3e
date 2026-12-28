@@ -411,6 +411,38 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
   }
 }
 
+/** @internal */
+export function copyOptionProperties(
+  options: readonly M3eOptionElement[],
+  clones: readonly M3eOptionElement[],
+): void {
+  options.forEach((option, index) => {
+    const clone = clones[index];
+    if (clone) {
+      clone.value = option.value;
+      clone.term = option.term;
+      clone.highlightMode = option.highlightMode;
+      clone.disableHighlight = option.disableHighlight;
+    }
+  });
+}
+
+/** @internal */
+export function cloneWithOptionProperties<T extends Element>(source: T): T {
+  const clone = source.cloneNode(true) as T;
+  const sourceOptions = [
+    ...(source instanceof M3eOptionElement ? [source] : []),
+    ...source.querySelectorAll<M3eOptionElement>("m3e-option"),
+  ];
+  const clonedOptions = [
+    ...(clone instanceof M3eOptionElement ? [clone] : []),
+    ...clone.querySelectorAll<M3eOptionElement>("m3e-option"),
+  ];
+
+  copyOptionProperties(sourceOptions, clonedOptions);
+  return clone;
+}
+
 declare global {
   interface HTMLElementTagNameMap {
     "m3e-option": M3eOptionElement;

@@ -551,6 +551,13 @@ Feature: Select
 
   Rule: Dynamic options stay synchronized with the popup
 
+    Scenario: Property values are preserved in popup option clones
+      Given a single-select labelled "Fruit"
+      When the select renders
+      And the application sets select option "Apples" value to "apple-id"
+      And the user opens the select
+      Then the select popup option "Apples" has value "apple-id"
+
     Scenario: Changing an option text node updates an open popup
       Given a single-select labelled "Fruit"
       When the select renders

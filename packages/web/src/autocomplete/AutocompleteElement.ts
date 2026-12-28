@@ -19,7 +19,15 @@ import {
 import { ListKeyManager, M3eLiveAnnouncer } from "@m3e/web/core/a11y";
 import { DirectionalityController } from "@m3e/web/core/bidi";
 import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
-import { M3eOptGroupElement, M3eOptionElement, M3eOptionPanelElement } from "@m3e/web/option";
+
+import {
+  cloneWithOptionProperties,
+  copyOptionProperties,
+  M3eOptGroupElement,
+  M3eOptionElement,
+  M3eOptionPanelElement,
+} from "@m3e/web/option";
+
 import type { M3eFormFieldElement } from "@m3e/web/form-field";
 
 import { AutocompleteFilterMode } from "./AutocompleteFilterMode";
@@ -760,11 +768,11 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
 
     this._options = options;
 
-    this.#clone = <HTMLElement>this.cloneNode(true);
+    this.#clone = cloneWithOptionProperties(this);
     if (slotted) {
       const clonedSlot = this.#clone.querySelector<HTMLSlotElement>("slot:not([name])");
       if (clonedSlot) {
-        clonedSlot.replaceWith(...slotted.map((x) => x.cloneNode(true)));
+        clonedSlot.replaceWith(...slotted.map((x) => cloneWithOptionProperties(x)));
       }
     }
 
@@ -1093,6 +1101,7 @@ export class M3eAutocompleteElement extends ReconnectedCallback(HtmlFor(LitEleme
   /** @private */
   #showMenu(): void {
     this.#cancelMenuHide();
+    copyOptionProperties(this._options, this.#options);
     if (this.#menu || !this.#input || this.#input.readOnly || this.#input.disabled) return;
 
     const count = this.#filterOptions();

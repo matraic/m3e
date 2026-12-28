@@ -316,6 +316,12 @@ Feature: Autocomplete
 
   Rule: Pointer selection commits only enabled options
 
+    Scenario: Property values are preserved in popup option clones
+      Given an autocomplete with fruit suggestions
+      When the application sets autocomplete option "Apples" value to "apple-id"
+      And the user focuses the input
+      Then the autocomplete popup option "Apples" has value "apple-id"
+
     Scenario: Changing an option text node updates open suggestions
       Given an autocomplete with the fruit suggestions open
       When the application changes autocomplete option "Apples" text to "Pears"

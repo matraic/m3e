@@ -466,6 +466,13 @@ Then("the destination select form submits {string} as {string}", async ({ page }
 );
 
 When(
+  "the application sets select option {string} value to {string}",
+  async ({ selects }, name: string, value: string) => selects.setOptionValue(name, value),
+);
+Then("the select popup option {string} has value {string}", async ({ selects }, name: string, value: string) =>
+  expect.poll(() => selects.popupOptionValue(name)).toBe(value),
+);
+When(
   "the application changes select option {string} text to {string}",
   async ({ selects }, name: string, text: string) =>
     selects.sourceOption(name).evaluate((element, value) => {

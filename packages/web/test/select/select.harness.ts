@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import type { M3eOptionElement } from "@m3e/web/option";
 import type { M3eSelectElement } from "@m3e/web/select";
 
 export class SelectHarness {
@@ -178,6 +179,14 @@ export class SelectHarness {
 
   sourceOption(name: string) {
     return this.select.locator("m3e-option").filter({ hasText: name });
+  }
+
+  setOptionValue(name: string, value: string) {
+    return this.sourceOption(name).evaluate((option, value) => ((option as M3eOptionElement).value = value), value);
+  }
+
+  popupOptionValue(name: string) {
+    return this.option(name).evaluate((option) => (option as M3eOptionElement).value);
   }
 
   moveWithinForm() {

@@ -100,9 +100,11 @@ When("the autocomplete empty message override is removed", async ({ page }) =>
 When("incomplete autocomplete translations are rejected", async ({ page }) => {
   await expect(
     page.evaluate(() => {
-      const register = (globalThis as typeof globalThis & {
-        registerAutocompleteTranslations: (locale: string, messages: unknown) => void;
-      }).registerAutocompleteTranslations;
+      const register = (
+        globalThis as typeof globalThis & {
+          registerAutocompleteTranslations: (locale: string, messages: unknown) => void;
+        }
+      ).registerAutocompleteTranslations;
       register("fr", { autocomplete: { loading: "Chargement", noData: "Invalide" } });
     }),
   ).rejects.toThrow("Autocomplete translations must provide loading and empty labels and a results formatter.");
@@ -111,9 +113,11 @@ When("invalid autocomplete translation values are rejected", async ({ page }) =>
   for (const value of [null, false, 0, ""]) {
     await expect(
       page.evaluate((autocomplete) => {
-        const register = (globalThis as typeof globalThis & {
-          registerAutocompleteTranslations: (locale: string, messages: unknown) => void;
-        }).registerAutocompleteTranslations;
+        const register = (
+          globalThis as typeof globalThis & {
+            registerAutocompleteTranslations: (locale: string, messages: unknown) => void;
+          }
+        ).registerAutocompleteTranslations;
         register("fr", { autocomplete });
       }, value),
     ).rejects.toThrow("Autocomplete translations must provide loading and empty labels and a results formatter.");
@@ -122,9 +126,11 @@ When("invalid autocomplete translation values are rejected", async ({ page }) =>
 When("invalid date input validation translations are rejected", async ({ page }) => {
   await expect(
     page.evaluate(() => {
-      const register = (globalThis as typeof globalThis & {
-        registerAutocompleteTranslations: (locale: string, messages: unknown) => void;
-      }).registerAutocompleteTranslations;
+      const register = (
+        globalThis as typeof globalThis & {
+          registerAutocompleteTranslations: (locale: string, messages: unknown) => void;
+        }
+      ).registerAutocompleteTranslations;
       const messages = { typeMismatch: "Date incorrecte", rangeUnderflow: "Trop tôt", rangeOverflow: "Trop tard" };
       register("fr", {
         autocomplete: { loading: "Remplacé", noData: "Remplacé", results: () => "" },
@@ -156,14 +162,20 @@ When(
   "the autocomplete context is {string} and {string}",
   async ({ autocomplete }, language: string, direction: string) => {
     await setSurroundingDirection(autocomplete.component, direction);
-    await autocomplete.component.evaluate((element, value) => element.parentElement?.setAttribute("lang", value), language);
+    await autocomplete.component.evaluate(
+      (element, value) => element.parentElement?.setAttribute("lang", value),
+      language,
+    );
   },
 );
 When("the input context is {string} and {string}", async ({ autocomplete }, language: string, direction: string) => {
-  await autocomplete.input.evaluate((element, values) => {
-    element.setAttribute("lang", values.language);
-    element.setAttribute("dir", values.direction);
-  }, { language, direction });
+  await autocomplete.input.evaluate(
+    (element, values) => {
+      element.setAttribute("lang", values.language);
+      element.setAttribute("dir", values.direction);
+    },
+    { language, direction },
+  );
 });
 Then(
   "the autocomplete panel context is {string} and {string}",
@@ -191,12 +203,15 @@ Given("an autocomplete with the fruit suggestions open", async ({ autocomplete }
   await expect(autocomplete.input).toHaveAttribute("aria-expanded", "true");
 });
 When("the user presses {string}", async ({ page }, key: string) => page.keyboard.press(key));
-When("the user selects the first suggestion and types {string} immediately", async ({ autocomplete, page }, term: string) => {
-  await autocomplete.suggestion("Apples").click();
-  await expect(autocomplete.input).toHaveValue("Apples");
-  await autocomplete.input.fill(term);
-  await page.waitForTimeout(200);
-});
+When(
+  "the user selects the first suggestion and types {string} immediately",
+  async ({ autocomplete, page }, term: string) => {
+    await autocomplete.suggestion("Apples").click();
+    await expect(autocomplete.input).toHaveValue("Apples");
+    await autocomplete.input.fill(term);
+    await page.waitForTimeout(200);
+  },
+);
 
 Then("{string} is the active suggestion", async ({ autocomplete }, label: string) => {
   await expect(autocomplete.suggestion(label)).toBeVisible();
@@ -321,6 +336,15 @@ Then("the polite live region contains {string}", async ({ autocomplete }, messag
 When("the application receives {string}", async ({ autocomplete }, labels: string) =>
   autocomplete.receiveSuggestions(labels.split(", ")),
 );
+When(
+  "the application sets autocomplete option {string} value to {string}",
+  async ({ autocomplete }, label: string, value: string) => autocomplete.setOptionValue(label, value),
+);
+Then(
+  "the autocomplete popup option {string} has value {string}",
+  async ({ autocomplete }, label: string, value: string) =>
+    expect.poll(() => autocomplete.popupOptionValue(label)).toBe(value),
+);
 When("the application focuses the input and removes the suggestions", async ({ autocomplete }) =>
   autocomplete.focusAndRemoveSuggestions(),
 );
@@ -398,10 +422,12 @@ Given("an autocomplete with an empty-state label of {string}", async ({ autocomp
   autocomplete.show({ attributes: `no-data-label="${label}"` }),
 );
 
-When("the application changes the autocomplete empty-state label to {string}", async ({ autocomplete }, label: string) =>
-  autocomplete.component.evaluate((element, value) => {
-    (element as M3eAutocompleteElement).noDataLabel = value;
-  }, label),
+When(
+  "the application changes the autocomplete empty-state label to {string}",
+  async ({ autocomplete }, label: string) =>
+    autocomplete.component.evaluate((element, value) => {
+      (element as M3eAutocompleteElement).noDataLabel = value;
+    }, label),
 );
 
 Given("an autocomplete that is loading with the default loading label", async ({ autocomplete }) =>

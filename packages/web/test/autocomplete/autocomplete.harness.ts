@@ -1,4 +1,5 @@
 import type { M3eAutocompleteElement } from "@m3e/web/autocomplete";
+import type { M3eOptionElement } from "@m3e/web/option";
 import type { JSHandle, Page } from "@playwright/test";
 
 type Options = {
@@ -100,6 +101,14 @@ export class AutocompleteHarness {
 
   disableOption(label: string) {
     return this.originalOption(label).evaluate((option) => option.setAttribute("disabled", ""));
+  }
+
+  setOptionValue(label: string, value: string) {
+    return this.originalOption(label).evaluate((option, value) => ((option as M3eOptionElement).value = value), value);
+  }
+
+  popupOptionValue(label: string) {
+    return this.suggestion(label).evaluate((option) => (option as M3eOptionElement).value);
   }
 
   async activeSuggestion() {
