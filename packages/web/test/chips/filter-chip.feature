@@ -81,6 +81,19 @@ Feature: Filter chips and filter chip sets
     Then filter chip "Design" exposes radio state "true"
     And filter chip "Design" has no pressed state
 
+  Scenario: Only single-selection filter sets expose their orientation
+    Given a filter chip set with Design initially selected and Accessibility unselected
+    When the filter chips render
+    Then the filter set exposes orientation "horizontal"
+    When the application sets filter set attribute "multi" to ""
+    Then the Topics filter set is a group
+    And the filter set has no ARIA orientation
+    When the application sets filter set attribute "vertical" to ""
+    Then the filter set has no ARIA orientation
+    When the application removes filter set attribute "multi"
+    Then the Topics filter set is a radiogroup
+    And the filter set exposes orientation "vertical"
+
   Scenario: Disabled filter sets suppress selection
     Given a filter chip set with one Design chip
     When the filter chips render

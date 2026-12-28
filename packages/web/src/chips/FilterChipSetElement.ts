@@ -253,6 +253,11 @@ export class M3eFilterChipSetElement extends Labelled(
     }
 
     super.update(changedProperties);
+
+    if (changedProperties.has("multi") || changedProperties.has("vertical")) {
+      // The Vertical mixin sets aria-orientation, which is unsupported on a group.
+      this.ariaOrientation = this.multi ? null : this.vertical ? "vertical" : "horizontal";
+    }
   }
 
   /** @inheritdoc */
