@@ -62,6 +62,20 @@ Feature: Badge
       When the badge's surrounding direction is "ltr"
       Then the badge is positioned at "above-after"
 
+    Scenario: Attached positioning uses resolved direction instead of inherited CSS direction
+      Given a badge attached to its target with position "above-after"
+      When the badge renders
+      And the badge uses left-to-right CSS direction
+      And the badge's surrounding direction is "rtl"
+      Then the badge is positioned at "above-after"
+      And the badge surface uses "rtl" direction
+      When the badge's surrounding direction is "ltr"
+      Then the badge is positioned at "above-after"
+      And the badge surface uses "ltr" direction
+      When the badge's surrounding direction is "rtl"
+      Then the badge is positioned at "above-after"
+      And the badge surface uses "rtl" direction
+
     Scenario Outline: Accepts a supported position
       Given a badge attached to its target with position "<position>"
       When the badge renders

@@ -133,6 +133,12 @@ Then("the select listbox aligns with the {string} edge of its anchor", async ({ 
     )
     .toBeLessThan(3);
 });
+When("the select listbox uses left-to-right CSS direction", async ({ page }) => {
+  await page.addStyleTag({ content: "m3e-option-panel { direction: ltr; }" });
+});
+Then("the select listbox retains its left-to-right CSS direction", async ({ page }) =>
+  expect(page.locator("m3e-option-panel")).toHaveCSS("direction", "ltr"),
+);
 When("the select language is {string}", async ({ selects }, language: string) =>
   selects.select.evaluate((element, value) => element.setAttribute("lang", value), language),
 );

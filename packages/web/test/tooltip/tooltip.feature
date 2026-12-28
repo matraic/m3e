@@ -126,6 +126,17 @@ Feature: Tooltips
         | standard |
         | rich     |
 
+    Scenario: A rich tooltip aligns using its resolved direction
+      Given a rich tooltip positioned "below-after"
+      When the tooltip renders
+      And the tooltip uses automatic direction with language "ar"
+      And the application shows the tooltip
+      Then the tooltip aligns with the "right" edge of its control
+      When the tooltip's surrounding language is "en"
+      Then the tooltip aligns with the "left" edge of its control
+      When the tooltip's surrounding language is "ar"
+      Then the tooltip aligns with the "right" edge of its control
+
   Rule: Rich tooltips offer non-interactive descriptions or interactive dialogs
 
     Scenario: A non-interactive rich tooltip behaves like a standard tooltip

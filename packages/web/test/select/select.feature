@@ -48,6 +48,20 @@ Feature: Select
       Then the select listbox context is "" and "ltr"
       And the select listbox aligns with the "left" edge of its anchor
 
+    Scenario: The detached listbox positions using its resolved direction
+      Given a single-select labelled "Fruit"
+      When the select renders
+      And the select context is "fr" and "rtl"
+      And the select listbox is wider than its anchor
+      And the select listbox uses left-to-right CSS direction
+      And the user opens the select
+      Then the select listbox aligns with the "right" edge of its anchor
+      When the select context is "" and "ltr"
+      Then the select listbox aligns with the "left" edge of its anchor
+      When the select context is "fr" and "rtl"
+      Then the select listbox aligns with the "right" edge of its anchor
+      And the select listbox retains its left-to-right CSS direction
+
     Scenario: The detached listbox follows explicit and inherited language changes
       Given a single-select labelled "Fruit"
       When the select renders

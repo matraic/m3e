@@ -357,6 +357,21 @@ Feature: Floating action button menus
       When the FAB menu's surrounding direction is "ltr"
       Then the FAB menu actions align with the trigger in "ltr"
 
+    Scenario: FAB menu layout and positioning use its resolved direction
+      Given a FAB menu centered for local direction testing
+      When the FAB menu renders
+      And the FAB menu's surrounding direction is "rtl"
+      And the FAB menu inherits left-to-right CSS direction
+      And the user opens the FAB menu
+      Then the FAB menu actions align with the trigger in "rtl"
+      And the FAB menu uses "rtl" CSS direction
+      When the FAB menu's surrounding direction is "ltr"
+      Then the FAB menu actions align with the trigger in "ltr"
+      And the FAB menu uses "ltr" CSS direction
+      When the FAB menu's surrounding direction is "rtl"
+      Then the FAB menu actions align with the trigger in "rtl"
+      And the FAB menu uses "rtl" CSS direction
+
     Scenario: A raised FAB menu scrolls below the trigger without blocking the page
       Given a scrollable FAB menu above a page action
       When the FAB menu renders

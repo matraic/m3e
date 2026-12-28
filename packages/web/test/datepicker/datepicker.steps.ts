@@ -144,6 +144,21 @@ Then("the datepicker aligns with the {string} edge of its trigger", async ({ dat
     })
     .toBeLessThan(3);
 });
+When("the datepicker uses left-to-right CSS direction", async ({ datepicker }) =>
+  datepicker.picker.evaluate((element) => {
+    element.style.direction = "ltr";
+  }),
+);
+Then("the datepicker retains its left-to-right CSS direction", async ({ datepicker }) =>
+  expect.poll(() => datepicker.picker.evaluate((element) => element.style.direction)).toBe("ltr"),
+);
+
+Given("a left-to-right modal datepicker on a right-to-left page", async ({ render }) =>
+  render('<m3e-datepicker dir="ltr" variant="modal" start-at="2026-01-15"></m3e-datepicker>', "rtl"),
+);
+Then("the datepicker uses {string} CSS direction", async ({ datepicker }, direction: string) =>
+  expect(datepicker.picker).toHaveCSS("direction", direction),
+);
 
 Given("a datepicker with date {string} starting at {string}", ({ datepicker }, date: string, start: string) => {
   datepicker.attributes = `date="${date}" start-at="${start}"`;

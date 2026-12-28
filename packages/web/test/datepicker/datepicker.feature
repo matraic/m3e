@@ -70,6 +70,24 @@ Feature: Datepicker
       When the datepicker's surrounding direction is "ltr"
       Then the datepicker aligns with the "left" edge of its trigger
 
+    Scenario: A docked datepicker positions using its resolved direction
+      Given a datepicker starting at "2026-01-15"
+      When the datepicker renders
+      And the datepicker trigger is centered for positioning
+      And the datepicker uses left-to-right CSS direction
+      And the datepicker's surrounding direction is "rtl"
+      And the application opens the datepicker
+      Then the datepicker aligns with the "right" edge of its trigger
+      When the datepicker's surrounding direction is "ltr"
+      Then the datepicker aligns with the "left" edge of its trigger
+      When the datepicker's surrounding direction is "rtl"
+      Then the datepicker aligns with the "right" edge of its trigger
+      And the datepicker retains its left-to-right CSS direction
+
+    Scenario: A modal datepicker starts with its explicit direction
+      Given a left-to-right modal datepicker on a right-to-left page
+      Then the datepicker uses "ltr" CSS direction
+
     Scenario: Confirming commits a pending date and emits change
       Given a datepicker with date "2026-01-15" starting at "2026-01-15"
       When the datepicker renders

@@ -380,6 +380,8 @@ export class M3eBadgeElement extends ReconnectedCallback(HtmlFor(SupportsDirecti
     const outer = this.shadowRoot?.querySelector<HTMLElement>(".outer");
     if (!outer) return;
 
+    // Floating UI reads the wrapper's CSS direction for logical start/end placement.
+    outer.style.direction = this[directionality].direction;
     let position: AnchorPosition = "top-end";
     switch (this.position) {
       case "above":

@@ -323,6 +323,15 @@ Then("the FAB menu actions align with the trigger in {string}", async ({ fabMenu
     })
     .toBeLessThan(2);
 });
+When("the FAB menu inherits left-to-right CSS direction", async ({ fabMenu }) =>
+  fabMenu.menu.evaluate((element) => {
+    if (!element.parentElement) throw new Error("FAB menu direction scope is missing.");
+    element.parentElement.style.direction = "ltr";
+  }),
+);
+Then("the FAB menu uses {string} CSS direction", async ({ fabMenu }, direction: string) =>
+  expect(fabMenu.menu).toHaveCSS("direction", direction),
+);
 
 Given("a scrollable FAB menu above a page action", ({ fabMenu }) => {
   fabMenu.viewport = { width: 390, height: 600 };

@@ -255,6 +255,7 @@ export class M3eDatepickerElement extends HtmlFor(
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
+      direction: var(--_datepicker-direction, inherit);
       flex-direction: column;
       margin: unset;
       border: unset;
@@ -734,6 +735,8 @@ export class M3eDatepickerElement extends HtmlFor(
   constructor() {
     super();
     this.#directionality.observe(() => {
+      // Match logical CSS layout to positioning while allowing explicit host styles.
+      this.style.setProperty("--_datepicker-direction", this.#directionality.direction);
       void this.#anchorCleanup?.update();
     });
   }
@@ -741,6 +744,7 @@ export class M3eDatepickerElement extends HtmlFor(
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
+    this.style.setProperty("--_datepicker-direction", this.#directionality.direction);
 
     this.setAttribute("popover", "manual");
     this.addEventListener("toggle", this.#toggleHandler);
@@ -1109,6 +1113,7 @@ export class M3eDatepickerElement extends HtmlFor(
         this.#anchor ?? this.#trigger,
         {
           position: "bottom-start",
+          direction: () => this.#directionality.direction,
           inline: true,
           flip: true,
           shift: "both",

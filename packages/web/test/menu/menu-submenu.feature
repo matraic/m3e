@@ -54,6 +54,21 @@ Feature: Menu submenus
       When the menu hierarchy's surrounding direction is "ltr"
       Then the root menu aligns with the "left" edge of its trigger
 
+    Scenario: A root menu positions using its resolved direction
+
+      Given a menu with a Fruits submenu
+      When the submenu fixture renders
+      And the root menu trigger is centered for positioning
+      And the root menu uses left-to-right CSS direction
+      And the menu hierarchy's surrounding direction is "rtl"
+      And the user opens the root menu
+      Then the root menu aligns with the "right" edge of its trigger
+      When the menu hierarchy's surrounding direction is "ltr"
+      Then the root menu aligns with the "left" edge of its trigger
+      When the menu hierarchy's surrounding direction is "rtl"
+      Then the root menu aligns with the "right" edge of its trigger
+      And the root menu retains its left-to-right CSS direction
+
     Scenario: A menu follows a direction change while opening
 
       Given a menu with a Fruits submenu

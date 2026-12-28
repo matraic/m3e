@@ -282,6 +282,7 @@ export class M3eTimepickerElement extends HtmlFor(
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
+      direction: var(--_timepicker-direction, inherit);
       flex-direction: column;
       margin: unset;
       border: unset;
@@ -678,6 +679,8 @@ export class M3eTimepickerElement extends HtmlFor(
   constructor() {
     super();
     this.#directionality.observe(() => {
+      // Match logical CSS layout to positioning while allowing explicit host styles.
+      this.style.setProperty("--_timepicker-direction", this.#directionality.direction);
       void this.#anchorCleanup?.update();
     });
   }
@@ -685,6 +688,7 @@ export class M3eTimepickerElement extends HtmlFor(
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
+    this.style.setProperty("--_timepicker-direction", this.#directionality.direction);
 
     this.#applyMode();
     this.setAttribute("popover", "manual");
@@ -1085,6 +1089,7 @@ export class M3eTimepickerElement extends HtmlFor(
         this.#anchor ?? this.#trigger,
         {
           position: "bottom-start",
+          direction: () => this.#directionality.direction,
           inline: true,
           flip: true,
           shift: "both",

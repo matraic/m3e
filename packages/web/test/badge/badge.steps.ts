@@ -68,6 +68,14 @@ Given("a badge attached to its target with position {string}", ({ badge }, posit
 When("the badge's surrounding direction is {string}", async ({ badge }, direction: string) =>
   setSurroundingDirection(badge.badge, direction),
 );
+When("the badge uses left-to-right CSS direction", async ({ badge }) =>
+  badge.badge.evaluate((element) => {
+    element.style.direction = "ltr";
+  }),
+);
+Then("the badge surface uses {string} direction", async ({ badge }, direction: string) =>
+  expect(badge.surface).toHaveCSS("direction", direction),
+);
 
 Given("a badge with position {string}", ({ badge }, position: string) => {
   badge.options.position = position;

@@ -58,6 +58,20 @@ Feature: Timepicker
       When the timepicker's surrounding direction is "ltr"
       Then the timepicker aligns with the "left" edge of its trigger
 
+    Scenario: A docked timepicker positions using its resolved direction
+      Given a standard timepicker
+      When the timepicker renders
+      And the timepicker trigger is centered for positioning
+      And the timepicker uses left-to-right CSS direction
+      And the timepicker's surrounding direction is "rtl"
+      And the application opens the timepicker
+      Then the timepicker aligns with the "right" edge of its trigger
+      When the timepicker's surrounding direction is "ltr"
+      Then the timepicker aligns with the "left" edge of its trigger
+      When the timepicker's surrounding direction is "rtl"
+      Then the timepicker aligns with the "right" edge of its trigger
+      And the timepicker retains its left-to-right CSS direction
+
     Scenario: Input fields have accessible names, values, and ranges
       Given a standard timepicker
       When the timepicker renders

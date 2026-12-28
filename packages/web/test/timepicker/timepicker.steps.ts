@@ -124,6 +124,14 @@ Then("the timepicker aligns with the {string} edge of its trigger", async ({ tim
     })
     .toBeLessThan(3);
 });
+When("the timepicker uses left-to-right CSS direction", async ({ timepicker }) =>
+  timepicker.picker.evaluate((element) => {
+    element.style.direction = "ltr";
+  }),
+);
+Then("the timepicker retains its left-to-right CSS direction", async ({ timepicker }) =>
+  expect.poll(() => timepicker.picker.evaluate((element) => element.style.direction)).toBe("ltr"),
+);
 Then(
   "timepicker field {string} has spinbutton range {string} to {string}",
   async ({ page }, name: string, min: string, max: string) => {

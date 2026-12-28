@@ -52,6 +52,7 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
   static override styles: CSSResultGroup = css`
     :host {
       position: absolute;
+      direction: var(--_floating-panel-direction, inherit);
       flex-direction: column;
       padding: unset;
       margin: unset;
@@ -221,6 +222,8 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
   constructor() {
     super();
     this.#directionality.observe(() => {
+      // Keep inherited CSS layout aligned with positioning without overriding host styles.
+      this.style.setProperty("--_floating-panel-direction", this.#directionality.direction);
       void this.#anchorCleanup?.update();
     });
   }
@@ -238,6 +241,7 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
+    this.style.setProperty("--_floating-panel-direction", this.#directionality.direction);
 
     this.setAttribute("popover", "manual");
     this.addEventListener("toggle", this.#toggleHandler);
@@ -279,6 +283,7 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
       this.#anchor,
       {
         position: "bottom-start",
+        direction: () => this.#directionality.direction,
         inline: true,
         flip: true,
         offset: this.anchorOffset > 0 ? this.anchorOffset : undefined,

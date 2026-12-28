@@ -78,6 +78,14 @@ Then("the root menu aligns with the {string} edge of its trigger", async ({ menu
     );
   }).toBeLessThan(3);
 });
+When("the root menu uses left-to-right CSS direction", async ({ menu }) =>
+  menu.menu.evaluate((element) => {
+    element.style.direction = "ltr";
+  }),
+);
+Then("the root menu retains its left-to-right CSS direction", async ({ menu }) =>
+  expect.poll(() => menu.menu.evaluate((element) => element.style.direction)).toBe("ltr"),
+);
 When("the application changes the menu direction to {string} while opening it", async ({ menu }, direction: string) =>
   menu.menu.evaluate(async (element: M3eMenuElement, direction) => {
     const trigger = document.querySelector<HTMLElement>("#trigger")!;

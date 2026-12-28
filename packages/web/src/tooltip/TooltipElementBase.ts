@@ -228,6 +228,8 @@ export abstract class TooltipElementBase extends HtmlFor(ReconnectedCallback(Att
     const version = ++this.#positionVersion;
     this.#anchorCleanup?.();
     this.#anchorCleanup = undefined;
+    // Floating UI reads the popover's CSS direction for logical start/end placement.
+    this._base.style.direction = this._directionality.direction;
     const position = this._anchorPosition;
     const oppositeSide = position === "left" ? "right" : position === "right" ? "left" : undefined;
     const cleanup = await positionAnchor(

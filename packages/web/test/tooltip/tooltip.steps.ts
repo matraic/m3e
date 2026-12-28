@@ -136,6 +136,38 @@ Then("the tooltip appears to the {string} of its control", async ({ tooltip }, s
     .toBe(true);
 });
 
+Given("a rich tooltip positioned {string}", ({ tooltip }, position: string) => {
+  tooltip.html = tooltip.markup("rich", `position="${position}"`);
+});
+When("the tooltip uses automatic direction with language {string}", async ({ tooltip }, language: string) => {
+  await setSurroundingDirection(tooltip.tooltip, "ltr");
+  await tooltip.tooltip.evaluate((element, language) => {
+    if (!element.parentElement) throw new Error("Tooltip direction scope is missing.");
+    element.parentElement.dir = "auto";
+    element.parentElement.lang = language;
+  }, language);
+});
+Then("the tooltip aligns with the {string} edge of its control", async ({ tooltip }, edge: string) => {
+  if (edge !== "left" && edge !== "right") throw new Error(`Unknown edge: ${edge}`);
+  await expect
+    .poll(async () => {
+      const popover = await tooltip.tooltip.locator(".base").boundingBox();
+      const control = await tooltip.control.boundingBox();
+      if (!popover || !control) throw new Error("Missing tooltip or control bounds");
+      return Math.abs(
+        (edge === "left" ? popover.x : popover.x + popover.width) -
+          (edge === "left" ? control.x : control.x + control.width),
+      );
+    })
+    .toBeLessThan(3);
+});
+When("the tooltip's surrounding language is {string}", async ({ tooltip }, language: string) =>
+  tooltip.tooltip.evaluate((element, language) => {
+    if (!element.parentElement) throw new Error("Tooltip direction scope is missing.");
+    element.parentElement.lang = language;
+  }, language),
+);
+
 Given("a non-interactive rich tooltip", ({ tooltip }) => {
   tooltip.html = tooltip.markup("rich", "", "Plain text");
 });

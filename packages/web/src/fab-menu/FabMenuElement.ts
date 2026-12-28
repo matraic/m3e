@@ -157,6 +157,7 @@ export class M3eFabMenuElement extends SuppressInitialAnimation(AttachInternals(
     :host {
       contain: layout style;
       position: absolute;
+      direction: var(--_fab-menu-direction, inherit);
       flex-direction: column;
       row-gap: var(--m3e-fab-menu-spacing, ${DesignToken.measurement.space50});
       padding: unset;
@@ -395,6 +396,8 @@ export class M3eFabMenuElement extends SuppressInitialAnimation(AttachInternals(
   constructor() {
     super();
     this.#directionality.observe(() => {
+      // Match logical CSS layout to positioning while allowing explicit host styles.
+      this.style.setProperty("--_fab-menu-direction", this.#directionality.direction);
       void this.#anchoringCleanup?.update();
     });
   }
@@ -429,6 +432,7 @@ export class M3eFabMenuElement extends SuppressInitialAnimation(AttachInternals(
       trigger,
       {
         position: "top-end",
+        direction: () => this.#directionality.direction,
         inline: true,
         shift: "main",
 
@@ -582,6 +586,7 @@ export class M3eFabMenuElement extends SuppressInitialAnimation(AttachInternals(
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
+    this.style.setProperty("--_fab-menu-direction", this.#directionality.direction);
 
     this.#applyVariant();
     this.tabIndex = -1;

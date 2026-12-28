@@ -16,4 +16,7 @@ export interface AnchorOptions {
 
   /** The logical margin, in pixels, between element and its anchor. */
   offset?: number;
+
+  /** Callback used for logical placement, including when it changes while anchored. */
+  direction?: () => "ltr" | "rtl";
 }

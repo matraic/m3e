@@ -252,6 +252,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
   static override styles: CSSResultGroup = css`
     :host {
       position: absolute;
+      direction: var(--_menu-direction, inherit);
       padding: unset;
       margin: unset;
       border: unset;
@@ -570,6 +571,8 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
     super();
 
     this.#directionality.observe(() => {
+      // Match logical CSS layout to positioning while allowing explicit host styles.
+      this.style.setProperty("--_menu-direction", this.#directionality.direction);
       if (this.#trigger) void this.#positionMenu(this.#trigger);
     });
     new MutationController(this, {
@@ -594,6 +597,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
   /** @inheritdoc */
   override connectedCallback(): void {
     super.connectedCallback();
+    this.style.setProperty("--_menu-direction", this.#directionality.direction);
 
     this.#applyVariant();
     this.#applyPosition();
@@ -691,6 +695,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
             : positionX === "before"
               ? "bottom-end"
               : "bottom-start",
+        direction: () => this.#directionality.direction,
         inline: true,
         flip: true,
         shift: "main",

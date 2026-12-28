@@ -58,10 +58,16 @@ export async function positionAnchor(
       middleware.push(offset(options.offset));
     }
 
+    const direction = options.direction;
     const result = await computePosition(anchor, target, {
       placement: options.position,
       middleware: middleware,
-      platform: { ...platform, getOffsetParent: (x) => platform.getOffsetParent(x, offsetParent) },
+      platform: {
+        ...platform,
+        getOffsetParent: (x) => platform.getOffsetParent(x, offsetParent),
+        // Use the host's resolved direction without overwriting application styles on the target.
+        ...(direction ? { isRTL: () => direction() === "rtl" } : {}),
+      },
     });
 
     const { x, y, placement } = result;
