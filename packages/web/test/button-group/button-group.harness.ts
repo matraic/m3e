@@ -2,6 +2,17 @@ import type { Page } from "@playwright/test";
 
 type ArmedButton = HTMLElement & { widthTransition?: Promise<void> };
 
+type InterruptedPress = {
+  maxLabelOverflow: number;
+  widthDeviation: number;
+  retainedPressState: boolean;
+};
+
+type InterruptedButton = HTMLElement & {
+  interruptedPress?: Promise<InterruptedPress>;
+  startInterruptedPress?: () => void;
+};
+
 type MotionTimings = {
   spring: [string, string];
   buttons: [string, string][];
@@ -45,6 +56,8 @@ export class ButtonGroupHarness {
   connectedWidthChange?: number;
   quickPressDeviation?: number;
   reducedMotionResult?: { pressedWidth: number; restWidth: number; animations: number };
+  interruptedPress?: InterruptedPress;
+  unrelatedKeyResult?: { heldGrowth: number; widthDeviation: number };
 
   constructor(
     private readonly page: Page,
@@ -336,6 +349,120 @@ export class ButtonGroupHarness {
         ),
       rest,
     );
+  }
+
+  async measureInterruptedPress(state: string, duration: number, activation: string): Promise<InterruptedPress> {
+    if (!["disabled", "disabled-interactive", "loading"].includes(state)) {
+      throw new Error(`Unknown interruption state: ${state}`);
+    }
+    if (!["pointer", "keyboard", "held-pointer", "held-keyboard", "held-keyboard-long"].includes(activation)) {
+      throw new Error(`Unknown activation: ${activation}`);
+    }
+
+    await this.page.waitForFunction(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>("m3e-button-group > m3e-button, m3e-button-group > m3e-icon-button"),
+      ].every((button) => button.style.getPropertyValue("--_button-width")),
+    );
+    const action = this.page.locator("#action");
+    await action.evaluate(
+      (button: InterruptedButton, { state, duration, activation }) => {
+        const buttons = [
+          ...document.querySelectorAll<HTMLElement>(
+            "m3e-button-group > m3e-button, m3e-button-group > m3e-icon-button",
+          ),
+        ];
+        const restWidths = buttons.map((item) => item.getBoundingClientRect().width);
+        button.interruptedPress = new Promise((resolve) => {
+          const interrupt = () => {
+            button.setAttribute(state, "");
+            setTimeout(() => button.removeAttribute(state), duration);
+            let start: number | undefined;
+            let maxLabelOverflow = 0;
+            const sample = (time: number) => {
+              start ??= time;
+              for (const item of buttons) {
+                const label = item.shadowRoot?.querySelector<HTMLElement>(".label");
+                if (label) maxLabelOverflow = Math.max(maxLabelOverflow, label.scrollWidth - label.clientWidth);
+              }
+              if (time - start < 1800) {
+                requestAnimationFrame(sample);
+              } else {
+                resolve({
+                  maxLabelOverflow,
+                  widthDeviation: Math.max(
+                    ...buttons.map((item, index) => Math.abs(item.getBoundingClientRect().width - restWidths[index])),
+                  ),
+                  retainedPressState:
+                    buttons.some((item) =>
+                      item.matches(
+                        ":state(--pressed), :state(--group-pressed), :state(--adjacent-pressed), :state(--no-resize)",
+                      ),
+                    ) || !!document.querySelector("m3e-button-group")?.shadowRoot?.querySelector(".base.pressed"),
+                });
+              }
+            };
+            requestAnimationFrame(sample);
+          };
+          if (activation.startsWith("held-")) {
+            button.startInterruptedPress = interrupt;
+          } else {
+            button.addEventListener("click", interrupt, { once: true });
+          }
+        });
+      },
+      { state, duration, activation },
+    );
+
+    if (activation === "pointer") {
+      await action.click();
+    } else if (activation === "keyboard") {
+      await action.focus();
+      await this.page.keyboard.press("Space");
+    } else {
+      if (activation === "held-pointer") {
+        await action.hover();
+        await this.page.mouse.down();
+      } else {
+        await action.focus();
+        await this.page.keyboard.down("Space");
+      }
+      await action.evaluate((button: InterruptedButton) => {
+        if (!button.startInterruptedPress) throw new Error("Interrupted press was not armed.");
+        button.startInterruptedPress();
+      });
+      await this.page.waitForTimeout(activation === "held-keyboard-long" ? 350 : 100);
+      if (activation === "held-pointer") await this.page.mouse.up();
+      else await this.page.keyboard.up("Space");
+    }
+    const result = await action.evaluate((button: InterruptedButton) => button.interruptedPress);
+    if (!result) throw new Error("Interrupted press was not recorded.");
+    return result;
+  }
+
+  async measureUnrelatedKeyRelease(): Promise<{ heldGrowth: number; widthDeviation: number }> {
+    await this.page.waitForFunction(() =>
+      [...document.querySelectorAll<HTMLElement>("m3e-button-group > m3e-button")].every((button) =>
+        button.style.getPropertyValue("--_button-width"),
+      ),
+    );
+    const buttons = this.page.locator("m3e-button-group > m3e-button");
+    const rest = await buttons.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().width));
+    const save = this.button("Save");
+    await save.focus();
+    await this.page.keyboard.down("Space");
+    await this.page.waitForTimeout(300);
+    await this.page.keyboard.press("a");
+    await this.page.waitForTimeout(400);
+    const heldGrowth = (await save.boundingBox())!.width - rest[0];
+    await this.page.keyboard.up("Space");
+    await this.page.waitForTimeout(1200);
+    const widthDeviation = await buttons.evaluateAll(
+      (items, restWidths) =>
+        Math.max(...items.map((item, index) => Math.abs(item.getBoundingClientRect().width - restWidths[index]))),
+      rest,
+    );
+    return { heldGrowth, widthDeviation };
   }
 
   async pressWithReducedMotion(): Promise<{ pressedWidth: number; restWidth: number; animations: number }> {

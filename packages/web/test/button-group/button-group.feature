@@ -162,6 +162,43 @@ Feature: Button group
       And the user presses the buttons in quick succession
       Then every button returns to its resting width
 
+    Scenario Outline: Interrupting a press preserves labels and restores the group
+      Given a standard group with a "<kind>" action using "<motion>" motion
+      When the group renders
+      And the action becomes "<state>" for <duration> milliseconds on "<activation>" activation
+      Then no group button label is clipped during the interrupted press
+      And the interrupted group returns to its resting layout
+
+      Examples:
+        | kind | motion     | state                | duration | activation         |
+        | text | standard   | disabled             | 50       | pointer            |
+        | text | standard   | disabled             | 400      | pointer            |
+        | text | standard   | disabled-interactive | 50       | pointer            |
+        | text | standard   | disabled-interactive | 400      | pointer            |
+        | text | standard   | loading              | 50       | pointer            |
+        | text | standard   | loading              | 400      | pointer            |
+        | icon | standard   | disabled             | 400      | pointer            |
+        | icon | standard   | disabled-interactive | 400      | pointer            |
+        | icon | standard   | loading              | 400      | pointer            |
+        | text | standard   | disabled             | 400      | keyboard           |
+        | text | standard   | loading              | 400      | keyboard           |
+        | text | expressive | disabled             | 400      | pointer            |
+        | text | expressive | loading              | 50       | pointer            |
+        | text | reduced    | disabled             | 400      | pointer            |
+        | text | standard   | disabled             | 400      | held-keyboard      |
+        | text | standard   | disabled-interactive | 400      | held-keyboard      |
+        | text | standard   | loading              | 400      | held-keyboard      |
+        | icon | standard   | disabled             | 400      | held-keyboard      |
+        | text | standard   | loading              | 400      | held-pointer       |
+        | text | standard   | loading              | 800      | held-keyboard-long |
+
+    Scenario: Releasing another key does not end a held Space press
+      Given a standard group with Save and Cancel buttons
+      When the group renders
+      And the user holds Space on Save and releases another key
+      Then Save stays expanded until Space is released
+      And the buttons return to their resting widths
+
     Scenario: Reduced motion resizes pressed buttons without transitions
       Given reduced motion is preferred
       And a standard group with One and Two buttons

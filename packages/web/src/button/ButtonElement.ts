@@ -1,5 +1,6 @@
 import { CSSResultGroup, html, LitElement, nothing, PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
+import { ifDefined } from "lit/directives/if-defined.js";
 
 import {
   renderPseudoLink,
@@ -627,13 +628,11 @@ export class M3eButtonElement extends KeyboardClick(
       isPressedKey: (key) => key === " ",
       minPressedDuration: 225,
       callback: (pressed) => {
-        if (!this.disabled && !this.disabledInteractive && !this.loading) {
-          if (pressed) {
-            this.#updateButtonShape();
-            this.#handlePressedChange(true);
-          } else {
-            this.#handlePressedChange(false);
-          }
+        if (pressed && !this.disabled && !this.disabledInteractive && !this.loading) {
+          this.#updateButtonShape();
+          this.#handlePressedChange(true);
+        } else if (!pressed && (hasCustomState(this, "--pressed") || hasCustomState(this, "--group-pressed"))) {
+          this.#handlePressedChange(false);
         }
       },
     });
@@ -732,7 +731,7 @@ export class M3eButtonElement extends KeyboardClick(
         </span>
         <div class="label">
           ${centered
-            ? html`<span aria-hidden=${this._hasLoadingLabel ? "true" : nothing}>${label}</span>
+            ? html`<span aria-hidden=${ifDefined(this._hasLoadingLabel ? "true" : undefined)}>${label}</span>
                 <span class="centered-loading-label">
                   <slot name="loading-label" @slotchange=${this.#handleLoadingLabelSlotChange}></slot>
                 </span>`
@@ -764,7 +763,9 @@ export class M3eButtonElement extends KeyboardClick(
   override disconnectedCallback(): void {
     super.disconnectedCallback();
 
-    ["--pressed", "--resting", "--grouped", "--connected"].forEach((x) => deleteCustomState(this, x));
+    ["--pressed", "--resting", "--grouped", "--connected", "--group-pressed"].forEach((x) =>
+      deleteCustomState(this, x),
+    );
     this._base?.style.removeProperty("--_button-shape");
     this.style.removeProperty("--_button-width");
     this.style.removeProperty("--_adjacent-shrink");
@@ -969,6 +970,7 @@ export class M3eButtonElement extends KeyboardClick(
       const index = buttons.indexOf(this);
 
       if (pressed) {
+        addCustomState(this, "--group-pressed");
         const multiplier = parseFloat(
           getComputedStyle(this).getPropertyValue("--m3e-standard-button-group-width-multiplier") || "0.15",
         );
@@ -1035,8 +1037,10 @@ export class M3eButtonElement extends KeyboardClick(
       }
     }
 
-    setCustomState(this, "--pressed", pressed);
-    setCustomState(this, "--resting", !pressed);
+    if (!pressed) deleteCustomState(this, "--group-pressed");
+    const interactive = !this.disabled && !this.disabledInteractive && !this.loading;
+    setCustomState(this, "--pressed", pressed && interactive);
+    setCustomState(this, "--resting", !pressed && interactive);
   }
 
   /** @private */

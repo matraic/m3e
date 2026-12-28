@@ -504,13 +504,11 @@ export class M3eIconButtonElement extends KeyboardClick(
       isPressedKey: (key) => key === " ",
       minPressedDuration: 225,
       callback: (pressed) => {
-        if (!this.disabled && !this.disabledInteractive && !this.loading) {
-          if (pressed) {
-            this.#updateButtonShape();
-            this.#handlePressedChange(true);
-          } else {
-            this.#handlePressedChange(false);
-          }
+        if (pressed && !this.disabled && !this.disabledInteractive && !this.loading) {
+          this.#updateButtonShape();
+          this.#handlePressedChange(true);
+        } else if (!pressed && (hasCustomState(this, "--pressed") || hasCustomState(this, "--group-pressed"))) {
+          this.#handlePressedChange(false);
         }
       },
     });
@@ -624,7 +622,9 @@ export class M3eIconButtonElement extends KeyboardClick(
   override disconnectedCallback(): void {
     super.disconnectedCallback();
 
-    ["--pressed", "--resting", "--grouped", "--connected"].forEach((x) => deleteCustomState(this, x));
+    ["--pressed", "--resting", "--grouped", "--connected", "--group-pressed"].forEach((x) =>
+      deleteCustomState(this, x),
+    );
     this._base?.style.removeProperty("--_button-shape");
     this.style.removeProperty("--_button-width");
     this.style.removeProperty("--_adjacent-shrink");
@@ -781,6 +781,7 @@ export class M3eIconButtonElement extends KeyboardClick(
       const index = buttons.indexOf(this);
 
       if (pressed) {
+        addCustomState(this, "--group-pressed");
         const multiplier = parseFloat(
           getComputedStyle(this).getPropertyValue("--m3e-standard-button-group-width-multiplier") || "0.15",
         );
@@ -847,8 +848,10 @@ export class M3eIconButtonElement extends KeyboardClick(
       }
     }
 
-    setCustomState(this, "--pressed", pressed);
-    setCustomState(this, "--resting", !pressed);
+    if (!pressed) deleteCustomState(this, "--group-pressed");
+    const interactive = !this.disabled && !this.disabledInteractive && !this.loading;
+    setCustomState(this, "--pressed", pressed && interactive);
+    setCustomState(this, "--resting", !pressed && interactive);
   }
 
   /** @private */

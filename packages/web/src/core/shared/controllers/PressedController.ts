@@ -41,6 +41,7 @@ export class PressedController extends MonitorControllerBase {
   /** @private */ readonly #filter?: PressedControllerFilterCallback;
   /** @private */ readonly #isPressedKey?: (key: string) => boolean;
   /** @private */ readonly #pressedTargets = new Map<HTMLElement, number>();
+  /** @private */ readonly #pressedKeys = new Map<HTMLElement, string>();
   /** @private */ readonly #releaseTimeouts = new Map<HTMLElement, number>();
   /** @private */ readonly #minPressedDuration: number;
 
@@ -70,6 +71,9 @@ export class PressedController extends MonitorControllerBase {
     document.addEventListener("pointerup", this.#pointerUpHandler, { capture: this.#capture });
     document.addEventListener("touchend", this.#touchEndHandler, { capture: this.#capture });
     document.addEventListener("touchcancel", this.#touchEndHandler, { capture: this.#capture });
+    if (this.#isPressedKey) {
+      document.addEventListener("keyup", this.#keyUpHandler, true);
+    }
 
     super.hostConnected();
   }
@@ -79,6 +83,9 @@ export class PressedController extends MonitorControllerBase {
     document.removeEventListener("pointerup", this.#pointerUpHandler, { capture: this.#capture });
     document.removeEventListener("touchend", this.#touchEndHandler, { capture: this.#capture });
     document.removeEventListener("touchcancel", this.#touchEndHandler, { capture: this.#capture });
+    if (this.#isPressedKey) {
+      document.removeEventListener("keyup", this.#keyUpHandler, true);
+    }
 
     super.hostDisconnected();
     for (const id of this.#releaseTimeouts.values()) {
@@ -86,6 +93,7 @@ export class PressedController extends MonitorControllerBase {
     }
     this.#releaseTimeouts.clear();
     this.#pressedTargets.clear();
+    this.#pressedKeys.clear();
   }
 
   /** @inheritdoc */
@@ -94,7 +102,6 @@ export class PressedController extends MonitorControllerBase {
 
     if (this.#isPressedKey) {
       target.addEventListener("keydown", this.#keyDownHandler, { capture: this.#capture });
-      target.addEventListener("keyup", this.#keyUpHandler, { capture: this.#capture });
     }
   }
 
@@ -104,11 +111,11 @@ export class PressedController extends MonitorControllerBase {
 
     if (this.#isPressedKey) {
       target.removeEventListener("keydown", this.#keyDownHandler, { capture: this.#capture });
-      target.removeEventListener("keyup", this.#keyUpHandler, { capture: this.#capture });
     }
 
     this.#clearReleaseTimeout(target);
     this.#pressedTargets.delete(target);
+    this.#pressedKeys.delete(target);
   }
 
   /** @private */
@@ -119,6 +126,7 @@ export class PressedController extends MonitorControllerBase {
     for (const target of e.composedPath()) {
       if (target instanceof HTMLElement && this.isObserving(target)) {
         this.#clearReleaseTimeout(target);
+        this.#pressedKeys.delete(target);
         this.#pressedTargets.set(target, performance.now());
         this.#callback(true, { x: e.x, y: e.y }, target);
         break;
@@ -150,6 +158,7 @@ export class PressedController extends MonitorControllerBase {
 
       if (!e.repeat) {
         this.#clearReleaseTimeout(target);
+        this.#pressedKeys.set(target, e.key);
         this.#pressedTargets.set(target, performance.now());
         const bounds = target.getBoundingClientRect();
         this.#callback(true, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }, target);
@@ -159,10 +168,11 @@ export class PressedController extends MonitorControllerBase {
 
   /** @private */
   #handleKeyUp(e: KeyboardEvent): void {
-    if (e.target !== e.currentTarget) return;
-    const target = e.currentTarget as HTMLElement;
-
-    if (this.#pressedTargets.has(target) && this.#isPressedKey?.(e.key)) {
+    // Keyup may target another element after focus changes or be suppressed by a disabled target.
+    for (const [target, key] of this.#pressedKeys) {
+      if (key !== e.key) continue;
+      this.#pressedKeys.delete(target);
+      if (!this.#pressedTargets.has(target)) continue;
       this.#clearReleaseTimeout(target);
       const remainingTime = this.#minPressedDuration - (performance.now() - this.#pressedTargets.get(target)!);
       const bounds = target.getBoundingClientRect();
@@ -192,12 +202,14 @@ export class PressedController extends MonitorControllerBase {
           target[0],
           setTimeout(() => {
             this.#pressedTargets.delete(target[0]);
+            this.#pressedKeys.delete(target[0]);
             this.#releaseTimeouts.delete(target[0]);
             this.#callback(false, { x, y }, target[0]);
           }, remainingTime),
         );
       } else {
         this.#pressedTargets.delete(target[0]);
+        this.#pressedKeys.delete(target[0]);
         this.#callback(false, { x, y }, target[0]);
       }
     }

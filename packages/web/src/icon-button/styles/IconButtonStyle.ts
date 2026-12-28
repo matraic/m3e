@@ -148,23 +148,30 @@ export const IconButtonStyle: CSSResultGroup = css`
   }
   :host(
     :is(:state(--grouped), :--grouped):not(:is(:state(--connected), :--connected)):not(
-        :is(:state(--pressed), :--pressed, :state(--adjacent-pressed), :--adjacent-pressed)
+        :is(
+          :state(--pressed),
+          :--pressed,
+          :state(--group-pressed),
+          :--group-pressed,
+          :state(--adjacent-pressed),
+          :--adjacent-pressed
+        )
       )
   ) {
     width: var(--_button-width);
   }
   :host(
     :is(:state(--grouped), :--grouped):not(:is(:state(--connected), :--connected)):not(
-        :is(:state(--pressed), :--pressed)
+        :is(:state(--pressed), :--pressed, :state(--group-pressed), :--group-pressed)
       ):is(:state(--adjacent-pressed), :--adjacent-pressed)
   ) {
     width: calc(var(--_button-width) - var(--_adjacent-shrink, 0px));
   }
   :host(
     :is(:state(--grouped), :--grouped):not(:is(:state(--connected), :--connected)):is(
-        :state(--pressed),
-        :--pressed
-      ):not(:is([disabled-interactive], [loading])):not(:disabled)
+        :state(--group-pressed),
+        :--group-pressed
+      )
   ) {
     width: calc(var(--_button-width) + var(--_pressed-growth, 0px));
   }

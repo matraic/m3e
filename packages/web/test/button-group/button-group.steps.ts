@@ -326,6 +326,51 @@ Then("every button returns to its resting width", async ({ buttonGroup }) => {
   expect(buttonGroup.quickPressDeviation).toBeLessThan(0.5);
 });
 
+Given(
+  "a standard group with a {string} action using {string} motion",
+  ({ buttonGroup }, kind: string, motion: string) => {
+    const action =
+      kind === "text"
+        ? '<m3e-button id="action" variant="filled">Save</m3e-button>'
+        : kind === "icon"
+          ? '<m3e-icon-button id="action" aria-label="Save"><m3e-icon name="save"></m3e-icon></m3e-icon-button>'
+          : undefined;
+    if (!action || !["standard", "expressive", "reduced"].includes(motion)) {
+      throw new Error(`Unknown action or motion: ${kind}, ${motion}`);
+    }
+    const group = `<m3e-button-group><m3e-button variant="outlined">Cancel</m3e-button>${action}</m3e-button-group>`;
+    buttonGroup.markup = motion === "expressive" ? `<m3e-theme motion="expressive">${group}</m3e-theme>` : group;
+    if (motion === "reduced") buttonGroup.motion = "reduced";
+  },
+);
+When(
+  "the action becomes {string} for {int} milliseconds on {string} activation",
+  async ({ buttonGroup }, state: string, duration: number, activation: string) => {
+    buttonGroup.interruptedPress = await buttonGroup.measureInterruptedPress(state, duration, activation);
+  },
+);
+Then("no group button label is clipped during the interrupted press", ({ buttonGroup }) => {
+  if (!buttonGroup.interruptedPress) throw new Error("Interrupted press was not measured.");
+  expect(buttonGroup.interruptedPress.maxLabelOverflow).toBeLessThanOrEqual(1);
+});
+Then("the interrupted group returns to its resting layout", ({ buttonGroup }) => {
+  if (!buttonGroup.interruptedPress) throw new Error("Interrupted press was not measured.");
+  expect(buttonGroup.interruptedPress.widthDeviation).toBeLessThan(0.5);
+  expect(buttonGroup.interruptedPress.retainedPressState).toBe(false);
+});
+
+When("the user holds Space on Save and releases another key", async ({ buttonGroup }) => {
+  buttonGroup.unrelatedKeyResult = await buttonGroup.measureUnrelatedKeyRelease();
+});
+Then("Save stays expanded until Space is released", ({ buttonGroup }) => {
+  if (!buttonGroup.unrelatedKeyResult) throw new Error("Held Space press was not measured.");
+  expect(buttonGroup.unrelatedKeyResult.heldGrowth).toBeGreaterThan(1);
+});
+Then("the buttons return to their resting widths", ({ buttonGroup }) => {
+  if (!buttonGroup.unrelatedKeyResult) throw new Error("Held Space press was not measured.");
+  expect(buttonGroup.unrelatedKeyResult.widthDeviation).toBeLessThan(0.5);
+});
+
 Given("reduced motion is preferred", ({ buttonGroup }) => {
   buttonGroup.motion = "reduced";
 });
