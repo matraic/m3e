@@ -66,6 +66,7 @@ Feature: Drawer container
       Then the start drawer uses "push" mode
       And the start drawer is closed
       And the drawer container dispatches 1 change event
+      And the drawer change reports the start drawer closed and the end drawer closed
       When the application opens the start drawer
       And the drawer viewport is 599 pixels wide
       Then the start drawer uses "over" mode
@@ -111,10 +112,12 @@ Feature: Drawer container
       Then the start drawer is open
       And the drawer toggle is expanded and selected
       And the drawer container dispatches 1 change event
+      And the drawer change reports the start drawer open and the end drawer closed
       When the user clicks the drawer toggle
       Then the start drawer is closed
       And the drawer toggle is collapsed and unselected
       And the drawer container dispatches 2 change events
+      And the drawer change reports the start drawer closed and the end drawer closed
 
     Scenario: A toggle controls the end drawer
       Given an end over drawer with a toggle
@@ -135,6 +138,31 @@ Feature: Drawer container
       And the drawer toggle is collapsed and unselected
       And the drawer container dispatches 2 change events
       And the main drawer content is interactive
+
+    Scenario Outline: Scrim changes report reflected drawer state
+      Given an open <side> "<mode>" drawer
+      When the drawer container renders
+      And the application observes drawer changes
+      And the user clicks the drawer scrim
+      Then the drawer container dispatches 1 change event
+      And the drawer change reports the start drawer closed and the end drawer closed
+
+      Examples:
+        | side  | mode |
+        | start | over |
+        | start | push |
+        | end   | over |
+        | end   | push |
+
+    Scenario: Scrim dismissal leaves an opposite side drawer open
+      Given an open side start drawer and a closed over end drawer
+      When the drawer container renders
+      And the application opens the end drawer
+      Then the end drawer is open
+      When the application observes drawer changes
+      And the user clicks the drawer scrim
+      Then the drawer container dispatches 1 change event
+      And the drawer change reports the start drawer open and the end drawer closed
 
     Scenario Outline: Open modal drawers make main content inert and contain focus
       Given an open start "<mode>" drawer with focusable content

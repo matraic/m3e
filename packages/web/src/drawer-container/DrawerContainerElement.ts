@@ -295,13 +295,14 @@ export class M3eDrawerContainerElement extends SupportsDirectionality(
   }
 
   /** @private */
-  #handleScrimClick() {
+  async #handleScrimClick(): Promise<void> {
     if (this._startMode !== "side") {
       this.start = false;
     }
     if (this._endMode !== "side") {
       this.end = false;
     }
+    await waitForUpdate(this);
     this.dispatchEvent(new Event("change", { bubbles: true }));
   }
 

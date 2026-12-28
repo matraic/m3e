@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import type { M3eDrawerContainerElement } from "@m3e/web/drawer-container";
 
 export class DrawerContainerHarness {
   attributes = "";
@@ -63,11 +64,20 @@ export class DrawerContainerHarness {
   }
 
   observeChanges() {
-    return this.container.evaluate((container) => {
+    return this.container.evaluate((container: M3eDrawerContainerElement) => {
       container.setAttribute("data-changes", "0");
-      document.addEventListener("change", (event) => {
-        if (event.target === container) {
+      document.addEventListener("change", (e) => {
+        if (e.target === container) {
           container.setAttribute("data-changes", String(Number(container.getAttribute("data-changes")) + 1));
+          container.setAttribute(
+            "data-change-state",
+            JSON.stringify({
+              start: container.start,
+              startAttribute: container.hasAttribute("start"),
+              end: container.end,
+              endAttribute: container.hasAttribute("end"),
+            }),
+          );
         }
       });
     });

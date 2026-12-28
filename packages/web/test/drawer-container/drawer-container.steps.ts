@@ -105,6 +105,23 @@ Then("the start drawer uses {string} mode", async ({ drawer }, mode: string) =>
 Then("the drawer container dispatches {int} change event(s)", async ({ drawer }, count: number) =>
   expect(drawer.container).toHaveAttribute("data-changes", String(count)),
 );
+Then(
+  "the drawer change reports the start drawer {word} and the end drawer {word}",
+  async ({ drawer }, start: string, end: string) => {
+    if ((start !== "open" && start !== "closed") || (end !== "open" && end !== "closed")) {
+      throw new Error(`Unknown drawer states: ${start}, ${end}`);
+    }
+    await expect(drawer.container).toHaveAttribute(
+      "data-change-state",
+      JSON.stringify({
+        start: start === "open",
+        startAttribute: start === "open",
+        end: end === "open",
+        endAttribute: end === "open",
+      }),
+    );
+  },
+);
 When("the application opens the start drawer", async ({ drawer }) =>
   drawer.container.evaluate((container: M3eDrawerContainerElement) => {
     container.start = true;
@@ -167,6 +184,10 @@ Given("an end over drawer with a toggle", ({ drawer }) => {
 });
 When("the user clicks the drawer scrim", async ({ drawer }) => drawer.container.locator(".scrim").click());
 
+Given("an open {word} {string} drawer", ({ drawer }, side: string, mode: string) => {
+  if (side !== "start" && side !== "end") throw new Error(`Unknown drawer side: ${side}`);
+  drawer.attributes = `${side} ${side}-mode="${mode}"`;
+});
 Given("an open start {string} drawer with focusable content", ({ drawer }, mode: string) => {
   drawer.attributes = `start start-mode="${mode}"`;
   drawer.focusable = true;
