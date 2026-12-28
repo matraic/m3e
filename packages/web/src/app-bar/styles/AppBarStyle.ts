@@ -75,6 +75,9 @@ export const AppBarStyle: CSSResult = css`
     transform: translateY(calc(var(--_hide-offset, 0px) * -1));
     transition-property: background-color, box-shadow, min-height;
   }
+  :host([scroll-behavior="compress"]) .wrapper:not(.on-scroll) {
+    transition-property: background-color, box-shadow, transform;
+  }
   .wrapper.compress.on-scroll {
     background-color: color-mix(
       in srgb,
@@ -83,7 +86,7 @@ export const AppBarStyle: CSSResult = css`
     );
     animation: shadow 1s linear paused both;
     animation-delay: calc(var(--_progress, 0) * -1s);
-    transition-property: min-height;
+    transition-property: none;
   }
   @keyframes shadow {
     from {

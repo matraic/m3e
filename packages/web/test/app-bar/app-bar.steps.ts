@@ -258,6 +258,23 @@ Then("the bar collapses to the default small height of {int} pixels", async ({ a
   await appBar.expectState({ height });
 });
 
+Given("a {string} compressing app bar with no leading content", ({ appBar }, size: string) => {
+  appBar.options = {
+    container: "linked",
+    size,
+    mode: "compress",
+    useDefaultSmallHeight: true,
+    content: '<span slot="title">Title</span>',
+  };
+});
+Then("the bar uses its expanded {string} height", async ({ appBar }, size: string) => {
+  await appBar.expectState({ height: size === "medium" ? 112 : 120 });
+});
+Then("the bar shrinks to the default small app bar height", async ({ appBar }) => appBar.expectState({ height: 64 }));
+Then("the bar returns to its expanded {string} height", async ({ appBar }, size: string) =>
+  appBar.expectState({ height: size === "medium" ? 112 : 120 }),
+);
+
 When("the user drags the scrollbar down by half the collapse distance", async ({ appBar }) => {
   await appBar.hold();
   await appBar.partialCollapse();
@@ -271,6 +288,17 @@ Then("the bar height is reduced by the distance scrolled", async ({ appBar }) =>
 When("the user drags the scrollbar back to {int} pixels from the top", async ({ appBar }, scrollTop: number) =>
   appBar.scroll(scrollTop),
 );
+
+When("the user returns to the top", async ({ appBar }) => {
+  await appBar.expectState({ height: appBar.initial.height - 10 });
+  appBar.topHeights = await appBar.recordReturnToTop();
+});
+Then("the bar stays at its expanded height without bouncing", async ({ appBar }) => {
+  expect(appBar.topHeights.length).toBeGreaterThan(1);
+  for (const height of appBar.topHeights) {
+    expect(height).toBeCloseTo(appBar.initial.height, 0);
+  }
+});
 
 When("the user scrolls down and back to the top three times", async ({ appBar }) => {
   for (let cycle = 0; cycle < 3; cycle++) {

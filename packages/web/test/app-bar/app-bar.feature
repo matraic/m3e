@@ -194,6 +194,20 @@ Feature: App bar
       When the user scrolls down far enough
       Then the bar collapses to the default small height of 64 pixels
 
+    Scenario Outline: The app bar retains its full height without leading content
+      Given a "<size>" compressing app bar with no leading content
+      When the bar renders
+      Then the bar uses its expanded "<size>" height
+      When the user scrolls down far enough
+      Then the bar shrinks to the default small app bar height
+      When the user scrolls back to the top
+      Then the bar returns to its expanded "<size>" height
+
+      Examples:
+        | size   |
+        | medium |
+        | large  |
+
     Scenario: The app bar height tracks partial scrolling in both directions
       Given the app bar is an expanded "large" bar in "compress" mode
       When the user drags the scrollbar down by half the collapse distance
@@ -202,6 +216,13 @@ Feature: App bar
       When the user drags the scrollbar back to 10 pixels from the top
       Then the bar height is reduced by the distance scrolled
       And the content below the bar keeps its original position within the scrollable content
+
+    Scenario: Returning to the top does not bounce the bar's height
+      Given the app bar is an expanded "large" bar in "compress" mode
+      When the user drags the scrollbar down by half the collapse distance
+      And the user drags the scrollbar back to 10 pixels from the top
+      And the user returns to the top
+      Then the bar stays at its expanded height without bouncing
 
     Scenario: The app bar restores its full height after repeated scrolling
       Given the app bar is an expanded "large" bar in "compress" mode

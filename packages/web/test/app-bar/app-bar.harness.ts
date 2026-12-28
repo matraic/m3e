@@ -50,6 +50,7 @@ export class AppBarHarness {
   initial!: Awaited<ReturnType<AppBarHarness["read"]>>;
   snapStart = 0;
   snapStartHeight = 0;
+  topHeights: number[] = [];
   private gesture = "";
 
   constructor(
@@ -118,7 +119,9 @@ export class AppBarHarness {
   }
 
   enableCentering() {
-    return this.bar.evaluate((bar: M3eAppBarElement) => { bar.centered = true; });
+    return this.bar.evaluate((bar: M3eAppBarElement) => {
+      bar.centered = true;
+    });
   }
 
   scrollOtherContainer(top: number) {
@@ -148,9 +151,13 @@ export class AppBarHarness {
 
   suppressScrollEnd() {
     return this.scroller.evaluate((el) => {
-      window.addEventListener("scrollend", (event) => {
-        if (event.target === el) event.stopImmediatePropagation();
-      }, true);
+      window.addEventListener(
+        "scrollend",
+        (event) => {
+          if (event.target === el) event.stopImmediatePropagation();
+        },
+        true,
+      );
     });
   }
 
@@ -233,10 +240,12 @@ export class AppBarHarness {
         subtitleOffset: offset('[slot="subtitle"]'),
         controlOpacity: [...bar.querySelectorAll('[slot="leading"], [slot="trailing"]')].map((control) => {
           const slotParent = control.assignedSlot?.parentElement;
-          return Number(getComputedStyle(control).opacity) * (slotParent ? Number(getComputedStyle(slotParent).opacity) : 1);
+          return (
+            Number(getComputedStyle(control).opacity) * (slotParent ? Number(getComputedStyle(slotParent).opacity) : 1)
+          );
         }),
-        buttonOpacity: [...bar.querySelectorAll("m3e-button, m3e-icon-button")].map((button) =>
-          rgba(getComputedStyle(button.shadowRoot!.querySelector(".base")!).backgroundColor)[3] / 255,
+        buttonOpacity: [...bar.querySelectorAll("m3e-button, m3e-icon-button")].map(
+          (button) => rgba(getComputedStyle(button.shadowRoot!.querySelector(".base")!).backgroundColor)[3] / 255,
         ),
       };
     });
@@ -244,6 +253,28 @@ export class AppBarHarness {
 
   partialCollapse(fraction = 0.5) {
     return this.scroll(Math.round((this.initial.height - smallHeight) * fraction));
+  }
+
+  recordReturnToTop() {
+    return this.scroller.evaluate(async (scroller) => {
+      const wrapper = scroller.querySelector("m3e-app-bar")!.shadowRoot!.querySelector(".wrapper")!;
+      const heights: number[] = [];
+      const scrolled = new Promise<void>((resolve) =>
+        scroller.addEventListener("scroll", () => resolve(), { once: true }),
+      );
+      scroller.scrollTop = 0;
+      await scrolled;
+      const start = performance.now();
+      await new Promise<void>((resolve) => {
+        const sample = (now: number) => {
+          heights.push(wrapper.getBoundingClientRect().height);
+          if (now - start < 700) requestAnimationFrame(sample);
+          else resolve();
+        };
+        requestAnimationFrame(sample);
+      });
+      return heights;
+    });
   }
 
   expectState(state: Partial<Awaited<ReturnType<AppBarHarness["read"]>>>) {

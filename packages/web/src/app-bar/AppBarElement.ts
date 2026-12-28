@@ -712,7 +712,6 @@ export class M3eAppBarElement extends HtmlFor(Role(AttachInternals(LitElement), 
 
     // A small bar with the compress behavior has nothing to collapse, so it does not react to scrolling.
     wrapper.classList.toggle("on-scroll", scrolled && this.scrollBehavior !== "hide" && (!compress || collapses));
-    wrapper.classList.toggle("compress", collapses);
 
     const transparent = this.scrollBehavior === "transparent";
     wrapper.classList.toggle("transparent", transparent);
@@ -741,6 +740,7 @@ export class M3eAppBarElement extends HtmlFor(Role(AttachInternals(LitElement), 
       if (this.#range > 0 || base.style.getPropertyValue("--_app-bar-reserved-height")) {
         this.#releaseCompress();
       }
+      wrapper.classList.remove("compress");
       this.#setCompact(wrapper, false);
       return;
     }
@@ -749,12 +749,12 @@ export class M3eAppBarElement extends HtmlFor(Role(AttachInternals(LitElement), 
     // measured only while the bar is unconstrained (before collapsing begins).
 
     if (!base.style.getPropertyValue("--_app-bar-reserved-height")) {
+      wrapper.classList.remove("compress");
       this.#expanded = wrapper.offsetHeight;
+      wrapper.classList.add("compress");
       base.style.setProperty("--_app-bar-reserved-height", `${this.#expanded}px`);
-      wrapper.style.height = "var(--_target)";
-
-      const target = wrapper.offsetHeight;
-      wrapper.style.removeProperty("height");
+      const smallHeight = parseFloat(getComputedStyle(this).getPropertyValue("--m3e-app-bar-small-container-height"));
+      const target = isNaN(smallHeight) ? 64 : smallHeight;
       this.#range = Math.max(0, this.#expanded - target);
     }
 
