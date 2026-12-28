@@ -333,6 +333,18 @@ Then("the tabs indicator aligns with the selected tab", async ({ tabs }) => {
     })
     .toBeLessThan(3);
 });
+When("the application changes the selected tab font size to {int}px", async ({ tabs }, size: number) =>
+  tabs.setSelectedTabFontSize(size),
+);
+Then("the tabs indicator matches the selected tab width", async ({ tabs }) => {
+  await expect
+    .poll(async () => {
+      const indicator = (await tabs.indicator.boundingBox())!;
+      const tab = (await tabs.tabs.nth(await tabs.index()).boundingBox())!;
+      return Math.abs(indicator.width - tab.width);
+    })
+    .toBeLessThan(2);
+});
 Then("the tabs indicator has no transition", async ({ tabs }) =>
   expect(tabs.indicator).toHaveCSS("transition-duration", "0s"),
 );
