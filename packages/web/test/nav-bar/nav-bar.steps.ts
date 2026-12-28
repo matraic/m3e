@@ -117,10 +117,13 @@ Then("the first destination indicator is inset from the {string}", async ({ navB
   if (side !== "left" && side !== "right") throw new Error(`Unknown indicator side: ${side}`);
   await expect
     .poll(() =>
-      navBar.items.first().locator("m3e-selection-indicator.indicator").evaluate((indicator, side) => {
-        const style = getComputedStyle(indicator);
-        return parseFloat(side === "left" ? style.left : style.right);
-      }, side),
+      navBar.items
+        .first()
+        .locator("m3e-selection-indicator.indicator")
+        .evaluate((indicator, side) => {
+          const style = getComputedStyle(indicator);
+          return parseFloat(side === "left" ? style.left : style.right);
+        }, side),
     )
     .toBeCloseTo(4, 0);
 });
@@ -211,6 +214,8 @@ When("the user activates the Home link using {string}", async ({ page }, activat
   const link = page.getByRole("link", { name: "Home", exact: true });
   if (activation === "pointer") {
     await link.locator(".outer > a").click();
+  } else if (activation === "programmatic") {
+    await link.evaluate((element: HTMLElement) => element.click());
   } else {
     await link.focus();
     await page.keyboard.press(activation);
@@ -222,6 +227,25 @@ Then("the navigation bar page fragment is {string}", async ({ page }, hash: stri
 Then("the Home navigation link is current", async ({ page }) =>
   expect(page.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "true"),
 );
+
+When("the application cancels Home link clicks at the {string}", async ({ page }, listener: string) => {
+  if (listener !== "item" && listener !== "bar") throw new Error(`Unknown link listener: ${listener}`);
+  await page.locator("#home-link").evaluate((item, listener) => {
+    const target = listener === "item" ? item : item.closest("m3e-nav-bar");
+    if (!target) throw new Error("Navigation bar is missing");
+    target.addEventListener("click", (e) => {
+      e.preventDefault();
+      item.setAttribute("data-click-canceled", "");
+    });
+  }, listener);
+});
+Then("the Home link click was canceled", async ({ page }) =>
+  expect(page.locator("#home-link")).toHaveAttribute("data-click-canceled", ""),
+);
+Then("the navigation bar page fragment remains {string}", async ({ page }, hash: string) => {
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => location.hash)).toBe(hash);
+});
 
 Given("a navigation bar with an external link", async ({ navBar, page }) => {
   await page

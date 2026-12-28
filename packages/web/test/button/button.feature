@@ -229,6 +229,24 @@ Feature: Button
       And the user clicks the button
       Then the browser navigates to "#destination"
 
+    Scenario: A link button with submit type does not submit its form
+      Given a form with a submit link button
+      When the form renders
+      And the application records form submission
+      And the user clicks the button
+      And deferred button actions have completed
+      Then the browser navigates to "#destination"
+      And no form submission occurs
+
+    Scenario: A link button with reset type does not reset its form
+      Given a form with a reset link button
+      When the form renders
+      And the user changes the text field to "Changed"
+      And the user clicks the button
+      And deferred button actions have completed
+      Then the browser navigates to "#destination"
+      And the text field value is "Changed"
+
     Scenario: Adding and removing a destination updates button semantics
       Given a button labeled "Navigate" without a destination
       When the button renders

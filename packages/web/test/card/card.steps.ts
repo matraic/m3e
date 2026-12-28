@@ -9,6 +9,12 @@ export const test = mergeTests(componentTest, bddTest).extend<{ card: CardHarnes
 });
 const { Given, When, Then } = createBdd(test);
 
+function nestedLink(link: string): string {
+  if (link === "component") return '<m3e-button id="child" href="#child">Child</m3e-button>';
+  if (link === "native") return '<a id="child" href="#child" style="position: relative; z-index: 2">Child</a>';
+  throw new Error(`Unknown nested link: ${link}`);
+}
+
 Given("an actionable media card with variant {string} and cut shapes", ({ card }, variant: string) => {
   card.styles = ":root { --m3e-shape-family: bevel; }";
   card.markup = `<m3e-card actionable variant="${variant}">
@@ -133,6 +139,62 @@ Given("an actionable link card", ({ card }) => {
 Then("a card link named {string} is visible", async ({ page }, name: string) =>
   expect(page.getByRole("link", { name, exact: true })).toBeVisible(),
 );
+
+Given("an actionable link card with a nested {string} link", ({ card }, link: string) => {
+  card.markup = `<m3e-card actionable href="#card"><div slot="actions">${nestedLink(link)}</div></m3e-card>`;
+});
+When("the application observes nested link clicks on the card", async ({ card }) => {
+  await card.card.evaluate((element) => {
+    element.addEventListener("click", () => element.setAttribute("data-child-click", ""));
+  });
+});
+When("the user activates the nested link using {string}", async ({ page }, activation: string) => {
+  const child = page.locator("#child");
+  if (activation === "pointer") {
+    await child.click();
+  } else if (activation === "programmatic") {
+    await child.evaluate((element: HTMLElement) => element.click());
+  } else if (activation === "Enter") {
+    await child.focus();
+    await page.keyboard.press("Enter");
+  } else {
+    throw new Error(`Unknown link activation: ${activation}`);
+  }
+});
+Then("the nested link click reaches the card", async ({ card }) =>
+  expect(card.card).toHaveAttribute("data-child-click", ""),
+);
+Then("the card page fragment remains {string}", async ({ page }, hash: string) => {
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => location.hash)).toBe(hash);
+});
+
+When("the application cancels nested link clicks on the card", async ({ card }) => {
+  await card.card.evaluate((element) => {
+    element.addEventListener("click", (e) => {
+      e.preventDefault();
+      element.setAttribute("data-child-click", "");
+    });
+  });
+});
+
+Given("a form with a {string} card containing a nested {string} link", ({ card }, type: string, link: string) => {
+  card.markup = `<form><m3e-card actionable type="${type}"><div slot="actions">${nestedLink(link)}</div></m3e-card></form>`;
+});
+When("the application observes the card form actions", async ({ page }) => {
+  await page.locator("form").evaluate((form) => {
+    for (const type of ["submit", "reset"]) {
+      form.addEventListener(type, (e) => {
+        e.preventDefault();
+        form.setAttribute("data-activated", type);
+      });
+    }
+  });
+});
+Then("the card form is not activated", async ({ page }) =>
+  expect(page.locator("form")).not.toHaveAttribute("data-activated"),
+);
+
 Then("the actionable card has keyboard focus", async ({ card }) => expect(card.card).toBeFocused());
 
 Given("a disabled-interactive actionable card", ({ card }) => {

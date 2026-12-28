@@ -299,6 +299,23 @@ Feature: Navigation bar
         | Enter      |
         | Space      |
 
+    Scenario Outline: A canceled link click does not navigate
+
+      Given a navigation bar with a fragment link
+      When the navigation bar renders
+      And the application cancels Home link clicks at the "<listener>"
+      And the user activates the Home link using "<activation>"
+      Then the Home link click was canceled
+      And the navigation bar page fragment remains ""
+
+      Examples:
+        | listener | activation   |
+        | item     | pointer      |
+        | bar      | pointer      |
+        | item     | Enter        |
+        | bar      | Space        |
+        | bar      | programmatic |
+
     Scenario: A modified link click opens a new tab without navigating the current page
 
       Given a navigation bar with an external link

@@ -130,6 +130,55 @@ Feature: Card
       When the card renders
       Then a card link named "View details" is visible
 
+    Scenario Outline: A nested link activates without activating its linked card
+      Given an actionable link card with a nested "<link>" link
+      When the card renders
+      And the application observes nested link clicks on the card
+      And the user activates the nested link using "<activation>"
+      Then the nested link click reaches the card
+      And the card page fragment remains "#child"
+
+      Examples:
+        | link      | activation   |
+        | component | pointer      |
+        | component | Enter        |
+        | component | programmatic |
+        | native    | pointer      |
+        | native    | Enter        |
+        | native    | programmatic |
+
+    Scenario Outline: A card can cancel its nested link
+      Given an actionable link card with a nested "<link>" link
+      When the card renders
+      And the application cancels nested link clicks on the card
+      And the user activates the nested link using "<activation>"
+      Then the nested link click reaches the card
+      And the card page fragment remains ""
+
+      Examples:
+        | link      | activation   |
+        | component | pointer      |
+        | component | programmatic |
+        | native    | pointer      |
+        | native    | programmatic |
+
+    Scenario Outline: A nested link does not activate its card's form action
+      Given a form with a "<type>" card containing a nested "<link>" link
+      When the card renders
+      And the application observes the card form actions
+      And the user activates the nested link using "<activation>"
+      Then the card page fragment remains "#child"
+      And the card form is not activated
+
+      Examples:
+        | type   | link      | activation   |
+        | submit | component | pointer      |
+        | submit | component | Enter        |
+        | submit | component | programmatic |
+        | submit | native    | pointer      |
+        | reset  | component | pointer      |
+        | reset  | native    | pointer      |
+
     Scenario: Tab skips static cards and focuses actionable cards
       Given a static card and an actionable card
       When the card renders

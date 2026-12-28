@@ -25,3 +25,36 @@ Then("the action list exposes the button and link semantics", async ({ page }) =
 Then("the disabled action cannot be activated", async ({ page }) =>
   expect(page.getByRole("button", { name: "Unavailable" })).toBeDisabled(),
 );
+
+When("the application cancels action link clicks at the {string}", async ({ page }, listener: string) => {
+  if (listener !== "action" && listener !== "list") throw new Error(`Unknown link listener: ${listener}`);
+  await page.locator('m3e-list-action[href="#details"]').evaluate((action, listener) => {
+    const target = listener === "action" ? action : action.closest("m3e-action-list");
+    if (!target) throw new Error("Action list is missing");
+    target.addEventListener("click", (e) => {
+      e.preventDefault();
+      action.setAttribute("data-click-canceled", "");
+    });
+  }, listener);
+});
+When("the user activates the action link using {string}", async ({ page }, activation: string) => {
+  const action = page.locator('m3e-list-action[href="#details"]');
+  if (activation === "pointer") {
+    await action.click();
+  } else if (activation === "programmatic") {
+    await action.evaluate((element: HTMLElement) => element.click());
+  } else {
+    await action.evaluate((element: HTMLElement) => element.focus());
+    await page.keyboard.press(activation);
+  }
+});
+Then("the action link click was canceled", async ({ page }) =>
+  expect(page.locator('m3e-list-action[href="#details"]')).toHaveAttribute("data-click-canceled", ""),
+);
+Then("the action list page fragment remains {string}", async ({ page }, hash: string) => {
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => location.hash)).toBe(hash);
+});
+Then("the action list page fragment becomes {string}", async ({ page }, hash: string) =>
+  expect.poll(() => page.evaluate(() => location.hash)).toBe(hash),
+);

@@ -59,6 +59,16 @@ export function isLinkButtonMixin(value: unknown): value is LinkButtonMixin {
   return hasKeys<LinkButtonMixin>(value, "download", "href", "rel", "target");
 }
 
+/** @internal Determines whether a click originated within a nested link. */
+export function isNestedLinkClick(e: Event, host: HTMLElement): boolean {
+  for (const node of e.composedPath()) {
+    if (node === host) break;
+    if (node instanceof HTMLAnchorElement && node.getRootNode() === host.shadowRoot) continue;
+    if (isLinkButtonMixin(node) && node.href) return true;
+  }
+  return false;
+}
+
 /**
  * Mixin to augment an element with behavior that supports functioning as a link.
  * @template T The type of the base class.
@@ -76,32 +86,22 @@ export function LinkButton<T extends Constructor<LitElement>>(
       if (isInteractionDisabled(this)) {
         e.preventDefault();
         e.stopPropagation();
-      }
-
-      // Capture the originating element before yielding, as the composed path is only available during dispatch.
-      const origin = e.composedPath()[0];
-
-      await new Promise<void>((resolve) => resolve());
-      if (e.defaultPrevented) {
         return;
       }
 
+      if (isNestedLinkClick(e, this)) return;
+
+      const origin = e.composedPath()[0];
+      if (origin instanceof HTMLAnchorElement && origin.getRootNode() === this.shadowRoot) {
+        // Let the browser handle native activation, including modifier keys and downloads.
+        return;
+      }
+
+      // Wait until click propagation finishes so application listeners can cancel navigation.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      if (e.defaultPrevented) return;
+
       if (this.href) {
-        e.stopImmediatePropagation();
-
-        // Clicks with modifier keys (e.g. open in new tab/window, download) are left to the pseudo link's
-        // native activation behavior, as not all browsers honor modifier keys for synthetic clicks.
-        if (
-          origin instanceof HTMLAnchorElement &&
-          origin.getRootNode() === this.shadowRoot &&
-          e instanceof MouseEvent &&
-          (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
-        ) {
-          return;
-        }
-
-        e.preventDefault();
-
         const link = document.createElement("a");
         link.href = this.href;
         link.rel = this.rel;
@@ -206,7 +206,7 @@ export function LinkButton<T extends Constructor<LitElement>>(
     /** @private */
     #handleLinkPointerDown(e: PointerEvent): void {
       if (e.button !== 2) {
-        // Preventing default cancel's link activation but will not cancel click.
+        // Keep focus off the internal link without canceling its click.
         e.preventDefault();
       } else {
         (e.target as HTMLLinkElement).removeAttribute("aria-hidden");

@@ -210,10 +210,10 @@ Given("a FAB menu link action with target, rel and download", ({ fabMenu }) => {
 });
 When("the application observes native FAB menu link activation", async ({ fabMenu }) => {
   await fabMenu.menu.evaluate((menu) => {
-    document.addEventListener("click", (event) => {
-      const link = event.target;
-      if (!(link instanceof HTMLAnchorElement) || link.parentElement !== document.body) return;
-      event.preventDefault();
+    document.addEventListener("click", (e) => {
+      const link = e.composedPath().find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
+      if (!link) return;
+      e.preventDefault();
       menu.setAttribute(
         "data-native-link",
         JSON.stringify({
@@ -314,14 +314,14 @@ When("the FAB menu's surrounding direction is {string}", async ({ fabMenu }, dir
 );
 Then("the FAB menu actions align with the trigger in {string}", async ({ fabMenu }, direction: string) => {
   if (direction !== "ltr" && direction !== "rtl") throw new Error(`Unknown direction: ${direction}`);
-  await expect.poll(async () => {
-    const item = await fabMenu.menu.locator("m3e-fab-menu-item").last().boundingBox();
-    const trigger = await fabMenu.trigger.boundingBox();
-    if (!item || !trigger) throw new Error("FAB menu item or trigger is missing.");
-    return Math.abs(
-      direction === "rtl" ? item.x - trigger.x : item.x + item.width - trigger.x - trigger.width,
-    );
-  }).toBeLessThan(2);
+  await expect
+    .poll(async () => {
+      const item = await fabMenu.menu.locator("m3e-fab-menu-item").last().boundingBox();
+      const trigger = await fabMenu.trigger.boundingBox();
+      if (!item || !trigger) throw new Error("FAB menu item or trigger is missing.");
+      return Math.abs(direction === "rtl" ? item.x - trigger.x : item.x + item.width - trigger.x - trigger.width);
+    })
+    .toBeLessThan(2);
 });
 
 Given("a scrollable FAB menu above a page action", ({ fabMenu }) => {
@@ -355,9 +355,7 @@ Then("the last FAB menu action is reachable below the trigger at the viewport ed
 When("the user clicks the page action behind the FAB menu", async ({ page }) =>
   page.getByRole("button", { name: "Page action" }).click(),
 );
-When("the user right-clicks outside the FAB menu", async ({ page }) =>
-  page.mouse.click(0, 0, { button: "right" }),
-);
+When("the user right-clicks outside the FAB menu", async ({ page }) => page.mouse.click(0, 0, { button: "right" }));
 
 Given("a touch-scrollable FAB menu", ({ fabMenu }) => {
   fabMenu.viewport = { width: 390, height: 600 };

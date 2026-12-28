@@ -502,6 +502,14 @@ Then("the browser navigates to {string}", async ({ page }, hash: string) =>
   expect.poll(() => page.evaluate(() => window.location.hash)).toBe(hash),
 );
 
+Given("a form with a submit link button", ({ button }) => {
+  button.options = { formType: "submit", href: "#destination", label: "Navigate" };
+});
+
+Given("a form with a reset link button", ({ button }) => {
+  button.options = { formType: "reset", href: "#destination", label: "Navigate" };
+});
+
 Given("a button labeled {string} without a destination", ({ button }, label: string) => {
   button.options = { label };
 });
