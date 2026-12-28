@@ -119,7 +119,8 @@ export class M3eRichTooltipElement extends TooltipElementBase {
       border: unset;
       padding-block-start: var(--m3e-rich-tooltip-padding-top, ${DesignToken.measurement.space150});
       padding-inline: var(--m3e-rich-tooltip-padding-inline, ${DesignToken.measurement.space200});
-      max-width: var(--m3e-rich-tooltip-max-width, 320px);
+      width: max-content;
+      max-width: min(100%, var(--m3e-rich-tooltip-max-width, 320px));
       box-sizing: border-box;
       overflow: visible;
       border-radius: var(--m3e-rich-tooltip-shape, ${DesignToken.shape.corner.medium});
@@ -305,9 +306,9 @@ export class M3eRichTooltipElement extends TooltipElementBase {
       case "above":
         return "top";
       case "above-after":
-        return this._directionality.direction === "rtl" ? "top-start" : "top-end";
+        return "top-start";
       case "above-before":
-        return this._directionality.direction === "rtl" ? "top-end" : "top-start";
+        return "top-end";
       case "after":
         return this._directionality.direction === "rtl" ? "left" : "right";
       case "before":
@@ -315,9 +316,9 @@ export class M3eRichTooltipElement extends TooltipElementBase {
       case "below":
         return "bottom";
       case "below-after":
-        return this._directionality.direction === "rtl" ? "bottom-start" : "bottom-end";
+        return "bottom-start";
       case "below-before":
-        return this._directionality.direction === "rtl" ? "bottom-end" : "bottom-start";
+        return "bottom-end";
     }
   }
 
@@ -424,21 +425,6 @@ export class M3eRichTooltipElement extends TooltipElementBase {
 
   /** @inheritdoc */
   protected override _updatePosition(base: HTMLElement, x: number, y: number): void {
-    if (this.position.includes("before") && this.position !== "before") {
-      if (this._directionality.direction === "rtl") {
-        x += this.control?.clientWidth ?? 0;
-      } else {
-        x -= this.control?.clientWidth ?? 0;
-      }
-    }
-    if (this.position.includes("after") && this.position !== "after") {
-      if (this._directionality.direction === "rtl") {
-        x -= this.control?.clientWidth ?? 0;
-      } else {
-        x += this.control?.clientWidth ?? 0;
-      }
-    }
-
     if (this.#anchorLastPosition?.x !== x) {
       base.style.left = `${x}px`;
       base.style.right = "auto";

@@ -295,6 +295,27 @@ Feature: Tooltips
       And the user clicks the tooltip control
       Then its popover is closed
 
+    Scenario Outline: A rich tooltip keeps its width at the viewport edge
+      Given an interactive rich tooltip positioned "<position>" near the "<edge>" edge of a <width>px viewport
+      When the tooltip renders
+      And the tooltip's surrounding direction is "<direction>"
+      And the user clicks the tooltip control
+      Then the tooltip is open
+      And the dialog fits the viewport at its full width
+
+      Examples:
+        | position     | edge  | direction | width |
+        | below-after  | right | ltr       | 1366  |
+        | below-before | left  | ltr       | 1366  |
+        | above-after  | right | ltr       | 1366  |
+        | above-before | left  | ltr       | 1366  |
+        | below-after  | left  | rtl       | 1366  |
+        | below-before | right | rtl       | 1366  |
+        | above-after  | left  | rtl       | 1366  |
+        | above-before | right | rtl       | 1366  |
+        | after        | right | ltr       | 320   |
+        | before       | left  | ltr       | 320   |
+
     Scenario: Invalid rich tooltip position uses the default
       Given a rich tooltip with an invalid position
       When the tooltip renders

@@ -252,6 +252,24 @@ When("the application cancels tooltip opening", async ({ tooltip }) =>
   tooltip.tooltip.evaluate((element) => element.addEventListener("beforetoggle", (event) => event.preventDefault())),
 );
 
+Given(
+  "an interactive rich tooltip positioned {string} near the {string} edge of a {int}px viewport",
+  async ({ tooltip, page }, position: string, edge: string, width: number) => {
+    await page.setViewportSize({ width, height: 640 });
+    tooltip.kind = "rich";
+    tooltip.html = `<button id="btn" style="position: fixed; top: 300px; ${edge}: 8px; width: 140px">Target</button>
+      <m3e-rich-tooltip for="btn" position="${position}" style="--m3e-rich-tooltip-max-width: 240px">
+        Some supporting text that is longer than the button.
+        <button slot="actions">Done</button>
+      </m3e-rich-tooltip>`;
+  },
+);
+Then("the dialog fits the viewport at its full width", async ({ tooltip }) => {
+  const dialog = tooltip.tooltip.getByRole("dialog");
+  await expect(dialog).toHaveCSS("width", "240px");
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+});
+
 Given("a rich tooltip with an invalid position", ({ tooltip }) => {
   tooltip.html = tooltip.markup("rich", 'position="x"', "Text");
 });
