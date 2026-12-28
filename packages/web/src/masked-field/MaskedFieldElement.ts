@@ -778,6 +778,7 @@ export class M3eMaskedFieldElement extends ImplicitSubmissionBlocker(
         ?hide-label="${this.hideLabel}"
         ?hide-required-marker="${this.hideRequiredMarker}"
         hide-subscript="${this.hideSubscript}"
+        ?error="${this.error}"
       >
         ${this.label ? html`<label slot="label" for="input">${this.label}</label>` : nothing}
         <slot name="prefix" slot="prefix"></slot>

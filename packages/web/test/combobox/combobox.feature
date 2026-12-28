@@ -117,6 +117,16 @@ Feature: Combobox
       | single |             | Invalid value. |
       | multi  |             | Invalid value. |
 
+  Scenario Outline: A read-only combobox displays a forced error
+    Given a read-only "<mode>" combobox with a forced error
+    When the combobox renders
+    Then the read-only "<mode>" combobox presents and clears its forced error
+
+    Examples:
+      | mode   |
+      | single |
+      | multi  |
+
   Scenario: Enter commits chips without submitting and single entry submits
     Given a multiple combobox with an initial value
     When the combobox renders

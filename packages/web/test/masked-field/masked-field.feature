@@ -375,6 +375,16 @@ Feature: Masked field
     And the user leaves the masked field
     Then the masked field no longer shows an error
 
+  Scenario: A read-only masked field displays a forced error
+    Given a read-only masked field with a forced error
+    When the masked field renders
+    Then the read-only masked field presents and clears its forced error
+
+  Scenario: Manual error changes preserve a masked field's custom validity
+    Given a masked SSN field form
+    When the masked field renders
+    Then changing a manual masked field error preserves custom validity
+
   Scenario: Custom validity works before connection
     Given a masked SSN field form
     When the masked field renders

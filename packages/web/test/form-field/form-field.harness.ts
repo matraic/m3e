@@ -1,6 +1,36 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { AutofillHarness } from "../autofill/autofill.harness";
+import { expect } from "../fixtures";
+
+export async function assertReadOnlyForcedError(field: Locator, control: Locator): Promise<void> {
+  const formField = field.locator("m3e-form-field");
+  const error = formField.locator(".error");
+  const visible = async () => {
+    await expect.poll(() => formField.evaluate((element) => element.matches(":state(--invalid)"))).toBe(true);
+    await expect(error).toBeVisible();
+    await expect(formField.locator('[slot="error"]')).toContainText("Unavailable");
+    await expect(formField.locator(".subscript")).toHaveCSS("opacity", "1");
+    await expect(control).toHaveAttribute("aria-invalid", "true");
+    await expect(control).toHaveAccessibleDescription("Unavailable");
+    expect(
+      await field.evaluate((element) => {
+        const form = element.closest("form");
+        if (!form) throw new Error("Form is missing.");
+        return form.checkValidity();
+      }),
+    ).toBe(true);
+  };
+
+  await visible();
+  await field.evaluate((element) => element.removeAttribute("error"));
+  await expect.poll(() => formField.evaluate((element) => element.matches(":state(--invalid)"))).toBe(false);
+  await expect(error).toBeHidden();
+  await expect(control).not.toHaveAttribute("aria-invalid", "true");
+  await expect(control).not.toHaveAccessibleDescription("Unavailable");
+  await field.evaluate((element) => element.setAttribute("error", ""));
+  await visible();
+}
 
 export class FormFieldHarness {
   html = "";

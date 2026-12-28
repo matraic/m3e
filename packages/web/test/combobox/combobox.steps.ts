@@ -6,6 +6,7 @@ import type { Translations } from "@m3e/web/core/i18n";
 import type { M3eOptionElement } from "@m3e/web/option";
 
 import { expect, test as componentTest } from "../fixtures";
+import { assertReadOnlyForcedError } from "../form-field/form-field.harness";
 import {
   frenchValidationMessages,
   registerFrenchTranslations,
@@ -431,6 +432,17 @@ When("the application enables the combobox explicit error", async ({ combobox })
     field.error = true;
   }),
 );
+
+Given("a read-only {string} combobox with a forced error", ({ combobox }, mode: string) => {
+  if (mode !== "single" && mode !== "multi") throw new Error(`Unknown combobox mode: ${mode}`);
+  combobox.markup = `<form><m3e-combobox label="Fruit" readonly error error-text="Unavailable"
+    ${mode === "multi" ? "multi" : ""}>${options}</m3e-combobox></form>`;
+});
+Then("the read-only {string} combobox presents and clears its forced error", async ({ combobox }, mode: string) => {
+  if (mode !== "single" && mode !== "multi") throw new Error(`Unknown combobox mode: ${mode}`);
+  const control = combobox.field.locator(mode === "multi" ? "m3e-input-chip-set" : "input");
+  await assertReadOnlyForcedError(combobox.field, control);
+});
 
 Then("Enter commits a chip while single entry supports implicit submission", async ({ combobox, page }) => {
   await page.evaluate(() => {

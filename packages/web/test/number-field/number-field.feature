@@ -448,6 +448,11 @@ Feature: Number field
     When the number field renders
     Then readonly and disabled states control editing, validation, and submission
 
+  Scenario: A read-only number field displays a forced error
+    Given a read-only number field with a forced error
+    When the number field renders
+    Then the read-only number field presents and clears its forced error
+
   Scenario: Enter submits a number field form
     Given a number field with a submit button
     When the number field renders

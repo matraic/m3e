@@ -7,6 +7,7 @@ import type { M3eDatepickerElement } from "@m3e/web/datepicker";
 import type { M3eTimepickerElement } from "@m3e/web/timepicker";
 
 import { expect, test as componentTest } from "../fixtures";
+import { assertReadOnlyForcedError } from "../form-field/form-field.harness";
 import { ImplicitSubmissionHarness } from "../implicit-submission.harness";
 import { DateFieldHarness } from "./date-field.harness";
 
@@ -454,6 +455,13 @@ When("the application clears the date field error", async ({ dateField }) => {
 Then("the date field is valid", async ({ dateField }) => {
   expect(await dateField.field.evaluate((field: M3eDateFieldElement) => field.checkValidity())).toBe(true);
 });
+
+Given("a read-only date field with a forced error", ({ dateField }) => {
+  dateField.markup = `<form><m3e-date-field label="Date" readonly error error-text="Unavailable"></m3e-date-field></form>`;
+});
+Then("the read-only date field presents and clears its forced error", async ({ dateField }) =>
+  assertReadOnlyForcedError(dateField.field, dateField.input),
+);
 
 Given("a clearable date field with a selected date", ({ dateField }) => {
   dateField.markup = `<form><m3e-date-field label="Date" name="date" value="2026-01-15" clearable>

@@ -139,6 +139,7 @@ import { isFloatLabelType } from "./FloatLabelType";
  *
  * @example
  * Set `error` to manually apply the error slot text as the control's custom validity. Removing it clears the error state.
+ * Read-only controls show the error, but remain excluded from native constraint validation.
  *
  * ```html
  * <m3e-form-field error>
@@ -860,7 +861,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
         setCustomState(this, "--float-label", true);
       } else {
         this.#validationActivated = true;
-        this._invalid = !(this.#control?.checkValidity?.() ?? true);
+        this._invalid = this.#isControlInvalid();
         this.notifyControlStateChange();
       }
     },
@@ -966,7 +967,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
     if (checkValidity) {
       this.#validationActivated = true;
-      this._invalid = !(this.#control?.checkValidity?.() ?? true);
+      this._invalid = this.#isControlInvalid();
     }
 
     setCustomState(this, "--invalid", this._invalid);
@@ -1079,6 +1080,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     if (changedProperties.has("error")) {
       this.#ownsValidity = true;
       this.#updateCustomValidity();
+      this.#ownsValidity = this.error;
     }
 
     super.update(changedProperties);
@@ -1326,6 +1328,11 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   }
 
   /** @private */
+  #isControlInvalid(): boolean {
+    return !(this.#control?.checkValidity?.() ?? true) || (!!this.#control && this.error);
+  }
+
+  /** @private */
   #handleAutofill(e: Event): void {
     e.stopPropagation();
     this.notifyControlStateChange();
@@ -1334,7 +1341,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   /** @private */
   #handleControlChange(): void {
     this.#validationActivated = true;
-    this._invalid = !(this.#control?.checkValidity?.() ?? true);
+    this._invalid = this.#isControlInvalid();
     this.notifyControlStateChange();
   }
 

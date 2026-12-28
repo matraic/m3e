@@ -136,7 +136,8 @@
         </p>
         <p>
           Once validation has been triggered, changes to the control's value update the feedback. Resetting the form
-          hides automatic validation feedback until validation is triggered again. Manually applied errors remain visible.
+          hides automatic validation feedback until validation is triggered again. Manually applied errors remain
+          visible.
         </p>
         <p>
           When an error message is shown, it occupies the same subscript region beneath the field that is normally used
@@ -193,6 +194,12 @@
           message. In this mode, the text in the error slot is applied as the control's custom validity. Removing the
           attribute clears the error state.
         </p>
+        <m3e-callout>
+          <span slot="label">Read-only controls and form validation</span>
+          Read-only controls are excluded from native constraint validation. The <code>error</code> attribute displays
+          the error and marks the control invalid for assistive technology, but it does not prevent form submission.
+          Applications must validate the value and handle submission themselves.
+        </m3e-callout>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <m3e-form-field error>
@@ -245,8 +252,8 @@
         <p>
           Use the <code>prefix</code> and <code>suffix</code> slots for icons and buttons. For textual content, use the
           <code>prefix-text</code> and <code>suffix-text</code> slots. Set
-          <code>--m3e-form-field-prefix-text-trailing-space</code> and <code>--m3e-form-field-suffix-text-leading-space</code> to
-          add space between the text and control.
+          <code>--m3e-form-field-prefix-text-trailing-space</code> and
+          <code>--m3e-form-field-suffix-text-leading-space</code> to add space between the text and control.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">

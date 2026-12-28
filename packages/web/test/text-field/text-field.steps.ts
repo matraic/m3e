@@ -4,6 +4,7 @@ import type { M3eTextFieldElement } from "@m3e/web/text-field";
 
 import { expect, test as componentTest } from "../fixtures";
 import { AutofillHarness } from "../autofill/autofill.harness";
+import { assertReadOnlyForcedError } from "../form-field/form-field.harness";
 import { ImplicitSubmissionHarness } from "../implicit-submission.harness";
 import { TextFieldHarness } from "./text-field.harness";
 
@@ -34,17 +35,19 @@ Then("the {string} action {string} uses language {string}", async ({ page }, sel
 );
 When("French field translations are registered", async ({ page }) =>
   page.evaluate(() => {
-    const register = (globalThis as typeof globalThis & {
-      registerFieldTranslations: (
-        locale: string,
-        messages: {
-          textField: { clear: string; showPassword: string; hidePassword: string };
-          maskedField: { clear: string };
-          numberField: { clear: string; decrement: string; increment: string };
-          textarea: { clear: string };
-        },
-      ) => void;
-    }).registerFieldTranslations;
+    const register = (
+      globalThis as typeof globalThis & {
+        registerFieldTranslations: (
+          locale: string,
+          messages: {
+            textField: { clear: string; showPassword: string; hidePassword: string };
+            maskedField: { clear: string };
+            numberField: { clear: string; decrement: string; increment: string };
+            textarea: { clear: string };
+          },
+        ) => void;
+      }
+    ).registerFieldTranslations;
     register("fr", {
       textField: { clear: "Effacer texte", showPassword: "Afficher", hidePassword: "Masquer" },
       maskedField: { clear: "Effacer masque" },
@@ -826,6 +829,13 @@ Then("the field reports the manual error message", async ({ textField }) => {
     .toMatchObject({ valid: false, customError: true, message: "Name is unavailable" });
 });
 When("the application clears the manual error", async ({ textField }) => textField.setManualError(false));
+
+Given("a read-only text field with a forced error", ({ textField }) => {
+  textField.markup = `<form><m3e-text-field label="Name" readonly error error-text="Unavailable"></m3e-text-field></form>`;
+});
+Then("the read-only text field presents and clears its forced error", async ({ textField }) =>
+  assertReadOnlyForcedError(textField.field, textField.input),
+);
 
 Given("a text field with an unsupported type", ({ textField }) => {
   textField.markup = `<m3e-text-field label="Name" type="date"></m3e-text-field>`;

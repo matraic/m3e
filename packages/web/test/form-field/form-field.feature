@@ -451,6 +451,37 @@ Feature: Form field
       Then the form field control is valid
       And the form field control passes native validity
 
+    Scenario Outline: A forced error is visible for a read-only control
+      Given a read-only <control> form field with an error message
+      When the form field renders
+      Then the form field control is valid
+      And the form field error is hidden
+      When the application forces a form field error
+      Then the form field control is invalid
+      And the form field error is visible
+      And the form field subscript is opaque
+      And the form field control is described by "Reference is invalid"
+      And the form field control passes native validity
+      When the user focuses the form field control
+      And the user leaves the form field control
+      And the application sets the form field control value to "Updated"
+      Then the form field control is invalid
+      And the form field error is visible
+      When the application makes the form field control editable
+      Then the form field control fails native validity
+      And the form field error is visible
+      When the application makes the form field control read-only
+      And the application clears the form field error
+      Then the form field control is valid
+      And the form field error is hidden
+      And the form field control is not described by "Reference is invalid"
+      And the form field control passes native validity
+
+      Examples:
+        | control  |
+        | input    |
+        | textarea |
+
     Scenario: A control's custom validity is preserved and displayed
       Given a form field with an error message
       When the form field renders
@@ -513,6 +544,18 @@ Feature: Form field
       And the form field control is not described by "Reference is invalid"
       And the form field native validation message is "Updated error"
 
+    Scenario: Changing error text after clearing a forced error preserves control validity
+      Given a form field with a manually forced error
+      When the form field renders
+      And the application clears the form field error
+      And the application sets the control's custom validity to "Server rejected reference"
+      And the application changes the form field error text node to "Updated error"
+      Then the form field native validation message is "Server rejected reference"
+      When the user focuses the form field control
+      And the user leaves the form field control
+      Then the form field control is invalid
+      And the form field error displays "Updated error"
+
     Scenario: Removing a valid field does not remove another field's shared error description
       Given an invalid and a valid form field with the same error text
       When the form field renders
@@ -555,6 +598,18 @@ Feature: Form field
       When the application resets the form
       Then the form field error is visible
       And the form field control fails native validity
+
+    Scenario: Resetting a form preserves a read-only control's forced error
+      Given a form field with a manually forced error and a read-only control
+      And the form field is inside a form
+      When the form field renders
+      Then the form field control is invalid
+      And the form field error is visible
+      And the form field control is described by "Reference is invalid"
+      When the application resets the form
+      Then the form field control is invalid
+      And the form field error is visible
+      And the form field control passes native validity
 
   Rule: Required markers reflect the control
 

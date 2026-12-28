@@ -4,6 +4,7 @@ import type { M3eTextareaElement } from "@m3e/web/textarea";
 
 import { expect, test as componentTest } from "../fixtures";
 import { AutofillHarness } from "../autofill/autofill.harness";
+import { assertReadOnlyForcedError } from "../form-field/form-field.harness";
 import { TextareaHarness } from "./textarea.harness";
 
 export const test = mergeTests(componentTest, bddTest).extend<{
@@ -161,6 +162,13 @@ Then("the disabled textarea is excluded and the read-only textarea is submitted"
     })),
   ).toEqual({ valid: true, disabled: null, readonly: "readonly" });
 });
+
+Given("a read-only textarea with a forced error", ({ textarea }) => {
+  textarea.markup = `<form><m3e-textarea label="Notes" readonly error error-text="Unavailable"></m3e-textarea></form>`;
+});
+Then("the read-only textarea presents and clears its forced error", async ({ textarea }) =>
+  assertReadOnlyForcedError(textarea.field, textarea.textarea),
+);
 
 When("the application sets a value with mixed line endings", async ({ textarea }) => textarea.setValue("A\r\nB\rC"));
 Then("the field and form contain normalized line endings", async ({ textarea }) => {
@@ -328,8 +336,8 @@ Given("an autosizing {string} textarea with adornments", ({ textarea }, variant:
 });
 When("the application sets the textarea text adornment spacing", async ({ textarea }) => {
   await textarea.field.evaluate((field) => {
-   field.style.setProperty("--m3e-form-field-prefix-text-trailing-space", "8px");
-   field.style.setProperty("--m3e-form-field-suffix-text-leading-space", "12px");
+    field.style.setProperty("--m3e-form-field-prefix-text-trailing-space", "8px");
+    field.style.setProperty("--m3e-form-field-suffix-text-leading-space", "12px");
   });
 });
 Then("the textarea text adornments have the configured spacing", async ({ textarea }) => {

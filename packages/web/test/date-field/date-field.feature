@@ -145,6 +145,11 @@ Feature: Date field
       When the application clears the date field error
       Then the date field is valid
 
+    Scenario: A read-only date field displays a forced error
+      Given a read-only date field with a forced error
+      When the date field renders
+      Then the read-only date field presents and clears its forced error
+
     Scenario: A clearable date field clears its value and dispatches events
       Given a clearable date field with a selected date
       When the date field renders

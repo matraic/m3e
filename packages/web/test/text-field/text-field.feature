@@ -450,6 +450,11 @@ Feature: Text field
       When the application clears the manual error
       Then the text field is valid
 
+    Scenario: A read-only text field displays a forced error
+      Given a read-only text field with a forced error
+      When the text field renders
+      Then the read-only text field presents and clears its forced error
+
     Scenario: Invalid text input types fall back to text
       Given a text field with an unsupported type
       When the text field renders

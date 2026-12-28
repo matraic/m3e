@@ -822,6 +822,18 @@ When("the application forces a form field error", async ({ formField }) =>
 Then("the form field native validation message is {string}", async ({ formField }, message: string) =>
   expect.poll(() => formField.control.evaluate((element: HTMLInputElement) => element.validationMessage)).toBe(message),
 );
+
+Given("a read-only {word} form field with an error message", ({ formField }, control: string) => {
+  if (control !== "input" && control !== "textarea") throw new Error(`Unknown form field control: ${control}`);
+  const element =
+    control === "input" ? '<input id="field-control" readonly>' : '<textarea id="field-control" readonly></textarea>';
+  formField.html = `<m3e-form-field>
+    <label slot="label" for="field-control">Reference</label>
+    ${element}
+    <span slot="error">Reference is invalid</span>
+  </m3e-form-field>`;
+});
+
 When("the application sets the control's custom validity to {string}", async ({ formField }, message: string) =>
   formField.control.evaluate((element: HTMLInputElement, text) => element.setCustomValidity(text), message),
 );
@@ -906,6 +918,15 @@ When("the application resets the form", async ({ page }) =>
 
 Given("the form field is inside a form", ({ formField }) => {
   formField.html = `<form id="form">${formField.html}</form>`;
+});
+
+Given("a form field with a manually forced error and a read-only control", ({ formField }) => {
+  formField.html = formField.markup(
+    "Reference",
+    "error",
+    "readonly",
+    '<span slot="error">Reference is invalid</span>',
+  );
 });
 
 Given("a required form field", ({ formField }) => {

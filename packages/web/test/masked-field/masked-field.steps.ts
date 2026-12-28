@@ -5,6 +5,7 @@ import type { M3eMaskedFieldElement } from "@m3e/web/masked-field";
 
 import { expect, test as componentTest } from "../fixtures";
 import { AutofillHarness } from "../autofill/autofill.harness";
+import { assertReadOnlyForcedError } from "../form-field/form-field.harness";
 import { ImplicitSubmissionHarness } from "../implicit-submission.harness";
 import { registerFrenchTranslations, validationTranslationsSetup } from "../validation-translations";
 import { MaskedFieldHarness } from "./masked-field.harness";
@@ -752,6 +753,42 @@ When("the application toggles a manual masked field error", async ({ maskedField
 Then("the masked field no longer shows an error", async ({ maskedField }) => {
   await expect(maskedField.input).not.toHaveAttribute("aria-invalid", "true");
   await expect(maskedField.field.locator("m3e-form-field").getByText("The value is incomplete.")).toBeHidden();
+});
+
+Given("a read-only masked field with a forced error", ({ maskedField }) => {
+  maskedField.markup = `<form><m3e-masked-field label="Code" mask="0000" readonly error error-text="Unavailable"></m3e-masked-field></form>`;
+});
+Then("the read-only masked field presents and clears its forced error", async ({ maskedField }) =>
+  assertReadOnlyForcedError(maskedField.field, maskedField.input),
+);
+
+Then("changing a manual masked field error preserves custom validity", async ({ maskedField }) => {
+  await maskedField.field.evaluate(async (field: M3eMaskedFieldElement) => {
+    field.setCustomValidity("Server error");
+    field.errorText = "Manual error";
+    field.error = true;
+    await field.updateComplete;
+    await field.shadowRoot?.querySelector("m3e-form-field")?.updateComplete;
+  });
+  await expect
+    .poll(() => maskedField.input.evaluate((input: HTMLInputElement) => input.validationMessage))
+    .toBe("Server error");
+  await maskedField.field.evaluate(async (field: M3eMaskedFieldElement) => {
+    field.errorText = "Updated error";
+    await field.updateComplete;
+    await field.shadowRoot?.querySelector("m3e-form-field")?.updateComplete;
+  });
+  await expect
+    .poll(() => maskedField.input.evaluate((input: HTMLInputElement) => input.validationMessage))
+    .toBe("Server error");
+  await maskedField.field.evaluate(async (field: M3eMaskedFieldElement) => {
+    field.error = false;
+    await field.updateComplete;
+    await field.shadowRoot?.querySelector("m3e-form-field")?.updateComplete;
+  });
+  await expect
+    .poll(() => maskedField.input.evaluate((input: HTMLInputElement) => input.validationMessage))
+    .toBe("Server error");
 });
 
 Then("a new masked field retains and clears custom validity before and after connection", async ({ page }) => {

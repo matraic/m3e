@@ -4,6 +4,7 @@ import type { M3eOptionElement } from "@m3e/web/option";
 import type { M3eDropdownElement } from "@m3e/web/dropdown";
 import type { Translations } from "@m3e/web/core/i18n";
 import { expect, test as componentTest } from "../fixtures";
+import { assertReadOnlyForcedError } from "../form-field/form-field.harness";
 import {
   frenchValidationMessages,
   registerFrenchTranslations,
@@ -499,6 +500,13 @@ When("the application enables the dropdown manual error", async ({ dropdown }) =
 );
 Then("the dropdown displays error text {string}", async ({ dropdown }, message: string) =>
   expect(dropdown.field.locator("m3e-form-field .error")).toContainText(message),
+);
+
+Given("a read-only dropdown with a forced error", ({ dropdown }) => {
+  dropdown.attributes = 'readonly error error-text="Unavailable"';
+});
+Then("the read-only dropdown presents and clears its forced error", async ({ dropdown }) =>
+  assertReadOnlyForcedError(dropdown.field, dropdown.field.locator("m3e-select")),
 );
 
 When("the application resets the dropdown form and applies a manual error", async ({ dropdown }) =>

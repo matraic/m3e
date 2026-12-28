@@ -4,6 +4,7 @@ import type { M3eNumberFieldElement } from "@m3e/web/number-field";
 
 import { expect, test as componentTest } from "../fixtures";
 import { AutofillHarness } from "../autofill/autofill.harness";
+import { assertReadOnlyForcedError } from "../form-field/form-field.harness";
 import { ImplicitSubmissionHarness } from "../implicit-submission.harness";
 import { validationTranslationsSetup, type TranslationWindow } from "../validation-translations";
 import { NumberFieldHarness } from "./number-field.harness";
@@ -1188,6 +1189,13 @@ Then("readonly and disabled states control editing, validation, and submission",
   });
   expect(result).toEqual({ readonly: [0, false, "0"], disabled: [0, false, null] });
 });
+
+Given("a read-only number field with a forced error", ({ numberField }) => {
+  numberField.markup = `<form><m3e-number-field label="Amount" readonly error error-text="Unavailable"></m3e-number-field></form>`;
+});
+Then("the read-only number field presents and clears its forced error", async ({ numberField }) =>
+  assertReadOnlyForcedError(numberField.field, numberField.input),
+);
 
 Given("a number field with a submit button", ({ numberField }) => {
   numberField.markup = `<form><m3e-number-field name="amount" label="Amount" value="3"></m3e-number-field><button>Submit</button></form>`;

@@ -72,6 +72,7 @@ Use the `error` slot to provide a custom error message for an invalid control.
 ```
 
 Set `error` to manually apply the error slot text as the control's custom validity. Removing it clears the error state.
+Read-only controls show the error, but remain excluded from native constraint validation.
 
 ```html
 <m3e-form-field error>

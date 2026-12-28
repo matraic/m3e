@@ -379,6 +379,11 @@ Feature: Dropdown
     Then the dropdown validation message is "Invalid value."
     And the dropdown displays error text "Invalid value."
 
+  Scenario: A read-only dropdown displays a forced error
+    Given a read-only dropdown with a forced error
+    When the dropdown renders
+    Then the read-only dropdown presents and clears its forced error
+
   Scenario: Reset preserves a manually forced error
     Given a dropdown with manual error text "Fruit is unavailable"
     When the dropdown renders

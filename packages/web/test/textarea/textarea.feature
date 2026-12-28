@@ -45,6 +45,11 @@ Feature: Textarea
       When the textarea renders
       Then the disabled textarea is excluded and the read-only textarea is submitted
 
+    Scenario: A read-only textarea displays a forced error
+      Given a read-only textarea with a forced error
+      When the textarea renders
+      Then the read-only textarea presents and clears its forced error
+
     Scenario: Programmatic line endings match the native textarea value
       Given a form with a required textarea
       When the textarea renders
