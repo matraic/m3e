@@ -136,6 +136,9 @@ export class M3eDividerElement extends Vertical(Role(LitElement, "separator")) {
     }
   `;
 
+  /** @private */ #defaultRole = false;
+  /** @private */ #settingDefaultRole = false;
+
   /**
    * Whether the divider is indented with equal padding on both sides.
    * @default false
@@ -155,8 +158,42 @@ export class M3eDividerElement extends Vertical(Role(LitElement, "separator")) {
   @property({ attribute: "inset-end", type: Boolean, reflect: true }) insetEnd = false;
 
   /** @inheritdoc */
+  override connectedCallback(): void {
+    this.#settingDefaultRole = true;
+    try {
+      if (!this.role || this.#defaultRole) {
+        const parent = this.parentElement;
+        const role = parent?.getAttribute("role");
+        const presentational = role
+          ? [
+              "list",
+              "listbox",
+              "tree",
+              "tablist",
+              "radiogroup",
+              "feed",
+              "grid",
+              "treegrid",
+              "table",
+              "rowgroup",
+              "row",
+            ].includes(role)
+          : parent?.matches("ul, ol, m3e-list, m3e-action-list, m3e-selection-list, m3e-tree, m3e-nav-menu");
+        this.role = presentational ? "none" : "separator";
+        this.#defaultRole = true;
+      }
+      super.connectedCallback();
+    } finally {
+      this.#settingDefaultRole = false;
+    }
+  }
+
+  /** @inheritdoc */
   override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
     super.attributeChangedCallback(name, oldValue, newValue);
+    if (name === "role" && !this.#settingDefaultRole) {
+      this.#defaultRole = false;
+    }
     if (name === "role" && oldValue !== newValue) {
       this.ariaOrientation = this.#isPresentational() ? null : this.vertical ? "vertical" : "horizontal";
     }

@@ -110,9 +110,14 @@ Then("the divider is in the new DOM parent", async ({ page }) =>
   expect(page.locator("#divider-new-parent > m3e-divider")).toHaveCount(1),
 );
 
-Given("a vertical divider with role {string}", ({ divider }, role: string) => {
-  if (role !== "none" && role !== "presentation") throw new Error(`Unknown presentational role: ${role}`);
-  divider.html = `<m3e-divider role="${role}" vertical style="height: 100px"></m3e-divider>`;
+Given("a divider between list items", ({ divider }) => {
+  divider.html = `
+    <m3e-list>
+      <m3e-list-item>One</m3e-list-item>
+      <m3e-divider></m3e-divider>
+      <m3e-list-item>Two</m3e-list-item>
+    </m3e-list>
+  `;
 });
 Then("the divider has role {string}", async ({ divider }, role: string) =>
   expect(divider.divider).toHaveAttribute("role", role),
@@ -123,8 +128,44 @@ Then("the divider has no accessible orientation attribute", async ({ divider }) 
 Then("assistive technology ignores the divider", async ({ divider }) =>
   expect.poll(async () => (await divider.accessibility()).ignored).toBe(true),
 );
+Then("the list exposes its two items without a separator", async ({ page }) => {
+  const list = page.getByRole("list");
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+  await expect(list.getByRole("separator")).toHaveCount(0);
+});
+
+Given("a divider in a container with role {string}", ({ divider }, role: string) => {
+  divider.html = `<div role="${role}"><m3e-divider></m3e-divider></div>`;
+});
+
+Given("a divider in a {string} container", ({ divider }, element: string) => {
+  divider.html = `<${element}><m3e-divider></m3e-divider></${element}>`;
+});
+
+Given("a divider with role {string} between list items", ({ divider }, role: string) => {
+  divider.html = `
+    <m3e-list>
+      <m3e-list-item>One</m3e-list-item>
+      <m3e-divider role="${role}"></m3e-divider>
+      <m3e-list-item>Two</m3e-list-item>
+    </m3e-list>
+  `;
+});
+
+When("the application moves the divider into a list", async ({ divider }) =>
+  divider.divider.evaluate((element) => {
+    const list = document.createElement("m3e-list");
+    document.body.append(list);
+    list.append(element);
+  }),
+);
 When("the application sets the divider role to {string}", async ({ divider }, role: string) =>
   divider.divider.evaluate((element, value) => {
     element.role = value;
   }, role),
 );
+
+Given("a vertical divider with role {string}", ({ divider }, role: string) => {
+  if (role !== "none" && role !== "presentation") throw new Error(`Unknown presentational role: ${role}`);
+  divider.html = `<m3e-divider role="${role}" vertical style="height: 100px"></m3e-divider>`;
+});

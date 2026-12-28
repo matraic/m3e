@@ -125,6 +125,74 @@ Feature: Divider
 
   Rule: Presentational dividers omit separator semantics
 
+    Scenario: A divider between list items is presentational
+      Given a divider between list items
+      When the divider renders
+      Then the divider has role "none"
+      And the divider has no accessible orientation attribute
+      And assistive technology ignores the divider
+      And the list exposes its two items without a separator
+      When the application sets the divider vertical property to true
+      Then the divider has no accessible orientation attribute
+
+    Scenario Outline: A divider is presentational in a container with restricted child roles
+      Given a divider in a container with role "<role>"
+      When the divider renders
+      Then the divider has role "none"
+      And the divider has no accessible orientation attribute
+      And assistive technology ignores the divider
+
+      Examples:
+        | role       |
+        | list       |
+        | listbox    |
+        | tree       |
+        | tablist    |
+        | radiogroup |
+
+    Scenario Outline: A divider is presentational in a list or tree component
+      Given a divider in a "<element>" container
+      When the divider renders
+      Then the divider has role "none"
+      And assistive technology ignores the divider
+
+      Examples:
+        | element            |
+        | ul                 |
+        | m3e-action-list    |
+        | m3e-selection-list |
+        | m3e-tree           |
+        | m3e-nav-menu       |
+
+    Scenario: A divider in a menu remains a separator
+      Given a divider in a container with role "menu"
+      When the divider renders
+      Then assistive technology sees a "horizontal" separator
+
+    Scenario: An explicitly supplied role is preserved inside a list
+      Given a divider with role "separator" between list items
+      When the divider renders
+      Then assistive technology sees a "horizontal" separator
+
+    Scenario: A divider updates its default role when moved into and out of a list
+      Given a horizontal divider
+      When the divider renders
+      Then assistive technology sees a "horizontal" separator
+      When the application moves the divider into a list
+      Then the divider has role "none"
+      And the divider has no accessible orientation attribute
+      And assistive technology ignores the divider
+      When the application moves the divider to a new DOM parent
+      Then assistive technology sees a "horizontal" separator
+
+    Scenario: An explicitly set role remains unchanged when moved into a list
+      Given a horizontal divider
+      When the divider renders
+      And the application sets the divider role to "separator"
+      And the application moves the divider into a list
+      Then the divider has role "separator"
+      And assistive technology sees a "horizontal" separator
+
     Scenario Outline: A presentational divider omits orientation while retaining its appearance
       Given a vertical divider with role "<role>"
       When the divider renders
