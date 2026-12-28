@@ -75,6 +75,38 @@ Feature: Search
       When the user empties the search input
       Then the "Clear search" search button is hidden
 
+    Scenario: Programmatic value changes update the clear button without emitting events
+
+      Given a clearable search bar labelled "Clear search"
+      When the search renders
+      And the search records the events "input,clear"
+      And the application sets the search input value to "apple"
+      Then the "Clear search" search button is visible
+      When the application sets the search input value to ""
+      Then the "Clear search" search button is hidden
+      And the search events are ""
+
+    Scenario: Programmatic value changes are observed on a replacement input
+
+      Given a clearable search bar labelled "Clear search"
+      When the search renders
+      And the application replaces the search input
+      And the application sets the search input value to "apple"
+      Then the "Clear search" search button is visible
+      When the application sets the search input value to ""
+      Then the "Clear search" search button is hidden
+
+    Scenario: A moved input remains observed after its original bar receives a replacement
+
+      Given a clearable search bar labelled "Clear search"
+      When the search renders
+      And the application moves the search input to another clearable bar
+      And the application sets the moved search input value to "apple"
+      Then the "Other clear" search button is visible
+      When the application adds a replacement input to the original search bar
+      And the application sets the moved search input value to ""
+      Then the "Other clear" search button is hidden
+
     Scenario: A bar that is not clearable has no clear button
 
       Given a search bar

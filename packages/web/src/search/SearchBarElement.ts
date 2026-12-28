@@ -3,7 +3,15 @@ import { html, LitElement, nothing } from "lit";
 import { property } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
-import { AttachInternals, customElement, hasAssignedNodes, registerStyleSheet, setCustomState } from "@m3e/web/core";
+import {
+  AttachInternals,
+  customElement,
+  hasAssignedNodes,
+  interceptProperty,
+  registerStyleSheet,
+  setCustomState,
+} from "@m3e/web/core";
+
 import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 
 import "@m3e/web/icon-button";
@@ -85,6 +93,7 @@ export class M3eSearchBarElement extends AttachInternals(LitElement) {
     messages: { clear: "Clear" },
   });
   /** @private */ readonly #inputInputHandler = () => this.#handleInputInput();
+  /** @private */ #removeValueInterceptor?: () => void;
 
   /**
    * Whether the bar presents a button used to clear the search term.
@@ -170,14 +179,21 @@ export class M3eSearchBarElement extends AttachInternals(LitElement) {
       .find((x) => x instanceof HTMLInputElement);
 
     if (input != this.#input) {
+      this.#removeValueInterceptor?.();
+      this.#removeValueInterceptor = undefined;
       this.#input?.removeEventListener("input", this.#inputInputHandler);
       this.#input = input;
       this.#input?.addEventListener("input", this.#inputInputHandler);
-
       if (this.#input) {
         this.#input.role = this.#input.role || "searchbox";
         this.#input.inputMode = this.#input.inputMode || "search";
         this.#input.type = "text";
+        this.#removeValueInterceptor = interceptProperty(this.#input, "value", {
+          set: (value, setter) => {
+            setter(value);
+            this.#handleInputInput();
+          },
+        });
       }
 
       this.#handleInputInput();

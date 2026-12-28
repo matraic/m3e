@@ -120,16 +120,47 @@ Then("the {string} search button is hidden", async ({ search }, name: string) =>
 );
 When("the user empties the search input", async ({ search }) => search.input.fill(""));
 
-Then("the search has no buttons", async ({ search }) => expect(search.page.getByRole("button")).toHaveCount(0));
-
 When("the search records the events {string}", async ({ search }, types: string) =>
   search.recordEvents(types.split(",")),
 );
-When("the user activates the {string} search button", async ({ search }, name: string) => search.button(name).click());
-Then("the search input is empty", async ({ search }) => expect(search.input).toHaveValue(""));
+When("the application sets the search input value to {string}", async ({ search }, value: string) =>
+  search.input.evaluate((input: HTMLInputElement, value) => (input.value = value), value),
+);
 Then("the search events are {string}", async ({ search }, events: string) =>
   expect.poll(() => search.events()).toBe(events),
 );
+
+When("the application moves the search input to another clearable bar", async ({ search, page }) => {
+  await search.host.evaluate((bar) => {
+    const other = document.createElement("m3e-search-bar");
+    other.setAttribute("clearable", "");
+    other.setAttribute("clear-label", "Other clear");
+    bar.after(other);
+    other.append(bar.querySelector("input")!);
+  });
+  await expect(page.locator("m3e-search-bar").nth(1).getByRole("searchbox")).toBeVisible();
+});
+When("the application sets the moved search input value to {string}", async ({ page }, value: string) =>
+  page
+    .locator("m3e-search-bar")
+    .nth(1)
+    .locator("input")
+    .evaluate((input: HTMLInputElement, value) => (input.value = value), value),
+);
+When("the application adds a replacement input to the original search bar", async ({ page }) => {
+  await page.locator("m3e-search-bar").first().evaluate((bar) => {
+    const input = document.createElement("input");
+    input.slot = "input";
+    input.ariaLabel = "Replacement";
+    bar.append(input);
+  });
+  await expect(page.getByRole("searchbox", { name: "Replacement" })).toBeVisible();
+});
+
+Then("the search has no buttons", async ({ search }) => expect(search.page.getByRole("button")).toHaveCount(0));
+
+When("the user activates the {string} search button", async ({ search }, name: string) => search.button(name).click());
+Then("the search input is empty", async ({ search }) => expect(search.input).toHaveValue(""));
 
 When("the application clears the search", async ({ search }) => search.clear());
 
