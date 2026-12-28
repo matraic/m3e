@@ -406,6 +406,13 @@ Feature: Tabs
       Then the selected tab index is 9
       And the selected tab is fully within the tabs scroll viewport
 
+    Scenario: Resizing the selected tab updates the indicator width
+      Given tabs with "Photos" initially selected
+      When the tabs component renders
+      Then the tabs indicator matches the selected tab width
+      When the application changes the selected tab font size to 32px
+      Then the tabs indicator matches the selected tab width
+
     Scenario: Right-to-left selection reveals the final overflowing header
       Given overflowing tabs
       And the tabs document reads right to left

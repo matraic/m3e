@@ -10,6 +10,7 @@ import {
   DesignToken,
   hasCustomState,
   prefersReducedMotion,
+  ReconnectedCallback,
   ResizeController,
   setCustomEnumState,
   setCustomState,
@@ -153,7 +154,7 @@ const MIN_PRIMARY_TAB_WIDTH = 24;
  * @cssprop --m3e-tabs-secondary-active-indicator-thickness - Thickness for secondary variant's active indicator.
  */
 @customElement("m3e-tabs")
-export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitElement)) {
+export class M3eTabsElement extends ReconnectedCallback(SupportsDirectionality(AttachInternals(LitElement))) {
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
@@ -362,6 +363,12 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
     .withWrap()
     .withDirectionality(this[directionality].direction);
 
+  /** @private */ readonly #selectedTabResizeController = new ResizeController(this, {
+    target: null,
+    skipInitial: true,
+    callback: () => this.#updateInkBar(),
+  });
+
   constructor() {
     super();
     new ResizeController(this, {
@@ -501,6 +508,16 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
     super.disconnectedCallback();
 
     this.#directionalitySubscription?.();
+  }
+
+  /** @inheritdoc */
+  override reconnectedCallback(): void {
+    super.reconnectedCallback();
+
+    const selected = this[selectionManager].selectedItems[0];
+    if (selected) {
+      this.#selectedTabResizeController.observe(selected);
+    }
   }
 
   /** @inheritdoc */
@@ -646,6 +663,15 @@ export class M3eTabsElement extends SupportsDirectionality(AttachInternals(LitEl
     let selectedIndex = selected ? this.tabs.indexOf(selected) : null;
     if (selectedIndex === -1) {
       selectedIndex = null;
+    }
+
+    for (const target of [...this.#selectedTabResizeController.targets]) {
+      if (target !== selected) {
+        this.#selectedTabResizeController.unobserve(target);
+      }
+    }
+    if (selected) {
+      this.#selectedTabResizeController.observe(selected);
     }
 
     if (this._selectedIndex !== selectedIndex) {

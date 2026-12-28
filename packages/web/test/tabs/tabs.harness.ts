@@ -140,6 +140,15 @@ export class TabsHarness {
     });
   }
 
+  setSelectedTabFontSize(size: number) {
+    return this.group.evaluate((group, size) => {
+      const tab = group.querySelector("m3e-tab[selected]");
+      if (tab instanceof HTMLElement) {
+        tab.style.setProperty("--m3e-tab-font-size", `${size}px`);
+      }
+    }, size);
+  }
+
   async swipe(direction: "left" | "right", end: "touchEnd" | "touchCancel" = "touchEnd", onButton = false) {
     const target = onButton
       ? this.group.getByRole("button", { name: `${this.name(await this.index())} action`, exact: true })
