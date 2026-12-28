@@ -350,6 +350,89 @@ Feature: Search
 
   Rule: A docked view closes when focus leaves it
 
+    Scenario: Reopening during a docked close keeps the view open
+
+      Given a search view that is open
+      And normal motion for the search
+      When the search renders
+      And the search view finishes opening
+      And the search transitions settle
+      And the search records the events "beforetoggle,toggle"
+      And the application closes and immediately reopens the search view
+      And the search transitions settle
+      Then the search view is open
+      And the search results are visible
+      And the content outside the search view is inert
+      And the page scrolling is locked
+      And the search events are "beforetoggle:closed,beforetoggle:open,toggle:open"
+      When the application closes the search view
+      Then the search view popover is closed
+      And the search results are hidden
+      And the search events are "beforetoggle:closed,beforetoggle:open,toggle:open,beforetoggle:closed,toggle:closed"
+
+    Scenario: A docked view reopens with reduced motion
+
+      Given a search view that is open
+      And reduced motion for the search
+      When the search renders
+      And the search view finishes opening
+      And the search records the events "beforetoggle,toggle"
+      And the application closes and immediately reopens the search view
+      And the search transitions settle
+      Then the search view is open
+      And the search results are visible
+      And the content outside the search view is inert
+      And the page scrolling is locked
+      And the search events are "beforetoggle:closed,toggle:closed,beforetoggle:open,toggle:open"
+
+    Scenario Outline: Closing before docked positioning finishes keeps the view closed
+
+      Given a search view
+      And <motion> motion for the search
+      When the search renders
+      And the application opens and immediately closes the search view
+      And the search transitions settle
+      Then the search view is closed
+      And the search view popover is closed
+      And the search results are hidden
+      And the content outside the search view is not inert
+      And the page scrolling is not locked
+
+      Examples:
+        | motion  |
+        | normal  |
+        | reduced |
+
+    Scenario: A canceled reopening still allows the docked close to finish
+
+      Given a search view that is open
+      And normal motion for the search
+      When the search renders
+      And the search view finishes opening
+      And the search transitions settle
+      And the search records the events "beforetoggle,toggle"
+      And the application cancels the search toggle to "open"
+      And the application closes and immediately reopens the search view
+      Then the search view is closed
+      And the search view popover is closed
+      And the search events are "beforetoggle:closed,beforetoggle:open,toggle:closed"
+
+    Scenario: A pending docked close cannot hide a reopened fullscreen view
+
+      Given a search view that is open
+      And normal motion for the search
+      When the search renders
+      And the search view finishes opening
+      And the search transitions settle
+      And the search records the events "beforetoggle,toggle"
+      And the application closes the search view and reopens it in fullscreen mode
+      And the search transitions settle
+      Then the search view is open
+      And the search results are visible
+      And the search view reports the current mode "fullscreen"
+      And the search results panel fills the viewport
+      And the search events are "beforetoggle:closed,beforetoggle:open,toggle:open"
+
     Scenario: Focus leaving clears the term and closes the view
 
       Given a search view that is open
@@ -418,6 +501,79 @@ Feature: Search
         | motion  |
         | normal  |
         | reduced |
+
+    Scenario Outline: Reopening during a fullscreen close keeps the view open
+
+      Given a fullscreen search view that is open
+      And <motion> motion for the search
+      When the search renders
+      And the search view finishes opening
+      And the search transitions settle
+      And the search records the events "beforetoggle,toggle"
+      And the application closes and immediately reopens the search view
+      And the search transitions settle
+      Then the search view is open
+      And the search results are visible
+      And the search results panel fills the viewport
+      And the content outside the search view is inert
+      And the page scrolling is locked
+      And the search events are "<reopen-events>"
+      When the application closes the search view
+      Then the search view popover is closed
+      And the search results are hidden
+      And the content outside the search view is not inert
+      And the page scrolling is not locked
+      And the search events are "<close-events>"
+
+      Examples:
+        | motion  | reopen-events                                                    | close-events                                                                                      |
+        | normal  | beforetoggle:closed,beforetoggle:open,toggle:open                 | beforetoggle:closed,beforetoggle:open,toggle:open,beforetoggle:closed,toggle:closed                 |
+        | reduced | beforetoggle:closed,toggle:closed,beforetoggle:open,toggle:open   | beforetoggle:closed,toggle:closed,beforetoggle:open,toggle:open,beforetoggle:closed,toggle:closed   |
+
+    Scenario: A canceled reopening still allows the fullscreen close to finish
+
+      Given a fullscreen search view that is open
+      And normal motion for the search
+      When the search renders
+      And the search view finishes opening
+      And the search transitions settle
+      And the search records the events "beforetoggle,toggle"
+      And the application cancels the search toggle to "open"
+      And the application closes and immediately reopens the search view
+      Then the search view is closed
+      And the search view popover is closed
+      And the search events are "beforetoggle:closed,beforetoggle:open,toggle:closed"
+
+    Scenario: A second fullscreen close finishes after an interrupted close
+
+      Given a fullscreen search view that is open
+      And normal motion for the search
+      When the search renders
+      And the search view finishes opening
+      And the search transitions settle
+      And the search records the events "beforetoggle,toggle"
+      And the application closes, reopens, and closes the search view
+      Then the search view is closed
+      And the search view popover is closed
+      And the content outside the search view is not inert
+      And the page scrolling is not locked
+      And the search events are "beforetoggle:closed,beforetoggle:open,toggle:open,beforetoggle:closed,toggle:closed"
+
+    Scenario: A pending fullscreen close cannot hide a reopened docked view
+
+      Given a fullscreen search view that is open
+      And normal motion for the search
+      When the search renders
+      And the search view finishes opening
+      And the search transitions settle
+      And the search records the events "beforetoggle,toggle"
+      And the application closes the search view and reopens it in docked mode
+      And the search transitions settle
+      Then the search view is open
+      And the search results are visible
+      And the search view reports the current mode "docked"
+      And the search results panel is aligned with the bar
+      And the search events are "beforetoggle:closed,beforetoggle:open,toggle:open"
 
     Scenario: Focus leaving does not close the view
 

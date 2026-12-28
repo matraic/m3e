@@ -203,6 +203,34 @@ Given(
   ({ search }, clear: string, close: string) => search.prepareView(`clear-label="${clear}" close-label="${close}"`),
 );
 
+Given(/^(normal|reduced) motion for the search$/, async ({ search }, motion: string) =>
+  search.page.emulateMedia({ reducedMotion: motion === "reduced" ? "reduce" : "no-preference" }),
+);
+When("the search transitions settle", async ({ search }) => search.page.waitForTimeout(600));
+When("the application closes and immediately reopens the search view", async ({ search }) =>
+  search.setOpenSequence([false, true]),
+);
+When("the application closes the search view", async ({ search }) => search.setOpenSequence([false]));
+Then("the search view popover is closed", async ({ search }) =>
+  expect(search.host.locator(".view:popover-open")).toHaveCount(0),
+);
+
+When("the application opens and immediately closes the search view", async ({ search }) =>
+  search.setOpenSequence([true, false]),
+);
+
+When(
+  /^the application closes the search view and reopens it in (docked|fullscreen) mode$/,
+  async ({ search }, mode: "docked" | "fullscreen") => search.reopenInMode(mode),
+);
+Then("the search view reports the current mode {string}", async ({ search }, mode: string) =>
+  expect.poll(() => search.currentMode()).toBe(mode),
+);
+Then("the search results panel fills the viewport", async ({ search }) => {
+  await expect.poll(async () => Math.abs((await search.readPanelSize()).width)).toBeLessThanOrEqual(2);
+  await expect.poll(async () => Math.abs((await search.readPanelSize()).height)).toBeLessThanOrEqual(2);
+});
+
 When("focus leaves the search view", async ({ search }) => search.blurFocus());
 
 Given(/^the page reads (left to right|right to left)$/, ({ search }, direction: string) => {
@@ -222,20 +250,13 @@ When("the search view direction changes to {string}", async ({ search }, directi
 Then("the page scrolling is locked", async ({ search }) => expect.poll(() => search.readOverflow()).toBe("hidden"));
 
 Given("a fullscreen search view", ({ search }) => search.prepareView('mode="fullscreen"'));
-Given(/^(normal|reduced) motion for the search$/, async ({ search }, motion: string) =>
-  search.page.emulateMedia({ reducedMotion: motion === "reduced" ? "reduce" : "no-preference" }),
-);
-Then("the search results panel fills the viewport", async ({ search }) => {
-  await expect.poll(async () => Math.abs((await search.readPanelSize()).width)).toBeLessThanOrEqual(2);
-  await expect.poll(async () => Math.abs((await search.readPanelSize()).height)).toBeLessThanOrEqual(2);
-});
 
 Given("a fullscreen search view that is open", ({ search }) => search.prepareView('mode="fullscreen" open'));
+When("the application closes, reopens, and closes the search view", async ({ search }) =>
+  search.setOpenSequence([false, true, false]),
+);
 
 Given("a search view with mode {string}", ({ search }, mode: string) => search.prepareView(`mode="${mode}"`));
-Then("the search view reports the current mode {string}", async ({ search }, mode: string) =>
-  expect.poll(() => search.currentMode()).toBe(mode),
-);
 
 Given("a viewport {int} pixels wide", async ({ search }, width: number) =>
   search.page.setViewportSize({ width, height: 720 }),

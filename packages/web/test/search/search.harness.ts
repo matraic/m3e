@@ -135,6 +135,26 @@ export class SearchHarness {
     return this.host.evaluate((host, mode) => ((host as SearchHost).mode = mode as SearchHost["mode"]), mode);
   }
 
+  setOpenSequence(states: boolean[]) {
+    return this.host.evaluate(async (host, states) => {
+      for (const open of states) {
+        (host as SearchHost).open = open;
+        await (host as SearchHost).updateComplete;
+      }
+    }, states);
+  }
+
+  reopenInMode(mode: "docked" | "fullscreen") {
+    return this.host.evaluate(async (host: SearchHost, mode) => {
+      host.open = false;
+      await host.updateComplete;
+      host.mode = mode;
+      await host.updateComplete;
+      host.open = true;
+      await host.updateComplete;
+    }, mode);
+  }
+
   currentMode() {
     return this.host.evaluate((host) => (host as SearchHost).currentMode);
   }

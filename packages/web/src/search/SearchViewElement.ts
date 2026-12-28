@@ -176,6 +176,13 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
 
   /** @private */ #anchorCleanup?: Awaited<ReturnType<typeof positionAnchor>>;
   /** @private */ #anchorLastPosition?: { x: number; y: number; width: number };
+  /** @private */ #dockedOpenGeneration = 0;
+  /** @private */ #dockedClosePending = false;
+  /** @private */ readonly #dockedTransitionEndHandler = () => {
+    this.#dockedClosePending = false;
+    this.#hideDocked();
+  };
+  /** @private */ #fullscreenCloseAnimation?: Animation;
   /** @private */ #breakpointUnobserve?: () => void;
   /** @private */ @query(".anchor") private readonly _anchor!: HTMLElement;
   /** @private */ @query(".view") private readonly _view!: HTMLElement;
@@ -342,6 +349,8 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
           this.#closeDocked();
         }
       } else {
+        this.#cancelDockedClose();
+        this.#cancelFullscreenClose();
         if (this.currentMode === "fullscreen") {
           this.#openFullscreen();
         } else {
@@ -593,18 +602,23 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
 
   /** @private */
   async #openDocked(): Promise<void> {
+    const generation = ++this.#dockedOpenGeneration;
+    const isCurrent = () => generation === this.#dockedOpenGeneration && this.open && this.currentMode === "docked";
     this.#openMode = this.currentMode;
     const view = this._view;
 
     this.#anchorCleanup?.();
+    this.#anchorCleanup = undefined;
     this.#anchorLastPosition = undefined;
-    this.#anchorCleanup = await positionAnchor(
+    const cleanup = await positionAnchor(
       view,
       this._anchor,
       {
         position: "bottom",
       },
       (x, y) => {
+        if (!isCurrent()) return;
+
         const view = this._view;
 
         y -= this._anchor.clientHeight;
@@ -626,6 +640,12 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
       },
     );
 
+    if (!isCurrent()) {
+      cleanup();
+      return;
+    }
+
+    this.#anchorCleanup = cleanup;
     this._anchor.style.position = "relative";
     view.popover = "manual";
     view.style.position = "absolute";
@@ -653,9 +673,10 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
 
   /** @private */
   #closeDocked(): void {
+    this.#dockedOpenGeneration++;
     const view = this._view;
-    if (view.popover !== "manual") return;
     this.#openMode = undefined;
+    if (view.popover !== "manual") return;
     this.#scrollLockController.unlock();
     this.#inertController.unlock();
 
@@ -663,8 +684,17 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
       this.#hideDocked();
     } else {
       view.classList.add("closing");
-      view.addEventListener("transitionend", () => this.#hideDocked(), { once: true });
+      this.#dockedClosePending = true;
+      view.addEventListener("transitionend", this.#dockedTransitionEndHandler, { once: true });
     }
+  }
+
+  /** @private */
+  #cancelDockedClose(): void {
+    if (!this.#dockedClosePending) return;
+    this._view.removeEventListener("transitionend", this.#dockedTransitionEndHandler);
+    this._view.classList.remove("closing");
+    this.#dockedClosePending = false;
   }
 
   /** @private */
@@ -702,16 +732,21 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
 
     const view = this._view;
     this.#anchorCleanup?.();
+    this.#anchorCleanup = undefined;
     this.#anchorLastPosition = undefined;
 
-    if (!prefersReducedMotion()) {
-      const rect = view.getBoundingClientRect();
-      const startInline = this.#directionality.direction === "rtl" ? window.innerWidth - rect.right : rect.left;
+    const rect = prefersReducedMotion() ? undefined : view.getBoundingClientRect();
+    view.style.width = "";
+    view.style.top = "";
+    view.style.left = "";
+    view.style.right = "";
+    view.style.position = "fixed";
+    view.popover = "manual";
+    view.showPopover();
+    this._anchor.style.position = "relative";
 
-      view.style.position = "fixed";
-      view.popover = "manual";
-      view.showPopover();
-      this._anchor.style.position = "relative";
+    if (rect) {
+      const startInline = this.#directionality.direction === "rtl" ? window.innerWidth - rect.right : rect.left;
 
       view.animate(
         [
@@ -728,11 +763,6 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
           easing: "cubic-bezier(0.2, 0.0, 0, 1.0)",
         },
       );
-    } else {
-      view.style.position = "fixed";
-      view.popover = "manual";
-      view.showPopover();
-      this._anchor.style.position = "relative";
     }
 
     this.dispatchEvent(
@@ -773,7 +803,7 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
       const dx = this.#directionality.direction === "rtl" ? startInline - endInline : endInline - startInline;
 
       view.classList.add("closing");
-      await view.animate(
+      const animation = view.animate(
         [
           {
             transform: `translateX(0px)`,
@@ -792,7 +822,18 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
           duration: 150,
           easing: "cubic-bezier(0.2, 0.0, 0, 1.0)",
         },
-      ).finished;
+      );
+      this.#fullscreenCloseAnimation = animation;
+      try {
+        await animation.finished;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError" && this.#fullscreenCloseAnimation !== animation) {
+          return;
+        }
+        throw e;
+      }
+      if (this.#fullscreenCloseAnimation !== animation) return;
+      this.#fullscreenCloseAnimation = undefined;
     }
 
     view.hidePopover();
@@ -809,6 +850,15 @@ export class M3eSearchViewElement extends ReconnectedCallback(AttachInternals(Li
         composed: true,
       }),
     );
+  }
+
+  /** @private */
+  #cancelFullscreenClose(): void {
+    const animation = this.#fullscreenCloseAnimation;
+    if (!animation) return;
+    this.#fullscreenCloseAnimation = undefined;
+    animation.cancel();
+    this._view.classList.remove("closing");
   }
 }
 
