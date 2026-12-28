@@ -52,6 +52,9 @@ When("the application prevents the dialog closing event", async ({ dialog }) =>
 Given("a dialog with an {string} action returning {string}", ({ dialog }, label: string, value: string) => {
   dialog.action = `<div slot="actions"><m3e-button><m3e-dialog-action return-value="${value}">${label}</m3e-dialog-action></m3e-button></div>`;
 });
+Given("a dialog with a native close button in the actions slot", ({ dialog }) => {
+  dialog.action = `<div slot="actions" end><button type="button" onclick="this.closest('m3e-dialog').hide()">Close</button></div>`;
+});
 When("the user clicks the dialog action {string}", async ({ page }, label: string) =>
   page.getByRole("button", { name: label, exact: true }).click(),
 );

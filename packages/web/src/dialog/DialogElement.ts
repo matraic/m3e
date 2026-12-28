@@ -200,6 +200,7 @@ export class M3eDialogElement extends AttachInternals(LitElement) {
       letter-spacing: var(--m3e-dialog-content-tracking, ${DesignToken.typescale.standard.body.medium.tracking});
     }
     .actions {
+      position: relative;
       flex: none;
       padding: ${DesignToken.measurement.space300};
     }
