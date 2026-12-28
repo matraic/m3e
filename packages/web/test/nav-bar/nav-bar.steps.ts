@@ -96,6 +96,32 @@ Then("destination {string} is laid out {string}", async ({ navBar }, name: strin
 const small = { width: 400, height: 800 };
 const large = { width: 1400, height: 800 };
 
+Then("every destination has {int} pixels between its icon indicator and label", async ({ navBar }, spacing: number) => {
+  for (const item of await navBar.items.all()) {
+    await expect
+      .poll(() =>
+        item.evaluate((element) => {
+          const icon = element.shadowRoot!.querySelector(".icon-wrapper")!.getBoundingClientRect();
+          const label = element.shadowRoot!.querySelector(".label")!.getBoundingClientRect();
+          return label.top - icon.bottom;
+        }),
+      )
+      .toBeCloseTo(spacing, 1);
+  }
+});
+Then("the navigation bar is {int} pixels high", async ({ navBar }, height: number) =>
+  expect.poll(() => navBar.bar.evaluate((bar) => bar.getBoundingClientRect().height)).toBe(height),
+);
+When("the application sets the bar mode to {string}", async ({ navBar }, mode: string) =>
+  navBar.bar.evaluate((bar, mode) => bar.setAttribute("mode", mode), mode),
+);
+Then("the label of destination {string} is visible", async ({ navBar }, name: string) =>
+  expect(navBar.destination(name).locator(".label")).toBeVisible(),
+);
+When("the application sets navigation item spacing to {int} pixels", async ({ navBar }, spacing: number) =>
+  navBar.bar.evaluate((bar, value) => bar.style.setProperty("--m3e-nav-item-spacing", `${value}px`), spacing),
+);
+
 Given("a navigation bar layout fixture", ({ navBar }) => navBar.layout());
 When("the navigation bar layout renders", async ({ navBar }) => navBar.render());
 Then("every destination is laid out {string}", async ({ navBar }, orientation: string) => {
@@ -103,9 +129,6 @@ Then("every destination is laid out {string}", async ({ navBar }, orientation: s
     await expect(item).toHaveAttribute("orientation", orientation);
   }
 });
-When("the application sets the bar mode to {string}", async ({ navBar }, mode: string) =>
-  navBar.bar.evaluate((bar, mode) => bar.setAttribute("mode", mode), mode),
-);
 
 Given("a navigation bar layout fixture with a wide destination", ({ navBar }) =>
   navBar.layout('style="--_vertical-nav-item-inset-start: 4px; --_vertical-nav-item-width: 180px"'),

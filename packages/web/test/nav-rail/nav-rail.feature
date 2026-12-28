@@ -111,6 +111,18 @@ Feature: Navigation rail
       Then every rail destination is laid out "vertical"
       And the rail is 96px wide
 
+    Scenario: Destination spacing and labels survive mode changes
+
+      Given a navigation rail with a menu toggle and home, search, and disabled settings destinations
+      When the navigation rail renders
+      Then the rail destination has 4 pixels between its icon indicator and label
+      When the application sets the rail mode to "expanded"
+      Then the rail destination's horizontal label is displayed
+      When the application sets the rail mode to "compact"
+      Then the rail destination has 4 pixels between its icon indicator and label
+      When the application sets the rail mode to "expanded"
+      Then the rail destination's horizontal label is displayed
+
     Scenario: Auto mode follows the viewport
 
       Given a narrow viewport

@@ -72,6 +72,25 @@ When("the application sets the rail mode to {string}", async ({ navRail }, mode:
   navRail.rail.evaluate((rail, mode) => rail.setAttribute("mode", mode), mode),
 );
 
+Then(
+  "the rail destination has {int} pixels between its icon indicator and label",
+  async ({ navRail }, spacing: number) =>
+    expect
+      .poll(() =>
+        navRail.items.first().evaluate((item) => {
+          const icon = item.shadowRoot!.querySelector(".icon-wrapper")!.getBoundingClientRect();
+          const label = item.shadowRoot!.querySelector(".label")!.getBoundingClientRect();
+          return label.top - icon.bottom;
+        }),
+      )
+      .toBeCloseTo(spacing, 1),
+);
+Then("the rail destination's horizontal label is displayed", async ({ navRail }) => {
+  const collapsible = navRail.items.first().locator("m3e-collapsible");
+  await expect(collapsible.locator(".label")).toBeVisible();
+  await expect.poll(() => collapsible.evaluate((element) => element.getBoundingClientRect().width)).toBeGreaterThan(0);
+});
+
 Given("a narrow viewport", async ({ page }) => page.setViewportSize({ width: 400, height: 800 }));
 When("the viewport widens", async ({ page }) => page.setViewportSize({ width: 1400, height: 800 }));
 When("the viewport narrows", async ({ page }) => page.setViewportSize({ width: 400, height: 800 }));

@@ -317,7 +317,6 @@ export class M3eNavItemElement extends SupportsDirectionality(
     }
     :host(:is(:state(--vertical), :--vertical)) .base {
       flex-direction: column;
-      row-gap: var(--m3e-nav-item-spacing, ${DesignToken.measurement.space50});
     }
     :host(:is(:state(--horizontal), :--horizontal)) .base {
       margin-top: 0;
@@ -329,6 +328,9 @@ export class M3eNavItemElement extends SupportsDirectionality(
     :host(:is(:state(--vertical), :--vertical)) .indicator {
       top: var(--m3e-vertical-nav-item-active-indicator-margin, ${DesignToken.measurement.space75});
       bottom: unset;
+    }
+    :host(:is(:state(--vertical), :--vertical)) .label {
+      margin-top: var(--m3e-nav-item-spacing, ${DesignToken.measurement.space50});
     }
     :host(:is(:state(--vertical), :--vertical):is(:state(--rtl), :--rtl)) .indicator {
       right: var(--_vertical-nav-item-inset-start);

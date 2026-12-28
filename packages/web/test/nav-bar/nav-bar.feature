@@ -144,6 +144,19 @@ Feature: Navigation bar
 
   Rule: The mode determines destination orientation
 
+    Scenario: Vertical destinations use one icon-to-label gap
+
+      Given a navigation bar with home, search, and disabled settings destinations
+      When the navigation bar renders
+      Then every destination has 4 pixels between its icon indicator and label
+      And the navigation bar is 64 pixels high
+      When the application sets the bar mode to "expanded"
+      Then the label of destination "Home" is visible
+      When the application sets the bar mode to "compact"
+      Then every destination has 4 pixels between its icon indicator and label
+      When the application sets navigation item spacing to 8 pixels
+      Then every destination has 8 pixels between its icon indicator and label
+
     Scenario: Compact and expanded modes switch destination orientation
 
       Given a navigation bar layout fixture
