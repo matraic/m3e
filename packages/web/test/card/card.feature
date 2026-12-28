@@ -42,6 +42,23 @@ Feature: Card
       And card text "Product details" is visible
       And card text "Buy now" is visible
       And card text "In stock" is visible
+      And the card leaves 0 pixels between header and content
+
+    Scenario Outline: Media headers leave the card padding before content
+      Given a card with "<media>" in its header and dedicated content
+      When the card renders
+      Then the card leaves 16 pixels between header and content
+      When the application sets card CSS property "--m3e-card-padding" to "24px"
+      Then the card leaves 24 pixels between header and content
+      When the application sets the card attribute "orientation" to "horizontal"
+      Then the card leaves 24 pixels between header and content
+      When the application sets the card attribute "dir" to "rtl"
+      Then the card leaves 24 pixels between header and content
+
+      Examples:
+        | media |
+        | image |
+        | video |
 
     Scenario: The default slot supports custom content
       Given a card with default content "Custom card content"

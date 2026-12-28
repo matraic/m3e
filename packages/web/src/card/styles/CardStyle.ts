@@ -110,6 +110,11 @@ export const CardStyle: CSSResult = css`
   :host(:is(:state(--horizontal), :--horizontal)) ::slotted(video) {
     aspect-ratio: 16 / 9;
   }
+  :host(:is(:state(--horizontal), :--horizontal))
+    .has-content:not(.has-default)
+    slot[name="header"]::slotted(:is(img, video)) {
+    max-inline-size: 100%;
+  }
   .has-content:not(.has-default) slot[name="content"],
   .has-content.has-default slot:not([name]) {
     display: inherit;
@@ -126,7 +131,9 @@ export const CardStyle: CSSResult = css`
   :host(:is(:state(--vertical), :--vertical)) .has-content:not(.has-default) slot[name="content"] {
     margin-inline: ${CardToken.padding};
   }
-  :host(:is(:state(--vertical), :--vertical)) .has-content:not(.has-default):not(.has-header) slot[name="content"] {
+  :host(:is(:state(--vertical), :--vertical))
+    .has-content:not(.has-default):is(:not(.has-header), .has-header-media)
+    slot[name="content"] {
     margin-block-start: ${CardToken.padding};
   }
   :host(:is(:state(--vertical), :--vertical))
@@ -137,7 +144,9 @@ export const CardStyle: CSSResult = css`
   :host(:is(:state(--horizontal), :--horizontal)) .has-content:not(.has-default) slot[name="content"] {
     margin-block: ${CardToken.padding};
   }
-  :host(:is(:state(--horizontal), :--horizontal)) .has-content:not(.has-default):not(.has-header) slot[name="content"] {
+  :host(:is(:state(--horizontal), :--horizontal))
+    .has-content:not(.has-default):is(:not(.has-header), .has-header-media)
+    slot[name="content"] {
     margin-inline-start: ${CardToken.padding};
   }
   :host(:is(:state(--horizontal), :--horizontal))

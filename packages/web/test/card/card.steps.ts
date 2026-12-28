@@ -71,6 +71,20 @@ Then("card text {string} is visible", async ({ card }, text: string) =>
   expect(card.card.getByText(text, { exact: true })).toBeVisible(),
 );
 
+Given("a card with {string} in its header and dedicated content", ({ card }, media: string) => {
+  const thumbnail = `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36"><rect width="64" height="36" fill="blue"/></svg>',
+  )}`;
+  const header =
+    media === "image"
+      ? `<img slot="header" src="${thumbnail}" alt="Product" />`
+      : `<video slot="header" poster="${thumbnail}"></video>`;
+  card.markup = `<m3e-card>${header}<div slot="content">Product details</div></m3e-card>`;
+});
+Then("the card leaves {int} pixels between header and content", async ({ card }, gap: number) =>
+  expect.poll(() => card.readHeaderGap()).toBeCloseTo(gap, 2),
+);
+
 Given("a card with default content {string}", ({ card }, content: string) => {
   card.markup = `<m3e-card>${content}</m3e-card>`;
 });
