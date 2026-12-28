@@ -77,6 +77,20 @@ Feature: State layer
     When the user releases the state layer button
     Then the state layer does not show "pressed"
 
+  Scenario: Reconnecting during a press clears it and allows the next press
+    Given a state layer with "enable-pressed"
+    When the state layer renders
+    And the user hovers the state layer button
+    And the user presses the state layer button
+    Then the state layer shows "pressed"
+    When the application reconnects the state layer button
+    And the user releases the state layer button
+    Then the state layer does not show "pressed"
+    When the user presses the state layer button
+    Then the state layer shows "pressed"
+    When the user releases the state layer button
+    Then the state layer does not show "pressed"
+
   Scenario: Pressed state is disabled by default
     Given a state layer associated with a button
     When the state layer renders
@@ -97,5 +111,6 @@ Feature: State layer
     When the state layer renders
     And the application shows state layer "hover"
     And the application shows state layer "focused"
+    And the application shows state layer "pressed"
     And the application disconnects the state layer
-    Then the disconnected state layer has no hover or focus state
+    Then the disconnected state layer has no active states

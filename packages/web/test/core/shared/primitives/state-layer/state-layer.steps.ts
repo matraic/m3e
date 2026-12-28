@@ -68,6 +68,12 @@ When("the application removes the state layer association", async ({ stateLayer 
     element.htmlFor = null;
   }),
 );
+When("the application reconnects the state layer button", async ({ page }) =>
+  page.locator("#c").evaluate((button) => {
+    button.remove();
+    document.body.append(button);
+  }),
+);
 When("the application disconnects the state layer", async ({ stateLayer }) => {
   stateLayer.disconnectedClasses = await stateLayer.element.evaluate((element) => {
     const layer = element.shadowRoot?.querySelector(".layer");
@@ -76,6 +82,6 @@ When("the application disconnects the state layer", async ({ stateLayer }) => {
     return layer.className;
   });
 });
-Then("the disconnected state layer has no hover or focus state", ({ stateLayer }) =>
-  expect(stateLayer.disconnectedClasses).not.toMatch(/hover|focused/),
+Then("the disconnected state layer has no active states", ({ stateLayer }) =>
+  expect(stateLayer.disconnectedClasses).not.toMatch(/hover|focused|pressed/),
 );
