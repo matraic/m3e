@@ -44,6 +44,14 @@ Feature: Dialog
       Then the dialog is closed
       And the dialog return value is "accepted"
 
+    Scenario: A native button in the actions slot receives clicks
+      Given a dialog with a native close button in the actions slot
+      When the dialog renders
+      And the application shows the dialog
+      Then the dialog is visible
+      When the user clicks the dialog action "Close"
+      Then the dialog is closed
+
     Scenario: A dismissible dialog exposes a custom close button
       Given a dismissible dialog with close label "Dismiss prompt"
       When the dialog renders
