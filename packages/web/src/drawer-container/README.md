@@ -85,7 +85,7 @@ Use semantic elements for drawer and main content as appropriate.
 
 ## 📖 API Reference
 
-This section details the attributes and CSS custom properties available for the `m3e-drawer-container` component.
+This section details the attributes, slots, events, and CSS custom properties available for the `m3e-drawer-container` component.
 
 ### ⚙️ Attributes
 
@@ -105,6 +105,12 @@ This section details the attributes and CSS custom properties available for the 
 | _(default)_ | Renders the main content. |
 | `start`     | Renders the start drawer. |
 | `end`       | Renders the end drawer.   |
+
+### 🔔 Events
+
+| Event    | Description                                                   |
+| -------- | ------------------------------------------------------------- |
+| `change` | Dispatched when the state of the start or end drawers change. |
 
 ### 🎛️ CSS Custom Properties
 
