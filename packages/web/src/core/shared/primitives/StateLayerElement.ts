@@ -184,6 +184,7 @@ export class M3eStateLayerElement extends HtmlFor(Role(LitElement, "none")) {
 
     this.hide("hover");
     this.hide("focused");
+    this.hide("pressed");
   }
 
   /** @inheritdoc */
