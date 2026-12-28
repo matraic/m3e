@@ -232,6 +232,16 @@ Feature: Slide group
       Then both slide-group paging buttons are visible
       And the slide-group next button is enabled
 
+    Scenario: Growing nested content reveals paging controls
+      Given a slide group with 2 items in a 300 pixel width
+      And the slide group content is nested
+      When the slide group renders
+      Then the slide group has no paging buttons
+      When the application changes the nested slide group content to 10 items
+      Then both slide-group paging buttons are visible
+      When the application changes the nested slide group content to 2 items
+      Then the slide group has no paging buttons
+
     Scenario: Removing items clears overflow
       Given a slide group with 10 items in a 300 pixel width
       When the slide group renders

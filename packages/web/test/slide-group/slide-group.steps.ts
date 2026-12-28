@@ -149,6 +149,14 @@ When("the application changes the slide group to {int} items", async ({ slideGro
   slideGroup.setItemCount(count),
 );
 
+Given("the slide group content is nested", ({ slideGroup }) => {
+  slideGroup.nested = true;
+});
+
+When("the application changes the nested slide group content to {int} items", async ({ slideGroup }, count: number) =>
+  slideGroup.setItemCount(count),
+);
+
 When("the application moves the slide group between containers twice", async ({ slideGroup }) => {
   await slideGroup.move();
   await slideGroup.move();

@@ -137,8 +137,13 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
     callback: () => this._updatePaging(),
   });
 
+  /** @private */ readonly #observedContent = new Set<HTMLElement>();
+
   /** @internal A reference to the container used to scroll content. */
   @query(".content") scrollContainer!: HTMLElement;
+
+  /** @private */
+  @query("slot:not([name])") private readonly _contentSlot!: HTMLSlotElement;
 
   /** @private */ @state() private _canPage = false;
   /** @private */ @state() private _canPageStart = false;
@@ -199,18 +204,21 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.#directionalitySubscription?.();
+    this.#observedContent.clear();
   }
 
   /** @inheritdoc */
   override reconnectedCallback(): void {
     super.reconnectedCallback();
     this.#resizeController.observe(this.scrollContainer);
+    this.#syncObservedContent();
   }
 
   /** @inheritdoc */
   protected override firstUpdated(_changedProperties: PropertyValues): void {
     super.firstUpdated(_changedProperties);
     this.#resizeController.observe(this.scrollContainer);
+    this.#syncObservedContent();
   }
 
   /** @inheritdoc */
@@ -262,8 +270,34 @@ export class M3eSlideGroupElement extends ReconnectedCallback(LitElement) {
     </m3e-icon-button>`;
 
     return html`${this._canPage ? prevButton : nothing}
-      <div class="content" @scroll=${this._updatePaging}><slot @slotchange=${this._updatePaging}></slot></div>
+      <div class="content" @scroll=${this._updatePaging}><slot @slotchange=${this.#handleSlotChange}></slot></div>
       ${this._canPage ? nextButton : nothing}`;
+  }
+
+  /** @private */
+  #handleSlotChange(): void {
+    this.#syncObservedContent();
+    this._updatePaging();
+  }
+
+  /** @private */
+  #syncObservedContent(): void {
+    // The scroll container's box is unchanged when slotted content grows, so observe each assigned element.
+    const elements = this._contentSlot
+      .assignedElements()
+      .filter((element): element is HTMLElement => element instanceof HTMLElement);
+    for (const element of this.#observedContent) {
+      if (!elements.includes(element)) {
+        this.#resizeController.unobserve(element);
+        this.#observedContent.delete(element);
+      }
+    }
+    for (const element of elements) {
+      if (!this.#observedContent.has(element)) {
+        this.#resizeController.observe(element);
+        this.#observedContent.add(element);
+      }
+    }
   }
 
   /** @private */
