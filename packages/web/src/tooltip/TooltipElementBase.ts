@@ -228,13 +228,16 @@ export abstract class TooltipElementBase extends HtmlFor(ReconnectedCallback(Att
     const version = ++this.#positionVersion;
     this.#anchorCleanup?.();
     this.#anchorCleanup = undefined;
+    const position = this._anchorPosition;
+    const oppositeSide = position === "left" ? "right" : position === "right" ? "left" : undefined;
     const cleanup = await positionAnchor(
       this._base,
       this.control,
       {
-        position: this._anchorPosition,
+        position,
         inline: true,
-        flip: true,
+        // A narrow viewport may not have enough room on either side of the control.
+        flip: oppositeSide ? [oppositeSide, "bottom", "top"] : true,
         shift: "main",
         offset: TOOLTIP_OFFSET,
       },
