@@ -160,7 +160,7 @@ export class SelectHarness {
   }
 
   async selectDismissAndReopen() {
-    await this.select.evaluate((select) => {
+    await this.select.evaluate((select: M3eSelectElement) => {
       const option = document.querySelector("m3e-option-panel m3e-option");
       if (!option) throw new Error("Missing popup option");
 
