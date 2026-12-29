@@ -107,10 +107,10 @@ export const ButtonSizeToken: Record<ButtonSize, _ButtonSizeToken> = {
       `var(--m3e-button-small-shape-pressed-morph, var(--m3e-button-shape-pressed-morph, ${DesignToken.shape.corner.small}))`,
     ),
     leadingSpace: unsafeCSS(
-      `var(--m3e-button-small-leading-space, var(--m3e-button-leading-space, ${DesignToken.measurement.space250}))`,
+      `var(--m3e-button-small-leading-space, var(--m3e-button-leading-space, ${DesignToken.measurement.space200}))`,
     ),
     trailingSpace: unsafeCSS(
-      `var(--m3e-button-small-trailing-space, var(--m3e-button-trailing-space, ${DesignToken.measurement.space250}))`,
+      `var(--m3e-button-small-trailing-space, var(--m3e-button-trailing-space, ${DesignToken.measurement.space200}))`,
     ),
     iconLabelSpace: unsafeCSS(
       `var(--m3e-button-small-icon-label-space, var(--m3e-button-icon-label-space, ${DesignToken.measurement.space100}))`,
