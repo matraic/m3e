@@ -14,6 +14,18 @@ export const test = mergeTests(componentTest, bddTest).extend<{
 const { Given, When, Then } = createBdd(test);
 
 Given("a menu with a Fruits submenu", ({ menu }) => menu.submenuMenu());
+Given("a narrow menu with a long Fruits submenu", async ({ menu, page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  menu.html = `<div style="position: absolute; left: 150px; top: 40px">
+      <m3e-button id="trigger"><m3e-menu-trigger for="menu">Open</m3e-menu-trigger></m3e-button>
+    </div>
+    <m3e-menu id="menu" aria-label="Main menu">
+      <m3e-menu-item><m3e-menu-trigger for="submenu">A fairly long menu item label</m3e-menu-trigger></m3e-menu-item>
+    </m3e-menu>
+    <m3e-menu id="submenu" aria-label="Fruits">
+      <m3e-menu-item>A fairly long submenu item label</m3e-menu-item>
+    </m3e-menu>`;
+});
 When("the submenu fixture renders", async ({ menu }) => menu.render());
 Then("the submenu action exposes collapsed popup semantics", async ({ page }) => {
   const fruits = page.locator("#menu m3e-menu-item").first();
@@ -52,6 +64,17 @@ When("the user focuses submenu action {string}", async ({ page }, name: string) 
 When("the user presses {string} in the submenu parent", async ({ page }, key: string) => page.keyboard.press(key));
 Then("the submenu is visible", async ({ menu }) => expect(menu.submenu).toBeVisible());
 When("the user presses {string} in the submenu", async ({ page }, key: string) => page.keyboard.press(key));
+Then("the submenu stays inside the viewport", async ({ menu, page }) => {
+  await expect(menu.submenu).toBeVisible();
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error("The viewport must have a size.");
+  await expect
+    .poll(async () => {
+      const bounds = await menu.submenu.boundingBox();
+      return bounds ? bounds.x >= 0 && bounds.x + bounds.width <= viewport.width : false;
+    })
+    .toBe(true);
+});
 Then("the submenu is hidden and focus returns to {string}", async ({ page, menu }, name: string) => {
   await expect(menu.submenu).toBeHidden();
   await expect(page.getByRole("menuitem", { name })).toBeFocused();

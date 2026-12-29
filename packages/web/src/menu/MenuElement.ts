@@ -698,7 +698,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
         direction: () => this.#directionality.direction,
         inline: true,
         flip: true,
-        shift: "main",
+        shift: this.submenu ? "both" : "main",
         offset: !this.submenu ? 4 : undefined,
       },
       (x, y, position) => {
