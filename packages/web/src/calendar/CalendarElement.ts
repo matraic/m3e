@@ -137,6 +137,11 @@ import "./YearViewElement";
  * @cssprop --m3e-calendar-container-elevation - Elevation shadow applied to the container surface.
  * @cssprop --m3e-calendar-container-shape - Corner radius of the container surface.
  * @cssprop --m3e-calendar-padding - Padding applied to the calendar header and body.
+ * @cssprop --m3e-calendar-day-cell-size - Preferred size of day cells in the month view, which also determines the grid width. Cells shrink when space is limited.
+ * @cssprop --m3e-calendar-month-item-width - Preferred width of month selection items in the year view, limited by the column width.
+ * @cssprop --m3e-calendar-month-item-height - Height of month selection items in the year view.
+ * @cssprop --m3e-calendar-year-item-width - Preferred width of year selection items in the multi-year view, limited by the column width.
+ * @cssprop --m3e-calendar-year-item-height - Height of year selection items in the multi-year view.
  * @cssprop --m3e-calendar-period-button-text-color - Text color used for the period‑navigation buttons in the header.
  * @cssprop --m3e-calendar-weekday-font-size - Font size of weekday labels in month view.
  * @cssprop --m3e-calendar-weekday-font-weight - Font weight of weekday labels in month view.
@@ -178,6 +183,7 @@ export class M3eCalendarElement extends LitElement {
       display: inline-block;
       vertical-align: top;
       width: fit-content;
+      max-width: 100%;
       height: fit-content;
     }
     :host([hidden]) {
@@ -187,7 +193,9 @@ export class M3eCalendarElement extends LitElement {
       contain: layout style paint;
       display: flex;
       flex-direction: column;
+      box-sizing: border-box;
       width: fit-content;
+      max-width: 100%;
       overflow: hidden;
       padding: var(--m3e-calendar-padding, ${DesignToken.measurement.space100});
       background-color: var(--m3e-calendar-container-color);
@@ -217,6 +225,9 @@ export class M3eCalendarElement extends LitElement {
         ${DesignToken.color.onSurfaceVariant}
       );
     }
+    .header > m3e-button {
+      min-width: 0;
+    }
     .spacer {
       flex: 1 1 auto;
     }
@@ -228,7 +239,25 @@ export class M3eCalendarElement extends LitElement {
     }
     .body {
       position: relative;
+      container-type: inline-size;
+      width: calc(var(--m3e-calendar-day-cell-size, 48px) * 7);
+      max-width: 100%;
       height: calc(48px * 7);
+    }
+    .body.month {
+      height: auto;
+    }
+    .body.month > .row.month {
+      min-height: 100cqw;
+    }
+    .body.year {
+      height: max(336px, calc((var(--m3e-calendar-month-item-height, 36px) + 16px) * 3));
+    }
+    .body.multi-year {
+      height: max(336px, calc((var(--m3e-calendar-year-item-height, 36px) + 16px) * 6));
+    }
+    .view {
+      width: 100%;
     }
     .view:not(.no-animate) {
       transition: ${unsafeCSS(

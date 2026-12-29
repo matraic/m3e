@@ -383,3 +383,105 @@ When("the browser locale changes to {string}", async ({ page }, locale: string) 
     window.dispatchEvent(new Event("languagechange"));
   }, locale);
 });
+
+Then("the calendar is {int} pixels wide", async ({ calendar }, width: number) =>
+  expect.poll(async () => (await calendar.calendar.boundingBox())?.width).toBe(width),
+);
+Then("the calendar grid fits without overlapping date touch targets", async ({ calendar }) => {
+  const result = await calendar.calendar.evaluate((element) => {
+    const view = element.shadowRoot?.querySelector("m3e-month-view.active")?.shadowRoot;
+    if (!view) throw new Error("Active month view is missing.");
+    return Array.from(view.querySelectorAll("td:has(.touch)"), (cell) => {
+      const bounds = cell.getBoundingClientRect();
+      const touch = cell.querySelector(".touch")!.getBoundingClientRect();
+      return (
+        touch.left >= bounds.left - 0.1 &&
+        touch.right <= bounds.right + 0.1 &&
+        Math.abs(bounds.width - bounds.height) < 0.1 &&
+        Math.abs(touch.width - bounds.width) < 0.1 &&
+        Math.abs(touch.height - bounds.height) < 0.1
+      );
+    });
+  });
+  expect(result.length).toBeGreaterThan(0);
+  expect(result.every(Boolean)).toBe(true);
+});
+When("the calendar is limited to {int} pixels", async ({ calendar }, width: number) =>
+  calendar.calendar.evaluate((element, value) => (element.style.maxWidth = `${value}px`), width),
+);
+When("the user selects the edge of {string} in the calendar grid", async ({ calendar }, name: string) => {
+  const touch = calendar.gridItem(name).locator(".touch");
+  const bounds = await touch.boundingBox();
+  if (!bounds) throw new Error("Calendar touch target is missing.");
+  await touch.click({ position: { x: 1, y: bounds.height / 2 } });
+});
+Then("the calendar grid fits within the calendar", async ({ calendar }) => {
+  await expect
+    .poll(() =>
+      calendar.calendar.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        const view = element.shadowRoot?.querySelector(".view.active");
+        const table = view?.shadowRoot?.querySelector("table");
+        if (!table) throw new Error("Active calendar table is missing.");
+        const grid = table.getBoundingClientRect();
+        return grid.left >= bounds.left && grid.right <= bounds.right;
+      }),
+    )
+    .toBe(true);
+});
+When(
+  "the calendar uses a preferred day cell size of {int} pixels without a width limit",
+  async ({ calendar }, width: number) =>
+    calendar.calendar.evaluate((element, value) => {
+      element.style.removeProperty("max-width");
+      element.style.setProperty("--m3e-calendar-day-cell-size", `${value}px`);
+    }, width),
+);
+
+When(
+  "the calendar {word} items are sized {int} by {int} pixels",
+  async ({ calendar }, kind: string, width: number, height: number) =>
+    calendar.calendar.evaluate(
+      (element, options) => {
+        element.style.setProperty(`--m3e-calendar-${options.kind}-item-width`, `${options.width}px`);
+        element.style.setProperty(`--m3e-calendar-${options.kind}-item-height`, `${options.height}px`);
+      },
+      { kind, width, height },
+    ),
+);
+Then(
+  "the calendar {word} items are {int} by {int} pixels",
+  async ({ calendar }, kind: string, width: number, height: number) => {
+    const view = kind === "month" ? "m3e-year-view" : "m3e-multi-year-view";
+    await expect
+      .poll(() =>
+        calendar.calendar.evaluate((element, selector) => {
+          const item = element.shadowRoot?.querySelector(`${selector}.active`)?.shadowRoot?.querySelector(".item");
+          if (!item) throw new Error("Active calendar item is missing.");
+          const bounds = item.getBoundingClientRect();
+          return [bounds.width, bounds.height];
+        }, view),
+      )
+      .toEqual([width, height]);
+  },
+);
+Then("the calendar grid fits within its body", async ({ calendar }) => {
+  await expect
+    .poll(() =>
+      calendar.calendar.evaluate((element) => {
+        const body = element.shadowRoot?.querySelector(".body");
+        const table = element.shadowRoot?.querySelector(".view.active")?.shadowRoot?.querySelector("table");
+        if (!body || !table) throw new Error("Calendar body or active table is missing.");
+        return table.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 0.1;
+      }),
+    )
+    .toBe(true);
+});
+
+When(
+  "the calendar is limited to {int} pixels with {int} pixel root text",
+  async ({ calendar, page }, width: number, size: number) => {
+    await calendar.calendar.evaluate((element, value) => (element.style.maxWidth = `${value}px`), width);
+    await page.evaluate((value) => (document.documentElement.style.fontSize = `${value}px`), size);
+  },
+);

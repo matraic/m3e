@@ -128,6 +128,11 @@ This section details the attributes, slots, events and CSS custom properties ava
 | `--m3e-calendar-container-elevation`            | Elevation shadow applied to the container surface.               |
 | `--m3e-calendar-container-shape`                | Corner radius of the container surface.                          |
 | `--m3e-calendar-padding`                        | Padding applied to the calendar header and body.                 |
+| `--m3e-calendar-day-cell-size`                  | Preferred day cell size, which determines the grid width.        |
+| `--m3e-calendar-month-item-width`               | Preferred width of month items in the year view.                 |
+| `--m3e-calendar-month-item-height`              | Height of month items in the year view.                          |
+| `--m3e-calendar-year-item-width`                | Preferred width of year items in the multi-year view.            |
+| `--m3e-calendar-year-item-height`               | Height of year items in the multi-year view.                     |
 | `--m3e-calendar-period-button-text-color`       | Text color used for the period-navigation buttons in the header. |
 | `--m3e-calendar-weekday-font-size`              | Font size of weekday labels in month view.                       |
 | `--m3e-calendar-weekday-font-weight`            | Font weight of weekday labels in month view.                     |

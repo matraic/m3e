@@ -15,6 +15,7 @@ export abstract class CalendarViewElementBase extends LitElement {
   static override styles: CSSResultGroup = css`
     :host {
       display: inline-block;
+      width: 100%;
       -webkit-user-select: none;
       user-select: none;
       vertical-align: top;
@@ -39,7 +40,8 @@ export abstract class CalendarViewElementBase extends LitElement {
     table {
       border-collapse: collapse;
       border-spacing: 0;
-      width: calc(48px * 7);
+      table-layout: fixed;
+      width: 100%;
     }
     td,
     th {
@@ -78,7 +80,7 @@ export abstract class CalendarViewElementBase extends LitElement {
     .touch {
       position: absolute;
       height: 48px;
-      width: 48px;
+      width: min(calc(100% + 8px), var(--m3e-calendar-day-cell-size, 48px));
       margin: auto;
     }
     td:not(:has(.item[aria-disabled])).selected {

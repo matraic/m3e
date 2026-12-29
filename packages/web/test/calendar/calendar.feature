@@ -471,3 +471,43 @@ Feature: Calendar
       Then the first calendar shows its period in "de-DE"
       When the shared calendar language becomes "th-TH"
       Then the first calendar shows its period in "th-TH"
+
+  Rule: Calendar grids adapt to available space
+
+    Scenario: Calendar width follows the available space and preferred cell size
+      Given a calendar starting at "2026-01-15"
+      When the calendar renders
+      Then the calendar is 352 pixels wide
+      And the calendar grid fits without overlapping date touch targets
+      When the calendar is limited to 280 pixels
+      Then the calendar is 280 pixels wide
+      And the calendar grid fits without overlapping date touch targets
+      When the user selects the edge of "January 20, 2026" in the calendar grid
+      Then the selected date is "2026-01-20"
+      When the user activates the "Jan 2026" navigation button
+      Then the calendar grid fits within the calendar
+      When the user selects "2026" in the calendar grid
+      Then the calendar grid fits within the calendar
+      When the calendar uses a preferred day cell size of 42 pixels without a width limit
+      Then the calendar is 310 pixels wide
+      And the calendar grid fits within the calendar
+
+    Scenario Outline: Month and year items have independently configurable sizes
+      Given a calendar starting at "2026-01-15" with start view "<view>"
+      When the calendar renders
+      And the calendar <kind> items are sized 45 by 64 pixels
+      Then the calendar <kind> items are 45 by 64 pixels
+      And the calendar grid fits within its body
+
+      Examples:
+        | view       | kind  |
+        | year       | month |
+        | multi-year | year  |
+
+    Scenario: A six-week month fits with enlarged text
+      Given a calendar starting at "2026-05-15"
+      When the calendar renders
+      And the calendar is limited to 304 pixels with 32 pixel root text
+      Then the calendar grid fits within its body
+      When the user selects "May 31, 2026" in the calendar grid
+      Then the selected date is "2026-05-31"

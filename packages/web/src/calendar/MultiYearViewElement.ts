@@ -28,10 +28,12 @@ export class M3eMultiYearViewElement extends CalendarViewElementBase {
     CalendarViewElementBase.styles,
     css`
       .item {
-        height: 36px;
+        width: min(100%, var(--m3e-calendar-year-item-width, 100%));
+        height: var(--m3e-calendar-year-item-height, 36px);
+        margin-inline: auto;
       }
       .touch {
-        width: 100%;
+        width: min(calc(100cqw / 3), max(100%, 48px));
       }
       th {
         height: 0px;

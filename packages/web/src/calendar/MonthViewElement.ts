@@ -72,8 +72,12 @@ export class M3eMonthViewElement extends CalendarViewElementBase {
       }
       th {
         box-sizing: border-box;
-        height: 48px;
+        height: calc(100cqw / 7);
         padding: 4px;
+      }
+      td,
+      .touch {
+        height: calc(100cqw / 7);
       }
       tbody {
         font-size: var(--m3e-calendar-date-font-size, ${DesignToken.typescale.standard.body.medium.fontSize});

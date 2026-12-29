@@ -286,6 +286,8 @@ export class M3eDatepickerElement extends HtmlFor(
       display: none;
     }
     .calendar {
+      min-width: 0;
+      max-width: 100%;
       --m3e-calendar-container-color: transparent;
       --m3e-calendar-container-elevation: ${DesignToken.elevation.level0};
       --m3e-calendar-container-shape: ${DesignToken.shape.corner.none};
@@ -351,8 +353,15 @@ export class M3eDatepickerElement extends HtmlFor(
     .actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      row-gap: ${DesignToken.measurement.space100};
       column-gap: ${DesignToken.measurement.space100};
       padding-inline: var(--m3e-datepicker-actions-padding-inline, ${DesignToken.measurement.space100});
+    }
+    .actions > m3e-button {
+      min-width: 0;
+      max-width: 100%;
     }
     .spacer {
       flex: 1 1 auto;
@@ -366,6 +375,10 @@ export class M3eDatepickerElement extends HtmlFor(
       position: fixed;
       inset: 0;
       margin: auto;
+      box-sizing: border-box;
+      max-width: calc(100dvw - 16px);
+      max-height: calc(100dvh - 16px);
+      overflow-y: auto;
       transform-origin: top;
       background-color: var(--m3e-datepicker-modal-container-color, ${DesignToken.color.surfaceContainerHigh});
       border-radius: var(--m3e-datepicker-modal-container-shape, ${DesignToken.shape.corner.extraLarge});

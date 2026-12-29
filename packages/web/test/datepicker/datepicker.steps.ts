@@ -581,3 +581,81 @@ When("the application moves the datepicker during opening and immediately opens 
     await Promise.all([first, picker.show(trigger)]);
   }),
 );
+
+Given("a clearable modal datepicker with a selected date and longer action labels", ({ datepicker }) => {
+  datepicker.attributes =
+    'variant="modal" clearable date="2026-01-15" start-at="2026-01-15" clear-label="Zurücksetzen" dismiss-label="Abbrechen" confirm-label="Übernehmen"';
+});
+When(
+  "the viewport is {int} by {int} pixels with {int} pixel root text",
+  async ({ page }, width: number, height: number, fontSize: number) => {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((size) => (document.documentElement.style.fontSize = `${size}px`), fontSize);
+  },
+);
+Then("the modal datepicker fits within the viewport", async ({ datepicker, page }) => {
+  const viewport = page.viewportSize();
+  const bounds = await datepicker.picker.boundingBox();
+  if (!viewport || !bounds) throw new Error("Viewport or datepicker bounds are missing.");
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.y).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height);
+});
+Then("the datepicker calendar fits with {int} pixel day targets", async ({ datepicker }, size: number) => {
+  const result = await datepicker.picker.evaluate((picker) => {
+    const calendar = picker.shadowRoot?.querySelector("m3e-calendar");
+    const view = calendar?.shadowRoot?.querySelector("m3e-month-view.active")?.shadowRoot;
+    if (!calendar || !view) throw new Error("Datepicker calendar is missing.");
+    const pickerBounds = picker.getBoundingClientRect();
+    const calendarBounds = calendar.getBoundingClientRect();
+    const targets = Array.from(view.querySelectorAll(".touch"), (target) => {
+      const bounds = target.getBoundingClientRect();
+      return [bounds.width, bounds.height];
+    });
+    return {
+      fits: calendarBounds.left >= pickerBounds.left && calendarBounds.right <= pickerBounds.right,
+      targets,
+    };
+  });
+  expect(result.fits).toBe(true);
+  expect(result.targets.length).toBeGreaterThan(0);
+  for (const [width, height] of result.targets) {
+    expect(width).toBeCloseTo(size, 1);
+    expect(height).toBeCloseTo(size, 1);
+  }
+});
+Then("the datepicker actions fit without truncated labels", async ({ datepicker }) => {
+  const result = await datepicker.picker.evaluate((picker) => {
+    const actions = picker.shadowRoot?.querySelector(".actions");
+    if (!actions) throw new Error("Datepicker actions are missing.");
+    const bounds = actions.getBoundingClientRect();
+    return Array.from(actions.querySelectorAll("m3e-button"), (button) => {
+      const buttonBounds = button.getBoundingClientRect();
+      const label = button.shadowRoot?.querySelector<HTMLElement>(".label");
+      if (!label) throw new Error("Button label is missing.");
+      return (
+        buttonBounds.left >= bounds.left && buttonBounds.right <= bounds.right && label.scrollWidth <= label.clientWidth
+      );
+    });
+  });
+  expect(result).toHaveLength(3);
+  expect(result.every(Boolean)).toBe(true);
+});
+When("the user focuses the datepicker action {string}", async ({ page }, name: string) =>
+  page.getByRole("button", { name, exact: true }).focus(),
+);
+Then("the datepicker action {string} is within the viewport", async ({ page }, name: string) => {
+  const viewport = page.viewportSize();
+  const bounds = await page.getByRole("button", { name, exact: true }).boundingBox();
+  if (!viewport || !bounds) throw new Error("Viewport or button bounds are missing.");
+  expect(bounds.y).toBeGreaterThanOrEqual(0);
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height);
+});
+
+Given(
+  "a clearable modal datepicker with range {string} through {string}",
+  ({ datepicker }, start: string, end: string) => {
+    datepicker.attributes = `variant="modal" clearable range-start="${start}" range-end="${end}" start-at="${start}"`;
+  },
+);

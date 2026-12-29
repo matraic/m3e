@@ -378,6 +378,7 @@ Feature: Datepicker
       Then the datepicker uses the "modal" variant
       When the user presses "Escape" in the datepicker
       Then the modal background is interactive again
+
       And the datepicker trigger has focus
 
     Scenario: A modal picker contains keyboard focus until dismissed
@@ -467,3 +468,35 @@ Feature: Datepicker
       And the modal background is inert and scrolling is locked
       When the user presses "Escape" in the datepicker
       Then the modal background is interactive again
+
+  Rule: Modal datepickers adapt to narrow or short viewports
+
+    Scenario Outline: A modal datepicker fits a narrow viewport at different text sizes
+      Given a clearable modal datepicker with a selected date and longer action labels
+      When the datepicker renders
+      And the viewport is 320 by 640 pixels with <size> pixel root text
+      And the application opens the datepicker
+      Then the modal datepicker fits within the viewport
+      And the datepicker calendar fits with 40 pixel day targets
+      And the datepicker actions fit without truncated labels
+      When the user selects the date five days after the active date in the datepicker
+      And the user focuses the datepicker action "Übernehmen"
+      Then the datepicker action "Übernehmen" is within the viewport
+      When the user activates the datepicker action "Übernehmen"
+      Then the datepicker date is "2026-01-20"
+
+      Examples:
+        | size |
+        | 16   |
+        | 32   |
+
+    Scenario: A modal range picker scrolls to its actions on a short viewport
+      Given a clearable modal datepicker with range "2026-01-10" through "2026-01-15"
+      When the datepicker renders
+      And the viewport is 320 by 400 pixels with 32 pixel root text
+      And the application opens the datepicker
+      Then the modal datepicker fits within the viewport
+      When the user focuses the datepicker action "Cancel"
+      Then the datepicker action "Cancel" is within the viewport
+      When the user activates the datepicker action "Cancel"
+      Then the datepicker range is "2026-01-10" through "2026-01-15"
