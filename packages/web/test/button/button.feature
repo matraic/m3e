@@ -312,6 +312,11 @@ Feature: Button
 
   Rule: Button appearance
 
+    Scenario: A disabled outlined button keeps its outline
+      Given a disabled outlined button
+      When the button renders
+      Then the button's outline is solid and uses its disabled outline color
+
     Scenario Outline: A button reflects a supported variant
       Given a button with variant "<variant>"
       When the button renders

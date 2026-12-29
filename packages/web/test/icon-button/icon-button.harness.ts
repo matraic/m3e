@@ -155,6 +155,18 @@ export class IconButtonHarness {
     }));
   }
 
+  readBaseOutline() {
+    return this.button.evaluate((element) => {
+      const base = element.shadowRoot?.querySelector(".base");
+      if (!base) throw new Error("Icon button base is missing.");
+      const outline = getComputedStyle(base);
+      return {
+        style: outline.outlineStyle,
+        color: outline.outlineColor,
+      };
+    });
+  }
+
   readLinkAttributes() {
     return this.button.evaluate((element) => {
       const link = element.shadowRoot?.querySelector("a");

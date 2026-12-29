@@ -19,6 +19,7 @@ type Options = {
   selectedLabel?: string;
   shape?: string;
   size?: string;
+  style?: string;
   target?: string;
   toggle?: boolean;
   trailingIcon?: string;
@@ -152,10 +153,13 @@ export class ButtonHarness {
   }
 
   setState(property: "selected" | "toggle" | "disabled", value: boolean) {
-    return this.button.evaluate(async (element: M3eButtonElement, state) => {
-      element[state.property] = state.value;
-      await element.updateComplete;
-    }, { property, value });
+    return this.button.evaluate(
+      async (element: M3eButtonElement, state) => {
+        element[state.property] = state.value;
+        await element.updateComplete;
+      },
+      { property, value },
+    );
   }
 
   async openPopup() {
@@ -267,9 +271,9 @@ export class ButtonHarness {
   }
 
   readHeights() {
-    return this.page.locator("m3e-button").evaluateAll((buttons) =>
-      buttons.map((button) => button.getBoundingClientRect().height),
-    );
+    return this.page
+      .locator("m3e-button")
+      .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height));
   }
 
   readCornerRadius(id?: string) {
@@ -283,6 +287,18 @@ export class ButtonHarness {
 
   readHeight() {
     return this.button.evaluate((element) => element.getBoundingClientRect().height);
+  }
+
+  readBaseOutline() {
+    return this.button.evaluate((element) => {
+      const base = element.shadowRoot?.querySelector(".base");
+      if (!base) throw new Error("Button base is missing.");
+      const outline = getComputedStyle(base);
+      return {
+        style: outline.outlineStyle,
+        color: outline.outlineColor,
+      };
+    });
   }
 
   #markup() {
@@ -302,6 +318,7 @@ export class ButtonHarness {
       selectedLabel,
       shape,
       size,
+      style,
       target = "_self",
       toggle,
       trailingIcon,
@@ -312,6 +329,7 @@ export class ButtonHarness {
       ...(variant ? [`variant="${variant}"`] : []),
       ...(shape ? [`shape="${shape}"`] : []),
       ...(size ? [`size="${size}"`] : []),
+      ...(style ? [`style="${style}"`] : []),
       ...(formType && formType !== "button" ? [`type="${formType}"`] : []),
       ...(formType === "submit" ? [`name="${name}"`, `value="${value}"`] : []),
       ...(href ? [`href="${href}"`, `target="${target}"`] : []),

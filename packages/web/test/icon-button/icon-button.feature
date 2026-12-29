@@ -274,6 +274,12 @@ Feature: Icon button
 
   Rule: Icon button appearance
 
+    Scenario: A disabled outlined icon button keeps its outline
+
+      Given a disabled outlined icon button
+      When the icon button renders
+      Then the icon button's outline is solid and uses its disabled outline color
+
     Scenario Outline: An icon button reflects a supported variant
 
       Given an icon button with variant "<variant>"

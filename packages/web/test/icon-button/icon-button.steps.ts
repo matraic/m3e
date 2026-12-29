@@ -382,6 +382,17 @@ Given("an icon button with variant {string}", ({ iconButton }, variant: string) 
 Then("the icon button reflects variant {string}", async ({ iconButton }, variant: string) =>
   expect(iconButton.button).toHaveAttribute("variant", variant),
 );
+Given("a disabled outlined icon button", ({ iconButton }) => {
+  iconButton.html = iconButton.markup(
+    'variant="outlined" disabled aria-label="Disabled" style="--m3e-outlined-icon-button-disabled-outline-color: rgb(1, 2, 3)"',
+  );
+});
+Then("the icon button's outline is solid and uses its disabled outline color", async ({ iconButton }) => {
+  expect(await iconButton.readBaseOutline()).toEqual({
+    style: "solid",
+    color: "rgb(1, 2, 3)",
+  });
+});
 Given("an icon button with default appearance", ({ iconButton }) => {
   iconButton.html = iconButton.markup();
 });

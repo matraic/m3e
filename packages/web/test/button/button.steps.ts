@@ -585,6 +585,21 @@ Then("it reflects variant {string}", async ({ button }, variant: string) =>
   expect(button.button).toHaveAttribute("variant", variant),
 );
 
+Given("a disabled outlined button", ({ button }) => {
+  button.options = {
+    disabled: true,
+    label: "Disabled",
+    style: "--m3e-outlined-button-disabled-outline-color: rgb(1, 2, 3)",
+    variant: "outlined",
+  };
+});
+Then("the button's outline is solid and uses its disabled outline color", async ({ button }) => {
+  expect(await button.readBaseOutline()).toEqual({
+    style: "solid",
+    color: "rgb(1, 2, 3)",
+  });
+});
+
 Given("a button with default appearance", ({ button }) => {
   button.options = {};
 });

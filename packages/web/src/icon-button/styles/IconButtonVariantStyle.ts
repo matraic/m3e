@@ -125,12 +125,7 @@ export const IconButtonVariantStyle: CSSResultGroup = [
   iconButtonVariantStyle("tonal"),
   iconButtonVariantStyle("elevated"),
   css`
-    :host(
-        :is(:state(--outlined), :--outlined):not([toggle][selected]):not(:disabled):not(
-            :is([disabled-interactive], [loading])
-          )
-      )
-      .base {
+    :host(:is(:state(--outlined), :--outlined):not([toggle][selected])) .base {
       outline-style: solid;
     }
   `,
