@@ -472,22 +472,26 @@ export class M3eInputChipSetElement
   /** @private */
   #handleChipRemove(e: Event): void {
     const chip = <M3eInputChipElement>e.target;
-    const index = this.#listManager.items.indexOf(chip);
-    const nextChip = this.#listManager.items.find((x, y) => y > index && !x.disabled && x.removable);
+    queueMicrotask(() => {
+      if (e.defaultPrevented || !chip.isConnected || chip.parentElement !== this) return;
 
-    chip.remove();
+      const index = this.#listManager.items.indexOf(chip);
+      const nextChip = this.#listManager.items.find((x, y) => y > index && !x.disabled && x.removable);
 
-    this.#listKeyManager.setActiveItem(this.#listKeyManager.items.find((x) => x === nextChip?.removeButton));
-    if (!this.#listKeyManager.activeItem) {
-      this.#input?.focus();
-    }
+      chip.remove();
 
-    this.dispatchEvent(
-      new CustomEvent<InputChipSetChangeEventDetail>("change", {
-        bubbles: true,
-        detail: { type: "remove", value: chip.value, chip: chip },
-      }),
-    );
+      this.#listKeyManager.setActiveItem(this.#listKeyManager.items.find((x) => x === nextChip?.removeButton));
+      if (!this.#listKeyManager.activeItem) {
+        this.#input?.focus();
+      }
+
+      this.dispatchEvent(
+        new CustomEvent<InputChipSetChangeEventDetail>("change", {
+          bubbles: true,
+          detail: { type: "remove", value: chip.value, chip: chip },
+        }),
+      );
+    });
   }
 
   /** @private */
@@ -570,7 +574,7 @@ export class M3eInputChipSetElement
         .reverse()
         .find((x) => !x.disabled && !x.disabledInteractive && x.removable);
       if (item) {
-        item.dispatchEvent(new Event("remove"));
+        item.dispatchEvent(new Event("remove", { cancelable: true }));
       }
     }
   }

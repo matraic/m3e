@@ -31,6 +31,15 @@ Feature: Input chips and input chip sets
       Then the input chip set recorded one remove event
       And the input chip set contains 0 chips
 
+    Scenario: Canceling chip removal keeps the chip and suppresses the change
+      Given an input chip set with a removable TypeScript chip
+      When the input chips render
+      And the application observes input chip changes
+      And the application cancels input chip removal
+      And the user clicks the chip remove button "Remove"
+      Then the input chip set contains 1 chips
+      And the input chip changes are ""
+
     Scenario: Input adds a chip and reports its value
       Given an empty input chip set
       When the input chips render

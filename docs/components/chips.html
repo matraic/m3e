@@ -425,6 +425,13 @@
           <code>"add"</code> or <code>"remove"</code>. The event's <code>detail</code> also includes
           <code>value</code> and <code>chip</code> properties.
         </p>
+        <m3e-callout>
+          <span slot="label">Framework-managed chips</span>
+          By default, the set removes a chip from the DOM when its <code>remove</code> event is dispatched. When a
+          framework such as React owns the chip elements, call <code>preventDefault()</code> on the chip's
+          <code>remove</code> event and update the framework's state to remove the chip instead. A canceled removal does
+          not emit the set's <code>change</code> event.
+        </m3e-callout>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <m3e-form-field>

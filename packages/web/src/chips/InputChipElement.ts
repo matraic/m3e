@@ -309,7 +309,7 @@ export class M3eInputChipElement extends DisabledInteractive(Disabled(Role(M3eCh
   /** @private */
   #handleRemoveButtonClick(e: Event): void {
     e.stopPropagation();
-    this.dispatchEvent(new Event("remove"));
+    this.dispatchEvent(new Event("remove", { cancelable: true }));
   }
 
   /** @private */
@@ -318,7 +318,7 @@ export class M3eInputChipElement extends DisabledInteractive(Disabled(Role(M3eCh
       switch (e.key) {
         case "Backspace":
         case "Delete":
-          this.dispatchEvent(new Event("remove"));
+          this.dispatchEvent(new Event("remove", { cancelable: true }));
           break;
       }
     }

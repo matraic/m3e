@@ -72,6 +72,11 @@ Given("an input chip set with a custom removal label", ({ chips }) => {
 });
 When("the input chips render", async ({ chips }) => chips.show());
 When("the application observes input chip changes", async ({ chips }) => chips.recordInputChanges());
+When("the application cancels input chip removal", async ({ chips }) =>
+  chips.inputSet.locator("m3e-input-chip").evaluate((chip) =>
+    chip.addEventListener("remove", (e) => e.preventDefault()),
+  ),
+);
 When("the user clicks the chip remove button {string}", async ({ page }, name: string) =>
   page.getByRole("button", { name, exact: true }).click(),
 );
