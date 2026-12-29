@@ -20,6 +20,7 @@ jobs:
           name: dist
           path: |
             packages/web/dist
+            packages/i18n/dist
             packages/react/dist
           retention-days: 1
 
@@ -37,4 +38,4 @@ jobs:
           name: dist
           path: packages
 
-      - run: npx pkg-pr-new publish './packages/web' './packages/react'
+      - run: npx pkg-pr-new publish './packages/web' './packages/i18n' './packages/react'

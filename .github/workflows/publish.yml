@@ -9,6 +9,10 @@ on:
         description: Publish @m3e/web
         type: boolean
         default: false
+      publish_i18n:
+        description: Publish @m3e/i18n
+        type: boolean
+        default: false
       publish_react:
         description: Publish @m3e/react
         type: boolean
@@ -31,7 +35,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.event_name == 'release' || inputs.publish_web || inputs.publish_react || inputs.publish_mcp || inputs.publish_icons || !inputs.deploy_pages
+    if: github.event_name == 'release' || inputs.publish_web || inputs.publish_i18n || inputs.publish_react || inputs.publish_mcp || inputs.publish_icons || !inputs.deploy_pages
     runs-on: ubuntu-latest
     environment: npm
     permissions:
@@ -40,7 +44,7 @@ jobs:
 
     steps:
       - name: Require a package selection
-        if: github.event_name == 'workflow_dispatch' && !inputs.publish_web && !inputs.publish_react && !inputs.publish_mcp && !inputs.publish_icons && !inputs.deploy_pages
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish_web && !inputs.publish_i18n && !inputs.publish_react && !inputs.publish_mcp && !inputs.publish_icons && !inputs.deploy_pages
         run: |
           echo "::error::Select at least one package to publish or deploy the showcase."
           exit 1
@@ -59,6 +63,9 @@ jobs:
       - name: Publish @m3e/web
         if: github.event_name == 'release' || inputs.publish_web
         run: npm publish --provenance --access public --workspace=@m3e/web
+      - name: Publish @m3e/i18n
+        if: github.event_name == 'release' || inputs.publish_i18n
+        run: npm publish --provenance --access public --workspace=@m3e/i18n
       - name: Publish @m3e/react
         if: github.event_name == 'release' || inputs.publish_react
         run: npm publish --provenance --access public --workspace=@m3e/react

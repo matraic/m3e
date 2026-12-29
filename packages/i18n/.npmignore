@@ -1,0 +1,8 @@
+src/
+!dist/
+!dist/src/
+eslint.config.mjs
+rollup.config.js
+tsconfig.json
+test/
+coverage/

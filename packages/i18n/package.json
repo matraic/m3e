@@ -1,0 +1,281 @@
+{
+  "name": "@m3e/i18n",
+  "version": "2.17.0",
+  "description": "Translations for M3E Web Components",
+  "author": "matraic <matraic@yahoo.com>",
+  "license": "MIT",
+  "homepage": "https://matraic.github.io/m3e",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matraic/m3e.git"
+  },
+  "type": "module",
+  "exports": {
+    "./af": {
+      "types": "./dist/src/af/index.d.ts",
+      "default": "./dist/af.js"
+    },
+    "./ar": {
+      "types": "./dist/src/ar/index.d.ts",
+      "default": "./dist/ar.js"
+    },
+    "./az": {
+      "types": "./dist/src/az/index.d.ts",
+      "default": "./dist/az.js"
+    },
+    "./bg": {
+      "types": "./dist/src/bg/index.d.ts",
+      "default": "./dist/bg.js"
+    },
+    "./bn": {
+      "types": "./dist/src/bn/index.d.ts",
+      "default": "./dist/bn.js"
+    },
+    "./bs": {
+      "types": "./dist/src/bs/index.d.ts",
+      "default": "./dist/bs.js"
+    },
+    "./ca": {
+      "types": "./dist/src/ca/index.d.ts",
+      "default": "./dist/ca.js"
+    },
+    "./cs": {
+      "types": "./dist/src/cs/index.d.ts",
+      "default": "./dist/cs.js"
+    },
+    "./da": {
+      "types": "./dist/src/da/index.d.ts",
+      "default": "./dist/da.js"
+    },
+    "./de": {
+      "types": "./dist/src/de/index.d.ts",
+      "default": "./dist/de.js"
+    },
+    "./el": {
+      "types": "./dist/src/el/index.d.ts",
+      "default": "./dist/el.js"
+    },
+    "./es": {
+      "types": "./dist/src/es/index.d.ts",
+      "default": "./dist/es.js"
+    },
+    "./et": {
+      "types": "./dist/src/et/index.d.ts",
+      "default": "./dist/et.js"
+    },
+    "./eu": {
+      "types": "./dist/src/eu/index.d.ts",
+      "default": "./dist/eu.js"
+    },
+    "./fa": {
+      "types": "./dist/src/fa/index.d.ts",
+      "default": "./dist/fa.js"
+    },
+    "./fi": {
+      "types": "./dist/src/fi/index.d.ts",
+      "default": "./dist/fi.js"
+    },
+    "./fil": {
+      "types": "./dist/src/fil/index.d.ts",
+      "default": "./dist/fil.js"
+    },
+    "./fr": {
+      "types": "./dist/src/fr/index.d.ts",
+      "default": "./dist/fr.js"
+    },
+    "./gl": {
+      "types": "./dist/src/gl/index.d.ts",
+      "default": "./dist/gl.js"
+    },
+    "./gu": {
+      "types": "./dist/src/gu/index.d.ts",
+      "default": "./dist/gu.js"
+    },
+    "./he": {
+      "types": "./dist/src/he/index.d.ts",
+      "default": "./dist/he.js"
+    },
+    "./hi": {
+      "types": "./dist/src/hi/index.d.ts",
+      "default": "./dist/hi.js"
+    },
+    "./hr": {
+      "types": "./dist/src/hr/index.d.ts",
+      "default": "./dist/hr.js"
+    },
+    "./hu": {
+      "types": "./dist/src/hu/index.d.ts",
+      "default": "./dist/hu.js"
+    },
+    "./hy": {
+      "types": "./dist/src/hy/index.d.ts",
+      "default": "./dist/hy.js"
+    },
+    "./id": {
+      "types": "./dist/src/id/index.d.ts",
+      "default": "./dist/id.js"
+    },
+    "./is": {
+      "types": "./dist/src/is/index.d.ts",
+      "default": "./dist/is.js"
+    },
+    "./it": {
+      "types": "./dist/src/it/index.d.ts",
+      "default": "./dist/it.js"
+    },
+    "./ja": {
+      "types": "./dist/src/ja/index.d.ts",
+      "default": "./dist/ja.js"
+    },
+    "./ka": {
+      "types": "./dist/src/ka/index.d.ts",
+      "default": "./dist/ka.js"
+    },
+    "./kk": {
+      "types": "./dist/src/kk/index.d.ts",
+      "default": "./dist/kk.js"
+    },
+    "./kn": {
+      "types": "./dist/src/kn/index.d.ts",
+      "default": "./dist/kn.js"
+    },
+    "./ko": {
+      "types": "./dist/src/ko/index.d.ts",
+      "default": "./dist/ko.js"
+    },
+    "./lt": {
+      "types": "./dist/src/lt/index.d.ts",
+      "default": "./dist/lt.js"
+    },
+    "./lv": {
+      "types": "./dist/src/lv/index.d.ts",
+      "default": "./dist/lv.js"
+    },
+    "./mk": {
+      "types": "./dist/src/mk/index.d.ts",
+      "default": "./dist/mk.js"
+    },
+    "./ml": {
+      "types": "./dist/src/ml/index.d.ts",
+      "default": "./dist/ml.js"
+    },
+    "./mr": {
+      "types": "./dist/src/mr/index.d.ts",
+      "default": "./dist/mr.js"
+    },
+    "./ms": {
+      "types": "./dist/src/ms/index.d.ts",
+      "default": "./dist/ms.js"
+    },
+    "./nb": {
+      "types": "./dist/src/nb/index.d.ts",
+      "default": "./dist/nb.js"
+    },
+    "./ne": {
+      "types": "./dist/src/ne/index.d.ts",
+      "default": "./dist/ne.js"
+    },
+    "./nl": {
+      "types": "./dist/src/nl/index.d.ts",
+      "default": "./dist/nl.js"
+    },
+    "./nn": {
+      "types": "./dist/src/nn/index.d.ts",
+      "default": "./dist/nn.js"
+    },
+    "./pl": {
+      "types": "./dist/src/pl/index.d.ts",
+      "default": "./dist/pl.js"
+    },
+    "./pt-BR": {
+      "types": "./dist/src/pt-BR/index.d.ts",
+      "default": "./dist/pt-BR.js"
+    },
+    "./pt-PT": {
+      "types": "./dist/src/pt-PT/index.d.ts",
+      "default": "./dist/pt-PT.js"
+    },
+    "./ro": {
+      "types": "./dist/src/ro/index.d.ts",
+      "default": "./dist/ro.js"
+    },
+    "./ru": {
+      "types": "./dist/src/ru/index.d.ts",
+      "default": "./dist/ru.js"
+    },
+    "./si": {
+      "types": "./dist/src/si/index.d.ts",
+      "default": "./dist/si.js"
+    },
+    "./sk": {
+      "types": "./dist/src/sk/index.d.ts",
+      "default": "./dist/sk.js"
+    },
+    "./sl": {
+      "types": "./dist/src/sl/index.d.ts",
+      "default": "./dist/sl.js"
+    },
+    "./sq": {
+      "types": "./dist/src/sq/index.d.ts",
+      "default": "./dist/sq.js"
+    },
+    "./sr": {
+      "types": "./dist/src/sr/index.d.ts",
+      "default": "./dist/sr.js"
+    },
+    "./sv": {
+      "types": "./dist/src/sv/index.d.ts",
+      "default": "./dist/sv.js"
+    },
+    "./sw": {
+      "types": "./dist/src/sw/index.d.ts",
+      "default": "./dist/sw.js"
+    },
+    "./ta": {
+      "types": "./dist/src/ta/index.d.ts",
+      "default": "./dist/ta.js"
+    },
+    "./te": {
+      "types": "./dist/src/te/index.d.ts",
+      "default": "./dist/te.js"
+    },
+    "./th": {
+      "types": "./dist/src/th/index.d.ts",
+      "default": "./dist/th.js"
+    },
+    "./tr": {
+      "types": "./dist/src/tr/index.d.ts",
+      "default": "./dist/tr.js"
+    },
+    "./uk": {
+      "types": "./dist/src/uk/index.d.ts",
+      "default": "./dist/uk.js"
+    },
+    "./ur": {
+      "types": "./dist/src/ur/index.d.ts",
+      "default": "./dist/ur.js"
+    },
+    "./vi": {
+      "types": "./dist/src/vi/index.d.ts",
+      "default": "./dist/vi.js"
+    },
+    "./zh-Hans": {
+      "types": "./dist/src/zh-Hans/index.d.ts",
+      "default": "./dist/zh-Hans.js"
+    },
+    "./zh-Hant": {
+      "types": "./dist/src/zh-Hant/index.d.ts",
+      "default": "./dist/zh-Hant.js"
+    }
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "cem": "echo \"@m3e/i18n: skipping cem\"",
+    "lint": "eslint ./src",
+    "test": "node --test test/*.test.js",
+    "clean": "rimraf dist"
+  },
+  "peerDependencies": {
+    "@m3e/web": "^2.17.0"
+  }
+}
