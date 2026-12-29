@@ -102,6 +102,10 @@ export class BottomSheetHarness {
     return this.sheet.evaluate((sheet: M3eBottomSheetElement, index) => sheet.show(index), detent);
   }
 
+  setDetents(detents: string) {
+    return this.sheet.evaluate((sheet, value) => sheet.setAttribute("detents", value), detents);
+  }
+
   async captureInitialHeight() {
     this.initialHeight = await this.readHeight();
   }

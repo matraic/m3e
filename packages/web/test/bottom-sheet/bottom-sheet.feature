@@ -190,6 +190,14 @@ Feature: Bottom sheet
       When the application changes the sheet content height to 260 pixels
       Then the sheet is taller than its initial height
 
+    Scenario: Changing detents while open applies the new active detent
+      Given an open sheet at its fit detent with resizable content
+      When the application changes the sheet content height to 600 pixels
+      Then the sheet is taller than its initial height
+      When the application changes the sheet detents to "200px full"
+      And the application shows the sheet at detent 0
+      Then the sheet height matches the detent "200px"
+
     Scenario: A sheet at its half detent adjusts when the viewport height changes
       Given a modal sheet configured to open at its half detent
       When the application resizes the viewport to 600 pixels high
