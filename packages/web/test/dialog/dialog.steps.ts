@@ -98,6 +98,20 @@ Given("a dialog with focusable content and an action", ({ dialog }) => {
   dialog.content = '<input aria-label="First" />';
   dialog.action = '<div slot="actions"><m3e-button><m3e-dialog-action>Close</m3e-dialog-action></m3e-button></div>';
 });
+Given("a dialog with native inputs and an action", ({ dialog }) => {
+  dialog.content = '<input aria-label="First" /><input aria-label="Second" />';
+  dialog.action = '<div slot="actions" end><m3e-button>OK</m3e-button></div>';
+});
+When("the user focuses the dialog input {string}", async ({ page }, name: string) =>
+  page.getByRole("textbox", { name, exact: true }).focus(),
+);
+When("the user tabs while focus is in the dialog", async ({ page }) => page.keyboard.press("Tab"));
+Then("the dialog input {string} has focus", async ({ page }, name: string) =>
+  expect(page.getByRole("textbox", { name, exact: true })).toBeFocused(),
+);
+Then("the dialog action {string} has focus", async ({ page }, label: string) =>
+  expect(page.getByRole("button", { name: label, exact: true })).toBeFocused(),
+);
 When("the user focuses dialog content", async ({ page }) => page.getByRole("textbox", { name: "First" }).focus());
 When("the application sets the dialog open attribute", async ({ dialog }) =>
   dialog.dialog.evaluate((element) => element.setAttribute("open", "")),

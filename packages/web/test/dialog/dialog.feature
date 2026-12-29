@@ -141,6 +141,18 @@ Feature: Dialog
       Then tabbing stays inside the dialog
       And the dialog focus guards are not hidden from assistive technology
 
+    Scenario: Focus wrapping includes native inputs in scrollable dialog content
+      Given a dialog with native inputs and an action
+      When the dialog renders
+      And the application shows the dialog
+      And the user focuses the dialog input "First"
+      When the user tabs while focus is in the dialog
+      Then the dialog input "Second" has focus
+      When the user tabs while focus is in the dialog
+      Then the dialog action "OK" has focus
+      When the user tabs while focus is in the dialog
+      Then the dialog input "First" has focus
+
     Scenario: Focus trapping can be disabled
       Given a dialog with focus trapping disabled
       When the dialog renders
