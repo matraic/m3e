@@ -112,8 +112,11 @@ export class M3eFocusTrapElement extends Disabled(LitElement) {
       if (node.nodeType !== Node.ELEMENT_NODE) continue;
       const element = <HTMLElement>node;
       callback(element, parents);
-      if (!element.hasChildNodes()) continue;
-      this.#walkTree(element, parents, callback);
+      if (element instanceof HTMLSlotElement) {
+        this.#walkSlot(element, parents, callback);
+      } else if (element.hasChildNodes()) {
+        this.#walkTree(element, parents, callback);
+      }
     }
   }
 
