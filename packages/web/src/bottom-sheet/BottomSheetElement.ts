@@ -1206,7 +1206,7 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
   }
 
   /** @private */
-  async #snapToHeight(height: number): Promise<void> {
+  #snapToHeight(height: number): void {
     if (this.#snapAnimation) {
       this.#updateHeight(this.clientHeight);
       this.#snapAnimation?.cancel();
@@ -1225,7 +1225,6 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
         this.#updateHeight(height);
         this.#snapAnimation = undefined;
       };
-      await this.#snapAnimation.finished;
     } else {
       this.#updateHeight(height);
     }

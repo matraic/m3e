@@ -338,6 +338,22 @@ When("the application changes the sheet detents to {string}", async ({ bottomShe
 When("the application shows the sheet at detent {int}", async ({ bottomSheet }, detent: number) =>
   bottomSheet.showDetent(detent),
 );
+When("the application clears the sheet detents", async ({ bottomSheet }) => bottomSheet.clearDetents());
+Then("the sheet returns to its initial height", async ({ bottomSheet }) =>
+  expect.poll(() => bottomSheet.isAtInitialHeight()).toBe(true),
+);
+
+Given("an animated open sheet with explicit detents", async ({ bottomSheet, page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await bottomSheet.render('<m3e-bottom-sheet id="sheet" detents="100px 300px" open>Sheet content</m3e-bottom-sheet>');
+});
+When("the application changes the sheet detents during a snap", async ({ bottomSheet }) =>
+  bottomSheet.changeDetentsDuringSnap(),
+);
+Then("the sheet eventually reaches {int} pixels", async ({ bottomSheet }, height: number) =>
+  expect.poll(() => bottomSheet.readHeight()).toBeCloseTo(height, 0),
+);
+
 When("the application resizes the viewport to {int} pixels high", async ({ page }, height: number) =>
   page.setViewportSize({ width: 1280, height }),
 );

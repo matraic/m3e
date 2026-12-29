@@ -198,6 +198,29 @@ Feature: Bottom sheet
       And the application shows the sheet at detent 0
       Then the sheet height matches the detent "200px"
 
+    Scenario: Changing detents clamps the active detent to the new list
+      Given an open sheet with a handle and explicit detents
+      When the application shows the sheet at detent 2
+      Then the sheet height matches the detent "500px"
+      When the application changes the sheet detents to "150px 250px"
+      Then the sheet height matches the detent "250px"
+      When the application changes the sheet detents to "120px 220px 320px"
+      Then the sheet height matches the detent "220px"
+
+    Scenario: Clearing detents restores the default open height
+      Given an open sheet at its fit detent with resizable content
+      When the application changes the sheet detents to "200px full"
+      Then the sheet height matches the detent "200px"
+      When the application clears the sheet detents
+      Then the sheet returns to its initial height
+
+    Scenario: Changing detents during a snap cancels the animation
+      Given an animated open sheet with explicit detents
+      When the application changes the sheet detents during a snap
+      Then the sheet height matches the detent "250px"
+      When the application shows the sheet at detent 0
+      Then the sheet eventually reaches 150 pixels
+
     Scenario: A sheet at its half detent adjusts when the viewport height changes
       Given a modal sheet configured to open at its half detent
       When the application resizes the viewport to 600 pixels high

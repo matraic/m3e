@@ -106,6 +106,28 @@ export class BottomSheetHarness {
     return this.sheet.evaluate((sheet, value) => sheet.setAttribute("detents", value), detents);
   }
 
+  clearDetents() {
+    return this.sheet.evaluate((sheet) => sheet.removeAttribute("detents"));
+  }
+
+  changeDetentsDuringSnap() {
+    return this.sheet.evaluate(async (sheet: M3eBottomSheetElement) => {
+      sheet.show(1);
+      if (
+        !sheet.getAnimations().some(
+          (animation) =>
+            animation.playState === "running" &&
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.getKeyframes().some((frame) => "--_bottom-sheet-height" in frame),
+        )
+      ) {
+        throw new Error("Bottom sheet snap animation did not start.");
+      }
+      sheet.setAttribute("detents", "150px 250px");
+      await sheet.updateComplete;
+    });
+  }
+
   async captureInitialHeight() {
     this.initialHeight = await this.readHeight();
   }
@@ -209,6 +231,10 @@ export class BottomSheetHarness {
 
   isTallerThanInitial() {
     return this.readHeight().then((height) => height > this.initialHeight);
+  }
+
+  isAtInitialHeight() {
+    return this.readHeight().then((height) => Math.abs(height - this.initialHeight) < 1);
   }
 
   isShorterThanExpanded() {
