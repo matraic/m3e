@@ -126,19 +126,29 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
     .base {
       display: flex;
       align-items: flex-start;
+      flex-wrap: wrap;
+      row-gap: ${DesignToken.measurement.space150};
       height: 100%;
+    }
+    .field-group {
+      display: flex;
+      align-items: flex-start;
     }
     .field-wrapper {
       display: flex;
       flex-direction: column;
       justify-content: stretch;
       position: relative;
+      width: max-content;
     }
     .field,
     .focus-ring,
     .ripple {
-      width: var(--m3e-timepicker-input-field-container-width, 96px);
-      height: var(--m3e-timepicker-input-field-height, 80px);
+      width: 100%;
+      height: max(
+        var(--m3e-timepicker-input-field-height, 80px),
+        var(--m3e-timepicker-input-field-line-height, ${DesignToken.typescale.standard.display.medium.lineHeight})
+      );
       border-radius: var(--m3e-timepicker-input-field-container-shape, ${DesignToken.shape.corner.small});
       corner-start-start-shape: var(
         --m3e-timepicker-input-field-container-shape-family-start-start,
@@ -159,6 +169,7 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
     }
     .field {
       display: block;
+      width: max(var(--m3e-timepicker-input-field-container-width, 96px), calc(2ch + 2px));
       text-align: center;
       cursor: text;
       outline: none;
@@ -269,7 +280,10 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
       align-items: center;
       justify-content: center;
       width: var(--m3e-timepicker-input-field-separator-width, 24px);
-      height: var(--m3e-timepicker-input-field-height, 80px);
+      height: max(
+        var(--m3e-timepicker-input-field-height, 80px),
+        var(--m3e-timepicker-input-field-line-height, ${DesignToken.typescale.standard.display.medium.lineHeight})
+      );
       color: var(--m3e-timepicker-input-field-separator-color, ${DesignToken.color.onSurface});
       font-size: var(
         --m3e-timepicker-input-field-separator-font-size,
@@ -449,11 +463,15 @@ export class M3eTimepickerInputElement extends HtmlFor(TimepickerInputElementBas
       >
       <div class="base">
         ${this.#renderField("hour")}
-        <div class="field-separator">:</div>
-        ${this.#renderField("minute")}
+        <div class="field-group">
+          <div class="field-separator">:</div>
+          ${this.#renderField("minute")}
+        </div>
         ${this.showSeconds
-          ? html`<div class="field-separator">:</div>
-              ${this.#renderField("second")}`
+          ? html`<div class="field-group">
+              <div class="field-separator">:</div>
+              ${this.#renderField("second")}
+            </div>`
           : nothing}
         ${this.currentFormat === "12" && this.orientation === "horizontal"
           ? html`<m3e-timepicker-input-period-toggle

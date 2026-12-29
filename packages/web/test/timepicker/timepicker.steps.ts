@@ -454,3 +454,56 @@ Given("a timepicker with invalid options", ({ timepicker }) => {
 Then("the timepicker options are {string}", async ({ timepicker }, options: string) =>
   expect.poll(() => timepicker.options()).toEqual(options.split(",")),
 );
+
+Given("a narrow automatic timepicker in {string} format", async ({ page, timepicker }, format: string) => {
+  await page.setViewportSize({ width: 320, height: 400 });
+  timepicker.attributes = `date="2026-01-15T14:30:00" format="${format}" mode="input" variant="auto" orientation="auto" show-seconds dismiss-label="Abbrechen" confirm-label="Übernehmen"`;
+});
+When("the timepicker text size is {int} pixels", async ({ page }, size: number) =>
+  page.evaluate((value) => {
+    document.documentElement.style.fontSize = `${value}px`;
+  }, size),
+);
+Then("the modal timepicker fits the viewport", async ({ timepicker }) => {
+  const box = await timepicker.picker.boundingBox();
+  if (!box) throw new Error("Timepicker is not visible.");
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  expect(box.y + box.height).toBeLessThanOrEqual(400);
+});
+Then("the timepicker fields are readable and reachable", async ({ timepicker }) => {
+  for (const name of ["Hour", "Minute", "Second"]) {
+    const input = timepicker.picker.getByRole("spinbutton", { name, exact: true });
+    await input.scrollIntoViewIfNeeded();
+    expect(await input.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    const box = await input.boundingBox();
+    const picker = await timepicker.picker.boundingBox();
+    if (!box || !picker) throw new Error("Timepicker field is not visible.");
+    expect(box.x).toBeGreaterThanOrEqual(picker.x - 1);
+    expect(box.y).toBeGreaterThanOrEqual(picker.y - 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(picker.x + picker.width + 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(picker.y + picker.height + 1);
+  }
+});
+
+Given("a narrow automatic dial timepicker in {string} format", async ({ page, timepicker }, format: string) => {
+  await page.setViewportSize({ width: 320, height: 400 });
+  timepicker.attributes = `date="2026-01-15T14:30:00" format="${format}" mode="dial" variant="auto" orientation="auto" show-seconds dismiss-label="Abbrechen" confirm-label="Übernehmen"`;
+});
+Then("the entire timepicker dial is reachable", async ({ timepicker }) => {
+  await timepicker.dial.scrollIntoViewIfNeeded();
+  const dial = await timepicker.dial.boundingBox();
+  const picker = await timepicker.picker.boundingBox();
+  if (!dial || !picker) throw new Error("Timepicker dial is not visible.");
+  expect(dial.x).toBeGreaterThanOrEqual(picker.x - 1);
+  expect(dial.y).toBeGreaterThanOrEqual(picker.y - 1);
+  expect(dial.x + dial.width).toBeLessThanOrEqual(picker.x + picker.width + 1);
+  expect(dial.y + dial.height).toBeLessThanOrEqual(picker.y + picker.height + 1);
+});
+
+Given("a narrow horizontal dial timepicker", async ({ page, timepicker }) => {
+  await page.setViewportSize({ width: 320, height: 400 });
+  timepicker.attributes =
+    'date="2026-01-15T14:30:00" format="24" mode="dial" variant="modal" orientation="horizontal" show-seconds dismiss-label="Abbrechen" confirm-label="Übernehmen"';
+});

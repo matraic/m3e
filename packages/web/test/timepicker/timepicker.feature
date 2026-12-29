@@ -500,3 +500,58 @@ Feature: Timepicker
       Given a timepicker with invalid options
       When the timepicker renders
       Then the timepicker options are "docked,vertical,12,dial"
+
+    Scenario Outline: An automatic modal picker keeps time fields usable on a narrow screen
+      Given a narrow automatic timepicker in "<format>" format
+      When the timepicker renders
+      And the timepicker text size is <size> pixels
+      And the application opens the timepicker
+      Then the timepicker uses the "vertical" orientation
+      And the modal timepicker fits the viewport
+      And the timepicker fields are readable and reachable
+      When the user fills timepicker field "Minute" with "35"
+      And the user fills timepicker field "Second" with "45"
+      And the user activates timepicker action "Übernehmen"
+      Then the timepicker time is "14:35:45"
+
+      Examples:
+        | format | size |
+        | 12     | 16   |
+        | 12     | 32   |
+        | 24     | 16   |
+        | 24     | 32   |
+
+    Scenario Outline: An automatic dial remains usable with enlarged text
+      Given a narrow automatic dial timepicker in "<format>" format
+      When the timepicker renders
+      And the timepicker text size is 32 pixels
+      And the application opens the timepicker
+      Then the timepicker uses the "vertical" orientation
+      And the modal timepicker fits the viewport
+      And the timepicker fields are readable and reachable
+      And the entire timepicker dial is reachable
+      When the user selects hour "3" on the timepicker dial
+      And the user selects minute "35" on the timepicker dial
+      And the user selects second "45" on the timepicker dial
+      And the user activates timepicker action "Übernehmen"
+      Then the timepicker time is "<time>"
+
+      Examples:
+        | format | time     |
+        | 12     | 15:35:45 |
+        | 24     | 03:35:45 |
+
+    Scenario: A horizontal dial remains reachable on a narrow screen
+      Given a narrow horizontal dial timepicker
+      When the timepicker renders
+      And the timepicker text size is 32 pixels
+      And the application opens the timepicker
+      Then the timepicker uses the "horizontal" orientation
+      And the modal timepicker fits the viewport
+      And the timepicker fields are readable and reachable
+      And the entire timepicker dial is reachable
+      When the user selects hour "3" on the timepicker dial
+      And the user selects minute "35" on the timepicker dial
+      And the user selects second "45" on the timepicker dial
+      And the user activates timepicker action "Übernehmen"
+      Then the timepicker time is "03:35:45"

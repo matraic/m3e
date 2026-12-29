@@ -324,7 +324,14 @@ export class M3eTimepickerElement extends HtmlFor(
       margin-block-start: var(--m3e-timepicker-actions-space, ${DesignToken.measurement.space300});
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      row-gap: ${DesignToken.measurement.space100};
       column-gap: ${DesignToken.measurement.space100};
+    }
+    .actions > m3e-button {
+      min-width: 0;
+      max-width: 100%;
     }
     .spacer {
       flex: 1 1 auto;
@@ -338,6 +345,14 @@ export class M3eTimepickerElement extends HtmlFor(
       position: fixed;
       inset: 0;
       margin: auto;
+      box-sizing: border-box;
+      max-width: calc(100dvw - 16px);
+      max-height: calc(100dvh - 16px);
+      overflow: auto;
+      padding-inline: var(
+        --m3e-timepicker-container-padding-inline,
+        min(${DesignToken.measurement.space350}, max(8px, calc((100dvw - 272px) / 2)))
+      );
       transform-origin: top;
       background-color: var(--m3e-timepicker-modal-container-color, ${DesignToken.color.surfaceContainerHigh});
       border-radius: var(--m3e-timepicker-modal-container-shape, ${DesignToken.shape.corner.extraLarge});
@@ -407,7 +422,14 @@ export class M3eTimepickerElement extends HtmlFor(
     :host(:not(:is(:state(--horizontal), :--horizontal))) .base {
       flex-direction: column;
     }
+    :host(:is(:state(--horizontal), :--horizontal)) .base {
+      width: max-content;
+      min-width: 100%;
+      justify-content: flex-start;
+    }
     .input {
+      min-width: 0;
+      max-width: 100%;
       margin-top: var(--m3e-timepicker-label-input-space, ${DesignToken.measurement.space250});
     }
     .dial-wrapper {
