@@ -46,6 +46,31 @@ When("the application hides the tooltip", async ({ tooltip }) =>
   tooltip.tooltip.evaluate((element: Tooltip) => element.hide()),
 );
 
+Given("an unrendered {word} tooltip", ({ tooltip }, kind: string) => {
+  tooltip.kind = kind === "rich" ? "rich" : "standard";
+  tooltip.html = '<div id="host"></div>';
+});
+When("the application attaches, hides, and detaches the tooltip before its first render", async ({ page, tooltip }) =>
+  page.evaluate((kind) => {
+    const host = document.querySelector("#host");
+    if (!host) throw new Error("Missing tooltip host");
+    const tag = kind === "rich" ? "m3e-rich-tooltip" : "m3e-tooltip";
+    const control = document.createElement("button");
+    control.id = "btn";
+    control.textContent = "Target";
+    const element = document.createElement(tag) as HTMLElement & {
+      attach(control: HTMLElement): void;
+      hide(): void;
+      detach(): void;
+    };
+    element.textContent = "Tooltip text";
+    host.append(control, element);
+    element.attach(control);
+    element.hide();
+    element.detach();
+  }, tooltip.kind),
+);
+
 Given("a disabled standard tooltip", ({ tooltip }) => {
   tooltip.html = tooltip.markup("standard", "disabled");
 });
