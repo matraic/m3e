@@ -69,6 +69,17 @@ Feature: Tooltips
       Then the tooltip is closed
       And its popover is closed
 
+    Scenario Outline: A <kind> tooltip can be hidden and detached before its first render
+      Given an unrendered <kind> tooltip
+      When the tooltip renders
+      And the application attaches, hides, and detaches the tooltip before its first render
+      Then the tooltip control has no tooltip description
+
+      Examples:
+        | kind     |
+        | standard |
+        | rich     |
+
     Scenario: A disabled tooltip cannot open and closes when disabled
       Given a disabled standard tooltip
       When the tooltip renders

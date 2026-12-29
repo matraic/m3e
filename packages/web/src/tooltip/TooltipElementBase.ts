@@ -258,7 +258,7 @@ export abstract class TooltipElementBase extends HtmlFor(ReconnectedCallback(Att
 
   /** Manually hides the tooltip. */
   hide(): void {
-    this._base.hidePopover();
+    this._base?.hidePopover();
     this.#positionVersion++;
     this.#anchorCleanup?.();
     this.#anchorCleanup = undefined;

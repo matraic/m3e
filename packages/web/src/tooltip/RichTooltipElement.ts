@@ -375,7 +375,7 @@ export class M3eRichTooltipElement extends TooltipElementBase {
    * @param [restoreFocus=true] Whether to restore focus to the element that triggered the interactive tooltip.
    */
   override hide(restoreFocus = true): void {
-    restoreFocus = restoreFocus && this._base.matches(":popover-open:focus-within");
+    restoreFocus = restoreFocus && (this._base?.matches(":popover-open:focus-within") ?? false);
 
     super.hide();
     this.#anchorLastPosition = undefined;
