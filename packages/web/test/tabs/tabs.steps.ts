@@ -23,12 +23,14 @@ Then("the tabs paging button {string} uses language {string}", async ({ tabs }, 
 );
 When("French slide group translations are registered", async ({ page }) =>
   page.evaluate(() => {
-    const register = (globalThis as typeof globalThis & {
-      registerSlideGroupTranslations: (
-        locale: string,
-        messages: { slideGroup: { previousPage: string; nextPage: string } },
-      ) => void;
-    }).registerSlideGroupTranslations;
+    const register = (
+      globalThis as typeof globalThis & {
+        registerSlideGroupTranslations: (
+          locale: string,
+          messages: { slideGroup: { previousPage: string; nextPage: string } },
+        ) => void;
+      }
+    ).registerSlideGroupTranslations;
     register("fr", { slideGroup: { previousPage: "Page précédente", nextPage: "Page suivante" } });
   }),
 );
@@ -345,6 +347,67 @@ Then("the tabs indicator matches the selected tab width", async ({ tabs }) => {
     })
     .toBeLessThan(2);
 });
+When(
+  "the application fixes the selected tab at {int} by {int} pixels",
+  async ({ tabs }, width: number, height: number) => {
+    await tabs.group.evaluate((group: HTMLElement) => {
+      group.style.height = "160px";
+    });
+    await tabs.tabs.nth(await tabs.index()).evaluate(
+      (tab: HTMLElement, size) => {
+        tab.style.width = `${size.width}px`;
+        tab.style.height = `${size.height}px`;
+        tab.style.flex = "none";
+      },
+      { width, height },
+    );
+  },
+);
+When("the application removes the primary indicator inset", async ({ tabs }) =>
+  tabs.group.evaluate((group: HTMLElement) => {
+    group.style.setProperty("--m3e-tabs-primary-active-indicator-inset", "0px");
+  }),
+);
+Then("the tabs indicator matches the selected label", async ({ tabs }) => {
+  await expect
+    .poll(async () => {
+      const indicator = await tabs.indicator.boundingBox();
+      const label = await tabs.tabs
+        .nth(await tabs.index())
+        .locator(".label")
+        .boundingBox();
+      if (!indicator || !label) throw new Error("Missing indicator or selected label bounds.");
+      return Math.max(Math.abs(indicator.x - label.x), Math.abs(indicator.width - label.width));
+    })
+    .toBeLessThan(3);
+});
+Then("the tabs indicator matches the selected tab bounds", async ({ tabs }) => {
+  await expect
+    .poll(async () => {
+      const indicator = await tabs.indicator.boundingBox();
+      const tab = await tabs.tabs.nth(await tabs.index()).boundingBox();
+      if (!indicator || !tab) throw new Error("Missing indicator or selected tab bounds.");
+      return Math.max(Math.abs(indicator.x - tab.x), Math.abs(indicator.width - tab.width));
+    })
+    .toBeLessThan(3);
+});
+When("the application changes tab {string} font size to {int}px", async ({ tabs }, name: string, size: number) =>
+  tabs.tab(name).evaluate((tab: HTMLElement, size) => tab.style.setProperty("--m3e-tab-font-size", `${size}px`), size),
+);
+When(
+  "the application fixes tab {string} content width to {int} pixels",
+  async ({ tabs }, name: string, width: number) =>
+    tabs.tab(name).evaluate((tab: HTMLElement, width) => {
+      tab.style.boxSizing = "content-box";
+      tab.style.width = `${width}px`;
+      tab.style.flex = "none";
+    }, width),
+);
+When("the application adds {int} pixels of padding to tab {string}", async ({ tabs }, padding: number, name: string) =>
+  tabs.tab(name).evaluate((tab: HTMLElement, padding) => {
+    tab.style.paddingInlineStart = `${padding}px`;
+  }, padding),
+);
 Then("the tabs indicator has no transition", async ({ tabs }) =>
   expect(tabs.indicator).toHaveCSS("transition-duration", "0s"),
 );

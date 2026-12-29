@@ -413,6 +413,55 @@ Feature: Tabs
       When the application changes the selected tab font size to 32px
       Then the tabs indicator matches the selected tab width
 
+    Scenario: A primary indicator follows its label within a fixed-size tab
+      Given tabs with "Photos" initially selected
+      And the tabs attribute "variant" is "primary"
+      When the tabs component renders
+      And the application fixes the selected tab at 180 by 64 pixels
+      And the application removes the primary indicator inset
+      Then the tabs indicator matches the selected label
+      When the application changes the selected tab font size to 32px
+      Then the tabs indicator matches the selected label
+      When the application moves the tabs component twice
+      And the application changes the selected tab font size to 24px
+      Then the tabs indicator matches the selected label
+
+    Scenario: The indicator follows a fixed-size tab when an earlier tab resizes
+      Given tabs with "Photos" initially selected
+      When the tabs component renders
+      And the application fixes the selected tab at 120 by 48 pixels
+      Then the tabs indicator matches the selected tab bounds
+      When the application changes tab "Videos" font size to 32px
+      Then the tabs indicator matches the selected tab bounds
+
+    Scenario: The indicator follows an earlier tab resizing in right-to-left direction
+      Given tabs with "Photos" initially selected
+      And the tabs document reads right to left
+      When the tabs component renders
+      And the application fixes the selected tab at 120 by 48 pixels
+      Then the tabs indicator matches the selected tab bounds
+      When the application changes tab "Videos" font size to 32px
+      Then the tabs indicator matches the selected tab bounds
+
+    Scenario: The indicator follows an earlier tab's padding changes
+      Given tabs with "Photos" initially selected
+      When the tabs component renders
+      And the application fixes the selected tab at 120 by 48 pixels
+      And the application fixes tab "Videos" content width to 100 pixels
+      Then the tabs indicator matches the selected tab bounds
+      When the application adds 32 pixels of padding to tab "Videos"
+      Then the tabs indicator matches the selected tab bounds
+
+    Scenario: Indicator resize tracking follows selection and component reconnection
+      Given tabs with "Videos" initially selected
+      When the tabs component renders
+      And the application selects tab index 2
+      And the application fixes the selected tab at 120 by 48 pixels
+      And the application moves the tabs component twice
+      Then the tabs indicator matches the selected tab bounds
+      When the application changes tab "Photos" font size to 32px
+      Then the tabs indicator matches the selected tab bounds
+
     Scenario: Right-to-left selection reveals the final overflowing header
       Given overflowing tabs
       And the tabs document reads right to left

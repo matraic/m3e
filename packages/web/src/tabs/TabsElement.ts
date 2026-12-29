@@ -344,7 +344,6 @@ export class M3eTabsElement extends ReconnectedCallback(SupportsDirectionality(A
     }
   `;
 
-
   /** @private */ #directionalitySubscription?: () => void;
   /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "slideGroup", {
     language: "en",
@@ -363,9 +362,11 @@ export class M3eTabsElement extends ReconnectedCallback(SupportsDirectionality(A
     .withWrap()
     .withDirectionality(this[directionality].direction);
 
-  /** @private */ readonly #selectedTabResizeController = new ResizeController(this, {
+  /** @private */ readonly #indicatorResizeController = new ResizeController(this, {
     target: null,
     skipInitial: true,
+    // Padding can change a tab's width without changing its content box.
+    config: { box: "border-box" },
     callback: () => this.#updateInkBar(),
   });
 
@@ -506,18 +507,13 @@ export class M3eTabsElement extends ReconnectedCallback(SupportsDirectionality(A
   /** @inheritdoc */
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-
     this.#directionalitySubscription?.();
   }
 
   /** @inheritdoc */
   override reconnectedCallback(): void {
     super.reconnectedCallback();
-
-    const selected = this[selectionManager].selectedItems[0];
-    if (selected) {
-      this.#selectedTabResizeController.observe(selected);
-    }
+    this.#syncIndicatorResizeTargets();
   }
 
   /** @inheritdoc */
@@ -665,14 +661,7 @@ export class M3eTabsElement extends ReconnectedCallback(SupportsDirectionality(A
       selectedIndex = null;
     }
 
-    for (const target of [...this.#selectedTabResizeController.targets]) {
-      if (target !== selected) {
-        this.#selectedTabResizeController.unobserve(target);
-      }
-    }
-    if (selected) {
-      this.#selectedTabResizeController.observe(selected);
-    }
+    this.#syncIndicatorResizeTargets();
 
     if (this._selectedIndex !== selectedIndex) {
       const previousIndex = this._selectedIndex ?? -1;
@@ -691,6 +680,34 @@ export class M3eTabsElement extends ReconnectedCallback(SupportsDirectionality(A
   #handleActiveItemChange(): void {
     if (this[selectionManager].activeItem) {
       this.#scrollTabIntoView(this[selectionManager].activeItem, hasCustomState(this, "--no-animate"));
+    }
+  }
+
+  /** @private */
+  #syncIndicatorResizeTargets(): void {
+    if (!this.isConnected) return;
+
+    const selected = this[selectionManager].selectedItems[0];
+    const selectedIndex = selected ? this.tabs.indexOf(selected) : -1;
+    const targets = new Set<HTMLElement>();
+    if (selected && selectedIndex >= 0) {
+      // Earlier tab widths affect the indicator position even when the selected tab does not resize.
+      for (let i = 0; i <= selectedIndex; i++) {
+        targets.add(this.tabs[i]);
+      }
+      // The primary indicator follows the label even when the tab's own size is fixed.
+      if (this.variant === "primary" && selected.label) {
+        targets.add(selected.label);
+      }
+    }
+
+    for (const target of this.#indicatorResizeController.targets) {
+      if (!targets.has(target)) {
+        this.#indicatorResizeController.unobserve(target);
+      }
+    }
+    for (const target of targets) {
+      this.#indicatorResizeController.observe(target);
     }
   }
 
@@ -806,6 +823,7 @@ export class M3eTabsElement extends ReconnectedCallback(SupportsDirectionality(A
   /** @private */
   #updateInkBar(previousIndex: number = -1): void {
     if (!this._tablist) return;
+    this.#syncIndicatorResizeTargets();
     const selected = this[selectionManager].selectedItems[0];
     let left = 0;
     let width = 0;
