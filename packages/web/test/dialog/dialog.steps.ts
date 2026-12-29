@@ -98,6 +98,33 @@ Given("a dialog with focusable content and an action", ({ dialog }) => {
   dialog.content = '<input aria-label="First" />';
   dialog.action = '<div slot="actions"><m3e-button><m3e-dialog-action>Close</m3e-dialog-action></m3e-button></div>';
 });
+Given("a dialog with long text and an action", ({ dialog }) => {
+  dialog.content = '<p style="min-height: 200vh">Long message</p>';
+  dialog.action = '<button slot="actions">OK</button>';
+});
+Then("the scrollable dialog content is a tab stop", async ({ dialog }) =>
+  expect(dialog.dialog.locator("m3e-scroll-container")).toHaveAttribute("tabindex", "0"),
+);
+When("the user tabs from the dialog action", async ({ page }) => page.getByRole("button", { name: "OK" }).press("Tab"));
+Then("the dialog scroll container has focus", async ({ dialog }) =>
+  expect(dialog.dialog.locator("m3e-scroll-container")).toBeFocused(),
+);
+When("the user presses PageDown in the dialog", async ({ page }) => page.keyboard.press("PageDown"));
+Then("the dialog content has scrolled", async ({ dialog }) =>
+  expect.poll(() => dialog.dialog.locator("m3e-scroll-container").evaluate((el) => el.scrollTop)).toBeGreaterThan(0),
+);
+When("the application adds a link inside the dialog text", async ({ dialog }) =>
+  dialog.dialog.locator("p").evaluate((text) => {
+    const link = document.createElement("a");
+    link.href = "#details";
+    link.textContent = "Details";
+    text.append(link);
+  }),
+);
+Then("the dialog scroll container is not a tab stop", async ({ dialog }) =>
+  expect(dialog.dialog.locator("m3e-scroll-container")).not.toHaveAttribute("tabindex"),
+);
+
 Given("a dialog with native inputs and an action", ({ dialog }) => {
   dialog.content = '<input aria-label="First" /><input aria-label="Second" />';
   dialog.action = '<div slot="actions" end><m3e-button>OK</m3e-button></div>';
