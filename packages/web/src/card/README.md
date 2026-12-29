@@ -66,6 +66,7 @@ Use `inline` to render a card inline with surrounding content.
 </m3e-card>
 ```
 
+When an image or video occupies the `header` slot, the card uses `--m3e-card-padding` to separate it from the `content` slot.
 Use `orientation="horizontal"` for a horizontal layout. Replace the image URL
 placeholder and define the `image-card` class for the desired image and card sizes.
 

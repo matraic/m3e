@@ -34,6 +34,15 @@ export class CardHarness {
     return this.card.evaluate((element: M3eCardElement) => element.inline);
   }
 
+  readHeaderGap() {
+    return this.card.evaluate((element: M3eCardElement) => {
+      const header = element.querySelector('[slot="header"]')!.getBoundingClientRect();
+      const content = element.querySelector('[slot="content"]')!.getBoundingClientRect();
+      if (element.orientation === "vertical") return content.top - header.bottom;
+      return getComputedStyle(element).direction === "rtl" ? header.left - content.right : content.left - header.right;
+    });
+  }
+
   setAttribute(name: string, value: string) {
     return this.card.evaluate(
       (element, attribute) => {
