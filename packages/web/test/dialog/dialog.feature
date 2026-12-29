@@ -141,6 +141,24 @@ Feature: Dialog
       Then tabbing stays inside the dialog
       And the dialog focus guards are not hidden from assistive technology
 
+    Scenario: Keyboard users can scroll long text without focusable content
+      Given a dialog with long text and an action
+      When the dialog renders
+      And the application shows the dialog
+      Then the scrollable dialog content is a tab stop
+      When the user tabs from the dialog action
+      Then the dialog scroll container has focus
+      When the user presses PageDown in the dialog
+      Then the dialog content has scrolled
+
+    Scenario: Adding a control to the long text removes the extra tab stop
+      Given a dialog with long text and an action
+      When the dialog renders
+      And the application shows the dialog
+      Then the scrollable dialog content is a tab stop
+      When the application adds a link inside the dialog text
+      Then the dialog scroll container is not a tab stop
+
     Scenario: Focus wrapping includes native inputs in scrollable dialog content
       Given a dialog with native inputs and an action
       When the dialog renders

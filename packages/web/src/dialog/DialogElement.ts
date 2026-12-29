@@ -8,13 +8,15 @@ import {
   customElement,
   DesignToken,
   focusWhenReady,
+  ResizeController,
   ScrollLockController,
   setCustomState,
+  SlotContentController,
 } from "@m3e/web/core";
 
 import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 
-import "@m3e/web/core/a11y";
+import { M3eInteractivityChecker } from "@m3e/web/core/a11y";
 import "@m3e/web/icon-button";
 
 import { defaultDialogMessages } from "./DialogMessages";
@@ -362,13 +364,31 @@ export class M3eDialogElement extends AttachInternals(LitElement) {
   /** @private */ #escapePressedWithoutCancel = false;
   /** @private */ @state() private _withActions = false;
   /** @private */ @query(".base") private readonly _base!: HTMLDialogElement;
-  /** @private */ @query(".content") private readonly _content!: HTMLDialogElement;
+  /** @private */ @query(".content") private readonly _content!: HTMLElement;
 
   /** @private */ readonly #scrollLockController = new ScrollLockController(this);
+  /** @private */ readonly #contentResize = new ResizeController(this, {
+    target: null,
+    callback: () => this.#updateContentTabIndex(),
+  });
   /** @private */ readonly #translation = new TranslationController(this, new LocaleController(this), "dialog", {
     language: "en",
     messages: defaultDialogMessages,
   });
+
+  constructor() {
+    super();
+    new SlotContentController(this, {
+      slot: () => this._content?.querySelector("slot"),
+      config: {
+        childList: true,
+        characterData: true,
+        subtree: true,
+        attributeFilter: ["disabled", "hidden", "href", "inert", "tabindex"],
+      },
+      callback: () => this.#updateContentTabIndex(),
+    });
+  }
 
   /**
    * Whether the dialog is an alert.
@@ -471,6 +491,8 @@ export class M3eDialogElement extends AttachInternals(LitElement) {
     this._base.showModal();
     this.#setOpenState(true);
     this._content.scrollTop = 0;
+    this.#contentResize.observe(this._content);
+    this.#updateContentTabIndex();
     const focusable = this.querySelector<HTMLElement>("[autofocus]");
 
     if (focusable) {
@@ -558,6 +580,33 @@ export class M3eDialogElement extends AttachInternals(LitElement) {
         </m3e-focus-trap>
       </div>
     </dialog>`;
+  }
+
+  /** @private */
+  #updateContentTabIndex(): void {
+    if (!this._base?.open) return;
+
+    const content = this._content;
+    const tabbable = (element: HTMLElement) =>
+      element.tabIndex >= 0 &&
+      M3eInteractivityChecker.isFocusable(element) &&
+      !M3eInteractivityChecker.isInertOrHidden(element);
+    const needsTabStop =
+      content.scrollHeight > content.clientHeight &&
+      !content
+        .querySelector("slot")
+        ?.assignedElements({ flatten: true })
+        .some(
+          (element) =>
+            element instanceof HTMLElement &&
+            (tabbable(element) || M3eInteractivityChecker.findInteractiveElements(element).some(tabbable)),
+        );
+
+    if (needsTabStop) {
+      content.tabIndex = 0;
+    } else {
+      content.removeAttribute("tabindex");
+    }
   }
 
   /** @private */
