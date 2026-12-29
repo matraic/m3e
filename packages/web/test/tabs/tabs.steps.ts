@@ -282,6 +282,26 @@ Then("the selected tab is fully within the tabs scroll viewport", async ({ tabs 
     })
     .toBe(true);
 });
+
+Given("overflowing stretched tabs in {string}", ({ tabs }, direction: "ltr" | "rtl") => {
+  tabs.attributes.set("stretch", "");
+  tabs.direction = direction;
+  tabs.icons = true;
+  tabs.count = 5;
+  tabs.selected = 0;
+  tabs.width = 300;
+});
+Then("the tabs indicator is fully within the ink bar", async ({ tabs }) => {
+  await expect
+    .poll(async () => {
+      const indicator = await tabs.indicator.boundingBox();
+      const inkBar = await tabs.group.locator(".ink-bar").boundingBox();
+      if (!indicator || !inkBar || indicator.width <= 0) return false;
+      return indicator.x >= inkBar.x - 1 && indicator.x + indicator.width <= inkBar.x + inkBar.width + 1;
+    })
+    .toBe(true);
+});
+
 Then("the tabs have no paging controls", async ({ tabs }) =>
   expect(tabs.group.locator("m3e-slide-group .prev-button, m3e-slide-group .next-button")).toHaveCount(0),
 );

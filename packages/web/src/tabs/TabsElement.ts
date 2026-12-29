@@ -308,6 +308,8 @@ export class M3eTabsElement extends ReconnectedCallback(SupportsDirectionality(A
     }
     :host([stretch]) .header {
       width: 100%;
+      /* Keep the ink bar as wide as overflowing tabs so its paint containment does not clip the indicator. */
+      min-width: max-content;
       --_tab-grow: 1;
     }
     .tabs.sliding ::slotted([slot="panel"]) {

@@ -406,6 +406,21 @@ Feature: Tabs
       Then the selected tab index is 9
       And the selected tab is fully within the tabs scroll viewport
 
+    Scenario Outline: An overflowing stretched header does not clip the <variant> indicator in <direction>
+      Given overflowing stretched tabs in "<direction>"
+      And the tabs attribute "variant" is "<variant>"
+      When the tabs component renders
+      And the application selects tab index 2
+      Then the selected tab is fully within the tabs scroll viewport
+      And the tabs indicator is fully within the ink bar
+
+      Examples:
+        | direction | variant   |
+        | ltr       | secondary |
+        | rtl       | secondary |
+        | ltr       | primary   |
+        | rtl       | primary   |
+
     Scenario: Resizing the selected tab updates the indicator width
       Given tabs with "Photos" initially selected
       When the tabs component renders
