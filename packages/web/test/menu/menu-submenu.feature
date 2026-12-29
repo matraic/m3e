@@ -111,6 +111,14 @@ Feature: Menu submenus
       And the user opens submenu "Fruits"
       Then both open menus follow their scrolling ancestors
 
+    Scenario: A submenu shifts back into a narrow viewport
+
+      Given a narrow menu with a long Fruits submenu
+      When the submenu fixture renders
+      And the user opens the root menu
+      And the user activates submenu action "A fairly long menu item label"
+      Then the submenu stays inside the viewport
+
     Scenario: Hovering between a gapped menu and its submenu preserves its inset
 
       Given a gapped menu with a Fruits submenu
