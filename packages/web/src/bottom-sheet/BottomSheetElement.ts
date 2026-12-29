@@ -752,6 +752,20 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
 
       this["dispatchEvent"](new Event(this.open ? "opened" : "closed"));
     }
+
+    if (_changedProperties.has("detents") && this.open && !_changedProperties.has("open")) {
+      if (this.#snapAnimation) {
+        this.#snapAnimation.cancel();
+        this.#snapAnimation = undefined;
+      }
+
+      if (this.detents.length > 0) {
+        this.#activeDetent = Math.min(Math.max(0, this.#activeDetent), this.detents.length - 1);
+        this.#updateHeight(this.#computeDetentHeight(this.detents[this.#activeDetent]));
+      } else {
+        this.#updateHeight(Math.min(this.#computeDetentHeight("fit"), this.#computeDetentHeight("half")));
+      }
+    }
   }
 
   /** @inheritdoc */

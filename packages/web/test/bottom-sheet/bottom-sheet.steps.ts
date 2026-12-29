@@ -332,6 +332,12 @@ Given("an open sheet at its fit detent with resizable content", async ({ bottomS
 When("the application changes the sheet content height to {int} pixels", async ({ bottomSheet }, height: number) =>
   bottomSheet.setContentHeight(height),
 );
+When("the application changes the sheet detents to {string}", async ({ bottomSheet }, detents: string) =>
+  bottomSheet.setDetents(detents),
+);
+When("the application shows the sheet at detent {int}", async ({ bottomSheet }, detent: number) =>
+  bottomSheet.showDetent(detent),
+);
 When("the application resizes the viewport to {int} pixels high", async ({ page }, height: number) =>
   page.setViewportSize({ width: 1280, height }),
 );
