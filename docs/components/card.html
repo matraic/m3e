@@ -124,6 +124,63 @@
           <pre slot="content">&lt;m3e-card&gt;Card content&lt;/m3e-card&gt;</pre>
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Media</m3e-heading>
+        <p>
+          Place an <code>img</code> or <code>video</code> directly in the <code>header</code> slot to present media
+          above the card's content. The <code>--m3e-card-padding</code> property controls the spacing between the media
+          and the <code>content</code> slot.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-card class="media-card">
+              <img
+                slot="header"
+                src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&amp;fit=crop&amp;w=800&amp;q=80"
+                alt="Ocean waves along the coast"
+                loading="lazy"
+              />
+              <div slot="content">
+                <m3e-heading m3e-toc-ignore variant="headline" size="small" level="4">Coastal escape</m3e-heading>
+                <div class="media-card-subtitle">Follow the ocean breeze.</div>
+              </div>
+              <div slot="actions">
+                <m3e-button variant="filled">Explore</m3e-button>
+              </div>
+            </m3e-card>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-card class=&quot;media-card&quot;&gt;
+  &lt;img slot=&quot;header&quot; src=&quot;[YOUR IMAGE URL HERE]&quot; alt=&quot;Ocean waves along the coast&quot; /&gt;
+  &lt;div slot=&quot;content&quot;&gt;
+    &lt;m3e-heading variant=&quot;headline&quot; size=&quot;small&quot; level=&quot;4&quot;&gt;Coastal escape&lt;/m3e-heading&gt;
+    &lt;div class=&quot;media-card-subtitle&quot;&gt;Follow the ocean breeze.&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div slot=&quot;actions&quot;&gt;
+    &lt;m3e-button variant=&quot;filled&quot;&gt;Explore&lt;/m3e-button&gt;
+  &lt;/div&gt;
+&lt;/m3e-card&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.media-card {
+  max-width: 320px;
+}
+.media-card > img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.media-card-subtitle {
+  margin-block-start: 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-font-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+}</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
         <p>
           There are three card appearance variants: <code>filled</code> (default), <code>outlined</code>, and
