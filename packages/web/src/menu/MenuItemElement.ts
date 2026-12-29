@@ -100,7 +100,6 @@ import { M3eMenuTriggerElement } from "./MenuTriggerElement";
  */
 @customElement("m3e-menu-item")
 export class M3eMenuItemElement extends LinkButton(Role(MenuItemElementBase, "menuitem")) {
-
   /** @private */ readonly #directionality = new DirectionalityController(this);
   /** @private */ readonly #clickHandler = (e: Event) => this.#handleClick(e);
   /** @private */ readonly #keyDownHandler = (e: KeyboardEvent) => this.#handleKeyDown(e);
@@ -109,19 +108,15 @@ export class M3eMenuItemElement extends LinkButton(Role(MenuItemElementBase, "me
   /** @private */ @state() private _hasSubmenu = false;
   /** @private */ #submenuTrigger?: M3eMenuTriggerElement;
 
-  constructor() {
-    super();
-
-    new HoverController(this, {
-      startDelay: 500,
-      endDelay: 500,
-      callback: (hovering) => {
-        if (hovering && !this.disabled && this.#submenuTrigger) {
-          this.#submenuTrigger.menu?.show(this);
-        }
-      },
-    });
-  }
+  /** @private */ readonly #hoverController = new HoverController(this, {
+    startDelay: 500,
+    endDelay: 500,
+    callback: (hovering) => {
+      if (hovering && !this.disabled && this.#submenuTrigger) {
+        this.#submenuTrigger.menu?.show(this);
+      }
+    },
+  });
 
   /** The submenu triggered by the item. */
   get submenu(): M3eMenuElement | null {
@@ -182,8 +177,12 @@ export class M3eMenuItemElement extends LinkButton(Role(MenuItemElementBase, "me
 
   /** @private */
   #handleClick(e: Event): void {
-    if (!e.defaultPrevented && !this.disabled && !this._hasSubmenu) {
-      this.menu?.hideAll(true);
+    if (!e.defaultPrevented && !this.disabled) {
+      if (this._hasSubmenu) {
+        this.#hoverController.clearDelays();
+      } else {
+        this.menu?.hideAll(true);
+      }
     }
   }
 
@@ -196,6 +195,7 @@ export class M3eMenuItemElement extends LinkButton(Role(MenuItemElementBase, "me
       case "ArrowRight":
         if (this.#directionality.direction === "ltr") {
           e.preventDefault();
+          this.#hoverController.clearDelays();
           this.submenu?.show(this);
         }
 
@@ -205,6 +205,7 @@ export class M3eMenuItemElement extends LinkButton(Role(MenuItemElementBase, "me
       case "ArrowLeft":
         if (this.#directionality.direction === "rtl") {
           e.preventDefault();
+          this.#hoverController.clearDelays();
           this.submenu?.show(this);
         }
 

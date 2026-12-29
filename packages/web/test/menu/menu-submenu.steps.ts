@@ -57,6 +57,36 @@ Then("the submenu is hidden and focus returns to {string}", async ({ page, menu 
   await expect(page.getByRole("menuitem", { name })).toBeFocused();
 });
 Then("the root menu remains visible", async ({ menu }) => expect(menu.menu).toBeVisible());
+When(
+  "the user opens the hovered submenu with {string} and closes it with Escape",
+  async ({ page, menu }, action: string) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1000);
+    const item = menu.action("Fruits");
+    const bounds = await item.boundingBox();
+    if (!bounds) throw new Error("Submenu action is missing.");
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(x, y);
+    if (action === "click") {
+      await page.mouse.click(x, y);
+    } else if (action === "keyboard") {
+      await item.focus();
+      await page.keyboard.press("ArrowRight");
+    } else {
+      throw new Error(`Unknown submenu action: ${action}`);
+    }
+    await expect(menu.submenu).toBeVisible();
+    await menu.action("Apricot").focus();
+    await page.keyboard.press("Escape");
+    await expect(menu.submenu).toBeHidden();
+  },
+);
+Then("the submenu stays closed after the hover delay", async ({ page, menu }) => {
+  await page.clock.runFor(600);
+  await expect(menu.submenu).toBeHidden();
+  await expect(menu.action("Fruits")).toHaveAttribute("aria-expanded", "false");
+});
 When("the menu hierarchy's surrounding direction is {string}", async ({ menu }, direction: string) => {
   await setSurroundingDirection(menu.menu, direction);
   await setSurroundingDirection(menu.submenu, direction);
@@ -68,15 +98,17 @@ When("the root menu trigger is centered for positioning", async ({ menu }) =>
 );
 Then("the root menu aligns with the {string} edge of its trigger", async ({ menu }, edge: string) => {
   if (edge !== "left" && edge !== "right") throw new Error(`Unknown edge: ${edge}`);
-  await expect.poll(async () => {
-    const surface = await menu.menu.boundingBox();
-    const trigger = await menu.trigger.boundingBox();
-    if (!surface || !trigger) throw new Error("Menu or trigger is missing.");
-    return Math.abs(
-      (edge === "left" ? surface.x : surface.x + surface.width) -
-        (edge === "left" ? trigger.x : trigger.x + trigger.width),
-    );
-  }).toBeLessThan(3);
+  await expect
+    .poll(async () => {
+      const surface = await menu.menu.boundingBox();
+      const trigger = await menu.trigger.boundingBox();
+      if (!surface || !trigger) throw new Error("Menu or trigger is missing.");
+      return Math.abs(
+        (edge === "left" ? surface.x : surface.x + surface.width) -
+          (edge === "left" ? trigger.x : trigger.x + trigger.width),
+      );
+    })
+    .toBeLessThan(3);
 });
 When("the root menu uses left-to-right CSS direction", async ({ menu }) =>
   menu.menu.evaluate((element) => {

@@ -28,6 +28,20 @@ Feature: Menu submenus
       Then the submenu is hidden and focus returns to "Fruits"
       And the root menu remains visible
 
+    Scenario Outline: A submenu closed before the hover delay stays closed
+
+      Given a menu with a Fruits submenu
+      When the submenu fixture renders
+      And the user opens the root menu
+      And the user opens the hovered submenu with "<action>" and closes it with Escape
+      Then the submenu stays closed after the hover delay
+      And the root menu remains visible
+
+      Examples:
+        | action   |
+        | click    |
+        | keyboard |
+
     Scenario: Submenu arrows follow local direction changes
 
       Given a menu with a Fruits submenu
