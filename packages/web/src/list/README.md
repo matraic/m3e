@@ -466,7 +466,7 @@ This section details the attributes, slots and CSS custom properties available f
 
 ### 🗂️ m3e-list-action
 
-This section details the attributes, slots, events, and CSS custom properties available for the `m3e-list-action` component.
+This section details the attributes, slots, events, CSS parts, and CSS custom properties available for the `m3e-list-action` component.
 
 #### 🧩 Slots
 
@@ -494,6 +494,12 @@ This section details the attributes, slots, events, and CSS custom properties av
 | Event   | Description                             |
 | ------- | --------------------------------------- |
 | `click` | Dispatched when the element is clicked. |
+
+#### 🧱 CSS Parts
+
+| Part     | Description                |
+| -------- | -------------------------- |
+| `button` | The interactive list item. |
 
 #### 🎛️ CSS Custom Properties
 
@@ -779,7 +785,7 @@ This section details the attributes, slots and CSS custom properties available f
 
 ### 🗂️ m3e-expandable-list-item
 
-This section details the attributes, slots, events, and CSS custom properties available for the `m3e-expandable-list-item` component.
+This section details the attributes, slots, events, CSS parts, and CSS custom properties available for the `m3e-expandable-list-item` component.
 
 #### 🧩 Slots
 
@@ -808,6 +814,12 @@ This section details the attributes, slots, events, and CSS custom properties av
 | `opened`  | Dispatched when the item has opened.      |
 | `closing` | Dispatched when the item begins to close. |
 | `closed`  | Dispatched when the item has closed.      |
+
+#### 🧱 CSS Parts
+
+| Part     | Description                                     |
+| -------- | ----------------------------------------------- |
+| `button` | The button that expands and collapses the item. |
 
 #### 🎛️ CSS Custom Properties
 

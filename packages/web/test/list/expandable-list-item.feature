@@ -54,6 +54,17 @@ Feature: Expandable list items
       When the user collapses the fruit group
       Then the fruit group is collapsed and its nested list is hidden
 
+    Scenario: An expandable item's button part exposes keyboard focus styling
+
+      Given an expandable item with a focus hint
+      When the expandable list fixture renders
+      And the user clicks the expandable item
+      Then the expandable item focus hint is hidden
+      When the user tabs to the expandable item
+      Then the expandable item focus hint is visible
+      When the user moves focus away from the expandable item
+      Then the expandable item focus hint is hidden
+
   Rule: Expandable items cooperate with touch gestures
 
     @expandable-touch

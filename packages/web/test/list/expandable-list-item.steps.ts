@@ -200,6 +200,33 @@ Then("the fruit group is expanded and its nested list is visible", async ({ page
 });
 When("the user collapses the fruit group", async ({ page }) => page.getByRole("button", { name: "Fruits" }).click());
 
+Given("an expandable item with a focus hint", ({ list }) => {
+  list.html = `<style>
+    m3e-expandable-list-item::part(button):focus-visible { --hint-opacity: 1; }
+    .hint { opacity: var(--hint-opacity, 0); }
+  </style>
+  <button id="before">Before</button>
+  <m3e-list>
+    <m3e-expandable-list-item id="item">
+      Expand<span class="hint" aria-hidden="true">Hint</span>
+      <div slot="items"><m3e-list-item>Nested</m3e-list-item></div>
+    </m3e-expandable-list-item>
+  </m3e-list>
+  <button id="after">After</button>`;
+});
+When("the user clicks the expandable item", async ({ page }) => page.locator("#item").click());
+Then("the expandable item focus hint is hidden", async ({ page }) =>
+  expect(page.locator("#item .hint")).toHaveCSS("opacity", "0"),
+);
+When("the user tabs to the expandable item", async ({ page }) => {
+  await page.locator("#before").click();
+  await page.keyboard.press("Tab");
+});
+Then("the expandable item focus hint is visible", async ({ page }) =>
+  expect(page.locator("#item .hint")).toHaveCSS("opacity", "1"),
+);
+When("the user moves focus away from the expandable item", async ({ page }) => page.locator("#after").click());
+
 Given("an expandable list in a vertically scrollable touch area", ({ list }) => {
   list.html = `<div id="touch-area" style="touch-action: pan-y; overflow-y: auto; height: 300px; width: 400px">
     <m3e-action-list>

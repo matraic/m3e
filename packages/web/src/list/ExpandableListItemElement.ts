@@ -76,6 +76,8 @@ import { M3eListItemElement } from "./ListItemElement";
  * @fires closing - Dispatched when the item begins to close.
  * @fires closed - Dispatched when the item has closed.
  *
+ * @csspart button - The button that expands and collapses the item.
+ *
  * @cssprop --m3e-expandable-list-item-toggle-icon-container-width - Width of the toggle icon container.
  * @cssprop --m3e-expandable-list-item-toggle-icon-container-shape - Border radius of the toggle icon container.
  * @cssprop --m3e-expandable-list-item-toggle-icon-container-shape-family - Corner family applied to all corners of the toggle icon container.
@@ -349,6 +351,7 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
       <m3e-list-item-button
         id="${this.#headerId}"
         class="header"
+        part="button"
         .lines="${this.lines}"
         ?disabled="${this.disabled}"
         aria-expanded="${this.open}"

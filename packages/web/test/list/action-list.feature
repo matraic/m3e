@@ -10,6 +10,22 @@ Feature: Action lists
       Then the action list exposes the button and link semantics
       And the disabled action cannot be activated
 
+    Scenario Outline: An action's button part exposes keyboard focus styling
+
+      Given an action "<kind>" with a focus hint
+      When the action list renders
+      And the user clicks the action
+      Then the action focus hint is hidden
+      When the user tabs to the action
+      Then the action focus hint is visible
+      When the user moves focus away from the action
+      Then the action focus hint is hidden
+
+      Examples:
+        | kind   |
+        | button |
+        | link   |
+
   Rule: Links respect canceled clicks
 
     Scenario Outline: A canceled action link does not navigate

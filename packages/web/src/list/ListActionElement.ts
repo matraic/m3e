@@ -54,6 +54,8 @@ import "./ListItemButtonElement";
  *
  * @fires click - Dispatched when the element is clicked.
  *
+ * @csspart button - The interactive list item.
+ *
  * @cssprop --m3e-list-item-between-space - Horizontal gap between elements.
  * @cssprop --m3e-list-item-padding-inline - Horizontal padding for the list item.
  * @cssprop --m3e-list-item-padding-block - Vertical padding for the list item.
@@ -166,6 +168,7 @@ export class M3eListActionElement extends LinkButton(M3eListItemElement, true) {
   protected override render(): unknown {
     return html`<m3e-list-item-button
       class="button"
+      part="button"
       .lines="${this.lines}"
       ?disabled="${this.disabled}"
       href="${ifDefined(this.href || undefined)}"

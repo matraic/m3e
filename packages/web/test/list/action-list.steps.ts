@@ -26,6 +26,33 @@ Then("the disabled action cannot be activated", async ({ page }) =>
   expect(page.getByRole("button", { name: "Unavailable" })).toBeDisabled(),
 );
 
+Given("an action {string} with a focus hint", ({ list }, kind: string) => {
+  if (kind !== "button" && kind !== "link") throw new Error(`Unknown action kind: ${kind}`);
+  list.html = `<style>
+    m3e-list-action::part(button):focus-visible { --hint-opacity: 1; }
+    .hint { opacity: var(--hint-opacity, 0); }
+  </style>
+  <button id="before">Before</button>
+  <m3e-action-list>
+    <m3e-list-action id="action" ${kind === "link" ? 'href="#details"' : ""}>
+      Action<span class="hint" slot="trailing" aria-hidden="true">Edit</span>
+    </m3e-list-action>
+  </m3e-action-list>
+  <button id="after">After</button>`;
+});
+When("the user clicks the action", async ({ page }) => page.locator("#action").click());
+Then("the action focus hint is hidden", async ({ page }) =>
+  expect(page.locator("#action .hint")).toHaveCSS("opacity", "0"),
+);
+When("the user tabs to the action", async ({ page }) => {
+  await page.locator("#before").click();
+  await page.keyboard.press("Tab");
+});
+Then("the action focus hint is visible", async ({ page }) =>
+  expect(page.locator("#action .hint")).toHaveCSS("opacity", "1"),
+);
+When("the user moves focus away from the action", async ({ page }) => page.locator("#after").click());
+
 When("the application cancels action link clicks at the {string}", async ({ page }, listener: string) => {
   if (listener !== "action" && listener !== "list") throw new Error(`Unknown link listener: ${listener}`);
   await page.locator('m3e-list-action[href="#details"]').evaluate((action, listener) => {
