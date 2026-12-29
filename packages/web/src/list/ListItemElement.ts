@@ -3,7 +3,6 @@ import { css, CSSResultGroup, html, LitElement, PropertyValues, unsafeCSS } from
 import {
   AttachInternals,
   customElement,
-  computeLineCount,
   DesignToken,
   ResizeController,
   Role,
@@ -247,8 +246,11 @@ export class M3eListItemElement extends ReconnectedCallback(AttachInternals(Role
       align-items: unset;
       justify-content: unset;
     }
-    :host(:is(:state(--one-line), :--one-line)) .content > slot:not([name]) {
+    /* Keep default-slot siblings inline before the line state is known. */
+    .content > slot:not([name]) {
       display: block;
+    }
+    :host(:is(:state(--one-line), :--one-line)) .content > slot:not([name]) {
       text-box: trim-both text;
     }
     ::slotted([slot="overline"]) {
@@ -566,7 +568,8 @@ export class M3eListItemElement extends ReconnectedCallback(AttachInternals(Role
   /** @private */
   #updateMultiline(): void {
     const content = this.shadowRoot?.querySelector<HTMLElement>(".content") ?? null;
-    const lines = content === null ? 0 : computeLineCount(content);
+    // Text fragments exclude the height of inline controls from the line count.
+    const lines = content === null ? 0 : this.#countTextLines(content);
     if (this.#lines === lines) return;
 
     this.#lines = lines;
@@ -577,6 +580,53 @@ export class M3eListItemElement extends ReconnectedCallback(AttachInternals(Role
       setCustomState(this, "--two-line", lines == 2);
       setCustomState(this, "--three-line", lines > 2);
     });
+  }
+
+  /** @private */
+  #countTextLines(content: HTMLElement): number {
+    const range = document.createRange();
+    let count = 0;
+
+    for (const slot of content.querySelectorAll<HTMLSlotElement>(":scope > slot")) {
+      const lines: Array<{ top: number; bottom: number }> = [];
+      const visit = (node: Node): void => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (!node.textContent?.trim()) return;
+          range.selectNodeContents(node);
+        } else if (node instanceof HTMLBRElement) {
+          range.selectNode(node);
+        } else {
+          node.childNodes.forEach(visit);
+          return;
+        }
+
+        // Fragments on the same line can have different bounds, and adjacent lines can overlap.
+        const nodeLines = new Map<(typeof lines)[number], number>();
+        for (const rect of range.getClientRects()) {
+          if (!rect.height || (!rect.width && !(node instanceof HTMLBRElement))) continue;
+          const line = lines.find((x) => {
+            const nodeTop = nodeLines.get(x);
+            return (
+              rect.top < x.bottom && rect.bottom > x.top && (nodeTop === undefined || Math.abs(rect.top - nodeTop) < 1)
+            );
+          });
+          if (line) {
+            line.top = Math.max(line.top, rect.top);
+            line.bottom = Math.min(line.bottom, rect.bottom);
+            nodeLines.set(line, rect.top);
+          } else {
+            const newLine = { top: rect.top, bottom: rect.bottom };
+            lines.push(newLine);
+            nodeLines.set(newLine, rect.top);
+          }
+        }
+      };
+
+      slot.assignedNodes({ flatten: true }).forEach(visit);
+      count += lines.length;
+    }
+
+    return count;
   }
 
   /** @internal */
