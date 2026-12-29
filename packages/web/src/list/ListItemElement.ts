@@ -1,4 +1,5 @@
 import { css, CSSResultGroup, html, LitElement, PropertyValues, unsafeCSS } from "lit";
+import { property } from "lit/decorators.js";
 
 import {
   AttachInternals,
@@ -12,6 +13,7 @@ import {
 
 import type { M3eListElement } from "./ListElement";
 import { ListItemContentType } from "./ListItemContentType";
+import { isListItemLines, ListItemLines } from "./ListItemLines";
 
 /**
  * An item in a list.
@@ -38,6 +40,24 @@ import { ListItemContentType } from "./ListItemContentType";
  * ```
  *
  * @example
+ * Use `lines` to set the line style without measuring text.
+ *
+ * ```html
+ * <m3e-list>
+ *   <m3e-list-item lines="1">Label text</m3e-list-item>
+ *   <m3e-list-item lines="2">
+ *     Label text
+ *     <span slot="supporting-text">Supporting text</span>
+ *   </m3e-list-item>
+ *   <m3e-list-item lines="3">
+ *     <span slot="overline">Overline</span>
+ *     Label text
+ *     <span slot="supporting-text">Supporting text</span>
+ *   </m3e-list-item>
+ * </m3e-list>
+ * ```
+ *
+ * @example
  * Use the default `standard` variant to present a list of items.
  *
  * ```html
@@ -48,6 +68,8 @@ import { ListItemContentType } from "./ListItemContentType";
  * ```
  *
  * @tag m3e-list-item
+ *
+ * @attr lines - The number of lines to use for layout, or `auto` to detect the count from rendered text.
  *
  * @slot - Renders the content of the list item.
  * @slot leading - Renders the leading content of the list item.
@@ -120,8 +142,22 @@ import { ListItemContentType } from "./ListItemContentType";
  */
 @customElement("m3e-list-item")
 export class M3eListItemElement extends ReconnectedCallback(AttachInternals(Role(LitElement, "listitem"))) {
+  /** @internal */
+  static readonly _lineHeightStyles = css`
+    :host(:is(:state(--one-line), :--one-line)) {
+      min-height: calc(var(--m3e-list-item-one-line-height, 56px) + ${DesignToken.density.calc(-3)});
+    }
+    :host(:is(:state(--two-line), :--two-line)) {
+      min-height: calc(var(--m3e-list-item-two-line-height, 72px) + ${DesignToken.density.calc(-3)});
+    }
+    :host(:is(:state(--three-line), :--three-line)) {
+      min-height: calc(var(--m3e-list-item-three-line-height, 88px) + ${DesignToken.density.calc(-3)});
+    }
+  `;
+
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
+    ${M3eListItemElement._lineHeightStyles}
     :host {
       display: block;
     }
@@ -190,22 +226,13 @@ export class M3eListItemElement extends ReconnectedCallback(AttachInternals(Role
         `border-radius ${DesignToken.motion.spring.fastEffects}, background-color ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard}`,
       )};
     }
-    :host(:is(:state(--one-line), :--one-line)) {
-      min-height: calc(var(--m3e-list-item-one-line-height, 56px) + ${DesignToken.density.calc(-3)});
-    }
     :host(:is(:state(--one-line), :--one-line)) .base {
       padding-block-start: var(--m3e-list-item-one-line-top-space, ${DesignToken.measurement.space100});
       padding-block-end: var(--m3e-list-item-one-line-bottom-space, ${DesignToken.measurement.space100});
     }
-    :host(:is(:state(--two-line), :--two-line)) {
-      min-height: calc(var(--m3e-list-item-two-line-height, 72px) + ${DesignToken.density.calc(-3)});
-    }
     :host(:is(:state(--two-line), :--two-line)) .base {
       padding-block-start: var(--m3e-list-item-two-line-top-space, ${DesignToken.measurement.space100});
       padding-block-end: var(--m3e-list-item-two-line-bottom-space, ${DesignToken.measurement.space100});
-    }
-    :host(:is(:state(--three-line), :--three-line)) {
-      min-height: calc(var(--m3e-list-item-three-line-height, 88px) + ${DesignToken.density.calc(-3)});
     }
     :host(:is(:state(--three-line), :--three-line)) .base {
       padding-block-start: var(--m3e-list-item-three-line-top-space, ${DesignToken.measurement.space150});
@@ -510,9 +537,44 @@ export class M3eListItemElement extends ReconnectedCallback(AttachInternals(Role
   /** @private */
   #resizeController = new ResizeController(this, { target: null, callback: () => this.#updateMultiline() });
 
-  /** @private */ #lines?: number;
+  /** @private */ #lines: ListItemLines = "auto";
+  /** @private */ #measuredLines?: number;
+  /** @private */ #lineFrame?: number;
   /** @private */ #leadingContentType: ListItemContentType;
   /** @private */ #trailingContentType: ListItemContentType;
+
+  /**
+   * The number of lines to use for layout, or `auto` to detect the count from rendered text.
+   * Explicit values set a minimum height and do not limit the content.
+   * @default "auto"
+   */
+  @property({ reflect: true, useDefault: true })
+  get lines(): ListItemLines {
+    return this.#lines;
+  }
+  set lines(value: ListItemLines) {
+    const lines = isListItemLines(value) ? value : "auto";
+    if (this.#lines === lines) return;
+
+    this.#lines = lines;
+    this.#measuredLines = undefined;
+    if (this.#lineFrame !== undefined) {
+      cancelAnimationFrame(this.#lineFrame);
+      this.#lineFrame = undefined;
+    }
+
+    const content = this.shadowRoot?.querySelector<HTMLElement>(".content");
+    if (content) this.#resizeController.unobserve(content);
+    if (lines === "auto") {
+      this.#setLineStates();
+      if (content && this.isConnected) {
+        this.#resizeController.observe(content);
+      }
+    } else {
+      // Explicit styles need no layout reads and are available before the next rendered frame.
+      this.#setLineStates(Number(lines));
+    }
+  }
 
   /** The type of leading content. */
   get leadingContentType(): ListItemContentType {
@@ -539,7 +601,7 @@ export class M3eListItemElement extends ReconnectedCallback(AttachInternals(Role
   /** @private */
   #initialize(): void {
     const content = this.shadowRoot?.querySelector<HTMLElement>(".content");
-    if (content) {
+    if (content && this.lines === "auto") {
       this.#resizeController.observe(content);
     }
   }
@@ -567,19 +629,30 @@ export class M3eListItemElement extends ReconnectedCallback(AttachInternals(Role
 
   /** @private */
   #updateMultiline(): void {
-    const content = this.shadowRoot?.querySelector<HTMLElement>(".content") ?? null;
+    if (this.lines !== "auto") return;
+    const content = this.shadowRoot?.querySelector<HTMLElement>(".content");
+    if (!content) return;
     // Text fragments exclude the height of inline controls from the line count.
-    const lines = content === null ? 0 : this.#countTextLines(content);
-    if (this.#lines === lines) return;
+    const lines = this.#countTextLines(content);
+    if (this.#measuredLines === lines) return;
 
-    this.#lines = lines;
+    this.#measuredLines = lines;
+    if (this.#lineFrame !== undefined) cancelAnimationFrame(this.#lineFrame);
 
     // Defer state writes to rAF to avoid synchronous layout flush (forced reflow)
-    requestAnimationFrame(() => {
-      setCustomState(this, "--one-line", lines <= 1);
-      setCustomState(this, "--two-line", lines == 2);
-      setCustomState(this, "--three-line", lines > 2);
+    this.#lineFrame = requestAnimationFrame(() => {
+      this.#lineFrame = undefined;
+      if (this.lines === "auto") {
+        this.#setLineStates(lines);
+      }
     });
+  }
+
+  /** @private */
+  #setLineStates(lines?: number): void {
+    setCustomState(this, "--one-line", lines !== undefined && lines <= 1);
+    setCustomState(this, "--two-line", lines === 2);
+    setCustomState(this, "--three-line", lines !== undefined && lines > 2);
   }
 
   /** @private */

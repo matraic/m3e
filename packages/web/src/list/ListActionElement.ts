@@ -48,6 +48,7 @@ import "./ListItemButtonElement";
  * @attr disabled - Whether the element is disabled.
  * @attr download - Whether the `target` of the link button will be downloaded, optionally specifying the new name of the file.
  * @attr href - The URL to which the link button points.
+ * @attr lines - The number of lines to use for layout, or `auto` to detect the count from rendered text.
  * @attr rel - The relationship between the `target` of the link button and the document.
  * @attr target - The target of the link button.
  *
@@ -128,6 +129,7 @@ import "./ListItemButtonElement";
 export class M3eListActionElement extends LinkButton(M3eListItemElement, true) {
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
+    ${M3eListItemElement._lineHeightStyles}
     :host {
       display: block;
     }
@@ -164,6 +166,7 @@ export class M3eListActionElement extends LinkButton(M3eListItemElement, true) {
   protected override render(): unknown {
     return html`<m3e-list-item-button
       class="button"
+      .lines="${this.lines}"
       ?disabled="${this.disabled}"
       href="${ifDefined(this.href || undefined)}"
       target="${ifDefined(this.target || undefined)}"

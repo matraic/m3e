@@ -124,8 +124,8 @@
 
         <m3e-heading variant="title" size="medium" level="4">Multiline items</m3e-heading>
         <p>
-          List items are responsive containers that automatically adapt their height and internal spacing according to
-          the item's line count, ensuring correct layout for one-line, two-line, and three-line configurations.
+          By default, <code>lines="auto"</code> detects rendered text lines and adjusts the item's minimum height and
+          internal spacing for one-line, two-line, and three-line configurations.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -160,11 +160,53 @@
           >
         </m3e-card>
 
+        <p>
+          Alternately, set <code>lines</code> to <code>1</code>, <code>2</code>, or <code>3</code> to select the line
+          style without measuring text. Explicit styles set a minimum height and do not limit content.
+        </p>
+        <m3e-callout>
+          <span slot="label">Performance</span>
+          When the number of lines is known in advance, set <code>lines</code> explicitly to avoid text measurement and
+          improve performance, especially in large or virtualized lists.
+        </m3e-callout>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-list>
+              <m3e-list-item lines="1">Label text</m3e-list-item>
+              <m3e-list-item lines="2">
+                Label text
+                <span slot="supporting-text">Supporting text</span>
+              </m3e-list-item>
+              <m3e-list-item lines="3">
+                <span slot="overline">Overline</span>
+                Label text
+                <span slot="supporting-text">Supporting text</span>
+              </m3e-list-item>
+            </m3e-list>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-list&gt;
+  &lt;m3e-list-item lines=&quot;1&quot;&gt;Label text&lt;/m3e-list-item&gt;
+  &lt;m3e-list-item lines=&quot;2&quot;&gt;
+    Label text
+    &lt;span slot=&quot;supporting-text&quot;&gt;Supporting text&lt;/span&gt;
+  &lt;/m3e-list-item&gt;
+  &lt;m3e-list-item lines=&quot;3&quot;&gt;
+    &lt;span slot=&quot;overline&quot;&gt;Overline&lt;/span&gt;
+    Label text
+    &lt;span slot=&quot;supporting-text&quot;&gt;Supporting text&lt;/span&gt;
+  &lt;/m3e-list-item&gt;
+&lt;/m3e-list&gt;</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="title" size="medium" level="4">Media content</m3e-heading>
         <p>
           List items automatically size and position leading and trailing media—such as videos, images, avatars, and
-          icons—according to the item's detected line count, reserving space when needed to keep visuals consistently
-          aligned across one-, two-, and three-line configurations.
+          icons—according to the item's line style, reserving space when needed to keep visuals consistently aligned
+          across one-, two-, and three-line configurations.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">

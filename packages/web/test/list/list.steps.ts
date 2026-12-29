@@ -147,3 +147,162 @@ When("the text changes back to one line and the content shrinks", async ({ page 
   await page.locator("#text").evaluate((element) => (element.textContent = "First"));
   await expect.poll(() => content.evaluate((element) => element.getBoundingClientRect().height)).toBeLessThan(height);
 });
+
+Given("an empty list fixture", ({ list }) => {
+  list.html = "";
+});
+Then("explicit line styles apply immediately without text measurement", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const original = Range.prototype.getClientRects;
+    let measurements = 0;
+    Range.prototype.getClientRects = function () {
+      measurements++;
+      return original.call(this);
+    };
+    const items: Array<{ element: HTMLElement & { lines: string; updateComplete: Promise<unknown> }; height: number }> =
+      [];
+    try {
+      for (const tag of ["m3e-list-item", "m3e-list-option", "m3e-list-action", "m3e-expandable-list-item"]) {
+        for (const lines of ["1", "2", "3"]) {
+          const element = document.createElement(tag) as HTMLElement & {
+            lines: string;
+            updateComplete: Promise<unknown>;
+          };
+          element.textContent = "Label";
+          document.body.append(element);
+          element.lines = lines;
+          items.push({ element, height: element.getBoundingClientRect().height });
+        }
+      }
+      await Promise.all(items.map(({ element }) => element.updateComplete));
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      return {
+        measurements,
+        items: items.map(({ element, height }) => ({
+          tag: element.localName,
+          lines: element.lines,
+          initial: height,
+          final: element.getBoundingClientRect().height,
+          forwarded: element.shadowRoot?.querySelector<HTMLElement & { lines: string }>("m3e-list-item-button")?.lines,
+        })),
+      };
+    } finally {
+      Range.prototype.getClientRects = original;
+      items.forEach(({ element }) => element.remove());
+    }
+  });
+  expect(result.measurements).toBe(0);
+  for (const item of result.items) {
+    const height = { "1": 56, "2": 72, "3": 88 }[item.lines];
+    expect(item.initial, `${item.tag} lines=${item.lines}`).toBe(height);
+    expect(item.final, `${item.tag} lines=${item.lines}`).toBe(height);
+    if (item.tag === "m3e-list-action" || item.tag === "m3e-expandable-list-item") {
+      expect(item.forwarded).toBe(item.lines);
+    }
+  }
+});
+
+Given("a list item with an explicit two-line style", ({ list }) => {
+  list.html = `<m3e-list><m3e-list-item id="line-mode" lines="2">Label</m3e-list-item></m3e-list>`;
+});
+Then("the explicit two-line style is retained", async ({ page }) => {
+  const item = page.locator("#line-mode");
+  await expect(item).toHaveCSS("height", "72px");
+  await expect(item.locator(":scope:state(--two-line)")).toHaveCount(1);
+});
+When("the list item line style is changed to {string}", async ({ page }, lines: string) => {
+  await page.locator("#line-mode").evaluate((element, value) => element.setAttribute("lines", value), lines);
+});
+Then("the explicit three-line style applies immediately", async ({ page }) => {
+  const item = page.locator("#line-mode");
+  await expect(item).toHaveCSS("height", "88px");
+  await expect(item.locator(":scope:state(--three-line)")).toHaveCount(1);
+});
+Then("the actual one-line style is detected", async ({ page }) => {
+  const item = page.locator("#line-mode");
+  await expect(item).toHaveJSProperty("lines", "auto");
+  await expect(item.locator(":scope:state(--one-line)")).toHaveCount(1);
+  await expect(item).toHaveCSS("height", "56px");
+});
+
+Given("list items with explicit line styles and tall content", ({ list }) => {
+  list.html = `<style>.tall { display: block; height: 120px; }</style>
+    <m3e-list-item lines="1"><span class="tall">Item</span></m3e-list-item>
+    <m3e-list-option lines="1"><span class="tall">Option</span></m3e-list-option>
+    <m3e-list-action lines="1"><span class="tall">Action</span></m3e-list-action>
+    <m3e-expandable-list-item lines="1"><span class="tall">Expandable</span></m3e-expandable-list-item>`;
+});
+Then("the content is not clipped by the explicit line styles", async ({ page }) => {
+  for (const tag of ["m3e-list-item", "m3e-list-option", "m3e-list-action", "m3e-expandable-list-item"]) {
+    const item = page.locator(tag).first();
+    await expect(item).toHaveJSProperty("lines", "1");
+    const bounds = await item.evaluate((element) => {
+      const itemRect = element.getBoundingClientRect();
+      const contentRect = element.querySelector(".tall")!.getBoundingClientRect();
+      return {
+        itemTop: itemRect.top,
+        itemBottom: itemRect.bottom,
+        contentTop: contentRect.top,
+        contentBottom: contentRect.bottom,
+      };
+    });
+    expect(bounds.contentTop).toBeGreaterThanOrEqual(bounds.itemTop);
+    expect(bounds.contentBottom).toBeLessThanOrEqual(bounds.itemBottom);
+  }
+});
+When("the items are reconnected", async ({ page }) => {
+  await page.evaluate(() => {
+    for (const element of document.querySelectorAll(
+      "body > m3e-list-item, body > m3e-list-option, body > m3e-list-action, body > m3e-expandable-list-item",
+    )) {
+      element.remove();
+      document.body.append(element);
+    }
+  });
+});
+
+Then("switching to an explicit style during automatic measurement retains that style", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const element = document.createElement("m3e-list-item") as HTMLElement & {
+      lines: string;
+      updateComplete: Promise<unknown>;
+    };
+    element.textContent = "A label long enough to wrap";
+    document.body.append(element);
+    await element.updateComplete;
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+    const original = Range.prototype.getClientRects;
+    let measured = false;
+    let switchStyle: () => void = () => {};
+    const switched = new Promise<void>((resolve) => (switchStyle = resolve));
+    Range.prototype.getClientRects = function () {
+      if (!measured) {
+        measured = true;
+        queueMicrotask(() => {
+          element.lines = "2";
+          switchStyle();
+        });
+      }
+      return original.call(this);
+    };
+    try {
+      element.style.width = "120px";
+      await switched;
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      return { measured, lines: element.lines, twoLine: element.matches(":state(--two-line)") };
+    } finally {
+      Range.prototype.getClientRects = original;
+      element.remove();
+    }
+  });
+  expect(result).toEqual({ measured: true, lines: "2", twoLine: true });
+});
+
+When("the dynamic list item is reconnected", async ({ page }) => {
+  await page.locator("#dynamic").evaluate((element) => {
+    const parent = element.parentElement!;
+    element.remove();
+    parent.append(element);
+  });
+});

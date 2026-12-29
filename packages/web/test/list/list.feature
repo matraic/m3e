@@ -41,3 +41,46 @@ Feature: Lists
       Then the item uses two-line styling
       When the text changes back to one line and the content shrinks
       Then the item uses one-line styling
+
+  Rule: Explicit line styles are available without measuring content
+
+    Scenario: Line styles are available immediately for each list item type
+
+      Given an empty list fixture
+      When the list fixture renders
+      Then explicit line styles apply immediately without text measurement
+
+    Scenario: Changing line styles switches between explicit and automatic detection
+
+      Given a list item with an explicit two-line style
+      When the list fixture renders
+      Then the explicit two-line style is retained
+      When the list item line style is changed to "3"
+      Then the explicit three-line style applies immediately
+      When the list item line style is changed to "auto"
+      Then the actual one-line style is detected
+      When the list item line style is changed to "invalid"
+      Then the actual one-line style is detected
+
+    Scenario: Explicit line styles allow taller content and survive reconnection
+
+      Given list items with explicit line styles and tall content
+      When the list fixture renders
+      Then the content is not clipped by the explicit line styles
+      When the items are reconnected
+      Then the content is not clipped by the explicit line styles
+
+    Scenario: A pending automatic measurement cannot override an explicit style
+
+      Given an empty list fixture
+      When the list fixture renders
+      Then switching to an explicit style during automatic measurement retains that style
+
+    Scenario: Automatic detection resumes after reconnection
+
+      Given a list item with a tall inline control and editable text
+      When the list fixture renders
+      Then the item uses one-line styling
+      When the dynamic list item is reconnected
+      And the text changes to two lines and the content grows
+      Then the item uses two-line styling

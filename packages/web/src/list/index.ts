@@ -4,6 +4,7 @@ export * from "./ListActionElement";
 export * from "./ListElement";
 export * from "./ListItemContentType";
 export * from "./ListItemElement";
+export * from "./ListItemLines";
 export * from "./ListOptionElement";
 export * from "./ListVariant";
 export * from "./SelectionListElement";

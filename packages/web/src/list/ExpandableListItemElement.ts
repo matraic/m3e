@@ -68,6 +68,7 @@ import { M3eListItemElement } from "./ListItemElement";
  * @slot trailing - This component does not expose the base trailing slot.
  *
  * @attr disabled - Whether the element is disabled.
+ * @attr lines - The number of lines to use for layout, or `auto` to detect the count from rendered text.
  * @attr open - Whether the item is expanded.
  *
  * @fires opening - Dispatched when the item begins to open.
@@ -160,6 +161,7 @@ import { M3eListItemElement } from "./ListItemElement";
 export class M3eExpandableListItemElement extends M3eListItemElement {
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
+    ${M3eListItemElement._lineHeightStyles}
     :host {
       display: block;
     }
@@ -347,6 +349,7 @@ export class M3eExpandableListItemElement extends M3eListItemElement {
       <m3e-list-item-button
         id="${this.#headerId}"
         class="header"
+        .lines="${this.lines}"
         ?disabled="${this.disabled}"
         aria-expanded="${this.open}"
         aria-controls="${this.#contentId}"

@@ -2,7 +2,7 @@ import React from "react";
 import { createComponent } from "@lit/react";
 
 import { M3eListItemElement } from "@m3e/web/list";
-export type { M3eListItemElement } from "@m3e/web/list";
+export type { ListItemLines, M3eListItemElement } from "@m3e/web/list";
 
 /**
  * React binding for the `m3e-list-item` Web Component from `@m3e/web/list`.

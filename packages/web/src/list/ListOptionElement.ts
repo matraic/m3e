@@ -64,6 +64,7 @@ import type { M3eSelectionListElement } from "./SelectionListElement";
  * @slot trailing - Renders the trailing content of the list item.
  *
  * @attr disabled - Whether the element is disabled.
+ * @attr lines - The number of lines to use for layout, or `auto` to detect the count from rendered text.
  * @attr selected - Whether the element is selected.
  *
  * @fires beforeinput - Dispatched before the selected state changes.

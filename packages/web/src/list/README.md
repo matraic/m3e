@@ -41,6 +41,26 @@ Use the default `standard` variant to present a list of items.
 </m3e-list>
 ```
 
+Use `lines` to set the line style without measuring text.
+
+```html
+<m3e-list>
+  <m3e-list-item lines="1">Label text</m3e-list-item>
+  <m3e-list-item lines="2">
+    Label text
+    <span slot="supporting-text">Supporting text</span>
+  </m3e-list-item>
+  <m3e-list-item lines="3">
+    <span slot="overline">Overline</span>
+    Label text
+    <span slot="supporting-text">Supporting text</span>
+  </m3e-list-item>
+</m3e-list>
+```
+
+By default, `lines="auto"` detects rendered text lines. Set `lines` to `1`, `2`, or `3` to select the line
+style explicitly. These styles set a minimum height and do not limit the content.
+
 Use `variant="segmented"` to separate the list items.
 
 ```html
@@ -346,6 +366,12 @@ This section details the attributes, slots and CSS custom properties available f
 
 This section details the attributes, slots and CSS custom properties available for the `m3e-list-item` component.
 
+#### ⚙️ Attributes
+
+| Attribute | Type                          | Default  | Description                                                                          |
+| --------- | ----------------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `lines`   | `"auto" \| "1" \| "2" \| "3"` | `"auto"` | Number of lines to use for layout, or `auto` to detect the count from rendered text. |
+
 #### 🧩 Slots
 
 | Slot              | Description                                    |
@@ -454,13 +480,14 @@ This section details the attributes, slots, events, and CSS custom properties av
 
 #### ⚙️ Attributes
 
-| Attribute  | Type      | Default | Description                                                              |
-| ---------- | --------- | ------- | ------------------------------------------------------------------------ |
-| `disabled` | `boolean` | `false` | Whether the element is disabled.                                         |
-| `download` | `string`  | —       | Whether the link button will be downloaded.                              |
-| `href`     | `string`  | —       | The URL to which the link button points.                                 |
-| `rel`      | `string`  | —       | The relationship between the target of the link button and the document. |
-| `target`   | `string`  | —       | The target of the link button.                                           |
+| Attribute  | Type                          | Default  | Description                                                                          |
+| ---------- | ----------------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `disabled` | `boolean`                     | `false`  | Whether the element is disabled.                                                     |
+| `download` | `string`                      | —        | Whether the link button will be downloaded.                                          |
+| `href`     | `string`                      | —        | The URL to which the link button points.                                             |
+| `lines`    | `"auto" \| "1" \| "2" \| "3"` | `"auto"` | Number of lines to use for layout, or `auto` to detect the count from rendered text. |
+| `rel`      | `string`                      | —        | The relationship between the target of the link button and the document.             |
+| `target`   | `string`                      | —        | The target of the link button.                                                       |
 
 #### 📡 Events
 
@@ -566,10 +593,11 @@ This section details the attributes, slots, events, and CSS custom properties av
 
 #### ⚙️ Attributes
 
-| Attribute  | Type      | Default | Description                      |
-| ---------- | --------- | ------- | -------------------------------- |
-| `disabled` | `boolean` | `false` | Whether the element is disabled. |
-| `selected` | `boolean` | `false` | Whether the element is selected. |
+| Attribute  | Type                          | Default  | Description                                                                          |
+| ---------- | ----------------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `disabled` | `boolean`                     | `false`  | Whether the element is disabled.                                                     |
+| `lines`    | `"auto" \| "1" \| "2" \| "3"` | `"auto"` | Number of lines to use for layout, or `auto` to detect the count from rendered text. |
+| `selected` | `boolean`                     | `false`  | Whether the element is selected.                                                     |
 
 #### 📡 Events
 
@@ -766,10 +794,11 @@ This section details the attributes, slots, events, and CSS custom properties av
 
 #### ⚙️ Attributes
 
-| Attribute  | Type      | Default | Description                      |
-| ---------- | --------- | ------- | -------------------------------- |
-| `disabled` | `boolean` | `false` | Whether the element is disabled. |
-| `open`     | `boolean` | `false` | Whether the item is expanded.    |
+| Attribute  | Type                          | Default  | Description                                                                          |
+| ---------- | ----------------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `disabled` | `boolean`                     | `false`  | Whether the element is disabled.                                                     |
+| `lines`    | `"auto" \| "1" \| "2" \| "3"` | `"auto"` | Number of lines to use for layout, or `auto` to detect the count from rendered text. |
+| `open`     | `boolean`                     | `false`  | Whether the item is expanded.                                                        |
 
 #### 📡 Events
 
