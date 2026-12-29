@@ -1,5 +1,6 @@
 import { mergeTests } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
+import type { M3eOptionPanelElement } from "@m3e/web/option";
 
 import { expect, test as componentTest } from "../fixtures";
 import { OptionHarness } from "./option.harness";
@@ -181,4 +182,83 @@ When("the application appends option {string} to the option panel", async ({ opt
 );
 Given("an option panel containing option {string} inside a host", ({ options }, name: string) => {
   options.html = `<div id="host"><m3e-option-panel><m3e-option>${name}</m3e-option></m3e-option-panel></div>`;
+});
+
+Given("an animated option panel near the bottom of the viewport", async ({ options, page }) => {
+  await page.setViewportSize({ width: 1200, height: 739 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  options.html = `<style>html, body { height: 100%; margin: 0; }</style>
+    <m3e-theme></m3e-theme>
+    <button id="trigger" style="position: absolute; top: 413px; left: 100px; height: 40px">Open</button>
+    <m3e-option-panel>${Array.from({ length: 8 }, (_, i) => `<m3e-option>Option ${i}</m3e-option>`).join("")}</m3e-option-panel>`;
+});
+When("the application opens the option panel at the peak of its bounce", async ({ options }) =>
+  options.panel.evaluate(async (element: M3eOptionPanelElement) => {
+    await element.show(document.querySelector<HTMLElement>("#trigger")!);
+    const animation = element
+      .getAnimations()
+      .find((item) => item instanceof CSSAnimation && item.animationName === "bounce-open");
+    if (!animation) throw new Error("Option panel bounce animation did not start.");
+    animation.pause();
+    animation.currentTime = 140;
+  }),
+);
+Then("the option panel bounce extends beyond the viewport without expanding the document", async ({ options }) => {
+  const result = await options.panel.evaluate((element) => ({
+    bottom: element.getBoundingClientRect().bottom,
+    viewport: window.innerHeight,
+    document: document.documentElement.scrollHeight,
+  }));
+  expect(result.bottom).toBeGreaterThan(result.viewport);
+  expect(result.document).toBe(result.viewport);
+});
+
+Given("a tall option panel in a short viewport", async ({ options, page }) => {
+  await page.setViewportSize({ width: 800, height: 180 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  options.html = `<button id="trigger" style="position: absolute; top: 70px; left: 100px; height: 40px">Open</button>
+    <m3e-option-panel anchor-offset="24">${Array.from({ length: 8 }, (_, i) => `<m3e-option>Option ${i}</m3e-option>`).join("")}</m3e-option-panel>`;
+});
+When("the application opens the option panel", async ({ options }) =>
+  options.panel.evaluate((element: M3eOptionPanelElement) =>
+    element.show(document.querySelector<HTMLElement>("#trigger")!),
+  ),
+);
+Then("the option panel fits in the viewport and scrolls internally", async ({ options }) => {
+  await expect
+    .poll(() =>
+      options.panel.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= innerHeight && element.scrollHeight > element.clientHeight;
+      }),
+    )
+    .toBe(true);
+  await options.option("Option 7").scrollIntoViewIfNeeded();
+  await expect(options.option("Option 7")).toBeInViewport();
+});
+When("the option panel viewport shrinks to {int} pixels high", async ({ page }, height: number) =>
+  page.setViewportSize({ width: 800, height }),
+);
+
+Given("an option panel on a scrollable page", ({ options }) => {
+  options.html = `<style>body { height: 2000px; }</style>
+    <button id="trigger" style="position: absolute; top: 900px; left: 100px; height: 40px">Open</button>
+    <m3e-option-panel scroll-strategy="reposition"><m3e-option>Apple</m3e-option></m3e-option-panel>`;
+});
+When("the user scrolls the page to the option panel trigger", async ({ page }) => {
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600);
+});
+Then("the option panel aligns with its trigger", async ({ options, page }) => {
+  await expect
+    .poll(async () => {
+      const panel = await options.panel.boundingBox();
+      const trigger = await page.locator("#trigger").boundingBox();
+      return panel && trigger ? Math.abs(panel.y - trigger.y - trigger.height) : null;
+    })
+    .toBeLessThan(1);
+});
+When("the user scrolls the option panel trigger farther", async ({ page }) => {
+  await page.evaluate(() => window.scrollTo(0, 650));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(650);
 });

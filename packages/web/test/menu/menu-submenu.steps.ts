@@ -203,6 +203,15 @@ Then("both open menus follow their scrolling ancestors", async ({ page, menu }) 
   await expect(menu.submenu).toBeVisible();
 });
 
+Given("a menu with a Fruits submenu on a scrolled page", ({ menu }) => {
+  menu.submenuMenu();
+  menu.html += `<style>body { height: 2000px; } #trigger { position: absolute; top: 900px; left: 100px; }</style>`;
+});
+When("the user scrolls the page to the menu trigger", async ({ page }) => {
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600);
+});
+
 Given("a gapped menu with a Fruits submenu", ({ menu }) => {
   menu.submenuMenu();
   menu.html = menu.html

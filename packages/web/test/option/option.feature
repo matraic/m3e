@@ -189,3 +189,29 @@ Feature: Option
       And the application selects option "Apple"
       Then option "Apple" is exposed as selected
       And the host has received 0 state-change events
+
+    Scenario: The option panel bounce does not make the document scrollable
+
+      Given an animated option panel near the bottom of the viewport
+      When the options render
+      And the application opens the option panel at the peak of its bounce
+      Then the option panel bounce extends beyond the viewport without expanding the document
+
+    Scenario: An option panel taller than the viewport scrolls internally
+
+      Given a tall option panel in a short viewport
+      When the options render
+      And the application opens the option panel
+      Then the option panel fits in the viewport and scrolls internally
+      When the option panel viewport shrinks to 120 pixels high
+      Then the option panel fits in the viewport and scrolls internally
+
+    Scenario: An option panel follows its trigger on a scrolled page
+
+      Given an option panel on a scrollable page
+      When the options render
+      And the user scrolls the page to the option panel trigger
+      And the application opens the option panel
+      Then the option panel aligns with its trigger
+      When the user scrolls the option panel trigger farther
+      Then the option panel aligns with its trigger

@@ -42,6 +42,9 @@ export async function positionAnchor(
     if (options?.inline) {
       middleware.push(inline());
     }
+    if (options.offsetBeforeCollision && options.offset && !isNaN(options.offset)) {
+      middleware.push(offset(options.offset));
+    }
     if (options.flip) {
       middleware.push(options.flip === true ? flip() : flip({ fallbackPlacements: options.flip }));
     }
@@ -54,13 +57,14 @@ export async function positionAnchor(
         }),
       );
     }
-    if (options.offset && !isNaN(options.offset)) {
+    if (!options.offsetBeforeCollision && options.offset && !isNaN(options.offset)) {
       middleware.push(offset(options.offset));
     }
 
     const direction = options.direction;
     const result = await computePosition(anchor, target, {
       placement: options.position,
+      strategy: options.strategy,
       middleware: middleware,
       platform: {
         ...platform,

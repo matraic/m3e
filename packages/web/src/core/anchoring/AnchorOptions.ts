@@ -8,6 +8,9 @@ export interface AnchorOptions {
   /** Whether to improve positioning for inline elements which can span multiple lines. */
   inline?: boolean;
 
+  /** The positioning strategy used by the target. */
+  strategy?: "absolute" | "fixed";
+
   /** Whether the element can be shifted to keep it in view. */
   shift?: "main" | "cross" | "both";
 
@@ -16,6 +19,9 @@ export interface AnchorOptions {
 
   /** The logical margin, in pixels, between element and its anchor. */
   offset?: number;
+
+  /** Whether collision handling accounts for the offset. */
+  offsetBeforeCollision?: boolean;
 
   /** Callback used for logical placement, including when it changes while anchored. */
   direction?: () => "ltr" | "rtl";

@@ -89,3 +89,21 @@ Feature: Standard menus
       Given a menu with an invalid variant
       When the menu fixture renders
       Then the menu uses the standard variant
+
+  Rule: Menus remain usable at viewport edges
+
+    Scenario: The opening bounce does not make the document scrollable
+
+      Given an animated menu near the bottom of the viewport
+      When the menu fixture renders
+      And the application opens the animated menu at the peak of its bounce
+      Then the bounce extends beyond the viewport without expanding the document
+
+    Scenario: A menu taller than the viewport scrolls internally
+
+      Given a tall menu in a short viewport
+      When the menu fixture renders
+      And the application opens the menu
+      Then the menu fits in the viewport and scrolls internally
+      When the menu viewport shrinks to 120 pixels high
+      Then the menu fits in the viewport and scrolls internally

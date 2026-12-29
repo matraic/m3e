@@ -251,7 +251,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
-      position: absolute;
+      position: fixed;
       direction: var(--_menu-direction, inherit);
       padding: unset;
       margin: unset;
@@ -282,7 +282,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
       );
       min-width: var(--m3e-menu-container-min-width, 112px);
       max-width: var(--m3e-menu-container-max-width, 280px);
-      max-height: var(--m3e-menu-container-max-height, 282px);
+      max-height: min(var(--m3e-menu-container-max-height, 282px), calc(100dvh - 8px));
       box-shadow: var(--m3e-menu-container-elevation, ${DesignToken.elevation.level3});
       opacity: 0;
       display: none;
@@ -695,11 +695,13 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
             : positionX === "before"
               ? "bottom-end"
               : "bottom-start",
+        strategy: "fixed",
         direction: () => this.#directionality.direction,
         inline: true,
         flip: true,
-        shift: this.submenu ? "both" : "main",
+        shift: "both",
         offset: !this.submenu ? 4 : undefined,
+        offsetBeforeCollision: true,
       },
       (x, y, position) => {
         if (version !== this.#positionVersion) return;
@@ -707,7 +709,7 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
           setCustomState(this, "--top", position.includes("top"));
           setCustomState(this, "--bottom", position.includes("bottom"));
         } else {
-          const top = this.#getAbsolutePosition(trigger).y;
+          const top = trigger.getBoundingClientRect().top;
           setCustomState(this, "--shift-up", Math.round(y) !== Math.round(top));
         }
 
@@ -1031,23 +1033,6 @@ export class M3eMenuElement extends SuppressInitialAnimation(AttachInternals(Rol
   /** @private */
   #handleMouseEnter(): void {
     this._activate();
-  }
-
-  /** @private */
-  #getAbsolutePosition(element: HTMLElement): { x: number; y: number } {
-    let x = 0,
-      y = 0;
-
-    for (
-      let current: HTMLElement | null = element;
-      current;
-      current = current.offsetParent instanceof HTMLElement ? current.offsetParent : null
-    ) {
-      x += current.offsetLeft - current.scrollLeft + current.clientLeft;
-      y += current.offsetTop - current.scrollTop + current.clientTop;
-    }
-
-    return { x, y };
   }
 
   /** @internal */

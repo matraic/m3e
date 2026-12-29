@@ -40,7 +40,7 @@ import { FloatingPanelScrollStrategy } from "./FloatingPanelScrollStrategy";
  * @cssprop --m3e-floating-panel-container-shape-family-end-end - Corner family of the block-end, inline-end corner.
  * @cssprop --m3e-floating-panel-container-min-width - Minimum width of the panel container.
  * @cssprop --m3e-floating-panel-container-max-width - Maximum width of the panel container.
- * @cssprop --m3e-floating-panel-container-max-height - Maximum height of the panel container.
+ * @cssprop --m3e-floating-panel-container-max-height - Maximum height of the panel container, limited by the viewport.
  * @cssprop --m3e-floating-panel-container-padding-block - Vertical padding inside the panel container.
  * @cssprop --m3e-floating-panel-container-padding-inline - Horizontal padding inside the panel container.
  * @cssprop --m3e-floating-panel-container-color - Background color of the panel container.
@@ -51,7 +51,7 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
-      position: absolute;
+      position: fixed;
       direction: var(--_floating-panel-direction, inherit);
       flex-direction: column;
       padding: unset;
@@ -82,7 +82,7 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
       );
       min-width: var(--m3e-floating-panel-container-min-width, 112px);
       max-width: var(--m3e-floating-panel-container-max-width, 280px);
-      max-height: var(--m3e-floating-panel-container-max-height, 282px);
+      max-height: min(var(--m3e-floating-panel-container-max-height, 282px), calc(100dvh - 8px));
       background-color: var(--m3e-floating-panel-container-color, ${DesignToken.color.surfaceContainer});
       box-shadow: var(--m3e-floating-panel-container-elevation, ${DesignToken.elevation.level3});
       opacity: 0;
@@ -283,10 +283,13 @@ export class M3eFloatingPanelElement extends SuppressInitialAnimation(AttachInte
       this.#anchor,
       {
         position: "bottom-start",
+        strategy: "fixed",
         direction: () => this.#directionality.direction,
         inline: true,
         flip: true,
+        shift: "both",
         offset: this.anchorOffset > 0 ? this.anchorOffset : undefined,
+        offsetBeforeCollision: true,
       },
       (x, y, position) => {
         setCustomState(this, "--top", position.includes("top"));

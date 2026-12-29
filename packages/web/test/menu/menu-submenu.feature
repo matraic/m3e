@@ -119,6 +119,15 @@ Feature: Menu submenus
       And the user activates submenu action "A fairly long menu item label"
       Then the submenu stays inside the viewport
 
+    Scenario: A submenu aligns with its parent on a scrolled page
+
+      Given a menu with a Fruits submenu on a scrolled page
+      When the submenu fixture renders
+      And the user scrolls the page to the menu trigger
+      And the user opens the root menu
+      And the user hovers over submenu action "Fruits"
+      Then the submenu surface aligns with submenu action "Fruits" and its items are inset
+
     Scenario: Hovering between a gapped menu and its submenu preserves its inset
 
       Given a gapped menu with a Fruits submenu
