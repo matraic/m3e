@@ -46,7 +46,9 @@ import type { M3eSecretElement } from "@m3e/web/secret";
 import "@m3e/web/autofill";
 
 import { findFormFieldControl, FormFieldControl } from "./FormFieldControl";
+import { isFormFieldAppearance } from "./FormFieldAppearance";
 import { FormFieldConfiguration } from "./FormFieldConfiguration";
+import { FormFieldExpressiveStyle } from "./FormFieldExpressiveStyle";
 import { FormFieldControlStyle, FormFieldLightDomStyle } from "./FormFieldLightDomStyle";
 import { isFormFieldVariant } from "./FormFieldVariant";
 import { isHideSubscriptType } from "./HideSubscriptType";
@@ -80,6 +82,16 @@ import { isFloatLabelType } from "./FloatLabelType";
  *   <input id="fld" />
  * </m3e-form-field>
  * <!-- Additional variants omitted for brevity -->
+ * ```
+ *
+ * @example
+ * Use `appearance="baseline"` for the baseline text field treatment.
+ *
+ * ```html
+ * <m3e-form-field appearance="baseline" variant="outlined">
+ *   <label slot="label" for="fld">Name</label>
+ *   <input id="fld" />
+ * </m3e-form-field>
  * ```
  *
  * @example
@@ -208,6 +220,7 @@ import { isFloatLabelType } from "./FloatLabelType";
  * @attr hide-required-marker - Whether the required marker should be hidden.
  * @attr hide-subscript - Whether subscript content is hidden.
  * @attr variant - The appearance variant of the field.
+ * @attr appearance - The visual treatment of the field.
  * @attr error - Manually forces the field into an error state using the error slot text.
  *
  * @cssprop --m3e-form-field-font-size - Font size for the form field container text.
@@ -225,18 +238,22 @@ import { isFloatLabelType } from "./FloatLabelType";
  * @cssprop --m3e-form-field-color - Text color for the form field container.
  * @cssprop --m3e-form-field-subscript-color - Color for hint and error text.
  * @cssprop --m3e-form-field-invalid-color - Color used when the control is invalid.
+ * @cssprop --m3e-form-field-invalid-container-color - Filled expressive container color when invalid.
+ * @cssprop --m3e-form-field-invalid-state-layer-color - Expressive state layer color when invalid.
+ * @cssprop --m3e-form-field-focus-state-layer-color - Expressive state layer color when focused.
+ * @cssprop --m3e-form-field-focus-state-layer-opacity - Expressive state layer opacity when focused.
  * @cssprop --m3e-form-field-focused-outline-color - Outline color when focused.
  * @cssprop --m3e-form-field-focused-color - Label color when focused.
  * @cssprop --m3e-form-field-outline-color - Outline color in outlined variant.
  * @cssprop --m3e-form-field-container-color - Background color in filled variant.
- * @cssprop --m3e-form-field-hover-container-color - Hover background color in filled variant.
+ * @cssprop --m3e-form-field-hover-container-color - Hover state layer color.
  * @cssprop --m3e-form-field-width - Width of the form field container.
  * @cssprop --m3e-form-field-icon-size - Size of prefix and suffix icons.
  * @cssprop --m3e-form-field-prefix-text-trailing-space - Space between prefix text and the control.
  * @cssprop --m3e-form-field-suffix-text-leading-space - Space between the control and suffix text.
  * @cssprop --m3e-outlined-form-field-container-shape - Corner radius for outlined container.
  * @cssprop --m3e-form-field-container-shape - Corner radius for filled container.
- * @cssprop --m3e-form-field-hover-container-opacity - Opacity for hover background in filled variant.
+ * @cssprop --m3e-form-field-hover-container-opacity - Hover state layer opacity.
  * @cssprop --m3e-form-field-disabled-color - Color for disabled text.
  * @cssprop --m3e-form-field-disabled-opacity - Opacity for disabled text.
  * @cssprop --m3e-form-field-disabled-container-color - Background color for the disabled container.
@@ -626,7 +643,8 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
         ${DesignToken.typescale.standard.body.small.fontSize}
       );
     }
-    :host(:is(:state(--filled), :--filled)) .base {
+    :host(:is(:state(--filled), :--filled)) .base,
+    :host(:is(:state(--expressive), :--expressive):is(:state(--outlined), :--outlined)) .base {
       --_select-arrow-margin-top: calc(
         0px - calc(16px / max(calc(0 - calc(var(--md-sys-density-scale, 0) + var(--md-sys-density-scale, 0))), 1))
       );
@@ -763,6 +781,9 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
         transparent
       );
     }
+    :host(:is(:state(--disabled), :--disabled)) .subscript {
+      color: inherit;
+    }
     :host(:is(:state(--disabled), :--disabled)) .base {
       --_form-field-container-color: color-mix(
         in srgb,
@@ -803,6 +824,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
         transition: none !important;
       }
     }
+    ${FormFieldExpressiveStyle}
   `;
 
   /** @private */ #ownsValidity = false;
@@ -1002,6 +1024,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     super.connectedCallback();
 
     this.#applyVariant();
+    this.#applyAppearance();
     this.#applyFloatLabel();
     this.#applyHideSubscriptType();
 
@@ -1032,6 +1055,9 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
 
     if (_changedProperties.has("variant")) {
       this.#applyVariant();
+    }
+    if (_changedProperties.has("appearance")) {
+      this.#applyAppearance();
     }
     if (_changedProperties.has("floatLabel")) {
       this.#applyFloatLabel();
@@ -1068,7 +1094,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
   protected override updated(changedProperties: PropertyValues<this>): void {
     super.updated(changedProperties);
 
-    if (changedProperties.has("variant")) {
+    if (changedProperties.has("variant") || changedProperties.has("appearance")) {
       this.#alignTextareaAdornments();
       this.#alignChipSetAdornments();
       this.#updateLabel(this.shadowRoot?.querySelector('slot[name="label"]') ?? null);
@@ -1144,6 +1170,14 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       this.variant = "outlined";
     }
     setCustomEnumState(this, this.variant, "filled", "outlined");
+  }
+
+  /** @private */
+  #applyAppearance(): void {
+    if (!isFormFieldAppearance(this.appearance)) {
+      this.appearance = "expressive";
+    }
+    setCustomEnumState(this, this.appearance, "baseline", "expressive");
   }
 
   /** @private */

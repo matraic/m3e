@@ -84,6 +84,16 @@ import "@m3e/web/icon-button";
  * ```
  *
  * @example
+ * Fields use the expressive appearance by default. Set `appearance="baseline"` to use the baseline treatment.
+ *
+ * ```html
+ * <m3e-combobox label="Fruit" appearance="baseline">
+ *   <m3e-option value="apple">Apple</m3e-option>
+ *   <!-- Additional items omitted for brevity -->
+ * </m3e-combobox>
+ * ```
+ *
+ * @example
  * Use `require-selection` to discard unmatched text on commit.
  *
  * ```html
@@ -369,6 +379,7 @@ import "@m3e/web/icon-button";
  * @attr name - The name used when submitting the associated form.
  * @attr label - The label of the field.
  * @attr variant - The appearance variant of the field.
+ * @attr appearance - The visual treatment of the field.
  * @attr hide-label - Whether the label is visually hidden.
  * @attr hide-required-marker - Whether the required marker is hidden.
  * @attr hide-subscript - Whether subscript content is hidden.
@@ -397,10 +408,41 @@ import "@m3e/web/icon-button";
  * @fires toggle - Dispatched when the options menu opens or closes.
  * @fires query - Dispatched when the control requests options.
  *
- * @cssprop --m3e-form-field-width - Width of the field.
- * @cssprop --m3e-form-field-icon-size - Size of the clear icon.
+ * @cssprop --m3e-form-field-font-size - Font size for the form field container text.
+ * @cssprop --m3e-form-field-font-weight - Font weight for the form field container text.
+ * @cssprop --m3e-form-field-line-height - Line height for the form field container text.
+ * @cssprop --m3e-form-field-tracking - Letter spacing for the form field container text.
+ * @cssprop --m3e-form-field-label-font-size - Font size for the floating label.
+ * @cssprop --m3e-form-field-label-font-weight - Font weight for the floating label.
+ * @cssprop --m3e-form-field-label-line-height - Line height for the floating label.
+ * @cssprop --m3e-form-field-label-tracking - Letter spacing for the floating label.
+ * @cssprop --m3e-form-field-subscript-font-size - Font size for hint and error text.
+ * @cssprop --m3e-form-field-subscript-font-weight - Font weight for hint and error text.
+ * @cssprop --m3e-form-field-subscript-line-height - Line height for hint and error text.
+ * @cssprop --m3e-form-field-subscript-tracking - Letter spacing for hint and error text.
+ * @cssprop --m3e-form-field-color - Text color for the form field container.
+ * @cssprop --m3e-form-field-subscript-color - Color for hint and error text.
+ * @cssprop --m3e-form-field-invalid-color - Color used when the control is invalid.
+ * @cssprop --m3e-form-field-invalid-container-color - Filled expressive container color when invalid.
+ * @cssprop --m3e-form-field-invalid-state-layer-color - Expressive state layer color when invalid.
+ * @cssprop --m3e-form-field-focus-state-layer-color - Expressive state layer color when focused.
+ * @cssprop --m3e-form-field-focus-state-layer-opacity - Expressive state layer opacity when focused.
+ * @cssprop --m3e-form-field-focused-outline-color - Outline color when focused.
+ * @cssprop --m3e-form-field-focused-color - Label color when focused.
+ * @cssprop --m3e-form-field-outline-color - Outline color in the outlined variant.
+ * @cssprop --m3e-form-field-container-color - Background color in the filled variant.
+ * @cssprop --m3e-form-field-hover-container-color - Hover state layer color.
+ * @cssprop --m3e-form-field-width - Width of the form field container.
+ * @cssprop --m3e-form-field-icon-size - Size of prefix, suffix, and clear icons.
  * @cssprop --m3e-form-field-prefix-text-trailing-space - Space between prefix text and the control.
  * @cssprop --m3e-form-field-suffix-text-leading-space - Space between the control and suffix text.
+ * @cssprop --m3e-outlined-form-field-container-shape - Corner radius for the outlined container.
+ * @cssprop --m3e-form-field-container-shape - Corner radius for the filled container.
+ * @cssprop --m3e-form-field-hover-container-opacity - Hover state layer opacity.
+ * @cssprop --m3e-form-field-disabled-color - Color for disabled text.
+ * @cssprop --m3e-form-field-disabled-opacity - Opacity for disabled text.
+ * @cssprop --m3e-form-field-disabled-container-color - Background color for the disabled container.
+ * @cssprop --m3e-form-field-disabled-container-opacity - Opacity for the disabled container background.
  */
 @customElement("m3e-combobox")
 export class M3eComboboxElement extends FormFieldPresentation(
@@ -833,6 +875,7 @@ export class M3eComboboxElement extends FormFieldPresentation(
     return html`<m3e-form-field
         class="field"
         variant="${this.variant}"
+        appearance="${this.appearance}"
         ?hide-required-marker="${this.hideRequiredMarker}"
         hide-subscript="${this.hideSubscript}"
         float-label="${this.floatLabel}"

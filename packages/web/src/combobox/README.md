@@ -35,6 +35,15 @@ Set `variant` to `outlined` or `filled`.
 </m3e-combobox>
 ```
 
+Fields use the expressive appearance by default. Set `appearance="baseline"` to use the baseline treatment.
+
+```html
+<m3e-combobox label="Fruit" appearance="baseline">
+  <m3e-option value="apple">Apple</m3e-option>
+  <!-- Additional items omitted for brevity -->
+</m3e-combobox>
+```
+
 Use `require-selection` to discard unmatched text on commit.
 
 ```html
@@ -187,8 +196,7 @@ Use `required` for a required value or `error` to apply a custom validity error.
   <m3e-option value="apple">Apple</m3e-option>
   <m3e-option value="pear">Pear</m3e-option>
 </m3e-combobox>
-<m3e-combobox label="Tag" value="unavailable" error error-text="This tag is unavailable">
-</m3e-combobox>
+<m3e-combobox label="Tag" value="unavailable" error error-text="This tag is unavailable"> </m3e-combobox>
 ```
 
 Use `clearable` to provide a clear button.
@@ -332,6 +340,7 @@ Use `--md-sys-density-scale` to adjust the field and dropdown density.
 | `maxlength`                | `number`                                               | `-1`           | Maximum typed entry length; negative means unset.                                      |
 | `label`                    | `string`                                               | `""`           | Label of the field.                                                                    |
 | `variant`                  | `"outlined" \| "filled"`                               | `"outlined"`   | Appearance of the field.                                                               |
+| `appearance`               | `"baseline"` \| `"expressive"`                         | `"expressive"` | Visual treatment of the field.                                                         |
 | `hide-label`               | `boolean`                                              | `false`        | Whether the label is visually hidden.                                                  |
 | `hide-required-marker`     | `boolean`                                              | `false`        | Whether the required marker is hidden.                                                 |
 | `hide-subscript`           | `"auto" \| "always" \| "never"`                        | `"auto"`       | When subscript content is hidden.                                                      |
@@ -380,11 +389,42 @@ Use `--md-sys-density-scale` to adjust the field and dropdown density.
 
 #### CSS Custom Properties
 
-| Property                                      | Description                                   |
-| --------------------------------------------- | --------------------------------------------- |
-| `--m3e-form-field-width`                      | Width of the field, defaulting to `270px`.    |
-| `--m3e-form-field-icon-size`                  | Size of the clear icon, defaulting to `24px`. |
-| `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control.    |
-| `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text.    |
+| Property                                      | Description                                        |
+| --------------------------------------------- | -------------------------------------------------- |
+| `--m3e-form-field-font-size`                  | Font size for the form field container text.       |
+| `--m3e-form-field-font-weight`                | Font weight for the form field container text.     |
+| `--m3e-form-field-line-height`                | Line height for the form field container text.     |
+| `--m3e-form-field-tracking`                   | Letter spacing for the form field container text.  |
+| `--m3e-form-field-label-font-size`            | Font size for the floating label.                  |
+| `--m3e-form-field-label-font-weight`          | Font weight for the floating label.                |
+| `--m3e-form-field-label-line-height`          | Line height for the floating label.                |
+| `--m3e-form-field-label-tracking`             | Letter spacing for the floating label.             |
+| `--m3e-form-field-subscript-font-size`        | Font size for hint and error text.                 |
+| `--m3e-form-field-subscript-font-weight`      | Font weight for hint and error text.               |
+| `--m3e-form-field-subscript-line-height`      | Line height for hint and error text.               |
+| `--m3e-form-field-subscript-tracking`         | Letter spacing for hint and error text.            |
+| `--m3e-form-field-color`                      | Text color for the form field container.           |
+| `--m3e-form-field-subscript-color`            | Color for hint and error text.                     |
+| `--m3e-form-field-invalid-color`              | Color used when the control is invalid.            |
+| `--m3e-form-field-invalid-container-color`    | Filled expressive container color when invalid.    |
+| `--m3e-form-field-invalid-state-layer-color`  | Expressive state layer color when invalid.         |
+| `--m3e-form-field-focus-state-layer-color`    | Expressive state layer color when focused.         |
+| `--m3e-form-field-focus-state-layer-opacity`  | Expressive state layer opacity when focused.       |
+| `--m3e-form-field-focused-outline-color`      | Outline color when focused.                        |
+| `--m3e-form-field-focused-color`              | Label color when focused.                          |
+| `--m3e-form-field-outline-color`              | Outline color in the outlined variant.             |
+| `--m3e-form-field-container-color`            | Background color in the filled variant.            |
+| `--m3e-form-field-hover-container-color`      | Hover state layer color.                           |
+| `--m3e-form-field-width`                      | Width of the form field container.                 |
+| `--m3e-form-field-icon-size`                  | Size of prefix, suffix, and clear icons.           |
+| `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control.         |
+| `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text.         |
+| `--m3e-outlined-form-field-container-shape`   | Corner radius for the outlined container.          |
+| `--m3e-form-field-container-shape`            | Corner radius for the filled container.            |
+| `--m3e-form-field-hover-container-opacity`    | Hover state layer opacity.                         |
+| `--m3e-form-field-disabled-color`             | Color for disabled text.                           |
+| `--m3e-form-field-disabled-opacity`           | Opacity for disabled text.                         |
+| `--m3e-form-field-disabled-container-color`   | Background color for the disabled container.       |
+| `--m3e-form-field-disabled-container-opacity` | Opacity for the disabled container background.     |
 
 Form-field, option, and chip styling tokens are inherited by the composed controls.

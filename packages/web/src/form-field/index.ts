@@ -1,4 +1,5 @@
 export * from "./FloatLabelType";
+export * from "./FormFieldAppearance";
 export * from "./FormFieldConfiguration";
 export * from "./FormFieldControl";
 export * from "./FormFieldElement";

@@ -180,6 +180,21 @@ Feature: Textarea
         | 0       | 16      |
         | -3      | 10      |
 
+    Scenario Outline: Expressive outlined textarea actions align with the first line
+      Given an outlined <mode> textarea with actions in <direction> at density <density>
+      When the textarea renders
+      And the application sets the textarea appearance to expressive
+      Then the textarea adornments align with its first line
+      And the textarea action focus rings fit within the field
+      When the application sets the textarea line height to 16 pixels
+      Then the textarea adornments align with its first line
+      And the textarea action focus rings fit within the field
+
+      Examples:
+        | mode   | direction | density |
+        | manual | ltr       | 0       |
+        | auto   | rtl       | -3      |
+
     Scenario: Autosize is opt-in
       Given a textarea with three rows
       When the textarea renders
@@ -209,6 +224,44 @@ Feature: Textarea
       Then the textarea resize handle reaches the field edge with text padding
       When the document direction changes to right-to-left
       Then the textarea resize handle reaches the field edge with text padding
+
+    Scenario: The expressive textarea resize handle stays at the edge alongside trailing content
+      Given a manually resizable textarea with trailing content
+      When the textarea renders
+      And the application sets the textarea appearance to expressive
+      Then the textarea resize handle reaches the field edge with text padding
+      When the textarea is manually resized
+      Then the textarea resize handle reaches the field edge with text padding
+
+    Scenario Outline: An expressive textarea without a visible label keeps its resize handle at the bottom
+      Given an expressive "<variant>" textarea with <label> in <direction> at density <density>
+      When the textarea renders
+      Then the textarea resize handle reaches the bottom with <padding> pixels of text padding
+      When the textarea is manually resized
+      Then the textarea resize handle reaches the bottom with <padding> pixels of text padding
+
+      Examples:
+        | variant  | label        | direction | density | padding |
+        | outlined | hidden label | ltr       | 0       | 24      |
+        | filled   | hidden label | rtl       | -3      | 18      |
+        | outlined | no label     | rtl       | -3      | 18      |
+        | filled   | no label     | ltr       | 0       | 24      |
+
+    Scenario: Hiding a textarea label preserves action alignment and resizing when toggled
+      Given an outlined manual textarea with actions in ltr at density 0
+      When the textarea renders
+      And the application sets the textarea appearance to expressive
+      And the application hides the textarea label
+      Then the textarea resize handle reaches the bottom with 24 pixels of text padding
+      And the textarea adornments align with its first line
+      And the textarea action focus rings fit within the field
+      When the application shows the textarea label
+      Then the textarea resize handle reaches the field edge with text padding
+      When the application hides the textarea label
+      And the application enables textarea autosizing
+      Then the textarea adornments align with its first line
+      When the application disables textarea autosizing
+      Then the textarea resize handle reaches the bottom with 24 pixels of text padding
 
     Scenario Outline: The resize handle remains usable alongside a clear button in a short field
       Given a one-row manually resizable "<variant>" textarea with a clear button in <direction> at density <density>

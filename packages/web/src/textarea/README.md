@@ -26,6 +26,12 @@ Set `variant` to `outlined` or `filled`.
 <!-- Additional variants omitted for brevity -->
 ```
 
+Fields use the expressive appearance by default. Set `appearance="baseline"` to use the baseline treatment.
+
+```html
+<m3e-textarea label="Notes" appearance="baseline"></m3e-textarea>
+```
+
 Use `rows` to set the initial height.
 
 ```html
@@ -166,6 +172,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `name`                 | `string`                            | `""`            | Name used in form submission.                           |
 | `value`                | `string`                            | `""`            | Value of the textarea.                                  |
 | `variant`              | `"outlined"` \| `"filled"`          | `"outlined"`    | Form-field appearance.                                  |
+| `appearance`           | `"baseline"` \| `"expressive"`      | `"expressive"`  | Visual treatment of the field.                          |
 | `rows`                 | `number`                            | `2`             | Native visible rows when autosizing is disabled.        |
 | `cols`                 | `number`                            | `20`            | Native visible width in average character widths.       |
 | `autosize`             | `boolean`                           | `false`         | Resize to fit the content.                              |
@@ -234,18 +241,22 @@ Set these properties on the textarea to style its internal form field and clear 
 | `--m3e-form-field-color`                      | Form field text color.                     |
 | `--m3e-form-field-subscript-color`            | Hint and error text color.                 |
 | `--m3e-form-field-invalid-color`              | Invalid control color.                     |
+| `--m3e-form-field-invalid-container-color`    | Filled expressive container color when invalid. |
+| `--m3e-form-field-invalid-state-layer-color`  | Expressive state layer color when invalid.       |
+| `--m3e-form-field-focus-state-layer-color`    | Expressive state layer color when focused.       |
+| `--m3e-form-field-focus-state-layer-opacity`  | Expressive state layer opacity when focused.     |
 | `--m3e-form-field-focused-outline-color`      | Focused outline color.                     |
 | `--m3e-form-field-focused-color`              | Focused label color.                       |
 | `--m3e-form-field-outline-color`              | Outlined variant outline color.            |
 | `--m3e-form-field-container-color`            | Filled variant background color.           |
-| `--m3e-form-field-hover-container-color`      | Filled variant hover background color.     |
+| `--m3e-form-field-hover-container-color`      | Hover state layer color.                   |
 | `--m3e-form-field-width`                      | Form field width.                          |
 | `--m3e-form-field-icon-size`                  | Prefix, suffix, and clear icon size.       |
 | `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control. |
 | `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text. |
 | `--m3e-outlined-form-field-container-shape`   | Outlined container corner radius.          |
 | `--m3e-form-field-container-shape`            | Filled container corner radius.            |
-| `--m3e-form-field-hover-container-opacity`    | Filled variant hover background opacity.   |
+| `--m3e-form-field-hover-container-opacity`    | Hover state layer opacity.                 |
 | `--m3e-form-field-disabled-color`             | Disabled text color.                       |
 | `--m3e-form-field-disabled-opacity`           | Disabled text opacity.                     |
 | `--m3e-form-field-disabled-container-color`   | Disabled container background color.       |

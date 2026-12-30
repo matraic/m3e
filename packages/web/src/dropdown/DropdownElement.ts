@@ -79,6 +79,16 @@ import "@m3e/web/select";
  * ```
  *
  * @example
+ * Fields use the expressive appearance by default. Set `appearance="baseline"` to use the baseline treatment.
+ *
+ * ```html
+ * <m3e-dropdown label="Fruit" appearance="baseline">
+ *   <m3e-option value="apple">Apple</m3e-option>
+ *   <!-- Additional items omitted for brevity -->
+ * </m3e-dropdown>
+ * ```
+ *
+ * @example
  * Use an empty option to let users return to an empty selection.
  *
  * ```html
@@ -270,6 +280,7 @@ import "@m3e/web/select";
  * @attr disabled - Whether the element is disabled.
  * @attr label - The label of the field.
  * @attr variant - The appearance variant of the field.
+ * @attr appearance - The visual treatment of the field.
  * @attr hide-label - Whether the label is visually hidden.
  * @attr hide-required-marker - Whether the required marker is hidden.
  * @attr hide-subscript - Whether subscript content is hidden.
@@ -307,18 +318,22 @@ import "@m3e/web/select";
  * @cssprop --m3e-form-field-color - Text color for the form field container.
  * @cssprop --m3e-form-field-subscript-color - Color for hint and error text.
  * @cssprop --m3e-form-field-invalid-color - Color used when the control is invalid.
+ * @cssprop --m3e-form-field-invalid-container-color - Filled expressive container color when invalid.
+ * @cssprop --m3e-form-field-invalid-state-layer-color - Expressive state layer color when invalid.
+ * @cssprop --m3e-form-field-focus-state-layer-color - Expressive state layer color when focused.
+ * @cssprop --m3e-form-field-focus-state-layer-opacity - Expressive state layer opacity when focused.
  * @cssprop --m3e-form-field-focused-outline-color - Outline color when focused.
  * @cssprop --m3e-form-field-focused-color - Label color when focused.
  * @cssprop --m3e-form-field-outline-color - Outline color in the outlined variant.
  * @cssprop --m3e-form-field-container-color - Background color in the filled variant.
- * @cssprop --m3e-form-field-hover-container-color - Hover background color in the filled variant.
+ * @cssprop --m3e-form-field-hover-container-color - Hover state layer color.
  * @cssprop --m3e-form-field-width - Width of the form field container.
  * @cssprop --m3e-form-field-icon-size - Size of prefix, suffix, and clear icons.
  * @cssprop --m3e-form-field-prefix-text-trailing-space - Space between prefix text and the control.
  * @cssprop --m3e-form-field-suffix-text-leading-space - Space between the control and suffix text.
  * @cssprop --m3e-outlined-form-field-container-shape - Corner radius for the outlined container.
  * @cssprop --m3e-form-field-container-shape - Corner radius for the filled container.
- * @cssprop --m3e-form-field-hover-container-opacity - Hover background opacity in the filled variant.
+ * @cssprop --m3e-form-field-hover-container-opacity - Hover state layer opacity.
  * @cssprop --m3e-form-field-disabled-color - Color for disabled text.
  * @cssprop --m3e-form-field-disabled-opacity - Opacity for disabled text.
  * @cssprop --m3e-form-field-disabled-container-color - Background color for the disabled container.
@@ -578,6 +593,7 @@ export class M3eDropdownElement extends FormFieldPresentation(
     return html`<m3e-form-field
       class="field"
       variant="${this.variant}"
+      appearance="${this.appearance}"
       ?hide-required-marker="${this.hideRequiredMarker}"
       hide-subscript="${this.hideSubscript}"
       float-label="${this.floatLabel}"

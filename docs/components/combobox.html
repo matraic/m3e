@@ -74,10 +74,7 @@
         </m3e-card>
 
         <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
-        <p>
-          There are two combobox appearance variants: <code>outlined</code> (default) and <code>filled</code>. Use the
-          <code>variant</code> attribute to change the appearance.
-        </p>
+        <p>Set <code>variant</code> to <code>outlined</code> (default) or <code>filled</code>.</p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <m3e-combobox label="Outlined">
@@ -101,6 +98,32 @@
           >
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Appearance</m3e-heading>
+        <p>
+          Fields use the expressive appearance by default. Set <code>appearance="baseline"</code> to use the baseline
+          treatment.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-combobox label="Fruit" appearance="baseline">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+            <m3e-combobox label="Fruit" appearance="baseline" variant="filled">
+              <m3e-option value="apple">Apple</m3e-option>
+              <m3e-option value="pear">Pear</m3e-option>
+            </m3e-combobox>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-combobox label="Fruit" appearance="baseline"&gt;
+  &lt;m3e-option value="apple"&gt;Apple&lt;/m3e-option&gt;
+  &lt;!-- Additional items omitted for brevity --&gt;
+&lt;/m3e-combobox&gt;</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="headline" size="small" level="3">Required selection</m3e-heading>
         <p>
           By default, users can enter a value that does not match an option. The value updates as they type and can be
@@ -108,12 +131,10 @@
         </p>
         <p>
           Set <code>require-selection</code> to restrict the value to the available options. Users can still type to
-          find an option, but unmatched text is discarded when the value is committed. This attribute does not make
-          the field mandatory. To require a nonempty value, also set <code>required</code>.
+          find an option, but unmatched text is discarded when the value is committed. This attribute does not make the
+          field mandatory. To require a nonempty value, also set <code>required</code>.
         </p>
-        <p>
-          In the following example, users must select a fruit from the suggestions if they want to enter a value.
-        </p>
+        <p>In the following example, users must select a fruit from the suggestions if they want to enter a value.</p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <m3e-combobox label="Fruit" require-selection>
@@ -144,9 +165,7 @@
           <code>value</code> property contains an array of values, and each value is submitted separately with the
           field's name.
         </p>
-        <p>
-          In the following example, users can select suggested tags or enter their own.
-        </p>
+        <p>In the following example, users can select suggested tags or enter their own.</p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <m3e-combobox label="Tags" name="tags" multi>
@@ -167,9 +186,9 @@
 
         <m3e-heading variant="title" size="medium" level="4">Option icons</m3e-heading>
         <p>
-          Use an option's <code>icon</code> slot to show an icon in the suggestions and its selected chip.
-          Free-text chips have no option icon. Chip icons are cloned from option markup, so configure them with
-          attributes rather than properties.
+          Use an option's <code>icon</code> slot to show an icon in the suggestions and its selected chip. Free-text
+          chips have no option icon. Chip icons are cloned from option markup, so configure them with attributes rather
+          than properties.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -214,9 +233,8 @@
 
         <m3e-heading variant="headline" size="small" level="3">Option groups</m3e-heading>
         <p>
-          Use <code>m3e-optgroup</code> to organize related options under a shared label in the suggestions list.
-          Place the label in the group's <code>label</code> slot and its <code>m3e-option</code> elements in the
-          default slot.
+          Use <code>m3e-optgroup</code> to organize related options under a shared label in the suggestions list. Place
+          the label in the group's <code>label</code> slot and its <code>m3e-option</code> elements in the default slot.
         </p>
         <p>
           When filtering is enabled, groups with no matching options are hidden and appear again when they contain a
@@ -254,10 +272,10 @@
 
         <m3e-heading variant="headline" size="small" level="3">Filter modes</m3e-heading>
         <p>
-          By default, the combobox filters options using a case-insensitive substring match against each option's
-          value. Use the <code>filter</code> attribute to change how the entered text is matched. Supported values
-          include <code>contains</code> (default), <code>starts-with</code>, <code>ends-with</code>, and
-          <code>none</code>. Set <code>case-sensitive</code> to make matching case-sensitive.
+          By default, the combobox filters options using a case-insensitive substring match against each option's value.
+          Use the <code>filter</code> attribute to change how the entered text is matched. Supported values include
+          <code>contains</code> (default), <code>starts-with</code>, <code>ends-with</code>, and <code>none</code>. Set
+          <code>case-sensitive</code> to make matching case-sensitive.
         </p>
         <p>In the following example, suggestions are filtered by a case-insensitive prefix match.</p>
         <m3e-card variant="outlined" class="showcase">
@@ -341,8 +359,8 @@ customFilter.filter = (option, term) =&gt;
 
         <m3e-heading variant="headline" size="small" level="3">Lazy loading</m3e-heading>
         <p>
-          The <code>m3e-combobox</code> emits a <code>query</code> event that can be used to load options on demand.
-          The event fires when the control is enabled and not read-only, under the following conditions:
+          The <code>m3e-combobox</code> emits a <code>query</code> event that can be used to load options on demand. The
+          event fires when the control is enabled and not read-only, under the following conditions:
         </p>
         <ul>
           <li>The input receives focus while no options are available, allowing you to load initial options.</li>
@@ -354,8 +372,7 @@ customFilter.filter = (option, term) =&gt;
         <p>
           Set <code>loading</code> while options are being retrieved. Use <code>loading-label</code> to configure the
           displayed and announced text, or provide content in the <code>loading</code> slot to replace the visible
-          message. The <code>hide-loading</code> attribute suppresses the loading UI while the label is still
-          announced.
+          message. The <code>hide-loading</code> attribute suppresses the loading UI while the label is still announced.
         </p>
         <p>
           When no options match, <code>no-data-label</code> controls the displayed and announced text, and the
@@ -364,8 +381,7 @@ customFilter.filter = (option, term) =&gt;
         </p>
         <p>
           In the following example, a simulated search replaces the options after a short delay. The
-          <code>filter="none"</code> attribute disables built-in filtering because the search supplies matching
-          options.
+          <code>filter="none"</code> attribute disables built-in filtering because the search supplies matching options.
         </p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
@@ -464,8 +480,8 @@ lazy.addEventListener("query", (e) =&gt; {
         <m3e-heading variant="headline" size="small" level="3">Validation</m3e-heading>
         <p>
           The combobox participates in form validation. Set <code>required</code> to require a nonempty value, or at
-          least one value when <code>multi</code> is enabled. To require a selection from the available options as
-          well, combine it with <code>require-selection</code>.
+          least one value when <code>multi</code> is enabled. To require a selection from the available options as well,
+          combine it with <code>require-selection</code>.
         </p>
         <p>
           Use <code>error-text</code> to provide a message displayed when the field is invalid. The
@@ -807,7 +823,9 @@ registerTranslations(&quot;fr&quot;, {
 });</pre
           >
         </m3e-card>
-        <p>See <a href="../getting-started/internationalization.html">Internationalization</a> for registration guidance.</p>
+        <p>
+          See <a href="../getting-started/internationalization.html">Internationalization</a> for registration guidance.
+        </p>
 
         <m3e-heading variant="headline" size="medium" level="2">Native module support</m3e-heading>
         <p>

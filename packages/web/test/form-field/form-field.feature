@@ -102,6 +102,185 @@ Feature: Form field
       When the form field renders
       Then the form fields have their configured variants
 
+    Scenario Outline: Expressive and baseline appearances can be switched
+      Given an "<variant>" form field with a label and hint
+      When the form field renders
+      Then the field uses the expressive appearance
+      When the user focuses the form field control
+      Then the expressive field shows its focus indicator and an internal label
+      When the application selects the baseline appearance
+      Then the field uses the baseline appearance
+      When the application selects the expressive appearance
+      Then the expressive field shows its focus indicator and an internal label
+
+      Examples:
+        | variant  |
+        | outlined |
+        | filled   |
+
+    Scenario Outline: Supporting text follows the appearance and retains typography overrides
+      Given an "<variant>" form field with a label and hint
+      When the form field renders
+      Then expressive supporting text uses the specified typography and inset
+      When the application customizes supporting text typography
+      Then the supporting text uses the configured typography
+      When the application selects the baseline appearance
+      Then the supporting text uses the configured typography
+      When the application clears the supporting text typography
+      Then baseline supporting text retains its typography and inset
+      When the application selects the expressive appearance
+      Then expressive supporting text uses the specified typography and inset
+
+      Examples:
+        | variant  |
+        | outlined |
+        | filled   |
+
+    Scenario Outline: Floating labels follow the appearance and retain typography overrides
+      Given an "<variant>" form field with a label and hint
+      When the form field renders
+      Then the unfloated label retains its typography
+      When the user focuses the form field control
+      Then the expressive floating label uses the specified typography
+      When the application customizes floating label typography
+      Then the floating label uses the configured typography
+      When the application selects the baseline appearance
+      Then the floating label uses the configured typography
+      When the application clears the floating label typography
+      Then the baseline floating label retains its typography
+      When the application selects the expressive appearance
+      Then the expressive floating label uses the specified typography
+      When the user leaves the form field control
+      Then the unfloated label retains its typography
+      When the application always floats the form field label
+      Then the expressive floating label uses the specified typography
+
+      Examples:
+        | variant  |
+        | outlined |
+        | filled   |
+
+    Scenario Outline: Disabled supporting text follows disabled colors in both appearances
+      Given an "<variant>" form field with a label and hint
+      When the form field renders
+      And the application customizes the supporting text color
+      And the application disables the form field control
+      Then the supporting text uses the disabled color
+      When the application customizes the disabled color
+      Then the supporting text uses the configured disabled color
+      When the application selects the baseline appearance
+      Then the supporting text uses the configured disabled color
+      When the application enables the form field control
+      Then the supporting text uses its configured color
+
+      Examples:
+        | variant  |
+        | outlined |
+        | filled   |
+
+    Scenario: A disabled ready-made field dims its hint and character counter
+      Given a disabled text field with supporting text and a counter
+      When the form field renders
+      Then the text field hint and counter use the disabled color
+
+    Scenario Outline: Expressive fields show error and disabled states
+      Given an "<variant>" form field with a label and hint
+      When the form field renders
+      And the application marks the form field invalid
+      Then the expressive field shows its error colors
+      When the application disables the form field control
+      Then the expressive field shows its disabled state
+
+      Examples:
+        | variant  |
+        | outlined |
+        | filled   |
+
+    Scenario: Filled error labels and icons use colors suited to the error container
+      Given a themed "filled" form field with error icons
+      When the form field renders
+      Then the filled error label and icons use the error container foreground
+      And the error action icon keeps its color during interaction
+      When the application customizes the field error and action icon colors
+      Then the filled error uses the configured colors
+
+    Scenario: Outlined error labels and icons use the error foreground
+      Given a themed "outlined" form field with error icons
+      When the form field renders
+      Then the outlined error label and icons use the error foreground
+
+    Scenario Outline: Expressive state colors can be customized
+      Given an "<variant>" form field with a label and hint
+      When the form field renders
+      And the application customizes the expressive state colors
+      And the user focuses the form field control
+      Then the expressive field uses the configured focus state layer
+      When the application marks the form field invalid
+      Then the expressive field uses the configured focus state layer
+      When the user leaves the form field control
+      And the user hovers the form field
+      Then the expressive field uses the configured hover state layer
+      When the application customizes the invalid state layer color
+      Then the expressive field uses the configured invalid hover state layer
+      When the user focuses the form field control
+      Then the expressive field uses the configured invalid focus state layer
+
+      Examples:
+        | variant  |
+        | outlined |
+        | filled   |
+
+    Scenario: A filled error container color can be customized
+      Given a themed "filled" form field with error icons
+      When the form field renders
+      And the application customizes the filled error container color
+      Then the filled field uses the configured error container color
+
+    Scenario: A composed filled field colors its error action icon
+      Given a themed filled text field with an error and clear action
+      When the form field renders
+      Then the composed field error action uses the error container foreground
+      When the application customizes the composed field error container color
+      Then the filled field uses the configured error container color
+
+    Scenario Outline: A select colors its error arrow
+      Given a themed "<variant>" select field with an error
+      When the form field renders
+      Then the select arrow uses the appropriate error foreground
+
+      Examples:
+        | variant  |
+        | filled   |
+        | outlined |
+
+    Scenario Outline: Composed fields forward their appearance
+      Given a composed "<element>" with the default appearance
+      When the form field renders
+      Then the composed field forwards the default expressive appearance
+      When the application selects the baseline appearance on the composed field
+      Then the composed field uses the baseline appearance
+      When the application selects the expressive appearance on the composed field
+      Then the composed field uses the expressive appearance
+      When the application removes the composed field appearance
+      Then the composed field forwards the default expressive appearance
+
+      Examples:
+        | element          |
+        | m3e-text-field   |
+        | m3e-textarea     |
+        | m3e-date-field   |
+        | m3e-number-field |
+        | m3e-masked-field |
+        | m3e-combobox     |
+        | m3e-dropdown     |
+
+    Scenario: A paginator forwards its page size field appearance
+      Given a paginator with the baseline page size appearance
+      When the form field renders
+      Then the composed field uses the baseline appearance
+      When the application selects the expressive page size appearance
+      Then the composed field uses the expressive appearance
+
     Scenario: An automatic label floats for focus or a value
       Given a form field labelled "Name"
       When the form field renders
@@ -226,6 +405,7 @@ Feature: Form field
     Scenario: Updating a label updates its accessible name and outlined notch
       Given a form field labelled "Name" with an always-floating label
       When the form field renders
+      And the application selects the baseline appearance
       Then the outline notch matches the label "Name"
       When the application changes the form field label to "Full legal name"
       Then the form field control is accessible as "Full legal name"
@@ -237,6 +417,7 @@ Feature: Form field
     Scenario: Changing variants preserves the current label in the outline notch
       Given a form field labelled "Name" with an always-floating label
       When the form field renders
+      And the application selects the baseline appearance
       Then the outline notch matches the label "Name"
       When the application changes the form field variant to "filled"
       And the application changes the form field label to "Full legal name"
@@ -320,6 +501,7 @@ Feature: Form field
     Scenario Outline: Outlined native textareas use density-aware vertical spacing
       Given an "outlined" form field with a direct textarea and adornments in ltr at density <density>
       When the form field renders
+      And the application selects the baseline appearance
       Then the native textarea has <spacing> pixels of vertical spacing
       When the form field textarea grows
       Then the native textarea has <spacing> pixels of vertical spacing
@@ -332,6 +514,7 @@ Feature: Form field
     Scenario Outline: Textarea suffix spacing is shared by the form field
       Given an "<variant>" form field with a <placement> textarea and adornments in <direction> at density <density>
       When the form field renders
+      And the application selects the baseline appearance
       Then the form field suffix has a trailing inset of <inset> pixels
       When the form field textarea is replaced with an input
       Then the form field suffix has a trailing inset of 8 pixels
@@ -657,6 +840,7 @@ Feature: Form field
     Scenario: Label and hint changes while disconnected synchronize on reconnection
       Given a form field with a hint
       When the form field renders
+      And the application selects the baseline appearance
       And the application changes the form field label and hint while disconnected
       Then the form field control is accessible as "Account"
       And the form field control is described by "Updated help"

@@ -511,8 +511,10 @@ Then("readonly chip fields do not report required errors", async ({ combobox }) 
 
 Then("chip field styles work across the combobox shadow boundary", async ({ combobox, page }) => {
   await combobox.field.evaluate((field: HTMLElementTagNameMap["m3e-combobox"]) => {
+    field.appearance = "baseline";
     field.placeholder = "New tag";
     const reference = document.createElement("m3e-form-field");
+    reference.appearance = "baseline";
     reference.id = "reference-field";
     reference.innerHTML = `<label slot="label" for="reference-input">Reference</label>
       <m3e-input-chip-set><m3e-input-chip>Apple</m3e-input-chip>

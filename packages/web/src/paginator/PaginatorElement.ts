@@ -16,7 +16,7 @@ import { AttachInternals, customElement, DesignToken, prefersReducedMotion, Role
 import { SupportsDirectionality } from "@m3e/web/core/bidi";
 import { LocaleController, TranslationController } from "@m3e/web/core/i18n";
 import type { M3eSelectElement } from "@m3e/web/select";
-import type { FormFieldVariant } from "@m3e/web/form-field";
+import type { FormFieldAppearance, FormFieldVariant } from "@m3e/web/form-field";
 
 import "@m3e/web/form-field";
 import "@m3e/web/select";
@@ -89,6 +89,7 @@ import { M3eOptionElement } from "@m3e/web/option";
  * @attr page-size - The number of items to display in a page.
  * @attr page-sizes - A comma separated list of available page sizes.
  * @attr page-size-variant - The appearance variant of the page size field.
+ * @attr page-size-appearance - The visual treatment of the page size field.
  * @attr previous-page-label - The accessible label given to the button used to move to the previous page.
  * @attr show-first-last-buttons - Whether to show first/last buttons.
  *
@@ -304,6 +305,12 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
    */
   @property({ attribute: "page-size-variant" }) pageSizeVariant: FormFieldVariant = "outlined";
 
+  /**
+   * The visual treatment of the page size field.
+   * @default "expressive"
+   */
+  @property({ attribute: "page-size-appearance" }) pageSizeAppearance: FormFieldAppearance = "expressive";
+
   /** The total number of pages. */
   get pageCount(): number {
     return !this.pageSize || this.pageSize === "all" ? 0 : Math.ceil(this.length / this.pageSize);
@@ -451,7 +458,12 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
       >
         ${this.itemsPerPageLabel}
       </div>
-      <m3e-form-field class="form-field" variant="${this.pageSizeVariant}" hide-subscript="always">
+      <m3e-form-field
+        class="form-field"
+        variant="${this.pageSizeVariant}"
+        appearance="${this.pageSizeAppearance}"
+        hide-subscript="always"
+      >
         <m3e-select
           class="select"
           aria-labelledby="${this.#pageSizeLabelId}"
@@ -569,10 +581,7 @@ export class M3ePaginatorElement extends SupportsDirectionality(AttachInternals(
           </svg>
         </slot>
       </m3e-icon-button>
-      <m3e-tooltip
-        for="nextPageButton"
-        position="above"
-        lang="${ifDefined(this.#translation.language("nextPage"))}"
+      <m3e-tooltip for="nextPageButton" position="above" lang="${ifDefined(this.#translation.language("nextPage"))}"
         >${this.nextPageLabel}</m3e-tooltip
       >
       ${!this.showFirstLastButtons

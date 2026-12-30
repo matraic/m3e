@@ -344,6 +344,7 @@ export class M3eSelectElement
       align-items: center;
       justify-content: center;
       margin-top: var(--_select-arrow-margin-top);
+      color: var(--_select-arrow-color, inherit);
     }
     ::slotted([slot="arrow"]),
     .arrow {

@@ -22,6 +22,15 @@ Set `variant` to `outlined` (the default) or `filled`.
 <!-- Additional variants omitted for brevity -->
 ```
 
+Use `appearance="baseline"` for the baseline text field treatment.
+
+```html
+<m3e-form-field appearance="baseline" variant="outlined">
+  <label slot="label" for="fld">Name</label>
+  <input id="fld" />
+</m3e-form-field>
+```
+
 Use `float-label="always"` to keep the label floated above the control.
 
 ```html
@@ -128,14 +137,15 @@ This section details the attributes, slots and CSS custom properties available f
 
 ### ⚙️ Attributes
 
-| Attribute              | Type                                | Default      | Description                                                              |
-| ---------------------- | ----------------------------------- | ------------ | ------------------------------------------------------------------------ |
-| `variant`              | `"filled"` \| `"outlined"`          | `"outlined"` | The appearance variant of the field.                                     |
-| `hide-label`           | `boolean`                           | `false`      | Visually hide the label while keeping it accessible.                     |
-| `hide-required-marker` | `boolean`                           | `false`      | Whether the required marker should be hidden.                            |
-| `hide-subscript`       | `"always"` \| `"auto"` \| `"never"` | `"auto"`     | Whether subscript content is hidden.                                     |
-| `float-label`          | `"always"` \| `"auto"`              | `"auto"`     | Specifies whether the label should float always or only when necessary.  |
-| `error`                | `boolean`                           | `false`      | Manually forces the field into an error state using the error slot text. |
+| Attribute              | Type                                | Default        | Description                                                              |
+| ---------------------- | ----------------------------------- | -------------- | ------------------------------------------------------------------------ |
+| `variant`              | `"filled"` \| `"outlined"`          | `"outlined"`   | The appearance variant of the field.                                     |
+| `appearance`           | `"baseline"` \| `"expressive"`      | `"expressive"` | The visual treatment of the field.                                       |
+| `hide-label`           | `boolean`                           | `false`        | Visually hide the label while keeping it accessible.                     |
+| `hide-required-marker` | `boolean`                           | `false`        | Whether the required marker should be hidden.                            |
+| `hide-subscript`       | `"always"` \| `"auto"` \| `"never"` | `"auto"`       | Whether subscript content is hidden.                                     |
+| `float-label`          | `"always"` \| `"auto"`              | `"auto"`       | Specifies whether the label should float always or only when necessary.  |
+| `error`                | `boolean`                           | `false`        | Manually forces the field into an error state using the error slot text. |
 
 ### 🧩 Slots
 
@@ -169,19 +179,26 @@ This section details the attributes, slots and CSS custom properties available f
 | `--m3e-form-field-color`                      | Text color for the form field container.          |
 | `--m3e-form-field-subscript-color`            | Color for hint and error text.                    |
 | `--m3e-form-field-invalid-color`              | Color used when the control is invalid.           |
+| `--m3e-form-field-invalid-container-color`    | Filled expressive container color when invalid.   |
+| `--m3e-form-field-invalid-state-layer-color`  | Expressive state layer color when invalid.        |
+| `--m3e-form-field-focus-state-layer-color`    | Expressive state layer color when focused.        |
+| `--m3e-form-field-focus-state-layer-opacity`  | Expressive state layer opacity when focused.      |
 | `--m3e-form-field-focused-outline-color`      | Outline color when focused.                       |
 | `--m3e-form-field-focused-color`              | Label color when focused.                         |
 | `--m3e-form-field-outline-color`              | Outline color in outlined variant.                |
 | `--m3e-form-field-container-color`            | Background color in filled variant.               |
-| `--m3e-form-field-hover-container-color`      | Hover background color in filled variant.         |
+| `--m3e-form-field-hover-container-color`      | Hover state layer color.                          |
 | `--m3e-form-field-width`                      | Width of the form field container.                |
 | `--m3e-form-field-icon-size`                  | Size of prefix and suffix icons.                  |
 | `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control.        |
 | `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text.        |
 | `--m3e-outlined-form-field-container-shape`   | Corner radius for outlined container.             |
 | `--m3e-form-field-container-shape`            | Corner radius for filled container.               |
-| `--m3e-form-field-hover-container-opacity`    | Opacity for hover background in filled variant.   |
+| `--m3e-form-field-hover-container-opacity`    | Hover state layer opacity.                        |
 | `--m3e-form-field-disabled-color`             | Color for disabled text.                          |
 | `--m3e-form-field-disabled-opacity`           | Opacity for disabled text.                        |
 | `--m3e-form-field-disabled-container-color`   | Background color for the disabled container.      |
 | `--m3e-form-field-disabled-container-opacity` | Opacity for disabled container background.        |
+
+For expressive fields, `--m3e-form-field-invalid-state-layer-color` takes precedence over the hover and focus
+state layer colors when the field is invalid.

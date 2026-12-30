@@ -63,10 +63,7 @@
         </m3e-card>
 
         <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
-        <p>
-          There are two date field appearance variants: <code>outlined</code> (default) and <code>filled</code>. Use the
-          <code>variant</code> attribute to change the appearance.
-        </p>
+        <p>Set <code>variant</code> to <code>outlined</code> (default) or <code>filled</code>.</p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <m3e-date-field label="Outlined"></m3e-date-field>
@@ -78,6 +75,21 @@
 &lt;m3e-date-field label="Outlined"&gt;&lt;/m3e-date-field&gt;
 &lt;m3e-date-field label="Filled" variant="filled"&gt;&lt;/m3e-date-field&gt;</pre
           >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Appearance</m3e-heading>
+        <p>
+          Fields use the expressive appearance by default. Set <code>appearance="baseline"</code> to use the baseline
+          treatment.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-date-field label="Date" appearance="baseline"></m3e-date-field>
+            <m3e-date-field label="Date" appearance="baseline" variant="filled"></m3e-date-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">&lt;m3e-date-field label="Date" appearance="baseline"&gt;&lt;/m3e-date-field&gt;</pre>
         </m3e-card>
 
         <m3e-heading variant="headline" size="small" level="3">Value binding</m3e-heading>

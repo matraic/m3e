@@ -785,7 +785,7 @@ export const IconButtonVariantToken: Record<IconButtonVariant | "elevated", _Ico
   standard: {
     /** Default icon color. */
     iconColor: unsafeCSS(
-      `var(--m3e-standard-icon-button-icon-color, var(--m3e-icon-button-icon-color, ${DesignToken.color.onSurfaceVariant}))`,
+      `var(--m3e-standard-icon-button-icon-color, var(--m3e-icon-button-icon-color, var(--_form-field-icon-color, ${DesignToken.color.onSurfaceVariant})))`,
     ),
 
     /** Default container background color. */
@@ -833,7 +833,7 @@ export const IconButtonVariantToken: Record<IconButtonVariant | "elevated", _Ico
     hover: {
       /** Icon color on hover. */
       iconColor: unsafeCSS(
-        `var(--m3e-standard-icon-button-hover-icon-color, var(--m3e-icon-button-hover-icon-color, ${DesignToken.color.onSurfaceVariant}))`,
+        `var(--m3e-standard-icon-button-hover-icon-color, var(--m3e-icon-button-hover-icon-color, var(--_form-field-icon-color, ${DesignToken.color.onSurfaceVariant})))`,
       ),
 
       /** State layer color on hover. */
@@ -871,7 +871,7 @@ export const IconButtonVariantToken: Record<IconButtonVariant | "elevated", _Ico
     focus: {
       /** Icon color on focus. */
       iconColor: unsafeCSS(
-        `var(--m3e-standard-icon-button-focus-icon-color, var(--m3e-icon-button-focus-icon-color, ${DesignToken.color.onSurfaceVariant}))`,
+        `var(--m3e-standard-icon-button-focus-icon-color, var(--m3e-icon-button-focus-icon-color, var(--_form-field-icon-color, ${DesignToken.color.onSurfaceVariant})))`,
       ),
 
       /** State layer color on focus. */
@@ -909,7 +909,7 @@ export const IconButtonVariantToken: Record<IconButtonVariant | "elevated", _Ico
     pressed: {
       /** Icon color on pressed. */
       iconColor: unsafeCSS(
-        `var(--m3e-standard-icon-button-pressed-icon-color, var(--m3e-icon-button-pressed-icon-color, ${DesignToken.color.onSurfaceVariant}))`,
+        `var(--m3e-standard-icon-button-pressed-icon-color, var(--m3e-icon-button-pressed-icon-color, var(--_form-field-icon-color, ${DesignToken.color.onSurfaceVariant})))`,
       ),
 
       /** State layer color on pressed. */

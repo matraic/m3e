@@ -47,10 +47,7 @@
         <p>This section outlines usage examples and configuration guidance for the components in this module.</p>
 
         <m3e-heading variant="headline" size="small" level="3">Variants</m3e-heading>
-        <p>
-          There are two form field appearance variants: <code>outlined</code> (default) and <code>filled</code>. Use the
-          <code>variant</code> attribute to change the appearance.
-        </p>
+        <p>Set <code>variant</code> to <code>outlined</code> (default) or <code>filled</code>.</p>
         <m3e-card variant="outlined" class="showcase">
           <div slot="content">
             <m3e-form-field variant="outlined">
@@ -70,6 +67,32 @@
   &lt;input id=&quot;fld&quot; /&gt;
 &lt;/m3e-form-field&gt;
 &lt;!-- Additional variants omitted for brevity --&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="headline" size="small" level="3">Appearance</m3e-heading>
+        <p>
+          Fields use the expressive appearance by default. Set <code>appearance="baseline"</code> to use the baseline
+          treatment.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-form-field appearance="baseline" variant="outlined">
+              <label slot="label" for="baseline-field">Name</label>
+              <input id="baseline-field" />
+            </m3e-form-field>
+            <m3e-form-field appearance="baseline" variant="filled">
+              <label slot="label" for="baseline-filled-field">Name</label>
+              <input id="baseline-filled-field" />
+            </m3e-form-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-form-field appearance=&quot;baseline&quot; variant=&quot;outlined&quot;&gt;
+  &lt;label slot=&quot;label&quot; for=&quot;fld&quot;&gt;Name&lt;/label&gt;
+  &lt;input id=&quot;fld&quot; /&gt;
+&lt;/m3e-form-field&gt;</pre
           >
         </m3e-card>
 

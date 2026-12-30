@@ -73,6 +73,21 @@
           >
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Appearance</m3e-heading>
+        <p>
+          Fields use the expressive appearance by default. Set <code>appearance="baseline"</code> to use the baseline
+          treatment.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-text-field label="Name" appearance="baseline"></m3e-text-field>
+            <m3e-text-field label="Name" appearance="baseline" variant="filled"></m3e-text-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">&lt;m3e-text-field label="Name" appearance="baseline"&gt;&lt;/m3e-text-field&gt;</pre>
+        </m3e-card>
+
         <m3e-heading variant="headline" size="small" level="3">Input types</m3e-heading>
         <p>
           Use <code>type</code> to choose a native input type: <code>text</code> (default), <code>email</code>,

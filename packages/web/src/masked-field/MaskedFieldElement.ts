@@ -125,6 +125,13 @@ import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldV
  * ```
  *
  * @example
+ * Fields use the expressive appearance by default. Set `appearance="baseline"` to use the baseline treatment.
+ *
+ * ```html
+ * <m3e-masked-field label="Phone" mask="(000) 000-0000" appearance="baseline"></m3e-masked-field>
+ * ```
+ *
+ * @example
  * Use `9` for an optional digit.
  *
  * ```html
@@ -300,6 +307,7 @@ import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldV
  * @attr readonly - Whether the input is read-only.
  * @attr disabled - Whether the field is disabled.
  * @attr variant - The appearance variant of the field.
+ * @attr appearance - The visual treatment of the field.
  * @attr float-label - Whether the label floats always or only when needed.
  * @attr hide-label - Whether the label is visually hidden while remaining accessible.
  * @attr hide-required-marker - Whether the required marker is hidden.
@@ -355,18 +363,22 @@ import { isMaskedFieldValueFormat, MaskedFieldValueFormat } from "./MaskedFieldV
  * @cssprop --m3e-form-field-color - Text color for the form field container.
  * @cssprop --m3e-form-field-subscript-color - Color for hint and error text.
  * @cssprop --m3e-form-field-invalid-color - Color used when the control is invalid.
+ * @cssprop --m3e-form-field-invalid-container-color - Filled expressive container color when invalid.
+ * @cssprop --m3e-form-field-invalid-state-layer-color - Expressive state layer color when invalid.
+ * @cssprop --m3e-form-field-focus-state-layer-color - Expressive state layer color when focused.
+ * @cssprop --m3e-form-field-focus-state-layer-opacity - Expressive state layer opacity when focused.
  * @cssprop --m3e-form-field-focused-outline-color - Outline color when focused.
  * @cssprop --m3e-form-field-focused-color - Label color when focused.
  * @cssprop --m3e-form-field-outline-color - Outline color in the outlined variant.
  * @cssprop --m3e-form-field-container-color - Background color in the filled variant.
- * @cssprop --m3e-form-field-hover-container-color - Hover background color in the filled variant.
+ * @cssprop --m3e-form-field-hover-container-color - Hover state layer color.
  * @cssprop --m3e-form-field-width - Width of the form field container.
  * @cssprop --m3e-form-field-icon-size - Size of prefix, suffix, and action icons.
  * @cssprop --m3e-form-field-prefix-text-trailing-space - Space between prefix text and the control.
  * @cssprop --m3e-form-field-suffix-text-leading-space - Space between the control and suffix text.
  * @cssprop --m3e-outlined-form-field-container-shape - Corner radius for the outlined container.
  * @cssprop --m3e-form-field-container-shape - Corner radius for the filled container.
- * @cssprop --m3e-form-field-hover-container-opacity - Hover background opacity in the filled variant.
+ * @cssprop --m3e-form-field-hover-container-opacity - Hover state layer opacity.
  * @cssprop --m3e-form-field-disabled-color - Color for disabled text.
  * @cssprop --m3e-form-field-disabled-opacity - Opacity applied to disabled text.
  * @cssprop --m3e-form-field-disabled-container-color - Background color for the disabled container.
@@ -774,6 +786,7 @@ export class M3eMaskedFieldElement extends ImplicitSubmissionBlocker(
     return html`<m3e-form-field
         class="field"
         variant="${this.variant}"
+        appearance="${this.appearance}"
         float-label="${this.floatLabel}"
         ?hide-label="${this.hideLabel}"
         ?hide-required-marker="${this.hideRequiredMarker}"

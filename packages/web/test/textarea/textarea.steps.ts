@@ -374,7 +374,7 @@ Given(
   "an outlined {word} textarea with actions in {word} at density {int}",
   async ({ textarea }, mode: string, direction: string, density: number) => {
     await textarea.page.emulateMedia({ reducedMotion: "reduce" });
-    textarea.markup = `<m3e-textarea label="Notes" rows="3" min-rows="3" ${mode === "auto" ? "autosize" : ""}
+    textarea.markup = `<m3e-textarea label="Notes" appearance="baseline" rows="3" min-rows="3" ${mode === "auto" ? "autosize" : ""}
         value="One&#10;Two&#10;Three" clearable prefix-text="Prefix" suffix-text="Suffix" dir="${direction}"
         style="--m3e-form-field-width:400px;--md-sys-density-scale:${density}">
       <m3e-icon-button slot="prefix" aria-label="Prefix action">P</m3e-icon-button>
@@ -448,6 +448,9 @@ When("the application sets the textarea line height to {int} pixels", async ({ t
     lineHeight,
   );
 });
+When("the application sets the textarea appearance to expressive", async ({ textarea }) =>
+  textarea.field.evaluate((field: M3eTextareaElement) => (field.appearance = "expressive")),
+);
 
 Given("a textarea with three rows", ({ textarea }) => {
   textarea.markup = `<m3e-textarea label="Notes" rows="3"></m3e-textarea>`;
@@ -459,10 +462,10 @@ Then("it uses native rows and manual vertical resizing", async ({ textarea }) =>
 });
 
 Given("a manually resizable {string} textarea in {word}", ({ textarea }, variant: string, direction: string) => {
-  textarea.markup = `<m3e-textarea label="Notes" variant="${variant}" dir="${direction}" rows="3"></m3e-textarea>`;
+  textarea.markup = `<m3e-textarea label="Notes" appearance="baseline" variant="${variant}" dir="${direction}" rows="3"></m3e-textarea>`;
 });
 Given("a manually resizable textarea with trailing content", ({ textarea }) => {
-  textarea.markup = `<m3e-textarea label="Notes" rows="3" value="Hello" clearable suffix-text="Suffix">
+  textarea.markup = `<m3e-textarea label="Notes" appearance="baseline" rows="3" value="Hello" clearable suffix-text="Suffix">
     <button slot="suffix" type="button" aria-label="Suffix action">S</button>
   </m3e-textarea>`;
 });
@@ -488,7 +491,8 @@ Then("the textarea resize handle reaches the field edge with text padding", asyn
           bottomGap: Math.round(base.bottom - rect.bottom),
           hasInlinePadding: parseFloat(style.paddingInlineEnd) >= 16,
           hasBottomPadding:
-            parseFloat(style.paddingBottom) === (formField.getAttribute("variant") === "outlined" ? 16 : 8),
+            parseFloat(style.paddingBottom) ===
+            (formField.variant === "outlined" && formField.appearance === "baseline" ? 16 : 8),
           preservesTextWidth: Math.abs(contentWidth - input.width) < 1,
         };
       }),
@@ -512,6 +516,38 @@ When("the document direction changes to right-to-left", async ({ textarea }) => 
     document.documentElement.dir = "rtl";
   });
 });
+
+Given(
+  "an expressive {string} textarea with {word} label in {word} at density {int}",
+  ({ textarea }, variant: string, label: string, direction: string, density: number) => {
+    textarea.markup = `<m3e-textarea variant="${variant}" dir="${direction}" rows="3"
+      ${label === "hidden" ? 'label="Notes" hide-label' : ""}
+      style="--md-sys-density-scale:${density}"></m3e-textarea>`;
+  },
+);
+Then(
+  "the textarea resize handle reaches the bottom with {int} pixels of text padding",
+  async ({ textarea }, padding: number) => {
+    await expect
+      .poll(() =>
+        textarea.field.evaluate((field) => {
+          const control = field.shadowRoot!.querySelector("textarea")!;
+          const base = field.shadowRoot!.querySelector("m3e-form-field")!.shadowRoot!.querySelector(".base")!;
+          return {
+            gap: Math.round(base.getBoundingClientRect().bottom - control.getBoundingClientRect().bottom),
+            padding: parseFloat(getComputedStyle(control).paddingBottom),
+          };
+        }),
+      )
+      .toEqual({ gap: 0, padding });
+  },
+);
+When("the application hides the textarea label", async ({ textarea }) =>
+  textarea.field.evaluate(async (field: M3eTextareaElement) => {
+    field.hideLabel = true;
+    await field.updateComplete;
+  }),
+);
 
 Given(
   "a one-row manually resizable {string} textarea with a clear button in {word} at density {int}",

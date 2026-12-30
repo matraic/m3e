@@ -49,6 +49,15 @@ Set `variant` to `outlined` or `filled`.
 <!-- Additional variants omitted for brevity -->
 ```
 
+Fields use the expressive appearance by default. Set `appearance="baseline"` to use the baseline treatment.
+
+```html
+<m3e-dropdown label="Fruit" appearance="baseline">
+  <m3e-option value="apple">Apple</m3e-option>
+  <!-- Additional items omitted for brevity -->
+</m3e-dropdown>
+```
+
 Use an empty option to let users return to an empty selection.
 
 ```html
@@ -225,6 +234,7 @@ Use `--md-sys-density-scale` to adjust the field and dropdown density.
 | `disabled`                 | `boolean` | `false`        | Whether the element is disabled.                                          |
 | `label`                    | `string`  | `""`           | The label of the field.                                                   |
 | `variant`                  | `string`  | `"outlined"`   | The appearance variant of the field.                                      |
+| `appearance`               | `"baseline"` \| `"expressive"` | `"expressive"` | The visual treatment of the field.                          |
 | `hide-label`               | `boolean` | `false`        | Whether the label is visually hidden.                                     |
 | `hide-required-marker`     | `boolean` | `false`        | Whether the required marker is hidden.                                    |
 | `hide-subscript`           | `string`  | `"auto"`       | Whether subscript content is hidden.                                      |
@@ -282,18 +292,22 @@ Use `--md-sys-density-scale` to adjust the field and dropdown density.
 | `--m3e-form-field-color`                      | Text color for the form field container.             |
 | `--m3e-form-field-subscript-color`            | Color for hint and error text.                       |
 | `--m3e-form-field-invalid-color`              | Color used when the control is invalid.              |
+| `--m3e-form-field-invalid-container-color`    | Filled expressive container color when invalid.      |
+| `--m3e-form-field-invalid-state-layer-color`  | Expressive state layer color when invalid.           |
+| `--m3e-form-field-focus-state-layer-color`    | Expressive state layer color when focused.           |
+| `--m3e-form-field-focus-state-layer-opacity`  | Expressive state layer opacity when focused.         |
 | `--m3e-form-field-focused-outline-color`      | Outline color when focused.                          |
 | `--m3e-form-field-focused-color`              | Label color when focused.                            |
 | `--m3e-form-field-outline-color`              | Outline color in the outlined variant.               |
 | `--m3e-form-field-container-color`            | Background color in the filled variant.              |
-| `--m3e-form-field-hover-container-color`      | Hover background color in the filled variant.        |
+| `--m3e-form-field-hover-container-color`      | Hover state layer color.                             |
 | `--m3e-form-field-width`                      | Width of the form field container.                   |
 | `--m3e-form-field-icon-size`                  | Size of prefix, suffix, and clear icons.             |
 | `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control.           |
 | `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text.           |
 | `--m3e-outlined-form-field-container-shape`   | Corner radius for the outlined container.            |
 | `--m3e-form-field-container-shape`            | Corner radius for the filled container.              |
-| `--m3e-form-field-hover-container-opacity`    | Hover background opacity in the filled variant.      |
+| `--m3e-form-field-hover-container-opacity`    | Hover state layer opacity.                           |
 | `--m3e-form-field-disabled-color`             | Color for disabled text.                             |
 | `--m3e-form-field-disabled-opacity`           | Opacity for disabled text.                           |
 | `--m3e-form-field-disabled-container-color`   | Background color for the disabled container.         |

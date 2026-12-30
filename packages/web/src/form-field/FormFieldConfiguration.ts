@@ -4,11 +4,15 @@ import { property } from "lit/decorators.js";
 import type { Constructor } from "@m3e/web/core";
 
 import { FloatLabelType } from "./FloatLabelType";
+import { FormFieldAppearance } from "./FormFieldAppearance";
 import { FormFieldVariant } from "./FormFieldVariant";
 import { HideSubscriptType } from "./HideSubscriptType";
 
 /** Configuration shared by a form field and controls that compose one. */
 export interface FormFieldConfigurationMixin {
+  /** The visual treatment of the field. */
+  appearance: FormFieldAppearance;
+
   /** The appearance variant of the field. */
   variant: FormFieldVariant;
 
@@ -38,6 +42,12 @@ export function FormFieldConfiguration<T extends Constructor<LitElement>>(
   base: T,
 ): Constructor<FormFieldConfigurationMixin> & T {
   abstract class _FormFieldConfigurationMixin extends base implements FormFieldConfigurationMixin {
+    /**
+     * The visual treatment of the field.
+     * @default "expressive"
+     */
+    @property({ reflect: true, useDefault: true }) appearance: FormFieldAppearance = "expressive";
+
     /**
      * The appearance variant of the field.
      * @default "outlined"

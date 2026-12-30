@@ -74,6 +74,23 @@
           >
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Appearance</m3e-heading>
+        <p>
+          Fields use the expressive appearance by default. Set <code>appearance="baseline"</code> to use the baseline
+          treatment.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-number-field label="Quantity" appearance="baseline"></m3e-number-field>
+            <m3e-number-field label="Quantity" appearance="baseline" variant="filled"></m3e-number-field>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-number-field label="Quantity" appearance="baseline"&gt;&lt;/m3e-number-field&gt;</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="headline" size="small" level="3">Constraints</m3e-heading>
         <p>
           Use <code>min</code> and <code>max</code> to set the value bounds. <code>step</code> sets the interval between
@@ -143,8 +160,8 @@
 
         <m3e-heading variant="headline" size="small" level="3">Grouping and separators</m3e-heading>
         <p>
-          Formatting and parsing use the resolved locale. Set <code>grouping</code> to <code>"auto"</code> to follow
-          the locale's preference or <code>"always"</code> to group whenever possible. The default, <code>"none"</code>,
+          Formatting and parsing use the resolved locale. Set <code>grouping</code> to <code>"auto"</code> to follow the
+          locale's preference or <code>"always"</code> to group whenever possible. The default, <code>"none"</code>,
           disables grouping. Use <code>group-separator</code> or <code>decimal-separator</code> to customize the
           separators. Formatting remains visible while editing. The <code>value</code> property and submitted form value
           remain numeric.

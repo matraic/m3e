@@ -24,6 +24,12 @@ Set `variant` to `outlined` or `filled`.
 <m3e-date-field label="Outlined"></m3e-date-field> <m3e-date-field label="Filled" variant="filled"></m3e-date-field>
 ```
 
+Fields use the expressive appearance by default. Set `appearance="baseline"` to use the baseline treatment.
+
+```html
+<m3e-date-field label="Date" appearance="baseline"></m3e-date-field>
+```
+
 Set an initial value using the `value` attribute.
 
 ```html
@@ -279,6 +285,7 @@ This section details the attributes, events, slots, and CSS custom properties av
 | `show-secret-label`               | `string`                                                                       | `"Show secret"`         | Accessible label for revealing.                           |
 | `hide-secret-label`               | `string`                                                                       | `"Hide secret"`         | Accessible label for concealing.                          |
 | `variant`                         | `"outlined"` \| `"filled"`                                                     | `"outlined"`            | Form-field appearance.                                    |
+| `appearance`                      | `"baseline"` \| `"expressive"`                                                 | `"expressive"`          | Visual treatment of the field.                            |
 | `float-label`                     | `"auto"` \| `"always"`                                                         | `"auto"`                | Whether the label floats always or only when needed.      |
 | `hide-label`                      | `boolean`                                                                      | `false`                 | Visually hide the label while keeping it accessible.      |
 | `hide-required-marker`            | `boolean`                                                                      | `false`                 | Hide the required marker.                                 |
@@ -371,18 +378,22 @@ Set these properties on the field to style its form field, input, and action but
 | `--m3e-form-field-color`                      | Form field text color.                       |
 | `--m3e-form-field-subscript-color`            | Hint and error text color.                   |
 | `--m3e-form-field-invalid-color`              | Invalid control color.                       |
+| `--m3e-form-field-invalid-container-color`    | Filled expressive container color when invalid. |
+| `--m3e-form-field-invalid-state-layer-color`  | Expressive state layer color when invalid.       |
+| `--m3e-form-field-focus-state-layer-color`    | Expressive state layer color when focused.       |
+| `--m3e-form-field-focus-state-layer-opacity`  | Expressive state layer opacity when focused.     |
 | `--m3e-form-field-focused-outline-color`      | Focused outline color.                       |
 | `--m3e-form-field-focused-color`              | Focused label color.                         |
 | `--m3e-form-field-outline-color`              | Outlined variant outline color.              |
 | `--m3e-form-field-container-color`            | Filled variant background color.             |
-| `--m3e-form-field-hover-container-color`      | Filled variant hover background color.       |
+| `--m3e-form-field-hover-container-color`      | Hover state layer color.                     |
 | `--m3e-form-field-width`                      | Form field width.                            |
 | `--m3e-form-field-icon-size`                  | Prefix, suffix, and action icon size.        |
 | `--m3e-form-field-prefix-text-trailing-space` | Space between prefix text and the control.   |
 | `--m3e-form-field-suffix-text-leading-space`  | Space between the control and suffix text.   |
 | `--m3e-outlined-form-field-container-shape`   | Outlined container corner radius.            |
 | `--m3e-form-field-container-shape`            | Filled container corner radius.              |
-| `--m3e-form-field-hover-container-opacity`    | Filled variant hover background opacity.     |
+| `--m3e-form-field-hover-container-opacity`    | Hover state layer opacity.                   |
 | `--m3e-form-field-disabled-color`             | Disabled text color.                         |
 | `--m3e-form-field-disabled-opacity`           | Disabled text opacity.                       |
 | `--m3e-form-field-disabled-container-color`   | Disabled container background color.         |

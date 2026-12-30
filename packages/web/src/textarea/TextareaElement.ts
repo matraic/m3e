@@ -39,6 +39,13 @@ import { defaultTextareaMessages } from "./TextareaMessages";
  * ```
  *
  * @example
+ * Fields use the expressive appearance by default. Set `appearance="baseline"` to use the baseline treatment.
+ *
+ * ```html
+ * <m3e-textarea label="Notes" appearance="baseline"></m3e-textarea>
+ * ```
+ *
+ * @example
  * Use `rows` to set the initial height.
  *
  * ```html
@@ -178,6 +185,7 @@ import { defaultTextareaMessages } from "./TextareaMessages";
  * @attr name - The name used when submitting the associated form.
  * @attr value - The value of the field.
  * @attr variant - The appearance variant of the field.
+ * @attr appearance - The visual treatment of the field.
  * @attr rows - The native number of visible rows when autosizing is disabled.
  * @attr cols - The native visible width in average character widths.
  * @attr autosize - Whether the textarea automatically resizes to fit its content.
@@ -232,18 +240,22 @@ import { defaultTextareaMessages } from "./TextareaMessages";
  * @cssprop --m3e-form-field-color - Text color for the form field container.
  * @cssprop --m3e-form-field-subscript-color - Color for hint and error text.
  * @cssprop --m3e-form-field-invalid-color - Color used when the control is invalid.
+ * @cssprop --m3e-form-field-invalid-container-color - Filled expressive container color when invalid.
+ * @cssprop --m3e-form-field-invalid-state-layer-color - Expressive state layer color when invalid.
+ * @cssprop --m3e-form-field-focus-state-layer-color - Expressive state layer color when focused.
+ * @cssprop --m3e-form-field-focus-state-layer-opacity - Expressive state layer opacity when focused.
  * @cssprop --m3e-form-field-focused-outline-color - Outline color when focused.
  * @cssprop --m3e-form-field-focused-color - Label color when focused.
  * @cssprop --m3e-form-field-outline-color - Outline color in the outlined variant.
  * @cssprop --m3e-form-field-container-color - Background color in the filled variant.
- * @cssprop --m3e-form-field-hover-container-color - Hover background color in the filled variant.
+ * @cssprop --m3e-form-field-hover-container-color - Hover state layer color.
  * @cssprop --m3e-form-field-width - Width of the form field container.
  * @cssprop --m3e-form-field-icon-size - Size of prefix, suffix, and clear icons.
  * @cssprop --m3e-form-field-prefix-text-trailing-space - Space between prefix text and the control.
  * @cssprop --m3e-form-field-suffix-text-leading-space - Space between the control and suffix text.
  * @cssprop --m3e-outlined-form-field-container-shape - Corner radius for the outlined container.
  * @cssprop --m3e-form-field-container-shape - Corner radius for the filled container.
- * @cssprop --m3e-form-field-hover-container-opacity - Hover background opacity in the filled variant.
+ * @cssprop --m3e-form-field-hover-container-opacity - Hover state layer opacity.
  * @cssprop --m3e-form-field-disabled-color - Color for disabled text.
  * @cssprop --m3e-form-field-disabled-opacity - Opacity for disabled text.
  * @cssprop --m3e-form-field-disabled-container-color - Background color for the disabled container.
@@ -290,15 +302,19 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
       }
       :host(:not([autosize])) .field {
         --_form-field-textarea-content-margin-bottom: 0px;
+        --_form-field-textarea-content-padding-bottom: 0px;
       }
       :host(:not([autosize])) textarea {
-        padding-block-end: 8px;
+        padding-block-end: calc(8px + var(--_form-field-textarea-label-hidden-block-space, 0px));
         margin-inline-end: calc(0px - var(--_form-field-textarea-trailing-space, 0px));
         padding-inline-end: var(--_form-field-textarea-trailing-space, 0px);
       }
       :host(:not([autosize])) .field[variant="outlined"] textarea {
         margin-block: 0;
         padding-block: var(--_form-field-textarea-block-space);
+      }
+      :host(:not([autosize])) .field[variant="outlined"]:is(:state(--expressive), :--expressive) textarea {
+        padding-block-end: calc(8px + var(--_form-field-textarea-label-hidden-block-space, 0px));
       }
       .subscript {
         display: flex;
@@ -602,6 +618,7 @@ export class M3eTextareaElement extends FormFieldPresentation(FormAssociated(Dis
     return html`<m3e-form-field
         class="field"
         variant="${this.variant}"
+        appearance="${this.appearance}"
         float-label="${this.floatLabel}"
         ?hide-label="${this.hideLabel}"
         ?hide-required-marker="${this.hideRequiredMarker}"

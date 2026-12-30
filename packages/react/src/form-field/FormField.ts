@@ -2,7 +2,14 @@ import React from "react";
 import { createComponent } from "@lit/react";
 
 import { M3eFormFieldElement } from "@m3e/web/form-field";
-export type { FloatLabelType, FormFieldVariant, FormFieldControl, M3eFormFieldElement } from "@m3e/web/form-field";
+
+export type {
+  FloatLabelType,
+  FormFieldAppearance,
+  FormFieldVariant,
+  FormFieldControl,
+  M3eFormFieldElement,
+} from "@m3e/web/form-field";
 
 /**
  * React binding for the `m3e-form-field` Web Component from `@m3e/web/form-field`.

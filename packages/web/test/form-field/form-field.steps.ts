@@ -1,4 +1,4 @@
-import { mergeTests } from "@playwright/test";
+import { mergeTests, type Locator } from "@playwright/test";
 import { createBdd, test as bddTest } from "playwright-bdd";
 
 import type { M3eAutofillElement } from "@m3e/web/autofill";
@@ -19,6 +19,13 @@ export const test = mergeTests(componentTest, bddTest).extend<{ formField: FormF
   formField: async ({ page, render }, use) => use(new FormFieldHarness(page, render)),
 });
 const { Given, When, Then } = createBdd(test);
+const themeColor = (field: Locator, token: string) =>
+  field.evaluate((element, property) => {
+    const probe = document.createElement("span");
+    probe.style.color = getComputedStyle(element).getPropertyValue(property);
+    if (!probe.style.color) throw new Error(`Missing color token: ${property}`);
+    return probe.style.color;
+  }, token);
 
 Given("a French form field with a required date input", async ({ page, render }) => {
   await render(
@@ -131,11 +138,13 @@ Then("the select text adornments are visible in reading order", async ({ formFie
   const prefixBox = await prefix.boundingBox();
   const arrowBox = await arrow.boundingBox();
   const suffixBox = await suffix.boundingBox();
-  if (!prefixBox || !arrowBox || !suffixBox) throw new Error("Select adornment layout is missing.");
+  const baseBox = await formField.field.locator(".base").first().boundingBox();
+  if (!prefixBox || !arrowBox || !suffixBox || !baseBox) throw new Error("Select adornment layout is missing.");
 
   const rtl = (await formField.field.getAttribute("dir")) === "rtl";
   expect(rtl ? prefixBox.x > arrowBox.x : prefixBox.x < arrowBox.x).toBe(true);
   expect(rtl ? arrowBox.x > suffixBox.x : arrowBox.x < suffixBox.x).toBe(true);
+  expect(Math.abs(arrowBox.y + arrowBox.height / 2 - baseBox.y - baseBox.height / 2)).toBeLessThan(1);
 });
 
 Given("a form field labelled {string}", ({ formField }, label: string) => {
@@ -291,6 +300,439 @@ Then("the form fields have their configured variants", async ({ page }) => {
   await expect(page.locator("m3e-form-field").nth(0)).toHaveAttribute("variant", "outlined");
   await expect(page.locator("m3e-form-field").nth(1)).toHaveAttribute("variant", "filled");
 });
+
+Given("an {string} form field with a label and hint", ({ formField }, variant: string) => {
+  formField.html = formField.markup(
+    "Name",
+    `variant="${variant}" hide-subscript="never"`,
+    "",
+    '<span slot="hint">Hint</span>',
+  );
+});
+Then("the field uses the expressive appearance", async ({ formField }) => {
+  await expect(formField.field).not.toHaveAttribute("appearance");
+  await expect.poll(() => formField.state("expressive")).toBe(true);
+  await expect(formField.field.locator(".base")).toHaveCSS("min-height", "56px");
+  await expect(formField.field.locator(".subscript")).toHaveCSS("margin-top", "2px");
+  const variant = await formField.field.getAttribute("variant");
+  const shape = variant === "outlined" ? formField.field.locator(".outline") : formField.field.locator(".base");
+  const radius = await shape.evaluate(
+    (element, filled) => getComputedStyle(element, filled ? "::before" : null).borderTopLeftRadius,
+    variant === "filled",
+  );
+  expect(radius).toBe("12px");
+});
+Then("the expressive field shows its focus indicator and an internal label", async ({ formField }) => {
+  const layout = await formField.field.evaluate((field) => {
+    const base = field.shadowRoot?.querySelector(".base");
+    const label = field.shadowRoot?.querySelector(".label");
+    if (!base || !label) throw new Error("Field layout is missing.");
+    const focus = getComputedStyle(base, "::after");
+    return {
+      outlineWidth: focus.outlineWidth,
+      outlineOffset: focus.outlineOffset,
+      outlineStyle: focus.outlineStyle,
+      labelTop: label.getBoundingClientRect().top - base.getBoundingClientRect().top,
+    };
+  });
+  expect(layout.outlineWidth).toBe("3px");
+  expect(layout.outlineOffset).toBe("-3px");
+  expect(layout.outlineStyle).toBe("solid");
+  expect(layout.labelTop).toBeGreaterThanOrEqual(0);
+});
+When("the application selects the baseline appearance", async ({ formField }) =>
+  formField.field.evaluate(async (field: M3eFormFieldElement) => {
+    field.appearance = "baseline";
+    await field.updateComplete;
+  }),
+);
+Then("the field uses the baseline appearance", async ({ formField }) => {
+  await expect(formField.field).toHaveAttribute("appearance", "baseline");
+  await expect.poll(() => formField.state("baseline")).toBe(true);
+  await expect(formField.field.locator(".subscript")).toHaveCSS("margin-top", "4px");
+});
+When("the application selects the expressive appearance", async ({ formField }) =>
+  formField.field.evaluate(async (field: M3eFormFieldElement) => {
+    field.appearance = "expressive";
+    await field.updateComplete;
+  }),
+);
+
+Then("expressive supporting text uses the specified typography and inset", async ({ formField }) => {
+  const subscript = formField.field.locator(".subscript");
+  await expect(subscript).toHaveCSS("font-size", "11px");
+  await expect(subscript).toHaveCSS("font-weight", "500");
+  await expect(subscript).toHaveCSS("line-height", "16px");
+  await expect(subscript).toHaveCSS("letter-spacing", "0.5px");
+  await expect(subscript).toHaveCSS("margin-inline-start", "16px");
+  await expect(subscript).toHaveCSS("margin-inline-end", "16px");
+  await expect
+    .poll(() =>
+      formField.field.evaluate((field) => {
+        const subscript = field.shadowRoot!.querySelector(".subscript")!;
+        return Math.round(field.getBoundingClientRect().width - subscript.getBoundingClientRect().width);
+      }),
+    )
+    .toBe(32);
+});
+When("the application customizes supporting text typography", async ({ formField }) => {
+  await formField.field.evaluate((field) => {
+    field.style.setProperty("--m3e-form-field-subscript-font-size", "15px");
+    field.style.setProperty("--m3e-form-field-subscript-font-weight", "700");
+    field.style.setProperty("--m3e-form-field-subscript-line-height", "20px");
+    field.style.setProperty("--m3e-form-field-subscript-tracking", "1px");
+  });
+});
+Then("the supporting text uses the configured typography", async ({ formField }) => {
+  const subscript = formField.field.locator(".subscript");
+  await expect(subscript).toHaveCSS("font-size", "15px");
+  await expect(subscript).toHaveCSS("font-weight", "700");
+  await expect(subscript).toHaveCSS("line-height", "20px");
+  await expect(subscript).toHaveCSS("letter-spacing", "1px");
+});
+When("the application clears the supporting text typography", async ({ formField }) => {
+  await formField.field.evaluate((field) => {
+    field.style.removeProperty("--m3e-form-field-subscript-font-size");
+    field.style.removeProperty("--m3e-form-field-subscript-font-weight");
+    field.style.removeProperty("--m3e-form-field-subscript-line-height");
+    field.style.removeProperty("--m3e-form-field-subscript-tracking");
+  });
+});
+Then("baseline supporting text retains its typography and inset", async ({ formField }) => {
+  const subscript = formField.field.locator(".subscript");
+  await expect(subscript).toHaveCSS("font-size", "12px");
+  await expect(subscript).toHaveCSS("font-weight", "400");
+  await expect(subscript).toHaveCSS("line-height", "16px");
+  await expect(subscript).toHaveCSS("letter-spacing", "0.4px");
+  await expect(subscript).toHaveCSS("margin-inline-start", "16px");
+  await expect(subscript).toHaveCSS("margin-inline-end", "16px");
+});
+
+Then("the unfloated label retains its typography", async ({ formField }) => {
+  await expect.poll(() => formField.state("float-label")).toBe(false);
+  const label = formField.field.locator(".label");
+  await expect(label).toHaveCSS("font-size", "16px");
+  await expect(label).toHaveCSS("font-weight", "400");
+});
+Then("the expressive floating label uses the specified typography", async ({ formField }) => {
+  const label = formField.field.locator(".label");
+  await expect(label).toHaveCSS("font-size", "11px");
+  await expect(label).toHaveCSS("font-weight", "500");
+  await expect(label).toHaveCSS("line-height", "16px");
+  await expect(label).toHaveCSS("letter-spacing", "0.5px");
+});
+When("the application customizes floating label typography", async ({ formField }) => {
+  await formField.field.evaluate((field) => {
+    field.style.setProperty("--m3e-form-field-label-font-size", "15px");
+    field.style.setProperty("--m3e-form-field-label-font-weight", "700");
+    field.style.setProperty("--m3e-form-field-label-line-height", "20px");
+    field.style.setProperty("--m3e-form-field-label-tracking", "1px");
+  });
+});
+Then("the floating label uses the configured typography", async ({ formField }) => {
+  const label = formField.field.locator(".label");
+  await expect(label).toHaveCSS("font-size", "15px");
+  await expect(label).toHaveCSS("font-weight", "700");
+  await expect(label).toHaveCSS("line-height", "20px");
+  await expect(label).toHaveCSS("letter-spacing", "1px");
+});
+When("the application clears the floating label typography", async ({ formField }) => {
+  await formField.field.evaluate((field) => {
+    field.style.removeProperty("--m3e-form-field-label-font-size");
+    field.style.removeProperty("--m3e-form-field-label-font-weight");
+    field.style.removeProperty("--m3e-form-field-label-line-height");
+    field.style.removeProperty("--m3e-form-field-label-tracking");
+  });
+});
+Then("the baseline floating label retains its typography", async ({ formField }) => {
+  const label = formField.field.locator(".label");
+  await expect(label).toHaveCSS("font-size", "12px");
+  await expect(label).toHaveCSS("font-weight", "400");
+  await expect(label).toHaveCSS("line-height", "16px");
+  await expect(label).toHaveCSS("letter-spacing", "0.4px");
+});
+When("the application always floats the form field label", async ({ formField }) =>
+  formField.field.evaluate(async (field: M3eFormFieldElement) => {
+    field.floatLabel = "always";
+    await field.updateComplete;
+  }),
+);
+
+When("the application customizes the supporting text color", async ({ formField }) =>
+  formField.field.evaluate((field) => field.style.setProperty("--m3e-form-field-subscript-color", "rgb(20, 30, 40)")),
+);
+Then("the supporting text uses the disabled color", async ({ formField }) => {
+  await expect.poll(() => formField.state("disabled")).toBe(true);
+  const color = await formField.field.evaluate((field) => getComputedStyle(field).color);
+  expect(color).toContain("/ 0.38");
+  await expect(formField.field.locator(".subscript")).toHaveCSS("color", color);
+});
+When("the application customizes the disabled color", async ({ formField }) =>
+  formField.field.evaluate((field) => {
+    field.style.setProperty("--m3e-form-field-disabled-color", "rgb(255, 0, 0)");
+    field.style.setProperty("--m3e-form-field-disabled-opacity", "25%");
+  }),
+);
+Then("the supporting text uses the configured disabled color", async ({ formField }) => {
+  const color = await formField.field.evaluate((field) => getComputedStyle(field).color);
+  expect(color).toContain("/ 0.25");
+  await expect(formField.field.locator(".subscript")).toHaveCSS("color", color);
+});
+Then("the supporting text uses its configured color", async ({ formField }) => {
+  await expect.poll(() => formField.state("disabled")).toBe(false);
+  await expect(formField.field.locator(".subscript")).toHaveCSS("color", "rgb(20, 30, 40)");
+});
+
+Given("a disabled text field with supporting text and a counter", ({ formField }) => {
+  formField.html = `<m3e-text-field label="Name" hint-text="Hint" maxlength="10"
+    hide-subscript="never" disabled></m3e-text-field>`;
+});
+Then("the text field hint and counter use the disabled color", async ({ formField }) => {
+  await expect.poll(() => formField.state("disabled")).toBe(true);
+  const color = await formField.field.evaluate((field) => getComputedStyle(field).color);
+  expect(color).toContain("/ 0.38");
+  await expect(formField.field.locator('[slot="hint"] .hint')).toHaveCSS("color", color);
+  await expect(formField.field.locator('[slot="hint"] .counter')).toHaveCSS("color", color);
+});
+
+When("the application marks the form field invalid", async ({ formField }) =>
+  formField.field.evaluate((field) => field.setAttribute("error", "")),
+);
+Then("the expressive field shows its error colors", async ({ formField }) => {
+  await expect.poll(() => formField.state("invalid")).toBe(true);
+  const variant = await formField.field.getAttribute("variant");
+  if (variant === "outlined") {
+    await expect(formField.field.locator(".label")).toHaveCSS("color", "rgb(179, 38, 30)");
+    await expect(formField.field.locator(".outline")).toHaveCSS("border-top-color", "rgb(179, 38, 30)");
+  } else {
+    await expect(formField.field.locator(".label")).toHaveCSS("color", "rgb(140, 29, 24)");
+    const color = await formField.field
+      .locator(".base")
+      .evaluate((element) => getComputedStyle(element, "::before").backgroundColor);
+    expect(color).toBe("rgb(249, 222, 220)");
+  }
+});
+When("the application disables the form field control", async ({ formField }) =>
+  formField.control.evaluate((control: HTMLInputElement) => {
+    control.disabled = true;
+  }),
+);
+Then("the expressive field shows its disabled state", async ({ formField }) => {
+  await expect.poll(() => formField.state("disabled")).toBe(true);
+  const variant = await formField.field.getAttribute("variant");
+  if (variant === "filled") {
+    const color = await formField.field
+      .locator(".base")
+      .evaluate((element) => getComputedStyle(element, "::before").backgroundColor);
+    expect(color).toContain("/ 0.1");
+  } else {
+    await expect(formField.field.locator(".outline")).toHaveCSS("border-top-width", "1px");
+  }
+});
+
+Given("a themed {string} form field with error icons", ({ formField }, variant: string) => {
+  formField.html = `<m3e-theme scheme="light"></m3e-theme>${formField.markup(
+    "Name",
+    `variant="${variant}" error`,
+    "",
+    `<svg slot="prefix" aria-hidden="true"></svg>
+    <m3e-icon-button slot="suffix" aria-label="Clear"><svg aria-hidden="true"></svg></m3e-icon-button>
+    <span slot="error">Invalid</span>`,
+  )}`;
+});
+Then("the filled error label and icons use the error container foreground", async ({ formField }) => {
+  await expect.poll(() => formField.state("invalid")).toBe(true);
+  const field = formField.field;
+  const foreground = await themeColor(field, "--md-sys-color-on-error-container");
+  const error = await themeColor(field, "--md-sys-color-error");
+  await expect(field.locator(".label")).toHaveCSS("color", foreground);
+  await expect(field.locator('svg[slot="prefix"]')).toHaveCSS("color", foreground);
+  await expect(field.locator("m3e-icon-button slot.icon:not([name])")).toHaveCSS("color", foreground);
+  await expect(field.locator(".subscript")).toHaveCSS("color", error);
+  const contrast = await field.evaluate((element) => {
+    const root = element.shadowRoot!;
+    const foreground = getComputedStyle(root.querySelector(".label")!).color;
+    const background = getComputedStyle(root.querySelector(".base")!, "::before").backgroundColor;
+    const luminance = (color: string) => {
+      const channels = color.match(/\d+/g);
+      if (!channels || channels.length < 3) throw new Error(`Unexpected color: ${color}`);
+      return channels
+        .slice(0, 3)
+        .map((channel) => Number(channel) / 255)
+        .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+    };
+    const a = luminance(foreground);
+    const b = luminance(background);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+});
+Then("the error action icon keeps its color during interaction", async ({ formField, page }) => {
+  const button = formField.field.locator("m3e-icon-button");
+  const icon = button.locator("slot.icon:not([name])");
+  const foreground = await themeColor(formField.field, "--md-sys-color-on-error-container");
+  await button.focus();
+  await expect(icon).toHaveCSS("color", foreground);
+  await button.hover();
+  await expect(icon).toHaveCSS("color", foreground);
+  await page.mouse.down();
+  await expect(icon).toHaveCSS("color", foreground);
+  await page.mouse.up();
+});
+When("the application customizes the field error and action icon colors", async ({ formField, page }) => {
+  await page.mouse.move(0, 0);
+  await formField.field.evaluate((field) => {
+    field.style.setProperty("--m3e-form-field-invalid-color", "rgb(1, 2, 3)");
+    field.style.setProperty("--m3e-icon-button-focus-icon-color", "rgb(4, 5, 6)");
+  });
+});
+Then("the filled error uses the configured colors", async ({ formField }) => {
+  await expect(formField.field.locator(".label")).toHaveCSS("color", "rgb(1, 2, 3)");
+  await expect(formField.field.locator('svg[slot="prefix"]')).toHaveCSS("color", "rgb(1, 2, 3)");
+  await expect(formField.field.locator(".subscript")).toHaveCSS("color", "rgb(1, 2, 3)");
+  await expect(formField.field.locator("m3e-icon-button slot.icon:not([name])")).toHaveCSS("color", "rgb(4, 5, 6)");
+});
+Then("the outlined error label and icons use the error foreground", async ({ formField }) => {
+  await expect.poll(() => formField.state("invalid")).toBe(true);
+  const error = await themeColor(formField.field, "--md-sys-color-error");
+  await expect(formField.field.locator(".label")).toHaveCSS("color", error);
+  await expect(formField.field.locator('svg[slot="prefix"]')).toHaveCSS("color", error);
+  await expect(formField.field.locator("m3e-icon-button slot.icon:not([name])")).toHaveCSS("color", error);
+  await expect(formField.field.locator(".subscript")).toHaveCSS("color", error);
+});
+
+When("the application customizes the expressive state colors", async ({ formField, page }) => {
+  await page.mouse.move(0, 0);
+  await formField.field.evaluate((field) => {
+    field.style.setProperty("--m3e-form-field-focus-state-layer-color", "rgb(30, 60, 90)");
+    field.style.setProperty("--m3e-form-field-focus-state-layer-opacity", "40%");
+    field.style.setProperty("--m3e-form-field-hover-container-color", "rgb(30, 60, 90)");
+    field.style.setProperty("--m3e-form-field-hover-container-opacity", "30%");
+  });
+});
+Then("the expressive field uses the configured focus state layer", async ({ formField }) => {
+  await expect
+    .poll(() => formField.field.locator(".base").evaluate((base) => getComputedStyle(base, "::after").backgroundColor))
+    .toBe("color(srgb 0.117647 0.235294 0.352941 / 0.4)");
+});
+When("the user hovers the form field", async ({ formField }) => formField.field.locator(".base").hover());
+Then("the expressive field uses the configured hover state layer", async ({ formField }) => {
+  await expect
+    .poll(() => formField.field.locator(".base").evaluate((base) => getComputedStyle(base, "::after").backgroundColor))
+    .toBe("color(srgb 0.117647 0.235294 0.352941 / 0.3)");
+});
+When("the application customizes the invalid state layer color", async ({ formField }) => {
+  await formField.field.evaluate((field) =>
+    field.style.setProperty("--m3e-form-field-invalid-state-layer-color", "rgb(120, 150, 180)"),
+  );
+});
+Then("the expressive field uses the configured invalid hover state layer", async ({ formField }) => {
+  await expect
+    .poll(() => formField.field.locator(".base").evaluate((base) => getComputedStyle(base, "::after").backgroundColor))
+    .toBe("color(srgb 0.470588 0.588235 0.705882 / 0.3)");
+});
+Then("the expressive field uses the configured invalid focus state layer", async ({ formField }) => {
+  await expect
+    .poll(() => formField.field.locator(".base").evaluate((base) => getComputedStyle(base, "::after").backgroundColor))
+    .toBe("color(srgb 0.470588 0.588235 0.705882 / 0.4)");
+});
+
+When("the application customizes the filled error container color", async ({ formField }) => {
+  await formField.field.evaluate((field) =>
+    field.style.setProperty("--m3e-form-field-invalid-container-color", "rgb(12, 34, 56)"),
+  );
+});
+Then("the filled field uses the configured error container color", async ({ formField }) => {
+  await expect
+    .poll(() =>
+      formField.field
+        .locator(".base")
+        .first()
+        .evaluate((base) => getComputedStyle(base, "::before").backgroundColor),
+    )
+    .toBe("rgb(12, 34, 56)");
+});
+
+Given("a themed filled text field with an error and clear action", ({ formField }) => {
+  formField.html = `<m3e-theme scheme="light"></m3e-theme>
+    <m3e-text-field variant="filled" label="Name" value="Ada" error error-text="Invalid" clearable></m3e-text-field>`;
+});
+Then("the composed field error action uses the error container foreground", async ({ page }) => {
+  const foreground = await themeColor(page.locator("m3e-form-field"), "--md-sys-color-on-error-container");
+  await expect(page.locator("m3e-text-field m3e-icon-button slot.icon:not([name])")).toHaveCSS("color", foreground);
+});
+When("the application customizes the composed field error container color", async ({ page }) => {
+  await page
+    .locator("m3e-text-field")
+    .evaluate((field) => field.style.setProperty("--m3e-form-field-invalid-container-color", "rgb(12, 34, 56)"));
+});
+
+Given("a themed {string} select field with an error", ({ formField }, variant: string) => {
+  formField.html = `<m3e-theme scheme="light"></m3e-theme>
+    <m3e-form-field variant="${variant}" error>
+      <label slot="label">Name</label>
+      <m3e-select><m3e-option selected>One</m3e-option></m3e-select>
+      <span slot="error">Invalid</span>
+    </m3e-form-field>`;
+});
+Then("the select arrow uses the appropriate error foreground", async ({ formField }) => {
+  const variant = await formField.field.getAttribute("variant");
+  const foreground = await themeColor(
+    formField.field,
+    variant === "filled" ? "--md-sys-color-on-error-container" : "--md-sys-color-error",
+  );
+  await expect(formField.field.locator("m3e-select .arrow-wrapper")).toHaveCSS("color", foreground);
+});
+
+Given("a composed {string} with the default appearance", ({ formField }, element: string) => {
+  formField.html = `<${element} label="Name"></${element}>`;
+});
+Then("the composed field forwards the default expressive appearance", async ({ page }) => {
+  await expect(page.locator('[label="Name"]').first()).not.toHaveAttribute("appearance");
+  await expect(page.locator("m3e-form-field")).toHaveAttribute("appearance", "expressive");
+  await expect
+    .poll(() => page.locator("m3e-form-field").evaluate((field) => field.matches(":state(--expressive)")))
+    .toBe(true);
+});
+When("the application selects the baseline appearance on the composed field", async ({ page }) =>
+  page
+    .locator('[label="Name"]')
+    .first()
+    .evaluate((field) => field.setAttribute("appearance", "baseline")),
+);
+Then("the composed field uses the baseline appearance", async ({ page }) => {
+  await expect(page.locator("m3e-form-field")).toHaveAttribute("appearance", "baseline");
+  await expect
+    .poll(() => page.locator("m3e-form-field").evaluate((field) => field.matches(":state(--baseline)")))
+    .toBe(true);
+});
+When("the application selects the expressive appearance on the composed field", async ({ page }) =>
+  page
+    .locator('[label="Name"]')
+    .first()
+    .evaluate((field) => field.setAttribute("appearance", "expressive")),
+);
+Then("the composed field uses the expressive appearance", async ({ page }) => {
+  await expect(page.locator("m3e-form-field")).toHaveAttribute("appearance", "expressive");
+  await expect
+    .poll(() => page.locator("m3e-form-field").evaluate((field) => field.matches(":state(--expressive)")))
+    .toBe(true);
+});
+When("the application removes the composed field appearance", async ({ page }) =>
+  page
+    .locator('[label="Name"]')
+    .first()
+    .evaluate((field) => field.removeAttribute("appearance")),
+);
+
+Given("a paginator with the baseline page size appearance", ({ formField }) => {
+  formField.html = '<m3e-paginator length="100" page-size-appearance="baseline"></m3e-paginator>';
+});
+When("the application selects the expressive page size appearance", async ({ page }) =>
+  page.locator("m3e-paginator").evaluate((element) => element.setAttribute("page-size-appearance", "expressive")),
+);
+
 Then("the form field label is not floating", async ({ formField }) =>
   expect.poll(() => formField.state("float-label")).toBe(false),
 );
@@ -515,11 +957,6 @@ Then("the form field control is enabled and read-only", async ({ formField }) =>
 When("the user types {string} in the form field control", async ({ page }, text: string) => page.keyboard.type(text));
 Then("the form field control value is {string}", async ({ formField }, value: string) =>
   expect(formField.control).toHaveValue(value),
-);
-When("the application disables the form field control", async ({ formField }) =>
-  formField.control.evaluate((element: HTMLInputElement) => {
-    element.disabled = true;
-  }),
 );
 Then("the form field is marked disabled", async ({ formField }) =>
   expect.poll(() => formField.state("disabled")).toBe(true),
@@ -921,12 +1358,7 @@ Given("the form field is inside a form", ({ formField }) => {
 });
 
 Given("a form field with a manually forced error and a read-only control", ({ formField }) => {
-  formField.html = formField.markup(
-    "Reference",
-    "error",
-    "readonly",
-    '<span slot="error">Reference is invalid</span>',
-  );
+  formField.html = formField.markup("Reference", "error", "readonly", '<span slot="error">Reference is invalid</span>');
 });
 
 Given("a required form field", ({ formField }) => {
