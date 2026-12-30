@@ -22,9 +22,11 @@ Then("the sheet handle {string} uses language {string}", async ({ bottomSheet },
 );
 When("French bottom sheet translations are registered", async ({ page }) =>
   page.evaluate(() => {
-    const register = (globalThis as typeof globalThis & {
-      registerSheetTranslations: (locale: string, messages: { bottomSheet: { handle: string } }) => void;
-    }).registerSheetTranslations;
+    const register = (
+      globalThis as typeof globalThis & {
+        registerSheetTranslations: (locale: string, messages: { bottomSheet: { handle: string } }) => void;
+      }
+    ).registerSheetTranslations;
     register("fr", { bottomSheet: { handle: "Poignée" } });
   }),
 );
@@ -377,6 +379,12 @@ Given("an open hideable modal sheet with a handle", async ({ bottomSheet, page }
   `);
 });
 When("the user swipes down on the sheet handle", async ({ bottomSheet }) => bottomSheet.swipeDownOnHandle());
+When("the application dispatches a cancelable touch move on the sheet header", async ({ bottomSheet }) =>
+  bottomSheet.dispatchHeaderTouchMove(),
+);
+Then("the sheet header cancels the native touch move", async ({ bottomSheet }) =>
+  expect(bottomSheet.header).toHaveAttribute("data-touchmove-default-prevented", "true"),
+);
 
 Given("an open sheet with the handle label {string}", async ({ bottomSheet }, label: string) =>
   bottomSheet.render(`

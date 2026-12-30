@@ -84,6 +84,11 @@ Feature: Bottom sheet
 
   Rule: Modal sheets support accessible dismissal
 
+    Scenario: Touch movement on the sheet header cancels the native touch action
+      Given an open hideable modal sheet with a handle
+      When the application dispatches a cancelable touch move on the sheet header
+      Then the sheet header cancels the native touch move
+
     Scenario: Escape closes a modal sheet and restores focus to its trigger
       Given a modal sheet with a trigger
       When the user activates the "Open sheet" trigger

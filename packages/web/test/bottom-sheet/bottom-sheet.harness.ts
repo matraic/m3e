@@ -53,8 +53,23 @@ export class BottomSheetHarness {
     return this.page.locator("#opener");
   }
 
+  get header() {
+    return this.sheet.locator(".header");
+  }
+
   render(html: string, setupScript?: string) {
     return this.renderFixture(html, undefined, setupScript);
+  }
+
+  dispatchHeaderTouchMove() {
+    return this.sheet.evaluate((sheet) => {
+      const header = sheet.shadowRoot?.querySelector<HTMLElement>("#header");
+      if (!header) throw new Error("Bottom sheet header is missing.");
+
+      const e = new Event("touchmove", { bubbles: true, cancelable: true });
+      header.dispatchEvent(e);
+      header.setAttribute("data-touchmove-default-prevented", String(e.defaultPrevented));
+    });
   }
 
   preventEvent(eventName: "opening" | "closing" | "cancel") {
@@ -114,12 +129,14 @@ export class BottomSheetHarness {
     return this.sheet.evaluate(async (sheet: M3eBottomSheetElement) => {
       sheet.show(1);
       if (
-        !sheet.getAnimations().some(
-          (animation) =>
-            animation.playState === "running" &&
-            animation.effect instanceof KeyframeEffect &&
-            animation.effect.getKeyframes().some((frame) => "--_bottom-sheet-height" in frame),
-        )
+        !sheet
+          .getAnimations()
+          .some(
+            (animation) =>
+              animation.playState === "running" &&
+              animation.effect instanceof KeyframeEffect &&
+              animation.effect.getKeyframes().some((frame) => "--_bottom-sheet-height" in frame),
+          )
       ) {
         throw new Error("Bottom sheet snap animation did not start.");
       }

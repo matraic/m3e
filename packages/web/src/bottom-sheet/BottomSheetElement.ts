@@ -773,7 +773,7 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
     return html`<m3e-focus-trap ?disabled="${!this.modal}">
       <div class="base">
         <m3e-elevation class="elevation"></m3e-elevation>
-        <div id="header" class="header">
+        <div id="header" class="header" @touchmove=${{ handleEvent: this.#handleHeaderTouchMove, passive: false }}>
           ${this.handle
             ? html`<div class="handle-row">
                   <div
@@ -838,6 +838,13 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
   #handleHeaderSlotChange(e: Event): void {
     setCustomState(this, "--with-header", hasAssignedNodes(e.target as HTMLSlotElement));
   }
+
+  /** @private */
+  readonly #handleHeaderTouchMove = (e: TouchEvent): void => {
+    if (e.cancelable) {
+      e.preventDefault();
+    }
+  };
 
   /** @private */
   #handleHandleTapGesture(e: CustomEvent<TapGestureDetail>): void {
