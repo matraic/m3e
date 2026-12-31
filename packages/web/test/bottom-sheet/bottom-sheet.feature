@@ -241,6 +241,13 @@ Feature: Bottom sheet
       When the user swipes down on the sheet handle
       Then the sheet is closed
 
+    Scenario: A hideable sheet uses a configurable dismiss threshold
+      Given an open hideable modal sheet with a handle and a 56 pixel hide threshold
+      When the user partially drags the sheet down 50 pixels
+      Then the sheet is open
+      When the user partially drags the sheet down 65 pixels
+      Then the sheet is closed
+
     Scenario: A custom handle label is available to assistive technology
       Given an open sheet with the handle label "Resize options"
       Then the sheet handle has the accessible name "Resize options"

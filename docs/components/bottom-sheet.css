@@ -1,3 +1,11 @@
 :root {
   --m3e-list-item-container-color: transparent;
 }
+
+.bottom-sheet-peek-example {
+  --m3e-bottom-sheet-peek-height: 36px;
+}
+
+.bottom-sheet-hide-threshold-example {
+  --m3e-bottom-sheet-peek-height: 64px;
+}

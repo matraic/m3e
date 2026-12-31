@@ -383,10 +383,10 @@
             </m3e-button>
             <m3e-bottom-sheet
               id="bottomSheet9"
+              class="bottom-sheet-peek-example"
               modal
               handle
               detents="collapsed fit half full"
-              style="--m3e-bottom-sheet-peek-height: 36px"
             >
               <m3e-action-list>
                 <m3e-list-action>
@@ -406,12 +406,19 @@
 &lt;!-- Trigger omitted for brevity --&gt;
 &lt;m3e-bottom-sheet 
   id=&quot;bottomSheet&quot;
+  class=&quot;bottom-sheet-peek-example&quot;
   modal 
   handle 
-  detents=&quot;collapsed fit half full&quot;
-  style=&quot;--m3e-bottom-sheet-peek-height: 36px&quot;&gt;
+  detents=&quot;collapsed fit half full&quot;&gt;
   &lt;!-- Content omitted for brevity --&gt;
 &lt;/m3e-bottom-sheet&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.bottom-sheet-peek-example {
+  --m3e-bottom-sheet-peek-height: 36px;
+}</pre
           >
         </m3e-card>
 
@@ -476,6 +483,71 @@
 &lt;m3e-bottom-sheet id=&quot;bottomSheet&quot; modal handle hideable detents=&quot;fit half full&quot;&gt;
     &lt;!-- Content omitted for brevity --&gt;
 &lt;/m3e-bottom-sheet&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">Friction and threshold</m3e-heading>
+        <p>
+          Below the sheet's minimum height, <code>hide-friction</code> scales its movement during a drag. A
+          <code>fit</code> detent without <code>collapsed</code> uses the content-fit height as the minimum; otherwise,
+          the minimum is the header height plus the configured peek height. On a slow release,
+          <code>hide-threshold</code> sets how far below that height the sheet must move to dismiss.
+        </p>
+        <p>
+          In the following example, setting <code>hide-friction</code> to <code>1</code> makes the sheet follow the drag
+          without resistance below its minimum height. Setting <code>hide-threshold</code> to <code>56</code> requires a
+          longer pull before dismissal. The <code>64px</code> peek height keeps the minimum height above the threshold
+          so the extra drag is reachable.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-button>
+              <m3e-bottom-sheet-trigger for="bottomSheet11">
+                Open hideable modal bottom sheet with custom hide threshold
+              </m3e-bottom-sheet-trigger>
+            </m3e-button>
+            <m3e-bottom-sheet
+              id="bottomSheet11"
+              modal
+              handle
+              hideable
+              hide-friction="1"
+              hide-threshold="56"
+              class="bottom-sheet-hide-threshold-example"
+            >
+              <m3e-action-list>
+                <m3e-list-action>
+                  <m3e-bottom-sheet-action>Google Keep</m3e-bottom-sheet-action>
+                  <span slot="supporting-text">Add to a note</span>
+                </m3e-list-action>
+                <m3e-list-action>
+                  <m3e-bottom-sheet-action>Google Docs</m3e-bottom-sheet-action>
+                  <span slot="supporting-text">Embed in a document</span>
+                </m3e-list-action>
+              </m3e-action-list>
+            </m3e-bottom-sheet>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;!-- Trigger omitted for brevity --&gt;
+&lt;m3e-bottom-sheet
+  id=&quot;bottomSheet&quot;
+  modal
+  handle
+  hideable
+  hide-friction=&quot;1&quot;
+  hide-threshold=&quot;56&quot;
+  class=&quot;bottom-sheet-hide-threshold-example&quot;&gt;
+  &lt;!-- Content omitted for brevity --&gt;
+&lt;/m3e-bottom-sheet&gt;</pre
+          >
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+.bottom-sheet-hide-threshold-example {
+  --m3e-bottom-sheet-peek-height: 64px;
+}</pre
           >
         </m3e-card>
 

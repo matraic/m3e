@@ -201,6 +201,14 @@ export class BottomSheetHarness {
     ]);
   }
 
+  partiallyDragDownOnHandle(distance: number) {
+    return this.dispatchHandleGesture([
+      { phase: "start", translationY: 0, direction: "down" },
+      { phase: "update", translationY: distance, direction: "down" },
+      { phase: "cancel", translationY: distance, direction: "down" },
+    ]);
+  }
+
   async dragUp(target: Locator) {
     const bounds = await target.boundingBox();
     if (!bounds) throw new Error("Bottom sheet drag target is not visible.");

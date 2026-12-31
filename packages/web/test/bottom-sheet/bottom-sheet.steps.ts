@@ -379,6 +379,27 @@ Given("an open hideable modal sheet with a handle", async ({ bottomSheet, page }
   `);
 });
 When("the user swipes down on the sheet handle", async ({ bottomSheet }) => bottomSheet.swipeDownOnHandle());
+Given("an open hideable modal sheet with a handle and a 56 pixel hide threshold", async ({ bottomSheet, page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await bottomSheet.render(`
+    <m3e-bottom-sheet
+      id="sheet"
+      modal
+      handle
+      hideable
+      detents="collapsed"
+      hide-friction="1"
+      hide-threshold="56"
+      open
+      style="--m3e-bottom-sheet-peek-height: 64px"
+      aria-label="Hideable sheet">
+      <button>Continue</button>
+    </m3e-bottom-sheet>
+  `);
+});
+When("the user partially drags the sheet down {int} pixels", async ({ bottomSheet }, distance: number) =>
+  bottomSheet.partiallyDragDownOnHandle(distance),
+);
 When("the application dispatches a cancelable touch move on the sheet header", async ({ bottomSheet }) =>
   bottomSheet.dispatchHeaderTouchMove(),
 );

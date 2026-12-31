@@ -189,6 +189,7 @@ import { defaultBottomSheetMessages } from "./BottomSheetMessages";
  * @attr handle-label - The accessible label given to the drag handle.
  * @attr hideable - Whether the bottom sheet can hide when its swiped down.
  * @attr hide-friction - The friction coefficient to hide the sheet.
+ * @attr hide-threshold - The distance in pixels that a hideable sheet must be dragged below its minimum height before hiding.
  * @attr modal - Whether the bottom sheet behaves as modal.
  * @attr open - Whether the bottom sheet is open.
  * @attr overshoot-limit - A fractional value, between 0 and 100, indicating the maximum visual overshoot allowed when dragging past the minimum or maximum size.
@@ -594,6 +595,12 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
   @property({ attribute: "hide-friction", type: Number }) hideFriction = 0.5;
 
   /**
+   * The distance in pixels that a hideable sheet must be dragged below its minimum height before hiding.
+   * @default 20
+   */
+  @property({ attribute: "hide-threshold", type: Number }) hideThreshold = 20;
+
+  /**
    * A fractional value, between 0 and 100, indicating the maximum visual overshoot allowed when dragging past the minimum or maximum size.
    * @default 4
    */
@@ -902,10 +909,9 @@ export class M3eBottomSheetElement extends ReconnectedCallback(SuppressInitialAn
           if (!this.#dragState) return;
 
           this.#updateHeaderCursor("");
-          const hideDistanceThreshold = 20;
           if (this.hideable) {
             const collapsed = this.#dragState.minHeight;
-            if (this.clientHeight < collapsed - hideDistanceThreshold) {
+            if (this.clientHeight < collapsed - this.hideThreshold) {
               this.hide();
               return;
             }

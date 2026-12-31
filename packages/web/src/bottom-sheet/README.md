@@ -146,6 +146,7 @@ This section details the attributes, slots, events, and CSS custom properties av
 | `handle-label`    | `string`  | —       | The accessible label given to the drag handle.                                                                                         |
 | `hideable`        | `boolean` | `false` | Whether the bottom sheet can hide when swiped down.                                                                                    |
 | `hide-friction`   | `number`  | —       | The friction coefficient to hide the sheet.                                                                                            |
+| `hide-threshold`  | `number`  | `20`    | The distance in pixels that a hideable sheet must be dragged below its minimum height before hiding.                                   |
 | `modal`           | `boolean` | `false` | Whether the bottom sheet behaves as a modal.                                                                                           |
 | `open`            | `boolean` | `false` | Whether the bottom sheet is open.                                                                                                      |
 | `overshoot-limit` | `number`  | `4`     | A fractional value, between 0 and 100, indicating the maximum visual overshoot allowed when dragging past the minimum or maximum size. |
