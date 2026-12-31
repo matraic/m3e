@@ -126,6 +126,66 @@ export class SliderHarness {
     await this.thumb(name).evaluate((thumb: M3eSliderThumbElement, value) => (thumb.value = value), value);
   }
 
+  async touchGesture(start: { x: number; y: number }, end: { x: number; y: number }, cancel = false, name = "Volume") {
+    const thumb = this.thumb(name);
+    await thumb.evaluate(
+      (element: HTMLElement, { start, pointerId }) => {
+        element.setPointerCapture = () => undefined;
+        element.hasPointerCapture = () => true;
+        element.releasePointerCapture = () => undefined;
+        element.dispatchEvent(
+          new PointerEvent("pointerdown", {
+            bubbles: true,
+            composed: true,
+            pointerId,
+            pointerType: "touch",
+            isPrimary: true,
+            buttons: 1,
+            clientX: start.x,
+            clientY: start.y,
+          }),
+        );
+      },
+      { start, pointerId: 5001 },
+    );
+
+    await thumb.evaluate(
+      (element: HTMLElement, { end, pointerId }) => {
+        element.dispatchEvent(
+          new PointerEvent("pointermove", {
+            bubbles: true,
+            composed: true,
+            pointerId,
+            pointerType: "touch",
+            isPrimary: true,
+            buttons: 1,
+            clientX: end.x,
+            clientY: end.y,
+          }),
+        );
+      },
+      { end, pointerId: 5001 },
+    );
+
+    await thumb.evaluate(
+      (element: HTMLElement, { cancel, end, pointerId }) => {
+        element.dispatchEvent(
+          new PointerEvent(cancel ? "pointercancel" : "pointerup", {
+            bubbles: true,
+            composed: true,
+            pointerId,
+            pointerType: "touch",
+            isPrimary: true,
+            buttons: cancel ? 0 : 0,
+            clientX: end.x,
+            clientY: end.y,
+          }),
+        );
+      },
+      { cancel, end, pointerId: 5001 },
+    );
+  }
+
   async sampleSingleTrackGaps(frameCount: number) {
     return this.slider.evaluate(async (slider: M3eSliderElement, frameCount: number) => {
       const handle = slider.thumb!.shadowRoot!.querySelector(".handle")!;

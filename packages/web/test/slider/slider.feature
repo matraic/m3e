@@ -263,6 +263,28 @@ Feature: Slider
 
   Rule: Pointer interaction selects and drags values
 
+    Scenario: A vertical touch gesture preserves the value when canceled
+
+      Given a single slider
+      When the slider renders
+      And the user starts a touch gesture on slider thumb "Volume" and moves vertically
+      And the touch gesture is canceled
+      Then slider thumb "Volume" has value 50
+
+    Scenario: A touch tap selects a value
+
+      Given a single slider
+      When the slider renders
+      And the user taps slider value 20 beside thumb "Volume"
+      Then slider thumb "Volume" has value 20
+
+    Scenario: A horizontal touch drag moves the thumb
+
+      Given a single slider
+      When the slider renders
+      And the user touch drags slider thumb "Volume" to value 80
+      Then slider thumb "Volume" has value 80
+
     Scenario: A track click initializes an unset thumb
 
       Given a single slider without a thumb value and minimum 0

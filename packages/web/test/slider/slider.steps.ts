@@ -530,6 +530,40 @@ Then("slider thumb {string} has transform {string}", async ({ slider }, name: st
 
 Given("a range slider with a disabled upper thumb", ({ slider }) => slider.range("", "disabled"));
 
+When(
+  "the user starts a touch gesture on slider thumb {string} and moves vertically",
+  async ({ slider }, name: string) => {
+    const box = await slider.thumb(name).boundingBox();
+    if (!box) throw new Error("Missing slider thumb bounds");
+    await slider.touchGesture(
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 + 40 },
+    );
+  },
+);
+
+When("the touch gesture is canceled", async ({ slider }) => {
+  const box = await slider.thumb().boundingBox();
+  if (!box) throw new Error("Missing slider thumb bounds");
+  await slider.touchGesture(
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 + 40 },
+    true,
+  );
+});
+
+When("the user taps slider value {int} beside thumb {string}", async ({ slider }, value: number, name: string) => {
+  const point = await slider.point(value, name);
+  await slider.touchGesture(point, point, false, name);
+});
+
+When("the user touch drags slider thumb {string} to value {int}", async ({ slider }, name: string, value: number) => {
+  const box = await slider.thumb(name).boundingBox();
+  const point = await slider.point(value, name);
+  if (!box) throw new Error("Missing slider thumb bounds");
+  await slider.touchGesture({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, point, false, name);
+});
+
 When("the user drags slider thumb {string} to value {int}", async ({ slider }, name: string, value: number) => {
   const box = await slider.thumb(name).boundingBox();
   if (!box) throw new Error("Missing slider thumb bounds");

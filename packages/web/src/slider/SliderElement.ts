@@ -337,7 +337,10 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       height: 100%;
       border-radius: inherit;
       outline: none;
-      touch-action: none;
+      touch-action: pan-y;
+    }
+    :host(:is(:state(--vertical), :--vertical)) .base {
+      touch-action: pan-x;
     }
     :host(:is(:state(--rtl), :--rtl)) .base {
       --_slider-start-shape: var(--_slider-right-shape);
@@ -369,7 +372,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       contain: layout style paint;
       position: relative;
       flex: 1 1 auto;
-      touch-action: none;
+      touch-action: inherit;
     }
     .range .track {
       --_slider-upper-offset: clamp(
@@ -411,7 +414,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       contain: layout style paint;
       position: absolute;
       height: 100%;
-      touch-action: none;
+      touch-action: inherit;
     }
     .track-active {
       margin-inline-start: var(--_slider-active-track-offset, 0px);
@@ -504,7 +507,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       width: 100%;
       height: var(--m3e-slider-tick-size, 4px);
       overflow: visible;
-      touch-action: none;
+      touch-action: inherit;
     }
     .with-icons .ticks {
       display: none;
@@ -512,7 +515,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     .tick {
       position: absolute;
       top: 0;
-      touch-action: none;
+      touch-action: inherit;
       inset-inline-start: calc(var(--m3e-slider-tick-size, 4px) + calc(var(--m3e-slider-tick-size, 4px) / 2));
       width: var(--m3e-slider-tick-size, 4px);
       height: var(--m3e-slider-tick-size, 4px);
@@ -773,6 +776,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   @state() private _hasIcons = false;
 
   /** @private */ readonly #changedThumbs = new Set<M3eSliderThumbElement>();
+  /** @private */ readonly #pointerCancelValues = new Map<M3eSliderThumbElement, number | null>();
   /** @private */ readonly #thumbGeometry = new WeakMap<M3eSliderThumbElement, ThumbGeometry>();
   /** @private */ readonly #geometryTargets = new Map<
     Element,
@@ -780,6 +784,12 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   >();
   /** @private */ #thumbs = new Array<M3eSliderThumbElement>();
   /** @private */ #activeThumb?: M3eSliderThumbElement;
+  /** @private */ #pointerId?: number;
+  /** @private */ #pointerStartX = 0;
+  /** @private */ #pointerStartY = 0;
+  /** @private */ #pointerDrag = false;
+  /** @private */ #pointerCrossAxis = false;
+  /** @private */ #touchPointer = false;
   /** @private */ #animatingThumb?: M3eSliderThumbElement;
   /** @private */ #endpointFrame?: number;
   /** @private */ #endpointTrackEdge?: string;
@@ -940,6 +950,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
 
   /** @inheritdoc */
   override disconnectedCallback(): void {
+    this.#cancelPointer();
     super.disconnectedCallback();
     this.#stopAnimation();
     this.#changedThumbs.clear();
@@ -1000,6 +1011,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       @pointerdown=${this.#handlePointerDown}
       @pointermove=${this.#handlePointerMove}
       @pointerup=${this.#handlePointerUp}
+      @pointercancel=${this.#handlePointerCancel}
       @keydown=${this.#handleKeyDown}
       @keyup=${this.#handleKeyUp}
       @value-change=${this.#handleThumbChange}
@@ -1324,10 +1336,21 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
 
     this.#changedThumbs.clear();
     this.#lastThumbMoveTimestamp = e.timeStamp;
+    this.#pointerCancelValues.clear();
+    this.#pointerId = e.pointerId;
+    this.#pointerStartX = e.clientX;
+    this.#pointerStartY = e.clientY;
+    this.#pointerDrag = false;
+    this.#pointerCrossAxis = false;
+    this.#touchPointer = e.pointerType !== "mouse";
 
     this.#activeThumb = e.composedPath().find((x) => x instanceof M3eSliderThumbElement);
 
     if (this.#activeThumb) {
+      this.#pointerCancelValues.set(this.#activeThumb, this.#activeThumb.value);
+      if (!this.#touchPointer) {
+        addCustomState(this.#activeThumb, "--active");
+      }
       return;
     }
 
@@ -1360,6 +1383,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     }
 
     if (this.#activeThumb) {
+      this.#pointerCancelValues.set(this.#activeThumb, this.#activeThumb.value);
       const min =
         this.#activeThumb === this.upperThumb ? Math.max(this.min, this.lowerThumb.value ?? this.min) : this.min;
       const max =
@@ -1367,13 +1391,17 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
           ? Math.min(this.max, this.upperThumb.value ?? this.max)
           : this.max;
 
-      this.#changeThumb(this.#activeThumb, Math.min(max, Math.max(min, value)), true);
-      addCustomState(this.#activeThumb, "--active");
+      // Defer touch changes until a tap or an axis-aligned drag distinguishes them from scrolling.
+      if (!this.#touchPointer) {
+        this.#changeThumb(this.#activeThumb, Math.min(max, Math.max(min, value)), true);
+        addCustomState(this.#activeThumb, "--active");
+      }
     }
   }
 
   /** @private */
   #handlePointerMove(e: PointerEvent): void {
+    if (e.pointerId !== this.#pointerId) return;
     if (
       !(e.target instanceof HTMLElement) ||
       !e.target.hasPointerCapture(e.pointerId) ||
@@ -1381,6 +1409,23 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
       this.#activeThumb.disabled
     ) {
       return;
+    }
+
+    if (this.#touchPointer) {
+      const axis = Math.abs(this.#vertical ? e.clientY - this.#pointerStartY : e.clientX - this.#pointerStartX);
+      const cross = Math.abs(this.#vertical ? e.clientX - this.#pointerStartX : e.clientY - this.#pointerStartY);
+
+      // Ignore small movements and distinguish slider-axis drags from cross-axis scrolling.
+      if (!this.#pointerDrag) {
+        if (cross >= 8 && cross > axis) {
+          this.#pointerCrossAxis = true;
+        }
+        if (axis < 8 || axis <= cross) {
+          return;
+        }
+        this.#pointerDrag = true;
+        addCustomState(this.#activeThumb, "--active");
+      }
     }
 
     let value = this.#valueFromPoint(e);
@@ -1421,6 +1466,7 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
   #handlePointerUp(e: PointerEvent): void {
     if (e.pointerType === "mouse" && e.button > 1) return;
     if (!this.lowerThumb || this.disabled) return;
+    if (e.pointerId !== this.#pointerId) return;
 
     if (e.target instanceof HTMLElement) {
       e.target.releasePointerCapture(e.pointerId);
@@ -1429,10 +1475,63 @@ export class M3eSliderElement extends SupportsDirectionality(AttachInternals(Lit
     this.#lastThumbMoveTimestamp = 0;
 
     if (this.#activeThumb && !this.#activeThumb.disabled) {
+      if (this.#touchPointer && !this.#pointerDrag && !this.#pointerCrossAxis) {
+        const value = this.#valueFromPoint(e);
+        const min =
+          this.#activeThumb === this.upperThumb ? Math.max(this.min, this.lowerThumb.value ?? this.min) : this.min;
+        const max =
+          this.#activeThumb === this.lowerThumb && this.upperThumb
+            ? Math.min(this.max, this.upperThumb.value ?? this.max)
+            : this.max;
+        this.#changeThumb(this.#activeThumb, Math.min(max, Math.max(min, value)), true);
+        addCustomState(this.#activeThumb, "--active");
+      } else if (this.#pointerCrossAxis) {
+        this.#restorePointerValues();
+      }
+
       this.#commitThumb(this.#activeThumb);
       this.#activeThumb.focus();
       deleteCustomState(this.#activeThumb, "--active");
     }
+
+    this.#clearPointer();
+  }
+
+  /** @private */
+  #handlePointerCancel(e: PointerEvent): void {
+    if (e.pointerId !== this.#pointerId) return;
+    this.#cancelPointer();
+  }
+
+  /** @private */
+  #cancelPointer(): void {
+    this.#restorePointerValues();
+    this.#clearPointer();
+  }
+
+  /** @private */
+  #restorePointerValues(): void {
+    // Discard the preview without dispatching a change event, even if input has already fired.
+    for (const [thumb, value] of this.#pointerCancelValues) {
+      if (thumb.value === value) continue;
+      thumb.value = value;
+      thumb.markAsDirty();
+      thumb.markAsTouched();
+    }
+    this.#changedThumbs.clear();
+    if (this.#activeThumb) {
+      deleteCustomState(this.#activeThumb, "--active");
+    }
+  }
+
+  /** @private */
+  #clearPointer(): void {
+    this.#pointerId = undefined;
+    this.#pointerDrag = false;
+    this.#pointerCrossAxis = false;
+    this.#touchPointer = false;
+    this.#pointerCancelValues.clear();
+    this.#lastThumbMoveTimestamp = 0;
   }
 
   /** @private */

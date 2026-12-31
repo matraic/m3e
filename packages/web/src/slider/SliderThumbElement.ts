@@ -107,7 +107,7 @@ export class M3eSliderThumbElement extends Dirty(
       height: 48px;
       left: 0;
       right: 0;
-      touch-action: none;
+      touch-action: pan-y;
     }
     .wrapper {
       box-sizing: border-box;
@@ -219,6 +219,7 @@ export class M3eSliderThumbElement extends Dirty(
       height: calc(var(--m3e-slider-thumb-width, 4px) + calc(var(--m3e-slider-thumb-padding, 6px) * 2));
     }
     :host(:is(:state(--vertical), :--vertical)) .touch {
+      touch-action: pan-x;
       height: auto;
       width: 48px;
       top: 0;
