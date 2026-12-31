@@ -43,6 +43,18 @@ import { defaultInputChipMessages } from "./InputChipMessages";
  * </m3e-form-field>
  * ```
  *
+ * @example
+ * Use the `avatar` slot for a person chip.
+ *
+ * ```html
+ * <m3e-input-chip-set aria-label="People">
+ *   <m3e-input-chip removable>
+ *     <m3e-avatar slot="avatar" aria-hidden="true">AL</m3e-avatar>
+ *     Alex Lee
+ *   </m3e-input-chip>
+ * </m3e-input-chip-set>
+ * ```
+ *
  * @tag m3e-input-chip
  *
  * @slot - Renders the label of the chip.
@@ -56,11 +68,14 @@ import { defaultInputChipMessages } from "./InputChipMessages";
  * @attr remove-label - The accessible label given to the button used to remove the chip.
  * @attr value - A string representing the value of the chip.
  * @attr variant - The appearance variant of the chip.
+ * @attr appearance - The visual treatment of the chip.
  *
  * @fires remove - Dispatched when the remove button is clicked or DELETE or BACKSPACE key is pressed.
  * @fires click - Dispatched when the element is clicked.
  *
  * @cssprop --m3e-chip-container-shape - Border radius of the chip container.
+ * @cssprop --m3e-chip-avatar-container-shape - Border radius of an expressive chip container with an avatar.
+ * @cssprop --m3e-chip-pressed-container-shape - Border radius of the pressed expressive chip container.
  * @cssprop --m3e-chip-container-shape-family - Corner family applied to all corners of the chip container.
  * @cssprop --m3e-chip-container-shape-family-start-start - Corner family of the block-start, inline-start corner.
  * @cssprop --m3e-chip-container-shape-family-start-end - Corner family of the block-start, inline-end corner.
@@ -111,11 +126,14 @@ export class M3eInputChipElement extends DisabledInteractive(Disabled(Role(M3eCh
   static override styles: CSSResultGroup = [
     M3eChipElement.styles,
     css`
+      :host(:is(:state(--expressive), :--expressive)) {
+        --_chip-padding: ${DesignToken.measurement.space150};
+      }
       .cell {
         display: inline-flex;
         align-items: center;
         outline: none;
-        column-gap: var(--m3e-chip-spacing, ${DesignToken.measurement.space100});
+        column-gap: var(--m3e-chip-spacing, var(--_chip-spacing, ${DesignToken.measurement.space100}));
         min-width: 0;
       }
       .remove {
@@ -173,7 +191,25 @@ export class M3eInputChipElement extends DisabledInteractive(Disabled(Role(M3eCh
       :host(:is(:state(--with-avatar), :--with-avatar)) .wrapper {
         padding-inline-start: var(--m3e-chip-with-avatar-padding-start, ${DesignToken.measurement.space50});
       }
+      :host(:is(:state(--expressive), :--expressive):is(:state(--with-avatar), :--with-avatar)) .base {
+        border-radius: var(
+          --m3e-chip-avatar-container-shape,
+          var(
+            --m3e-chip-container-shape,
+            min(
+              ${DesignToken.shape.corner.full},
+              (var(--m3e-chip-container-height, 32px) + ${DesignToken.density.calc(-3)}) / 2
+            )
+          )
+        );
+      }
+      :host(:is(:state(--expressive), :--expressive):not(:disabled):not([disabled-interactive])) .base {
+        color: var(--m3e-chip-label-text-color, ${DesignToken.color.onSurfaceVariant});
+      }
       @media (forced-colors: active) {
+        :host(:is(:state(--expressive), :--expressive):not(:disabled):not([disabled-interactive])) .base {
+          color: CanvasText;
+        }
         :host(:disabled) ::slotted([slot="avatar"]),
         :host([disabled-interactive]) ::slotted([slot="avatar"]) {
           color: CanvasText;

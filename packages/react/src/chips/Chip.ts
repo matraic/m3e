@@ -2,7 +2,7 @@ import React from "react";
 import { createComponent } from "@lit/react";
 
 import { M3eChipElement } from "@m3e/web/chips";
-export type { ChipVariant, M3eChipElement } from "@m3e/web/chips";
+export type { ChipAppearance, ChipVariant, M3eChipElement } from "@m3e/web/chips";
 
 /**
  * React binding for the `m3e-chip` Web Component from `@m3e/web/chips`.

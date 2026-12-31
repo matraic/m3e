@@ -1,6 +1,6 @@
 # @m3e/web/chips
 
-The `@m3e/web/chips` module provides expressive, accessible chip components for actions, input, filtering, and suggestions, each supporting two appearance variants—`outlined` and `elevated`. Use `outlined` for lightweight, unobtrusive chips such as tags or filters, and `elevated` for chips that require stronger visual affordance, like assist actions or selected states. These variants help convey interaction weight, visual hierarchy, and contextual emphasis across static and interactive use cases.
+The `@m3e/web/chips` module provides accessible chip components for actions, input, filtering, and suggestions. Chips support `outlined` and `elevated` variants and default to an expressive appearance. Set `appearance="baseline"` for the original styling. Material specifies expressive filter and input chips and recommends extra-small buttons instead of assist and suggestion chips. The expressive treatment for the other chip types is an M3E extension.
 
 ```ts
 import "@m3e/web/chips";
@@ -36,6 +36,12 @@ Choose the `outlined` (default) or `elevated` variant.
 
 ```html
 <m3e-chip>Outlined</m3e-chip> <m3e-chip variant="elevated">Elevated</m3e-chip>
+```
+
+Use the baseline appearance for the original chip styling.
+
+```html
+<m3e-chip>Expressive</m3e-chip> <m3e-chip appearance="baseline">Baseline</m3e-chip>
 ```
 
 Use `vertical` to stack chips in a set.
@@ -167,6 +173,17 @@ Use `hide-selection-indicator` to suppress the check mark on selected filter chi
 
 ### 🗂️ Input Chip
 
+Use the `avatar` slot for a person chip.
+
+```html
+<m3e-input-chip-set aria-label="People">
+  <m3e-input-chip removable>
+    <m3e-avatar slot="avatar" aria-hidden="true">AL</m3e-avatar>
+    Alex Lee
+  </m3e-input-chip>
+</m3e-input-chip-set>
+```
+
 Place a text input in the set's `input` slot to let users enter keywords.
 
 ```html
@@ -259,10 +276,11 @@ This section details the attributes, slots, and CSS custom properties available 
 
 #### ⚙️ Attributes
 
-| Attribute | Type                         | Default      | Description             |
-| --------- | ---------------------------- | ------------ | ----------------------- |
-| `value`   | `string`                     |              | The value of the chip.  |
-| `variant` | `"outlined"` \| `"elevated"` | `"outlined"` | The appearance variant. |
+| Attribute    | Type                           | Default        | Description             |
+| ------------ | ------------------------------ | -------------- | ----------------------- |
+| `value`      | `string`                       |                | The value of the chip.  |
+| `variant`    | `"outlined"` \| `"elevated"`   | `"outlined"`   | The appearance variant. |
+| `appearance` | `"baseline"` \| `"expressive"` | `"expressive"` | The visual treatment.   |
 
 #### 🧩 Slots
 
@@ -329,18 +347,19 @@ This section details the attributes, slots, and CSS custom properties available 
 
 #### ⚙️ Attributes
 
-| Attribute              | Type                         | Default      | Description                                   |
-| ---------------------- | ---------------------------- | ------------ | --------------------------------------------- |
-| `disabled`             | `boolean`                    | `false`      | Whether the chip is disabled.                 |
-| `disabled-interactive` | `boolean`                    | `false`      | Whether the chip is disabled and interactive. |
-| `download`             | `string`                     |              | Download attribute for link button.           |
-| `href`                 | `string`                     |              | URL for the link button.                      |
-| `name`                 | `string`                     |              | Name for form submission.                     |
-| `rel`                  | `string`                     |              | Relationship for the link button.             |
-| `target`               | `string`                     |              | Target for the link button.                   |
-| `type`                 | `string`                     |              | Type of the element.                          |
-| `value`                | `string`                     |              | The value of the chip.                        |
-| `variant`              | `"outlined"` \| `"elevated"` | `"outlined"` | The appearance variant.                       |
+| Attribute              | Type                           | Default        | Description                                   |
+| ---------------------- | ------------------------------ | -------------- | --------------------------------------------- |
+| `disabled`             | `boolean`                      | `false`        | Whether the chip is disabled.                 |
+| `disabled-interactive` | `boolean`                      | `false`        | Whether the chip is disabled and interactive. |
+| `download`             | `string`                       |                | Download attribute for link button.           |
+| `href`                 | `string`                       |                | URL for the link button.                      |
+| `name`                 | `string`                       |                | Name for form submission.                     |
+| `rel`                  | `string`                       |                | Relationship for the link button.             |
+| `target`               | `string`                       |                | Target for the link button.                   |
+| `type`                 | `string`                       |                | Type of the element.                          |
+| `value`                | `string`                       |                | The value of the chip.                        |
+| `variant`              | `"outlined"` \| `"elevated"`   | `"outlined"`   | The appearance variant.                       |
+| `appearance`           | `"baseline"` \| `"expressive"` | `"expressive"` | The visual treatment.                         |
 
 #### 🧩 Slots
 
@@ -354,6 +373,7 @@ This section details the attributes, slots, and CSS custom properties available 
 | Property                                         | Description                                                 |
 | ------------------------------------------------ | ----------------------------------------------------------- |
 | `--m3e-chip-container-shape`                     | Border radius of the chip container                         |
+| `--m3e-chip-pressed-container-shape`             | Border radius of the pressed expressive chip container      |
 | `--m3e-chip-container-shape-family`              | Corner family applied to all corners of the chip container  |
 | `--m3e-chip-container-shape-family-start-start`  | Corner family of the block-start, inline-start corner       |
 | `--m3e-chip-container-shape-family-start-end`    | Corner family of the block-start, inline-end corner         |
@@ -393,14 +413,15 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 #### ⚙️ Attributes
 
-| Attribute              | Type                         | Default      | Description                                   |
-| ---------------------- | ---------------------------- | ------------ | --------------------------------------------- |
-| `disabled`             | `boolean`                    | `false`      | Whether the chip is disabled.                 |
-| `disabled-interactive` | `boolean`                    | `false`      | Whether the chip is disabled and interactive. |
-| `removable`            | `boolean`                    | `false`      | Whether the chip is removable.                |
-| `remove-label`         | `string`                     | `"Remove"`   | Accessible label for the remove button.       |
-| `value`                | `string`                     |              | The value of the chip.                        |
-| `variant`              | `"outlined"` \| `"elevated"` | `"outlined"` | The appearance variant.                       |
+| Attribute              | Type                           | Default        | Description                                   |
+| ---------------------- | ------------------------------ | -------------- | --------------------------------------------- |
+| `disabled`             | `boolean`                      | `false`        | Whether the chip is disabled.                 |
+| `disabled-interactive` | `boolean`                      | `false`        | Whether the chip is disabled and interactive. |
+| `removable`            | `boolean`                      | `false`        | Whether the chip is removable.                |
+| `remove-label`         | `string`                       | `"Remove"`     | Accessible label for the remove button.       |
+| `value`                | `string`                       |                | The value of the chip.                        |
+| `variant`              | `"outlined"` \| `"elevated"`   | `"outlined"`   | The appearance variant.                       |
+| `appearance`           | `"baseline"` \| `"expressive"` | `"expressive"` | The visual treatment.                         |
 
 #### 🧩 Slots
 
@@ -422,6 +443,8 @@ This section details the attributes, events, slots, and CSS custom properties av
 | Property                                         | Description                                                        |
 | ------------------------------------------------ | ------------------------------------------------------------------ |
 | `--m3e-chip-container-shape`                     | Border radius of the chip container                                |
+| `--m3e-chip-avatar-container-shape`              | Border radius of an expressive chip container with an avatar       |
+| `--m3e-chip-pressed-container-shape`             | Border radius of the pressed expressive chip container             |
 | `--m3e-chip-container-shape-family`              | Corner family applied to all corners of the chip container         |
 | `--m3e-chip-container-shape-family-start-start`  | Corner family of the block-start, inline-start corner              |
 | `--m3e-chip-container-shape-family-start-end`    | Corner family of the block-start, inline-end corner                |
@@ -502,13 +525,14 @@ This section details the attributes, events, slots, and CSS custom properties av
 
 #### ⚙️ Attributes
 
-| Attribute              | Type                         | Default      | Description                                   |
-| ---------------------- | ---------------------------- | ------------ | --------------------------------------------- |
-| `disabled`             | `boolean`                    | `false`      | Whether the chip is disabled.                 |
-| `disabled-interactive` | `boolean`                    | `false`      | Whether the chip is disabled and interactive. |
-| `selected`             | `boolean`                    | `false`      | Whether the chip is selected.                 |
-| `value`                | `string`                     |              | The value of the chip.                        |
-| `variant`              | `"outlined"` \| `"elevated"` | `"outlined"` | The appearance variant.                       |
+| Attribute              | Type                           | Default        | Description                                   |
+| ---------------------- | ------------------------------ | -------------- | --------------------------------------------- |
+| `disabled`             | `boolean`                      | `false`        | Whether the chip is disabled.                 |
+| `disabled-interactive` | `boolean`                      | `false`        | Whether the chip is disabled and interactive. |
+| `selected`             | `boolean`                      | `false`        | Whether the chip is selected.                 |
+| `value`                | `string`                       |                | The value of the chip.                        |
+| `variant`              | `"outlined"` \| `"elevated"`   | `"outlined"`   | The appearance variant.                       |
+| `appearance`           | `"baseline"` \| `"expressive"` | `"expressive"` | The visual treatment.                         |
 
 #### 🧩 Slots
 
@@ -531,6 +555,8 @@ This section details the attributes, events, slots, and CSS custom properties av
 | Property                                         | Description                                                 |
 | ------------------------------------------------ | ----------------------------------------------------------- |
 | `--m3e-chip-container-shape`                     | Border radius of the chip container                         |
+| `--m3e-chip-selected-container-shape`            | Border radius of the selected expressive chip container     |
+| `--m3e-chip-pressed-container-shape`             | Border radius of the pressed expressive chip container      |
 | `--m3e-chip-container-shape-family`              | Corner family applied to all corners of the chip container  |
 | `--m3e-chip-container-shape-family-start-start`  | Corner family of the block-start, inline-start corner       |
 | `--m3e-chip-container-shape-family-start-end`    | Corner family of the block-start, inline-end corner         |
@@ -619,18 +645,19 @@ This section details the attributes, slots, and CSS custom properties available 
 
 #### ⚙️ Attributes
 
-| Attribute              | Type                         | Default      | Description                                   |
-| ---------------------- | ---------------------------- | ------------ | --------------------------------------------- |
-| `disabled`             | `boolean`                    | `false`      | Whether the chip is disabled.                 |
-| `disabled-interactive` | `boolean`                    | `false`      | Whether the chip is disabled and interactive. |
-| `download`             | `string`                     |              | Download attribute for link button.           |
-| `href`                 | `string`                     |              | URL for the link button.                      |
-| `name`                 | `string`                     |              | Name for form submission.                     |
-| `rel`                  | `string`                     |              | Relationship for the link button.             |
-| `target`               | `string`                     |              | Target for the link button.                   |
-| `type`                 | `string`                     |              | Type of the element.                          |
-| `value`                | `string`                     |              | The value of the chip.                        |
-| `variant`              | `"outlined"` \| `"elevated"` | `"outlined"` | The appearance variant.                       |
+| Attribute              | Type                           | Default        | Description                                   |
+| ---------------------- | ------------------------------ | -------------- | --------------------------------------------- |
+| `disabled`             | `boolean`                      | `false`        | Whether the chip is disabled.                 |
+| `disabled-interactive` | `boolean`                      | `false`        | Whether the chip is disabled and interactive. |
+| `download`             | `string`                       |                | Download attribute for link button.           |
+| `href`                 | `string`                       |                | URL for the link button.                      |
+| `name`                 | `string`                       |                | Name for form submission.                     |
+| `rel`                  | `string`                       |                | Relationship for the link button.             |
+| `target`               | `string`                       |                | Target for the link button.                   |
+| `type`                 | `string`                       |                | Type of the element.                          |
+| `value`                | `string`                       |                | The value of the chip.                        |
+| `variant`              | `"outlined"` \| `"elevated"`   | `"outlined"`   | The appearance variant.                       |
+| `appearance`           | `"baseline"` \| `"expressive"` | `"expressive"` | The visual treatment.                         |
 
 #### 🧩 Slots
 
@@ -644,6 +671,7 @@ This section details the attributes, slots, and CSS custom properties available 
 | Property                                         | Description                                                 |
 | ------------------------------------------------ | ----------------------------------------------------------- |
 | `--m3e-chip-container-shape`                     | Border radius of the chip container                         |
+| `--m3e-chip-pressed-container-shape`             | Border radius of the pressed expressive chip container      |
 | `--m3e-chip-container-shape-family`              | Corner family applied to all corners of the chip container  |
 | `--m3e-chip-container-shape-family-start-start`  | Corner family of the block-start, inline-start corner       |
 | `--m3e-chip-container-shape-family-start-end`    | Corner family of the block-start, inline-end corner         |

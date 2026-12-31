@@ -10,11 +10,13 @@ import {
   hasAssignedNodes,
   isDisabledInteractiveMixin,
   isDisabledMixin,
+  isInteractionDisabled,
   isLinkButtonMixin,
   M3eElevationElement,
   M3eFocusRingElement,
   M3eRippleElement,
   M3eStateLayerElement,
+  PressedController,
   renderPseudoLink,
   setCustomEnumState,
   setCustomState,
@@ -22,6 +24,7 @@ import {
   SuppressInitialAnimation,
 } from "@m3e/web/core";
 
+import { ChipAppearance, isChipAppearance } from "./ChipAppearance";
 import { ChipVariant, isChipVariant } from "./ChipVariant";
 
 /**
@@ -53,6 +56,14 @@ import { ChipVariant, isChipVariant } from "./ChipVariant";
  * ```
  *
  * @example
+ * Use the baseline appearance for the original chip styling.
+ *
+ * ```html
+ * <m3e-chip>Expressive</m3e-chip>
+ * <m3e-chip appearance="baseline">Baseline</m3e-chip>
+ * ```
+ *
+ * @example
  * Place an icon before the Finance chip's text with the `icon` slot.
  *
  * ```html
@@ -70,6 +81,7 @@ import { ChipVariant, isChipVariant } from "./ChipVariant";
  *
  * @attr value - A string representing the value of the chip.
  * @attr variant - The appearance variant of the chip.
+ * @attr appearance - The visual treatment of the chip.
  *
  * @cssprop --m3e-chip-container-shape - Border radius of the chip container.
  * @cssprop --m3e-chip-container-shape-family - Corner family applied to all corners of the chip container.
@@ -109,9 +121,26 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
     :host([hidden]) {
       display: none;
     }
+    :host(:is(:state(--expressive), :--expressive)) {
+      --_chip-container-shape: ${DesignToken.shape.corner.medium};
+      --_chip-spacing: ${DesignToken.measurement.space50};
+      --_chip-with-trailing-icon-padding: ${DesignToken.measurement.space50};
+      --_chip-icon-color: ${DesignToken.color.onSurfaceVariant};
+    }
+    :host(
+        :is(:state(--expressive), :--expressive):is(:state(--pressed), :--pressed):not(:disabled):not(
+            [disabled-interactive]
+          )
+      )
+      .base {
+      border-radius: var(
+        --m3e-chip-pressed-container-shape,
+        var(--m3e-chip-container-shape, ${DesignToken.shape.corner.small})
+      );
+    }
     :host(:not(:is(:state(--no-animate), :--no-animate))) .base {
       transition: ${unsafeCSS(
-        `background-color ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard}`,
+        `background-color ${DesignToken.motion.duration.short4} ${DesignToken.motion.easing.standard}, border-radius ${DesignToken.motion.spring.fastEffects}`,
       )};
     }
     .base {
@@ -122,7 +151,7 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
       justify-content: center;
       position: relative;
       width: 100%;
-      border-radius: var(--m3e-chip-container-shape, ${DesignToken.shape.corner.small});
+      border-radius: var(--m3e-chip-container-shape, var(--_chip-container-shape, ${DesignToken.shape.corner.small}));
       corner-start-start-shape: var(
         --m3e-chip-container-shape-family-start-start,
         var(--m3e-chip-container-shape-family, ${DesignToken.shape.family.startStart})
@@ -169,7 +198,7 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
       overflow: hidden;
       display: inline-flex;
       align-items: center;
-      column-gap: var(--m3e-chip-spacing, ${DesignToken.measurement.space100});
+      column-gap: var(--m3e-chip-spacing, var(--_chip-spacing, ${DesignToken.measurement.space100}));
     }
     .label {
       flex: 1 1 auto;
@@ -218,13 +247,16 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
       padding-inline-start: var(--m3e-chip-with-icon-padding-start, ${DesignToken.measurement.space100});
     }
     :host(:not(:is(:state(--with-icon), :--with-icon))) .wrapper {
-      padding-inline-start: var(--m3e-chip-padding-start, ${DesignToken.measurement.space200});
+      padding-inline-start: var(--m3e-chip-padding-start, var(--_chip-padding, ${DesignToken.measurement.space200}));
     }
     :host(:is(:state(--with-trailing-icon), :--with-trailing-icon)) .wrapper {
-      padding-inline-end: var(--m3e-chip-with-icon-padding-end, ${DesignToken.measurement.space100});
+      padding-inline-end: var(
+        --m3e-chip-with-icon-padding-end,
+        var(--_chip-with-trailing-icon-padding, ${DesignToken.measurement.space100})
+      );
     }
     :host(:not(:is(:state(--with-trailing-icon), :--with-trailing-icon))) .wrapper {
-      padding-inline-end: var(--m3e-chip-padding-end, ${DesignToken.measurement.space200});
+      padding-inline-end: var(--m3e-chip-padding-end, var(--_chip-padding, ${DesignToken.measurement.space200}));
     }
     ::slotted([slot="icon"]),
     ::slotted([slot="trailing-icon"]) {
@@ -237,7 +269,7 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
     }
     :host(:not(:disabled):not([disabled-interactive]):not([selected])) ::slotted([slot="icon"]),
     :host(:not(:disabled):not([disabled-interactive]):not([selected])) ::slotted([slot="trailing-icon"]) {
-      color: var(--m3e-chip-icon-color, ${DesignToken.color.primary});
+      color: var(--m3e-chip-icon-color, var(--_chip-icon-color, ${DesignToken.color.primary}));
     }
     :host(:disabled) .base,
     :host([disabled-interactive]) .base {
@@ -319,6 +351,18 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
         this.#valueReady.resolve();
       },
     });
+    if (this.localName !== "m3e-chip") {
+      new PressedController(this, {
+        isPressedKey: (key) => this.localName !== "m3e-input-chip" && (key === " " || key === "Enter"),
+        minPressedDuration: 225,
+        callback: (pressed) =>
+          setCustomState(
+            this,
+            "--pressed",
+            pressed && !(isDisabledMixin(this) && this.disabled) && !isInteractionDisabled(this),
+          ),
+      });
+    }
   }
 
   /**
@@ -326,6 +370,12 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
    * @default "outlined"
    */
   @property({ reflect: true, useDefault: true }) variant: ChipVariant = "outlined";
+
+  /**
+   * The visual treatment of the chip.
+   * @default "expressive"
+   */
+  @property({ reflect: true, useDefault: true }) appearance: ChipAppearance = "expressive";
 
   /** A string representing the value of the chip. */
   @property() get value() {
@@ -349,6 +399,13 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
   override connectedCallback(): void {
     super.connectedCallback();
     this.#applyVariant();
+    this.#applyAppearance();
+  }
+
+  /** @inheritdoc */
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    setCustomState(this, "--pressed", false);
   }
 
   /** @inheritdoc */
@@ -377,6 +434,9 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
     if (_changedProperties.has("variant")) {
       this.#applyVariant();
     }
+    if (_changedProperties.has("appearance")) {
+      this.#applyAppearance();
+    }
   }
 
   /** @inheritdoc */
@@ -401,6 +461,14 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
       this.variant = "outlined";
     }
     setCustomEnumState(this, this.variant, "elevated", "outlined");
+  }
+
+  /** @private */
+  #applyAppearance(): void {
+    if (!isChipAppearance(this.appearance)) {
+      this.appearance = "expressive";
+    }
+    setCustomEnumState(this, this.appearance, "baseline", "expressive");
   }
 
   /** @private */

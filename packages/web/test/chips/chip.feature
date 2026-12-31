@@ -52,3 +52,42 @@ Feature: Chips and chip sets
     And the base chip set has two chips and vertical orientation
     When the application appends a base chip labeled "Motion"
     Then the base chip set contains three chips
+
+  Scenario: Chip appearances can be changed and invalid values fall back to expressive
+    Given each chip type with an icon and distinct theme colors
+    When the base chips render
+    Then every chip uses expressive shape, spacing, and icon color
+    When the application changes every chip to the baseline appearance
+    Then every chip uses baseline shape, spacing, and icon color
+    When the application assigns an invalid chip appearance
+    Then every chip falls back to the expressive appearance
+
+  Scenario: Expressive shapes respond to selection, avatars, and custom shapes
+    Given expressive filter and input chips
+    When the base chips render
+    Then the filter and input chips have unselected expressive shapes
+    When the filter chip is selected and an avatar is added to the input chip
+    Then the filter and input chips have fully rounded shapes
+    When the application customizes their container shape
+    Then both chips use the custom shape
+    When the application customizes their selected, avatar, and pressed shapes
+    Then state-specific shapes override the container shape
+    When the application switches them to baseline
+    Then both chips retain the custom shape
+
+  Scenario: Filter selection and press morph smoothly
+    Given an expressive filter chip with a linear shape transition
+    When the base chips render
+    Then selecting, deselecting, and pressing the filter chip morphs its shape
+
+  Scenario: Interactive expressive chips respond to pointer and keyboard presses
+    Given expressive and baseline interactive chips
+    When the base chips render
+    Then pointer and keyboard presses change only enabled expressive chip shapes
+
+  Scenario: Leading icons and avatars use independent padding
+    Given filter chips with and without icons and an input chip with an avatar and an icon
+    When the base chips render
+    Then leading icons and selection indicators use icon padding and avatars use avatar padding
+    When the application customizes chip spacing and padding
+    Then custom spacing and padding preserve label alignment and avatar precedence

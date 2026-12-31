@@ -1,5 +1,6 @@
 export * from "./AssistChipElement";
 export * from "./ChipElement";
+export * from "./ChipAppearance";
 export * from "./ChipSetElement";
 export * from "./ChipVariant";
 export * from "./FilterChipElement";

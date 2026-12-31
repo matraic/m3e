@@ -81,6 +81,25 @@
           >
         </m3e-card>
 
+        <m3e-heading variant="title" size="medium" level="4">Appearance</m3e-heading>
+        <p>
+          Chips use the expressive appearance by default. Set <code>appearance="baseline"</code> for the original
+          styling. Material specifies expressive filter and input chips and recommends extra-small buttons for new
+          assist and suggestion actions. The expressive treatment for other chip types is an M3E extension.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-chip>Expressive</m3e-chip>
+            <m3e-chip appearance="baseline">Baseline</m3e-chip>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-chip&gt;Expressive&lt;/m3e-chip&gt;
+&lt;m3e-chip appearance=&quot;baseline&quot;&gt;Baseline&lt;/m3e-chip&gt;</pre
+          >
+        </m3e-card>
+
         <m3e-heading variant="title" size="medium" level="4">Orientation</m3e-heading>
         <p>Chips can be stacked vertically using the <code>vertical</code> attribute of a <code>m3e-chip-set</code>.</p>
         <m3e-card variant="outlined" class="showcase">
@@ -126,6 +145,11 @@
         </m3e-card>
 
         <m3e-heading variant="headline" size="small" level="3">Assist chips</m3e-heading>
+        <m3e-callout>
+          <span slot="label">Material guidance</span>
+          Material no longer recommends assist chips for new designs. Use an extra-small
+          <a href="button.html">button</a> with a square shape and an outlined or elevated variant instead.
+        </m3e-callout>
         <p>
           Use the <code>m3e-assist-chip</code> to perform a smart or automated action that can span multiple
           applications.
@@ -408,9 +432,9 @@
           The <code>m3e-input-chip-set</code> component enables users to input, display, and manage a collection of
           discrete values as input chips. Designed for expressive, accessible forms, it supports keyboard navigation,
           validation, and seamless integration with <code>m3e-form-field</code>. See
-          <a href="../components/form-field.html">Form Field</a> for more information.
-          For a ready-made field that combines <code>m3e-input-chip-set</code> with suggestions, see
-          <a href="combobox.html">Combobox</a> with <code>multi</code>.
+          <a href="../components/form-field.html">Form Field</a> for more information. For a ready-made field that
+          combines <code>m3e-input-chip-set</code> with suggestions, see <a href="combobox.html">Combobox</a> with
+          <code>multi</code>.
         </p>
         <p>
           Use the <code>input</code> slot of the <code>m3e-input-chip-set</code> to designate the input element
@@ -484,6 +508,29 @@
     &lt;input id=&quot;keywords&quot; slot=&quot;input&quot; placeholder=&quot;New keyword...&quot; /&gt;
   &lt;/m3e-input-chip-set&gt;
 &lt;/m3e-form-field&gt;</pre
+          >
+        </m3e-card>
+
+        <m3e-heading variant="title" size="medium" level="4">People chips</m3e-heading>
+        <p>Use the <code>avatar</code> slot to represent a person. Expressive people chips are fully rounded.</p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-input-chip-set aria-label="People">
+              <m3e-input-chip removable>
+                <m3e-avatar slot="avatar" aria-hidden="true">AL</m3e-avatar>
+                Alex Lee
+              </m3e-input-chip>
+            </m3e-input-chip-set>
+          </div>
+        </m3e-card>
+        <m3e-card variant="outlined" class="example">
+          <pre slot="content">
+&lt;m3e-input-chip-set aria-label=&quot;People&quot;&gt;
+  &lt;m3e-input-chip removable&gt;
+    &lt;m3e-avatar slot=&quot;avatar&quot; aria-hidden=&quot;true&quot;&gt;AL&lt;/m3e-avatar&gt;
+    Alex Lee
+  &lt;/m3e-input-chip&gt;
+&lt;/m3e-input-chip-set&gt;</pre
           >
         </m3e-card>
 
@@ -576,6 +623,11 @@
         </p>
 
         <m3e-heading variant="headline" size="small" level="3">Suggestion chips</m3e-heading>
+        <m3e-callout>
+          <span slot="label">Material guidance</span>
+          Material no longer recommends suggestion chips for new designs. Use an extra-small
+          <a href="button.html">button</a> with a square shape and an outlined or elevated variant instead.
+        </m3e-callout>
         <p>
           Use the <code>m3e-suggestion-chip</code> component to offer users contextually relevant actions or responses.
           This component is visually and functionally equivalent to <code>m3e-assist-chip</code>, differing only in

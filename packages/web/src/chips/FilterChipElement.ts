@@ -88,6 +88,7 @@ import { M3eChipElement } from "./ChipElement";
  * @attr selected - Whether the element is selected.
  * @attr value - A string representing the value of the chip.
  * @attr variant - The appearance variant of the chip.
+ * @attr appearance - The visual treatment of the chip.
  *
  * @fires beforeinput - Dispatched before the selected state changes.
  * @fires input - Dispatched when the selected state changes.
@@ -95,6 +96,8 @@ import { M3eChipElement } from "./ChipElement";
  * @fires click - Dispatched when the element is clicked.
  *
  * @cssprop --m3e-chip-container-shape - Border radius of the chip container.
+ * @cssprop --m3e-chip-selected-container-shape - Border radius of the selected expressive chip container.
+ * @cssprop --m3e-chip-pressed-container-shape - Border radius of the pressed expressive chip container.
  * @cssprop --m3e-chip-container-shape-family - Corner family applied to all corners of the chip container.
  * @cssprop --m3e-chip-container-shape-family-start-start - Corner family of the block-start, inline-start corner.
  * @cssprop --m3e-chip-container-shape-family-start-end - Corner family of the block-start, inline-end corner.
@@ -157,6 +160,18 @@ export class M3eFilterChipElement extends Selected(
       :host([selected]:not(:is(:state(--hide-selection), :--hide-selection))) .wrapper {
         padding-inline-start: var(--m3e-chip-with-icon-padding-start, ${DesignToken.measurement.space100});
       }
+      :host(:is(:state(--expressive), :--expressive)[selected]) .base {
+        border-radius: var(
+          --m3e-chip-selected-container-shape,
+          var(
+            --m3e-chip-container-shape,
+            min(
+              ${DesignToken.shape.corner.full},
+              (var(--m3e-chip-container-height, 32px) + ${DesignToken.density.calc(-3)}) / 2
+            )
+          )
+        );
+      }
       .icon {
         display: flex;
         align-items: center;
@@ -192,7 +207,9 @@ export class M3eFilterChipElement extends Selected(
         transition: margin-inline-start ${DesignToken.motion.spring.fastEffects};
       }
       :host(:not(:is(:state(--with-icon), :--with-icon))) .icon {
-        margin-inline-start: calc(0px - var(--m3e-chip-with-icon-padding-start, ${DesignToken.measurement.space100}));
+        margin-inline-start: calc(
+          0px - var(--m3e-chip-spacing, var(--_chip-spacing, ${DesignToken.measurement.space100}))
+        );
       }
       :host([selected]) .icon {
         margin-inline-start: 0;
@@ -213,7 +230,7 @@ export class M3eFilterChipElement extends Selected(
         );
       }
       :host(:not(:disabled):not([disabled-interactive]):not([selected])) ::slotted([slot="icon"]) {
-        color: var(--m3e-chip-unselected-leading-icon-color, ${DesignToken.color.primary});
+        color: var(--m3e-chip-unselected-leading-icon-color, var(--_chip-icon-color, ${DesignToken.color.primary}));
       }
       :host(:not(:disabled):not([disabled-interactive]):not([selected])) ::slotted([slot="trailing-icon"]) {
         color: var(--m3e-chip-unselected-trailing-icon-color, ${DesignToken.color.onSurfaceVariant});
@@ -245,7 +262,7 @@ export class M3eFilterChipElement extends Selected(
       :host(:not(:disabled):not([disabled-interactive])[selected]) ::slotted([slot="icon"]) {
         color: var(--m3e-chip-selected-leading-icon-color, ${DesignToken.color.onSecondaryContainer});
       }
-      :host(:not(:disabled):not([disabled-interactive]):not([selected])) ::slotted([slot="trailing-icon"]) {
+      :host(:not(:disabled):not([disabled-interactive])[selected]) ::slotted([slot="trailing-icon"]) {
         color: var(--m3e-chip-selected-trailing-icon-color, ${DesignToken.color.onSecondaryContainer});
       }
       @media (prefers-reduced-motion) {

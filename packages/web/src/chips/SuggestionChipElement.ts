@@ -74,10 +74,12 @@ import { M3eChipElement } from "./ChipElement";
  * @attr type - The type of the element.
  * @attr value - A string representing the value of the chip.
  * @attr variant - The appearance variant of the chip.
+ * @attr appearance - The visual treatment of the chip.
  *
  * @fires click - Dispatched when the element is clicked.
  *
  * @cssprop --m3e-chip-container-shape - Border radius of the chip container.
+ * @cssprop --m3e-chip-pressed-container-shape - Border radius of the pressed expressive chip container.
  * @cssprop --m3e-chip-container-shape-family - Corner family applied to all corners of the chip container.
  * @cssprop --m3e-chip-container-shape-family-start-start - Corner family of the block-start, inline-start corner.
  * @cssprop --m3e-chip-container-shape-family-start-end - Corner family of the block-start, inline-end corner.
