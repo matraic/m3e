@@ -34,6 +34,7 @@ export async function assertReadOnlyForcedError(field: Locator, control: Locator
 
 export class FormFieldHarness {
   html = "";
+  rootFontSize = "";
   floatingFontSize = "";
   notchWidth = 0;
   nativeValidationMessage = "";
@@ -73,7 +74,9 @@ export class FormFieldHarness {
 
   async render() {
     await this.page.emulateMedia({ reducedMotion: "reduce" });
-    await this.renderFixture(`${this.html}<div id="field-destination"></div><div id="removed-controls"></div>
+    const rootStyle = this.rootFontSize ? `<style>html { font-size: ${this.rootFontSize}; }</style>` : "";
+    await this
+      .renderFixture(`${rootStyle}${this.html}<div id="field-destination"></div><div id="removed-controls"></div>
       <button id="after-field">After</button>`);
   }
 

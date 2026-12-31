@@ -160,6 +160,18 @@ Feature: Form field
         | outlined |
         | filled   |
 
+    Scenario Outline: A larger root font size grows the field without label overlap
+      Given an "<variant>" form field with the <appearance> appearance and a larger root font size
+      When the form field renders
+      Then the field grows with the text and the label does not overlap the value
+
+      Examples:
+        | variant  | appearance |
+        | outlined | expressive |
+        | outlined | baseline   |
+        | filled   | expressive |
+        | filled   | baseline   |
+
     Scenario Outline: Disabled supporting text follows disabled colors in both appearances
       Given an "<variant>" form field with a label and hint
       When the form field renders

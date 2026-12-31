@@ -94,8 +94,8 @@ export const FormFieldExpressiveStyle = css`
   }
   :host(:is(:state(--expressive), :--expressive):is(:state(--outlined), :--outlined)) .content {
     min-height: var(--m3e-form-field-icon-size, 24px);
-    padding-top: calc(24px + ${DesignToken.density.calc(-3)});
-    margin-bottom: var(--_form-field-textarea-content-margin-bottom, 8px);
+    padding-top: calc(1.5rem + ${DesignToken.density.calc(-3)});
+    margin-bottom: var(--_form-field-textarea-content-margin-bottom, 0.5rem);
     --_form-field-textarea-block-space: 0px;
   }
   :host(:is(:state(--expressive), :--expressive):is(:state(--outlined), :--outlined)) ::slotted(m3e-input-chip-set) {
@@ -114,7 +114,7 @@ export const FormFieldExpressiveStyle = css`
   }
   :host(:is(:state(--expressive), :--expressive):is(:state(--outlined), :--outlined)) .label {
     margin-top: 0;
-    top: max(0px, calc(8px + ${DesignToken.density.calc(-3)}));
+    top: max(0px, calc(0.5rem + ${DesignToken.density.calc(-3)}));
   }
   :host(
       :is(:state(--expressive), :--expressive):is(:state(--outlined), :--outlined):is(
@@ -124,15 +124,15 @@ export const FormFieldExpressiveStyle = css`
     )
     .label {
     top: 0;
-    line-height: calc(56px + ${DesignToken.density.calc(-3)});
+    line-height: calc(3.5rem + ${DesignToken.density.calc(-3)});
   }
   :host(:is(:state(--expressive), :--expressive):not(:is(:state(--with-label), :--with-label))) .content {
-    padding-block: calc(16px + ${DesignToken.density.calcHalf(-3)});
+    padding-block: calc(1rem + ${DesignToken.density.calcHalf(-3)});
     padding-block-end: var(
       --_form-field-textarea-content-padding-bottom,
-      calc(16px + ${DesignToken.density.calcHalf(-3)})
+      calc(1rem + ${DesignToken.density.calcHalf(-3)})
     );
-    --_form-field-textarea-label-hidden-block-space: calc(16px + ${DesignToken.density.calcHalf(-3)});
+    --_form-field-textarea-label-hidden-block-space: calc(1rem + ${DesignToken.density.calcHalf(-3)});
     margin-bottom: 0;
   }
   :host(:is(:state(--expressive), :--expressive):not(:is(:state(--with-label), :--with-label))) .base {
@@ -144,7 +144,7 @@ export const FormFieldExpressiveStyle = css`
     line-height: var(--m3e-form-field-subscript-line-height, ${DesignToken.typescale.standard.label.small.lineHeight});
     letter-spacing: var(--m3e-form-field-subscript-tracking, ${DesignToken.typescale.standard.label.small.tracking});
     min-height: var(--m3e-form-field-subscript-line-height, ${DesignToken.typescale.standard.label.small.lineHeight});
-    margin-top: 2px;
+    margin-top: 0.125rem;
   }
   :host(
       :is(:state(--expressive), :--expressive):is(:state(--hide-subscript-auto), :--hide-subscript-auto):not(
@@ -152,7 +152,7 @@ export const FormFieldExpressiveStyle = css`
         )
     )
     .subscript {
-    margin-top: 2px;
+    margin-top: 0.125rem;
   }
   :host(
       :is(:state(--expressive), :--expressive):not(:is(:state(--disabled), :--disabled)):not(

@@ -319,7 +319,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       display: flex;
       align-items: center;
       position: relative;
-      min-height: calc(56px + ${DesignToken.density.calc(-3)});
+      min-height: calc(3.5rem + ${DesignToken.density.calc(-3)});
       --_form-field-label-font-size: var(
         --m3e-form-field-label-font-size,
         ${DesignToken.typescale.standard.body.small.fontSize}
@@ -340,8 +340,8 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     :host(:is(:state(--outlined), :--outlined):is(:state(--with-textarea), :--with-textarea)) .content {
       /* Keep first-line actions inset even when the textarea line height is reduced. */
       --_form-field-textarea-block-space: max(
-        calc(16px + ${DesignToken.density.calcHalf(-3)}),
-        calc(28px + ${DesignToken.density.calcHalf(-3)} - 0.5lh)
+        calc(1rem + ${DesignToken.density.calcHalf(-3)}),
+        calc(1.75rem + ${DesignToken.density.calcHalf(-3)} - 0.5lh)
       );
     }
     .prefix,
@@ -431,7 +431,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     .subscript {
       display: inline-flex;
       width: 100%;
-      margin-top: 4px;
+      margin-top: 0.25rem;
       font-size: var(--m3e-form-field-subscript-font-size, ${DesignToken.typescale.standard.body.small.fontSize});
       font-weight: var(--m3e-form-field-subscript-font-weight, ${DesignToken.typescale.standard.body.small.fontWeight});
       line-height: var(--m3e-form-field-subscript-line-height, ${DesignToken.typescale.standard.body.small.lineHeight});
@@ -449,8 +449,8 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     :host(:is(:state(--hide-subscript-auto), :--hide-subscript-auto):not(:is(:state(--invalid), :--invalid)))
       .subscript {
       opacity: 0;
-      margin-top: 4px;
-      transform: translateY(-4px);
+      margin-top: 0.25rem;
+      transform: translateY(-0.25rem);
       transition: ${unsafeCSS(
         `opacity ${DesignToken.motion.duration.short4}, 
         transform ${DesignToken.motion.duration.short4}`,
@@ -487,7 +487,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       min-width: 0;
     }
     :host(:is(:state(--outlined), :--outlined)) ::slotted(m3e-input-chip-set) {
-      margin-block: calc(calc(56px + ${DesignToken.density.calc(-3)}) / 4);
+      margin-block: calc(calc(3.5rem + ${DesignToken.density.calc(-3)}) / 4);
     }
     :host(:is(:state(--float-label-auto), :--float-label-auto):not(:is(:state(--float-label), :--float-label))) .label {
       font-size: inherit;
@@ -624,7 +624,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       width: calc(100% - 32px);
     }
     :host(:is(:state(--outlined), :--outlined)) .content {
-      min-height: calc(56px + ${DesignToken.density.calc(-3)});
+      min-height: calc(3.5rem + ${DesignToken.density.calc(-3)});
       --_form-field-label-font-size: var(
         --m3e-form-field-label-font-size,
         ${DesignToken.typescale.standard.body.small.fontSize}
@@ -637,7 +637,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       )
       .label {
       margin-top: unset;
-      line-height: calc(56px + ${DesignToken.density.calc(-3)});
+      line-height: calc(3.5rem + ${DesignToken.density.calc(-3)});
       --_form-field-label-font-size: var(
         --m3e-form-field-label-font-size,
         ${DesignToken.typescale.standard.body.small.fontSize}
@@ -687,11 +687,11 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       width: calc(100% - 32px);
     }
     :host(:is(:state(--filled), :--filled)) .content {
-      padding-top: calc(24px + ${DesignToken.density.calc(-3)});
-      margin-bottom: var(--_form-field-textarea-content-margin-bottom, 8px);
+      padding-top: calc(1.5rem + ${DesignToken.density.calc(-3)});
+      margin-bottom: var(--_form-field-textarea-content-margin-bottom, 0.5rem);
     }
     :host(:is(:state(--filled), :--filled)) .label {
-      top: max(0px, calc(8px + ${DesignToken.density.calc(-3)}));
+      top: max(0px, calc(0.5rem + ${DesignToken.density.calc(-3)}));
     }
     :host(
         :is(:state(--filled), :--filled):is(:state(--float-label-auto), :--float-label-auto):not(
@@ -700,7 +700,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       )
       .label {
       top: 0px;
-      line-height: calc(56px + ${DesignToken.density.calc(-3)} - 1px);
+      line-height: calc(3.5rem + ${DesignToken.density.calc(-3)} - 1px);
       --_form-field-label-font-size: var(
         --m3e-form-field-label-font-size,
         ${DesignToken.typescale.standard.body.small.fontSize}

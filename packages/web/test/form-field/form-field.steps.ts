@@ -668,6 +668,38 @@ When("the application customizes the composed field error container color", asyn
     .evaluate((field) => field.style.setProperty("--m3e-form-field-invalid-container-color", "rgb(12, 34, 56)"));
 });
 
+Given(
+  "an {string} form field with the {word} appearance and a larger root font size",
+  ({ formField }, variant: string, appearance: string) => {
+    formField.rootFontSize = "32px";
+    formField.html = `<m3e-form-field variant="${variant}" appearance="${appearance}">
+      <label slot="label">Name</label>
+      <m3e-select><m3e-option selected>One</m3e-option></m3e-select>
+    </m3e-form-field>`;
+  },
+);
+Then("the field grows with the text and the label does not overlap the value", async ({ formField }) => {
+  await expect
+    .poll(() =>
+      formField.field.evaluate((field) => {
+        const root = field.shadowRoot;
+        const base = root?.querySelector(".base");
+        const label = root?.querySelector(".label");
+        const select = field.querySelector("m3e-select");
+        const value = select?.shadowRoot?.querySelector(".value-label");
+        if (!base || !label || !value) throw new Error("Form field layout is missing.");
+        const baseRect = base.getBoundingClientRect();
+        const labelRect = label.getBoundingClientRect();
+        const valueRect = value.getBoundingClientRect();
+        return {
+          grown: Math.round(baseRect.height) > 56,
+          separated: labelRect.bottom <= valueRect.top + 0.5,
+        };
+      }),
+    )
+    .toEqual({ grown: true, separated: true });
+});
+
 Given("a themed {string} select field with an error", ({ formField }, variant: string) => {
   formField.html = `<m3e-theme scheme="light"></m3e-theme>
     <m3e-form-field variant="${variant}" error>
