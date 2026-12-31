@@ -145,6 +145,45 @@ Given("a dismissible snackbar with no timeout", ({ snackbar }) => {
   snackbar.html = '<m3e-snackbar open duration="0" dismissible>File deleted</m3e-snackbar>';
 });
 
+Given("an open actionable dismissible snackbar with a long message", ({ snackbar }) => {
+  snackbar.html =
+    '<m3e-snackbar open duration="0" action="Undo" dismissible>Some text that is long enough to wrap onto two lines in a narrow snackbar.</m3e-snackbar>';
+});
+Given("an open dismissible snackbar with a long message and a long action", ({ snackbar }) => {
+  snackbar.html =
+    '<m3e-snackbar open duration="0" action="View all notifications" dismissible>Some text that is long enough to wrap onto two lines in a narrow snackbar.</m3e-snackbar>';
+});
+Given("the viewport is {int} by {int}", ({ snackbar }, width: number, height: number) =>
+  snackbar.resize(width, height),
+);
+Then(
+  "the snackbar stays inside the viewport with a {int} pixel inline margin and a {int} pixel bottom margin",
+  async ({ snackbar }, inlineMargin: number, bottomMargin: number) => {
+    await expect
+      .poll(async () => {
+        const box = await snackbar.box();
+        return {
+          inside:
+            box.left >= inlineMargin - 0.5 &&
+            box.right <= box.viewportWidth - inlineMargin + 0.5 &&
+            box.top >= 0 &&
+            box.bottom <= box.viewportHeight - bottomMargin + 0.5,
+          bottomOffset: Math.round(box.viewportHeight - box.bottom),
+        };
+      })
+      .toEqual({ inside: true, bottomOffset: bottomMargin });
+  },
+);
+Then("the action wraps to a row below the message", async ({ snackbar }) => {
+  const layout = await snackbar.layout();
+  expect(layout.actionTop).toBeGreaterThanOrEqual(layout.textBottom - 0.5);
+});
+Then("the action shares the message row", async ({ snackbar }) => {
+  const layout = await snackbar.layout();
+  expect(layout.actionTop).toBeLessThan(layout.textBottom);
+  expect(layout.actionBottom).toBeGreaterThan(layout.textTop);
+});
+
 Given("an empty snackbar page", ({ snackbar }) => {
   snackbar.html = "<div></div>";
 });

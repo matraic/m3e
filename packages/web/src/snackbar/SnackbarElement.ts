@@ -99,10 +99,11 @@ export class M3eSnackbarElement extends Role(LitElement, "status") {
     :host {
       contain: layout style paint;
       position: fixed;
-      top: calc(100vh - var(--_snackbar-height, 0px) - var(--m3e-snackbar-margin, ${DesignToken.measurement.space200}));
+      top: auto;
+      bottom: var(--m3e-snackbar-margin, ${DesignToken.measurement.space200});
       display: inline-flex;
       align-items: center;
-      min-width: var(--m3e-snackbar-min-width, 344px);
+      min-width: min(var(--m3e-snackbar-min-width, 344px), 100% - 48px);
       max-width: var(--m3e-snackbar-max-width, min(672px, 100% - 48px));
       visibility: hidden;
       border: none;
@@ -117,13 +118,6 @@ export class M3eSnackbarElement extends Role(LitElement, "status") {
         overlay ${DesignToken.motion.duration.short3} ${DesignToken.motion.easing.standard} allow-discrete,
         visibility ${DesignToken.motion.duration.short3} ${DesignToken.motion.easing.standard} allow-discrete`,
       )};
-    }
-    @supports (height: 100dvh) {
-      :host {
-        top: calc(
-          100dvh - var(--_snackbar-height, 0px) - var(--m3e-snackbar-margin, ${DesignToken.measurement.space200})
-        );
-      }
     }
     :host([hidden]) {
       display: none;
@@ -163,6 +157,7 @@ export class M3eSnackbarElement extends Role(LitElement, "status") {
     }
     .base {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       flex: 1 1 auto;
       box-sizing: border-box;
@@ -240,9 +235,17 @@ export class M3eSnackbarElement extends Role(LitElement, "status") {
     }
     :host([dismissible]) .base {
       padding-inline-end: ${DesignToken.measurement.space100};
+      --_snackbar-close-size: 40px;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      flex: none;
+      margin-inline-start: auto;
     }
     .supporting-text {
-      flex: 1 1 auto;
+      flex: 1 1 0;
+      min-width: calc(70% - var(--_snackbar-close-size, 0px));
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -342,7 +345,9 @@ export class M3eSnackbarElement extends Role(LitElement, "status") {
   protected override render() {
     return html`<div class="base">
       <span class="supporting-text"><slot></slot></span>
-      ${this.#renderActionButton()} ${this.#renderCloseButton()}
+      ${this.action || this.dismissible
+        ? html`<div class="actions">${this.#renderActionButton()} ${this.#renderCloseButton()}</div>`
+        : nothing}
     </div>`;
   }
 
@@ -360,17 +365,6 @@ export class M3eSnackbarElement extends Role(LitElement, "status") {
         this.hidePopover();
       }
     }
-  }
-
-  /** @inheritdoc */
-  protected override firstUpdated(_changedProperties: PropertyValues): void {
-    super.firstUpdated(_changedProperties);
-
-    // After render, compute the (unscaled) height of the snackbar in order
-    // to properly position it relative to the viewport.
-    // top: calc(100vh - var(--_snackbar-height, 0px) - var(--m3e-snackbar-margin, 16px));
-
-    this.style.setProperty("--_snackbar-height", `${this.getBoundingClientRect().height / 0.8}px`);
   }
 
   /** @private */

@@ -23,6 +23,39 @@ export class SnackbarHarness {
     await this.renderFixture(this.html, undefined, setupScript);
   }
 
+  resize(width: number, height: number) {
+    return this.page.setViewportSize({ width, height });
+  }
+
+  box() {
+    return this.snackbar.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        viewportWidth: innerWidth,
+        viewportHeight: innerHeight,
+      };
+    });
+  }
+
+  layout() {
+    return this.snackbar.evaluate((element) => {
+      const root = element.shadowRoot;
+      const text = root?.querySelector(".supporting-text")?.getBoundingClientRect();
+      const action = root?.querySelector("m3e-button")?.getBoundingClientRect();
+      if (!text || !action) throw new Error("Snackbar layout is missing.");
+      return {
+        textTop: text.top,
+        textBottom: text.bottom,
+        actionTop: action.top,
+        actionBottom: action.bottom,
+      };
+    });
+  }
+
   setOpen(selector = "m3e-snackbar", open = true) {
     return this.page.locator(selector).evaluate((element, open) => {
       (element as HTMLElement & { open: boolean }).open = open;

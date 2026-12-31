@@ -174,3 +174,25 @@ Feature: Snackbar
       And the service opens a snackbar saying "File deleted" with no timeout
       And the service dismisses the current snackbar
       Then the service snackbar is removed
+
+  Rule: Snackbars fit narrow viewports
+
+    Scenario: A narrow viewport shrinks the snackbar to stay inside the window
+      Given an open actionable dismissible snackbar with a long message
+      And the viewport is 320 by 640
+      When the snackbar renders
+      Then the snackbar stays inside the viewport with a 24 pixel inline margin and a 16 pixel bottom margin
+
+    Scenario: A long action wraps below the message when there is no room
+      Given an open dismissible snackbar with a long message and a long action
+      And the viewport is 320 by 640
+      When the snackbar renders
+      Then the action wraps to a row below the message
+      And the snackbar stays inside the viewport with a 24 pixel inline margin and a 16 pixel bottom margin
+
+    Scenario: A short action shares the message row at a wide viewport
+      Given an open actionable dismissible snackbar with a long message
+      And the viewport is 800 by 640
+      When the snackbar renders
+      Then the action shares the message row
+      And the snackbar stays inside the viewport with a 24 pixel inline margin and a 16 pixel bottom margin
