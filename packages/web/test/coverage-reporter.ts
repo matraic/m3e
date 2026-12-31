@@ -4,11 +4,12 @@ import { fileURLToPath } from "node:url";
 
 import type { Reporter, TestCase, TestResult } from "@playwright/test/reporter";
 import { CoverageReport } from "monocart-coverage-reports";
+import { Util } from "monocart-coverage-reports/util";
 
 import { bundle, coverageAttachment, type CoverageFunctions } from "./coverage-data";
 
 export default class BrowserCoverageReporter implements Reporter {
-  private readonly data = new Map<string, CoverageFunctions[]>();
+  private readonly data = new Map<string, CoverageFunctions>();
 
   onTestEnd(test: TestCase, result: TestResult) {
     const component = this.#componentForTest(test);
@@ -17,10 +18,13 @@ export default class BrowserCoverageReporter implements Reporter {
     for (const attachment of result.attachments) {
       if (attachment.name === coverageAttachment && attachment.body) {
         const functions: CoverageFunctions = JSON.parse(attachment.body.toString("utf8"));
-
-        const componentData = this.data.get(component) ?? [];
-        componentData.push(functions);
-        this.data.set(component, componentData);
+        const previous = this.data.get(component);
+        this.data.set(
+          component,
+          previous ? Util.mergeV8Coverage([{ functions: previous }, { functions }]).functions : functions,
+        );
+        // Playwright retains test results for the whole run, so release the consumed coverage attachment.
+        delete attachment.body;
       }
     }
   }
@@ -43,11 +47,12 @@ export default class BrowserCoverageReporter implements Reporter {
         sourceFilter: `src/${component}/**/*.ts`,
         reports: ["html", "lcovonly", "text-summary", ["raw", { merge: true }]],
       });
-      await report.add(data.map((functions) => ({ url: bundle.href, functions, source, sourceMap })));
+      await report.add([{ url: bundle.href, functions: data, source, sourceMap }]);
       if (!(await report.generate())?.files.length) {
         console.error(`Browser coverage for ${component} could not be mapped to TypeScript sources.`);
         return { status: "failed" };
       }
+      this.data.delete(component);
     }
 
     const componentsDirectory = new URL("../coverage/components/", import.meta.url);
