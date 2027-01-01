@@ -149,11 +149,6 @@ export class M3eInputChipElement extends DisabledInteractive(Disabled(Role(M3eCh
         width: var(--m3e-chip-icon-size, 18px);
         height: var(--m3e-chip-icon-size, 18px);
       }
-      .touch {
-        top: calc(
-          0px - calc(calc(48px - calc(var(--m3e-chip-container-height, 32px) + ${DesignToken.density.calc(-3)})) / 2)
-        );
-      }
       .wrapper {
         height: 100%;
         overflow: visible;

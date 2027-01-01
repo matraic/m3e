@@ -113,7 +113,8 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
   /** The styles of the element. */
   static override styles: CSSResultGroup = css`
     :host {
-      display: inline-block;
+      display: inline-flex;
+      min-height: calc(var(--m3e-chip-container-height, 32px) + ${DesignToken.density.calc(-3)});
       vertical-align: middle;
       outline: none;
       -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
@@ -168,7 +169,6 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
         --m3e-chip-container-shape-family-end-end,
         var(--m3e-chip-container-shape-family, ${DesignToken.shape.family.endEnd})
       );
-      height: calc(var(--m3e-chip-container-height, 32px) + ${DesignToken.density.calc(-3)});
       font-size: var(--m3e-chip-label-text-font-size, ${DesignToken.typescale.standard.label.large.fontSize});
       font-weight: var(--m3e-chip-label-text-font-weight, ${DesignToken.typescale.standard.label.large.fontWeight});
       line-height: var(--m3e-chip-label-text-line-height, ${DesignToken.typescale.standard.label.large.lineHeight});
@@ -189,9 +189,12 @@ export class M3eChipElement extends SuppressInitialAnimation(AttachInternals(Lit
     }
     .touch {
       position: absolute;
-      height: 48px;
+      height: 100%;
+      min-height: 48px;
       left: 0;
       right: 0;
+      top: 50%;
+      transform: translateY(-50%);
     }
     .wrapper {
       width: 100%;
