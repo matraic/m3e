@@ -167,6 +167,7 @@ export class M3eOptionPanelElement extends Role(M3eFloatingPanelElement, "listbo
         display: none;
       }
       .base {
+        line-height: 0;
         row-gap: var(--m3e-option-panel-gap, ${DesignToken.measurement.space25});
         --m3e-focus-ring-outward-offset: 0px;
         --m3e-focus-ring-growth-factor: 1.5;

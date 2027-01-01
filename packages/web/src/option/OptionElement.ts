@@ -214,11 +214,21 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
       width: 1em;
       font-size: var(--m3e-option-icon-size, 20px) !important;
     }
-    :host([selected]:not(:is(:state(--empty), :--empty)):not(:is(:state(--hide-selection-indicator), :--hide-selection-indicator)))
+    :host(
+        [selected]:not(:is(:state(--empty), :--empty)):not(
+            :is(:state(--hide-selection-indicator), :--hide-selection-indicator)
+          )
+      )
       ::slotted([slot="icon"]) {
       display: none !important;
     }
     .icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 0px;
+      font-size: var(--m3e-option-icon-size, 20px);
       margin-inline-start: calc(0px - var(--m3e-option-icon-label-space, ${DesignToken.measurement.space100}));
       transition: ${unsafeCSS(
         `margin-inline-start ${DesignToken.motion.spring.fastEffects}, width ${DesignToken.motion.spring.fastEffects}`,
@@ -227,11 +237,6 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
     :host([selected]) .icon {
       margin-inline-start: 0;
       width: var(--m3e-option-icon-size, 20px);
-    }
-    .icon {
-      flex: none;
-      width: 0px;
-      font-size: var(--m3e-option-icon-size, 20px);
     }
     :host(:is(:state(--empty), :--empty)) .icon,
     :host(:is(:state(--hide-selection-indicator), :--hide-selection-indicator)) .icon,
@@ -412,10 +417,7 @@ export class M3eOptionElement extends Selected(Disabled(AttachInternals(Role(Lit
 }
 
 /** @internal */
-export function copyOptionProperties(
-  options: readonly M3eOptionElement[],
-  clones: readonly M3eOptionElement[],
-): void {
+export function copyOptionProperties(options: readonly M3eOptionElement[], clones: readonly M3eOptionElement[]): void {
   options.forEach((option, index) => {
     const clone = clones[index];
     if (clone) {
