@@ -337,6 +337,14 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       min-width: 0;
       min-height: var(--m3e-form-field-icon-size, 24px);
     }
+    :host(:is(:state(--with-chip-set), :--with-chip-set)) .base {
+      --_form-field-control-line-height: var(
+        --m3e-form-field-line-height,
+        ${DesignToken.typescale.standard.body.large.lineHeight}
+      );
+      --_form-field-chip-input-flex-basis: 0px;
+      --_form-field-chip-input-min-width: min(2em, 100%);
+    }
     :host(:is(:state(--outlined), :--outlined):is(:state(--with-textarea), :--with-textarea)) .content {
       /* Keep first-line actions inset even when the textarea line height is reduced. */
       --_form-field-textarea-block-space: max(
@@ -490,6 +498,12 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
     :host(:is(:state(--outlined), :--outlined)) ::slotted(m3e-input-chip-set) {
       margin-block: calc(calc(56px + ${DesignToken.density.calc(-3)}) / 4);
     }
+    :host(:is(:state(--baseline), :--baseline):is(:state(--outlined), :--outlined)) ::slotted(m3e-input-chip-set) {
+      margin-block: min(
+        calc((56px + ${DesignToken.density.calc(-3)}) / 4),
+        calc(16px + ${DesignToken.density.calcHalf(-3)})
+      );
+    }
     :host(:is(:state(--float-label-auto), :--float-label-auto):not(:is(:state(--float-label), :--float-label))) .label {
       font-size: inherit;
     }
@@ -640,6 +654,18 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       .content {
       box-sizing: border-box;
       padding-block: calc(16px + ${DesignToken.density.calcHalf(-3)});
+    }
+    :host(
+        :is(:state(--baseline), :--baseline):is(:state(--outlined), :--outlined):is(
+            :state(--with-chip-set),
+            :--with-chip-set
+          )
+      )
+      .content {
+      min-height: max(
+        calc(56px + ${DesignToken.density.calc(-3)}),
+        calc(32px + ${DesignToken.density.calc(-3)} + var(--_form-field-control-line-height))
+      );
     }
     :host(
         :is(:state(--outlined), :--outlined):is(:state(--float-label-auto), :--float-label-auto):not(
@@ -850,6 +876,14 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       }
     }
     ${FormFieldExpressiveStyle}
+    :host(
+        :is(:state(--with-chip-set), :--with-chip-set):is(:state(--float-label-auto), :--float-label-auto):not(
+            :is(:state(--float-label), :--float-label)
+          )
+      )
+      .label {
+      margin-top: max(0px, calc((var(--_form-field-control-line-height) - 24px) / 2));
+    }
   `;
 
   /** @private */ #ownsValidity = false;

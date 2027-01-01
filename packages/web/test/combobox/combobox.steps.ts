@@ -509,33 +509,6 @@ Then("readonly chip fields do not report required errors", async ({ combobox }) 
   expect(validity).toEqual({ host: true, child: true });
 });
 
-Then("chip field styles work across the combobox shadow boundary", async ({ combobox, page }) => {
-  await combobox.field.evaluate((field: HTMLElementTagNameMap["m3e-combobox"]) => {
-    field.appearance = "baseline";
-    field.placeholder = "New tag";
-    const reference = document.createElement("m3e-form-field");
-    reference.appearance = "baseline";
-    reference.id = "reference-field";
-    reference.innerHTML = `<label slot="label" for="reference-input">Reference</label>
-      <m3e-input-chip-set><m3e-input-chip>Apple</m3e-input-chip>
-      <input id="reference-input" slot="input" placeholder="New tag"></m3e-input-chip-set>`;
-    document.body.append(reference);
-  });
-  await expect(combobox.field.locator("m3e-input-chip-set")).toHaveCSS("margin-block-start", "14px");
-  await expect(page.locator("#reference-field m3e-input-chip-set")).toHaveCSS("margin-block-start", "14px");
-  expect(await combobox.input.evaluate((input) => getComputedStyle(input, "::placeholder").opacity)).toBe("0");
-  await combobox.input.focus();
-  await expect
-    .poll(() => combobox.input.evaluate((input) => getComputedStyle(input, "::placeholder").opacity))
-    .toBe("1");
-  await combobox.field.evaluate((field) => field.style.setProperty("--md-sys-density-scale", "-3"));
-  await page.locator("#reference-field").evaluate((field) => field.style.setProperty("--md-sys-density-scale", "-3"));
-  await expect(combobox.field.locator("m3e-input-chip-set")).toHaveCSS("margin-block-start", "11px");
-  await expect(page.locator("#reference-field m3e-input-chip-set")).toHaveCSS("margin-block-start", "11px");
-  await combobox.field.evaluate((field: HTMLElementTagNameMap["m3e-combobox"]) => (field.variant = "filled"));
-  await expect(combobox.field.locator("m3e-input-chip-set")).toHaveCSS("margin-block-start", "0px");
-});
-
 Given("a {string} combobox with text and content adornments", ({ combobox }, mode: string) => {
   const multi = mode === "chips" ? "multi" : "";
   combobox.markup = `

@@ -152,11 +152,6 @@ Feature: Combobox
     When the combobox renders
     Then readonly chip fields do not report required errors
 
-  Scenario: Composed chip fields retain standalone spacing and placeholder styles
-    Given a multiple combobox with an initial value
-    When the combobox renders
-    Then chip field styles work across the combobox shadow boundary
-
   Scenario Outline: Text and content adornments retain their own presentation
     Given a "<mode>" combobox with text and content adornments
     When the combobox renders

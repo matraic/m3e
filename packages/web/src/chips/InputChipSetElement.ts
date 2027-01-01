@@ -142,11 +142,11 @@ export class M3eInputChipSetElement
         box-shadow: none;
         font-family: inherit;
         font-size: inherit;
-        line-height: initial;
+        line-height: var(--_form-field-control-line-height, initial);
         letter-spacing: inherit;
         color: var(--_form-field-input-color, inherit);
-        flex: 1 1 auto;
-        min-width: 0;
+        flex: 1 1 var(--_form-field-chip-input-flex-basis, auto);
+        min-width: var(--_form-field-chip-input-min-width, 0px);
         padding: unset;
       }
       ::slotted([slot="input"])::placeholder {
