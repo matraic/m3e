@@ -409,6 +409,7 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       color: var(--_form-field-label-color, inherit);
       transition: ${unsafeCSS(
         `top ${DesignToken.motion.duration.short4}, 
+        margin-top ${DesignToken.motion.duration.short4},
         font-size ${DesignToken.motion.duration.short4}, 
         line-height ${DesignToken.motion.duration.short4}`,
       )};
@@ -630,6 +631,16 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
         ${DesignToken.typescale.standard.body.small.fontSize}
       );
     }
+
+    :host(
+        :is(:state(--baseline), :--baseline):is(:state(--outlined), :--outlined):not(
+            :is(:state(--with-textarea), :--with-textarea, :state(--with-chip-set), :--with-chip-set)
+          )
+      )
+      .content {
+      box-sizing: border-box;
+      padding-block: calc(16px + ${DesignToken.density.calcHalf(-3)});
+    }
     :host(
         :is(:state(--outlined), :--outlined):is(:state(--float-label-auto), :--float-label-auto):not(
             :is(:state(--float-label), :--float-label)
@@ -641,6 +652,20 @@ export class M3eFormFieldElement extends FormFieldConfiguration(ReconnectedCallb
       --_form-field-label-font-size: var(
         --m3e-form-field-label-font-size,
         ${DesignToken.typescale.standard.body.small.fontSize}
+      );
+    }
+    :host(
+        :is(:state(--baseline), :--baseline):is(:state(--outlined), :--outlined):is(
+            :state(--float-label-auto),
+            :--float-label-auto
+          ):not(:is(:state(--float-label), :--float-label)):not(
+            :is(:state(--with-textarea), :--with-textarea, :state(--with-chip-set), :--with-chip-set)
+          )
+      )
+      .label {
+      margin-top: max(
+        0px,
+        calc((var(--m3e-form-field-line-height, ${DesignToken.typescale.standard.body.large.lineHeight}) - 24px) / 2)
       );
     }
     :host(:is(:state(--filled), :--filled)) .base,
