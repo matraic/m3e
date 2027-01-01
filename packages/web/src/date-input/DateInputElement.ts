@@ -329,7 +329,7 @@ export class M3eDateInputElement
       align-items: center;
       flex-wrap: nowrap;
       overflow: hidden;
-      vertical-align: middle;
+      vertical-align: baseline;
       user-select: none;
     }
     :host(:not([aria-disabled="true"])) .base {
