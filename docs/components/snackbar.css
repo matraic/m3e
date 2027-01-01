@@ -1,0 +1,7 @@
+.configuration-snackbar {
+  --m3e-snackbar-max-width: 344px;
+}
+
+.raised-snackbar {
+  --m3e-snackbar-margin: 80px;
+}

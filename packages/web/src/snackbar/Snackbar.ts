@@ -3,6 +3,7 @@ import { isServer } from "lit";
 import { prefersReducedMotion } from "@m3e/web/core";
 
 import { M3eSnackbarElement } from "./SnackbarElement";
+import { SnackbarPlacement } from "./SnackbarPlacement";
 
 /** Encapsulates options used to present a snackbar message. */
 export interface SnackbarOptions {
@@ -14,6 +15,9 @@ export interface SnackbarOptions {
 
   /** The callback function invoked when the action is clicked. */
   actionCallback?: () => void;
+
+  /** Horizontal placement of the snackbar. */
+  placement?: SnackbarPlacement;
 }
 
 /**
@@ -102,7 +106,9 @@ export class M3eSnackbar {
     if (actualOptions?.closeLabel !== undefined) {
       snackbar.closeLabel = actualOptions.closeLabel;
     }
-
+    if (actualOptions?.placement !== undefined) {
+      snackbar.placement = actualOptions.placement;
+    }
     snackbar.addEventListener("toggle", (e) => {
       if (e.newState === "closed") {
         if (prefersReducedMotion()) {

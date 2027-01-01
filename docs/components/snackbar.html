@@ -18,6 +18,7 @@
     />
     <link href="../main.css" rel="stylesheet" />
     <link href="api-viewer.css" rel="stylesheet" />
+    <link href="snackbar.css" rel="stylesheet" />
     <script src="snackbar.js"></script>
     <script type="module" src="https://cdn.jsdelivr.net/npm/api-viewer-element/+esm"></script>
     <script type="module" src="../showcase.js"></script>
@@ -81,6 +82,60 @@ M3eSnackbar.open(&quot;File deleted&quot;, &quot;Undo&quot;, {
           <pre slot="content">M3eSnackbar.open(&quot;File deleted&quot;, true);</pre>
         </m3e-card>
 
+        <m3e-heading variant="headline" size="small" level="3">Presentation</m3e-heading>
+        <p>
+          Snackbars can contain one or two lines of text with an optional action. When there is not enough room beside
+          the message, the action moves below it. These examples use a limited width to illustrate each configuration.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-button data-snackbar-example="configuration1">Single line</m3e-button>
+            <m3e-button data-snackbar-example="configuration2">Single line with action</m3e-button>
+            <m3e-button data-snackbar-example="configuration3">Two lines</m3e-button>
+            <m3e-button data-snackbar-example="configuration4">Two lines with action</m3e-button>
+            <m3e-button data-snackbar-example="configuration5">Two lines with longer action</m3e-button>
+            <m3e-snackbar id="configuration1" class="configuration-snackbar" duration="6000">
+              File deleted.
+            </m3e-snackbar>
+            <m3e-snackbar id="configuration2" class="configuration-snackbar" duration="6000" action="Undo">
+              File deleted.
+            </m3e-snackbar>
+            <m3e-snackbar id="configuration3" class="configuration-snackbar" duration="6000">
+              File deleted.<br />You can restore it from the trash.
+            </m3e-snackbar>
+            <m3e-snackbar id="configuration4" class="configuration-snackbar" duration="6000" action="Undo">
+              File deleted.<br />You can restore it from the trash.
+            </m3e-snackbar>
+            <m3e-snackbar
+              id="configuration5"
+              class="configuration-snackbar"
+              duration="6000"
+              action="Review notification preferences"
+            >
+              Notifications updated.<br />Changes apply to your account.
+            </m3e-snackbar>
+          </div>
+        </m3e-card>
+        <m3e-heading variant="title" size="medium" level="4">Placement</m3e-heading>
+        <p>
+          On screens narrower than 600px, snackbars fill the available width up to their maximum width. On wider
+          screens, choose centered or start placement. Start follows the reading direction. Resize the window to see the
+          layout adapt. Use <code>--m3e-snackbar-margin</code> to position a snackbar above navigation or other controls.
+          Use <code>fill</code> placement to fill the available viewport width and
+          <code>--m3e-snackbar-inset</code> to adjust the spacing from the viewport edges. Avoid covering
+          navigation or frequently used controls.
+        </p>
+        <m3e-card variant="outlined" class="showcase">
+          <div slot="content">
+            <m3e-button id="placement-center">Centered</m3e-button>
+            <m3e-button id="placement-start">Start</m3e-button>
+            <m3e-button id="placement-fill">Fill</m3e-button>
+            <m3e-button data-snackbar-example="placement-raised">Raised</m3e-button>
+            <m3e-snackbar id="placement-raised" class="raised-snackbar" dismissible duration="0">
+              This snackbar has an increased bottom offset.
+            </m3e-snackbar>
+          </div>
+        </m3e-card>
         <m3e-heading variant="headline" size="small" level="3">Options</m3e-heading>
         <p>
           When opening a snackbar message, you can pass a <code>SnackbarOptions</code> object that includes the
@@ -97,6 +152,9 @@ M3eSnackbar.open(&quot;File deleted&quot;, &quot;Undo&quot;, {
           </li>
           <li>
             <code>actionCallback?: () =&gt; void</code> — The callback function invoked when the action is clicked.
+          </li>
+          <li>
+            <code>placement?: "center" | "start" | "fill"</code> — Horizontal placement of the snackbar.
           </li>
         </ul>
 
@@ -190,7 +248,7 @@ registerTranslations(&quot;fr&quot;, {
         <api-viewer only="m3e-snackbar"> </api-viewer>
       </m3e-content-pane>
 
-      <m3e-toc class="toc" for="body">
+      <m3e-toc class="toc" for="body" max-depth="4">
         <span slot="overline">On this page</span>
         <span slot="title">Snackbar</span>
       </m3e-toc>

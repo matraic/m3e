@@ -88,6 +88,118 @@ Feature: Snackbar
       When the snackbar renders
       Then the close button is named "Close"
 
+  Rule: Snackbars adapt to available space
+
+    Scenario: A short action stays beside the message
+      Given a 320 pixel viewport and an actionable dismissible snackbar with no timeout
+      When the snackbar renders
+      Then the snackbar fits the viewport and its content is not clipped
+      And the snackbar action is beside the message
+
+    Scenario: A message that needs two lines remains readable
+      Given a 320 pixel viewport and a snackbar with a longer message
+      When the snackbar renders
+      Then the snackbar fits the viewport and its content is not clipped
+      And the snackbar action is below the message
+      And the stacked snackbar uses Material spacing and typography
+
+    Scenario Outline: Long actions and dismissal remain usable with enlarged text
+      Given a 320 pixel viewport and a snackbar with enlarged text and a long action
+      When the snackbar renders
+      Then the snackbar fits the viewport and its content is not clipped
+      And the snackbar action is below the message
+      When the user clicks the snackbar button "<button>"
+      Then the snackbar is hidden and the action was <result>
+
+      Examples:
+        | button                 | result    |
+        | View all notifications | taken     |
+        | Close                  | not taken |
+
+    Scenario: The snackbar reflows and stays anchored when its content and viewport change
+      Given a 320 pixel viewport and an actionable dismissible snackbar with no timeout
+      When the snackbar renders
+      And the snackbar action changes to "View all notifications"
+      Then the snackbar fits the viewport and its content is not clipped
+      And the snackbar action is below the message
+      When the viewport is widened to 800 pixels
+      Then the snackbar fits the viewport and its content is not clipped
+      And the snackbar action is beside the message
+
+    Scenario Outline: Placement adapts to viewport width and direction
+      Given a <width> pixel "<direction>" viewport and a "<placement>" snackbar
+      When the snackbar renders
+      Then the snackbar horizontal bounds are <left> to <right> pixels
+
+      Examples:
+        | width | direction | placement  | left | right |
+        | 400   | ltr       | center     | 24   | 376   |
+        | 599   | ltr       | start      | 24   | 575   |
+        | 600   | ltr       | center     | 128  | 472   |
+        | 600   | ltr       | start      | 24   | 368   |
+        | 1000  | rtl       | start      | 632  | 976   |
+        | 1000  | ltr       | fill       | 24   | 976   |
+        | 1000  | rtl       | fill       | 24   | 976   |
+
+    Scenario Outline: A custom horizontal inset controls placement
+      Given a <width> pixel "<direction>" viewport and a "<placement>" snackbar with a 40 pixel horizontal inset
+      When the snackbar renders
+      Then the snackbar horizontal bounds are <left> to <right> pixels
+
+      Examples:
+        | width | direction | placement | left | right |
+        | 400   | ltr       | center    | 40   | 360   |
+        | 1000  | ltr       | start     | 40   | 384   |
+        | 1000  | rtl       | start     | 616  | 960   |
+        | 1000  | ltr       | fill      | 40   | 960   |
+
+    Scenario: The horizontal inset defaults to the spacing token
+      Given a fill snackbar with a 40 pixel spacing token in a 1000 pixel viewport
+      When the snackbar renders
+      Then the snackbar horizontal bounds are 40 to 960 pixels
+
+    Scenario: Placement defaults to center without reflecting the default attribute
+      Given an open snackbar with no timeout
+      When the snackbar renders
+      Then the snackbar uses the default placement without an attribute
+      When the snackbar placement changes to "start"
+      And the snackbar placement attribute is removed
+      Then the snackbar uses the default placement without an attribute
+
+    Scenario: Placement updates as the viewport and property change
+      Given a 400 pixel "ltr" viewport and a "start" snackbar
+      When the snackbar renders
+      Then the snackbar horizontal bounds are 24 to 376 pixels
+      When the viewport is widened to 800 pixels
+      Then the snackbar horizontal bounds are 24 to 368 pixels
+      When the snackbar placement changes to "center"
+      Then the snackbar horizontal bounds are 228 to 572 pixels
+      When the snackbar placement changes to "invalid"
+      Then the snackbar placement resets to "center"
+      And the snackbar horizontal bounds are 228 to 572 pixels
+      When the snackbar placement changes to "fill"
+      Then the snackbar horizontal bounds are 24 to 776 pixels
+      When the snackbar placement changes to "center"
+      Then the snackbar horizontal bounds are 228 to 572 pixels
+
+    Scenario: Compact sizing respects a custom maximum width
+      Given a 400 pixel "ltr" viewport and a "center" snackbar with a custom maximum width
+      When the snackbar renders
+      Then the snackbar horizontal bounds are 25 to 375 pixels
+
+    Scenario: Full-width placement respects a custom maximum width
+      Given a full-width snackbar with a custom maximum width in a 1000 pixel viewport
+      When the snackbar renders
+      Then the snackbar horizontal bounds are 250 to 750 pixels
+
+    Scenario: A full-width snackbar remains usable with enlarged text
+      Given a full-width snackbar with enlarged text in a 1000 pixel viewport
+      When the snackbar renders
+      Then the snackbar horizontal bounds are 24 to 976 pixels
+      And the snackbar fits the viewport and its content is not clipped
+      When the user clicks the snackbar button "View all notifications"
+      Then the snackbar is hidden and the action was taken
+
   Rule: The global service creates and dismisses snackbars
 
     Scenario: The snackbar service is available globally
@@ -108,6 +220,23 @@ Feature: Snackbar
       And the service opens a snackbar saying "File deleted" with no timeout
       And 500 milliseconds pass
       Then the service snackbar says "File deleted"
+
+    Scenario: The service applies placement
+      Given an empty snackbar page in a 1000 pixel viewport
+      When the snackbar page renders
+      And the service opens a start-aligned snackbar
+      Then the snackbar horizontal bounds are 24 to 368 pixels
+      And the snackbar has placement "start"
+
+    Scenario: The service displays a full-width snackbar with a trailing action
+      Given an empty snackbar page in a 1000 pixel viewport
+      When the snackbar page renders
+      And the service opens a full-width snackbar with an action
+      Then the snackbar horizontal bounds are 24 to 976 pixels
+      And the snackbar has placement "fill"
+      And the action is 16 pixels from the trailing edge
+      When the user clicks the action button
+      Then the service snackbar is removed
 
     Scenario: The service invokes an action callback when its action is clicked
       Given an empty snackbar page
